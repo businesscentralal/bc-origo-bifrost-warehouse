@@ -2,7 +2,7 @@
 
 - Namespace: `Origo.Bifrost.Warehouse`
 - Test namespace: `Origo.Bifrost.Warehouse.Test`
-- Foundation dependency: Bifrost Foundation `28.0.3.530` (release `28.0.3`); app and test app compile against it with CodeCop/UICop/AppSourceCop at 0 warnings (19.10.2026). `application` floor 28.3.0.0.
+- Foundation dependency: Bifrost Foundation `28.0.19.0` (release `28.0.19`; the Bifröst page is needed for #131); app and test app compile against it with CodeCop/UICop/AppSourceCop at 0 warnings (19.10.2026). `application` floor 28.3.0.0.
 - Permissions: PermissionSetExtensions onto `BIFROST Read ori` / `BIFROST Full ori`
 - Own permission sets only for the posting and invoicing gates (`BIFROST WhsePost ori`, `BIFROST WhseInv ori`). Both are `Assignable = true` on purpose: they are the only grants of the gate token tables (`Whse Posting ori`, `Whse Invoice ori`) and must stay out of the read/full extensions. No direct `Setup ori` tabledata access.
 - No pages; context-sensitive help base `https://docs.bifrost.origo.is/{0}/help/warehouse/`.
@@ -22,6 +22,7 @@ App range: `10078385–10078484` (private block, 100 IDs).
 
 | ID(s) | Allocation |
 |---|---|
+| 10078470 | page extension `Whse Bifrost Page ori` on Bifröst (#131) |
 | 10078385 | page `Whse Setup Wizard ori`, codeunit `Whse Wizard Reg. ori`, `Whse MsgType EnumExt ori` (enum values 10078386–10078387, 10078396–10078405) |
 | 10078386 | codeunit `Whse Wizard Mgt ori` |
 | 10078388 | `Whse BinContent Get Impl ori` |
@@ -98,6 +99,7 @@ Test range: `97000–97099`.
 | 97000 | `Whse BinContent Get Tests ori` |
 | 97001 | `Whse Activity Get Tests ori` |
 | 97002 | `Whse Test Data ori` |
+| 97036 | `Whse Bifrost Page Tests` (#131) |
 | 97003–97005 | Setup wizard tests (in use; see the test sources) |
 | 97006 | `Whse Document Get Tests ori` (#104) |
 | 97007 | codeunit `Whse Availability Tests ori` (#107; moved from 97006, which #104 owns) and permission set `Whse AvRead Tst ori` (#107) |

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- CI: the AppSource gate approves the released Foundation 28.0.19.858 instead of main build 28.0.12.677. `FOUNDATION_CANDIDATE` in `tools/appsource_gate.py` and the staging profile `candidate858` in `tools/stage_foundation_inputs.py` pin release `28.0.19` (tag commit `de95ca2`, CI/CD run 46476472211): package SHA256, source commit, build URL, compiler version, and the Apps/TestApps artifact IDs and archive hashes. `.AL-Go/settings.json` probes release 28.0.19, which is that package, so the separate 28.0.11.669 probe pin is removed. All checks stay exact; unknown bytes still fail. App floors are unchanged.
+
 - #129: The is-IS catalogue description of every Warehouse message type now ends with its everyday Icelandic search phrases ("Leitarorð: ...", within 250 characters), because `list_message_types` searches the description and not the keywords. English descriptions are unchanged; `Bifrost Warehouse.is-IS.xlf` is in sync. New test `EveryType_IcelandicDescriptionCarriesSearchPhrases` in 97031 fails when a type's is-IS description holds none of its is-IS keywords or exceeds 250 characters. No new objects.
 
 - #112: accept ServiceOrder on Warehouse.Shipment.Create and Service Order on Warehouse.Shipment.GetSourceDocuments through standard service warehouse APIs. Service sources require Premium and service read permissions, with localized refusals and nextStep. Service orders use shipment + warehouse pick; InventoryPick.Create/Post refuse them with a bilingual nextStep to that flow. Other sources remain available. New codeunit 10078469 `Whse Service Source ori`, tests 97095 `Whse Service Source Tests ori` cover shipment-to-pick, inventory-pick refusal, Premium refusal and unchanged sales behavior.

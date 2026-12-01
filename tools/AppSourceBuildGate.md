@@ -2,28 +2,28 @@
 
 ## Current Foundation input
 
-The active CI/test input is the signed, no-friend Foundation **28.0.19.858** from
-GitHub release `28.0.19` (published 30.11.2026), tag commit
-`de95ca2d8a454475ac7b3ab2ba29f76fc5f1e302`, built by
-[CI/CD run 46476472211](https://github.com/OrigoSoftwareSolutions/bc-origo-bifrost-core/actions/runs/46476472211)
-(#858, attempt 1). `candidate858` replaces candidate677 (and the historical 632/530
+The active CI/test input is the signed, no-friend Foundation **28.0.20.865** from
+GitHub release `28.0.20` (published 01.12.2026), tag commit
+`9c6c0b0408212cc4e80b1ad2d65204cde582c6c0`, built by
+[CI/CD run 46674028954](https://github.com/OrigoSoftwareSolutions/bc-origo-bifrost-core/actions/runs/46674028954)
+(#865, attempt 1). `candidate865` replaces candidate858 (and the historical 677/632/530
 profiles below). The package SHA256 is
-`cf5c650b3350d0a3ec06297ae8c602c006ce0b08937b18d18819e2d26b855e7a`, compiler
-18.1.47.48216. Apps artifact **15407201460** has archive SHA256
-`d9f805d640dc078b47660ca2244d6d31826eeb1f59843a3e8c6aea15212f2ad3`;
-TestApps artifact **15410605337** has archive SHA256
-`5aaddc82575e3aa066daaf847a68149a027f2ff2ee7d9b7ded83e6cc560911f0`, and its
+`83ed02d92549cbea6b6d0efbb17d91702ab17583078b754c2c3d940b41e5574b`, compiler
+18.1.47.48216. Apps artifact **15504190629** has archive SHA256
+`8900b4c28e0dd8a338185a96d5d78034567045bb24f9bc1f2dc963a6a46f7161`;
+TestApps artifact **15510890209** has archive SHA256
+`f55845ef11fe0688550b93f7fd14fd1e65324f56d54b89754eb3d45496d257bd`, and its
 Foundation package with the Foundation Tests friend has SHA256
-`702bdefb29b88f4e99bfdc7f93d26277ca9f5da203c4790de3187cb06bd2bcd8`. The release
+`b99ef111f8fee5027f1e84320a733450e3ecb3c4c2de6869383d49f4c24ab507`. The release
 assets are byte-identical to these artifacts. `.AL-Go/settings.json` probes release
-`28.0.19`, which is this exact package, so no separate probe identity is approved.
+`28.0.20`, which is this exact package, so no separate probe identity is approved.
 The package hashes, source, build, compiler identity, no-friend requirement and
 known TestApps collision remain exact checks. Unknown bytes are still refused.
-The product minimum remains **28.0.3.530** and the test floor **28.0.12.677**.
+The product and test Foundation floor is **28.0.19.0**.
 `controlled523` remains an explicit historical test fixture. Historical receipts
-below are not proof for the current input. Supply the 858 Apps package to
-`-CandidateFoundationPackage` and the 858 archives (`foundation858-<artifactId>.zip`)
-to `-CandidateArtifactFolder`. The Actions artifacts expire on 28.02.2027; the
+below are not proof for the current input. Supply the 865 Apps package to
+`-CandidateFoundationPackage` and the 865 archives (`foundation865-<artifactId>.zip`)
+to `-CandidateArtifactFolder`. The Actions artifacts expire on 01.03.2027; the
 restore step downloads the Apps artifact by ID, so move the pin before then.
 
 Ported on 2026-10-19 from Bifrost Attachments (`bc-origo-bifrost-attachments`, issue #78,

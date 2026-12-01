@@ -8427,6 +8427,18 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Staðfesta</note>
           <note from="Xliff Generator" annotates="general" priority="3">Page Whse Setup Wizard ori - Action Verify - Property Caption</note>
         </trans-unit>
+        <trans-unit id="PageExtension 1154583091 - Action 3638044327 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Page 859178725">
+          <source>Open the setup of Bifrost Warehouse: HTTP through Bifrost Setup and user access.</source>
+          <target>Opna uppsetningu Bifröst vöruhúss: HTTP í gegnum Bifröst uppsetningu og aðgang notenda.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Opna uppsetningu Bifröst vöruhúss: HTTP í gegnum Bifröst uppsetningu og aðgang notenda.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">PageExtension Whse Bifrost Page ori - Action WhseSetupWizard - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="PageExtension 1154583091 - Action 3638044327 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Page 859178725">
+          <source>Set up Bifrost Warehouse</source>
+          <target>Setja upp Bifröst vöruhús</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Setja upp Bifröst vöruhús</note>
+          <note from="Xliff Generator" annotates="general" priority="3">PageExtension Whse Bifrost Page ori - Action WhseSetupWizard - Property Caption</note>
+        </trans-unit>
         <trans-unit id="PermissionSet 1530598549 - Property 2879900210" maxwidth="30" size-unit="char" translate="yes" xml:space="preserve">
           <source>Whse Invoice Gate</source>
           <target>Reikningshlið vörugeymslu</target>

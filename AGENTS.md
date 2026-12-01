@@ -9,8 +9,9 @@
   registering, and `BIFROST WhseInv ori` (10078457; token table `Whse Invoice ori`) for
   `Warehouse.Shipment.Post` with `invoice` true. Both must stay assignable and stay out of the
   read/full extensions: nothing else grants posting or invoicing. Add no other assignable set.
-- Product Foundation floor remains 28.0.3.530; the test app and CI use Foundation
-  28.0.12.677 (main build `677`) for the restricted licence-admin role regression;
+- Product Foundation floor remains 28.0.3.530; the test app floor is Foundation 28.0.12.677
+  for the restricted licence-admin role regression. CI probes and the AppSource gate approves
+  the released Foundation 28.0.19.858 (release `28.0.19`, build `858`);
   `application` floor 28.3.0.0. CodeCop, UICop and AppSourceCop run on app and test app with
   `failOn: warning`.
 - No pages: `contextSensitiveHelpUrl` is `https://docs.bifrost.origo.is/{0}/help/warehouse/`; a new

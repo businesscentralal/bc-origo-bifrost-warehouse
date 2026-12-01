@@ -136,14 +136,14 @@ class FoundationRestore(unittest.TestCase):
         self.root = Path(self.temp.name)
         self.dependencies = self.root / ".dependencies"
         self.dependencies.mkdir()
-        self.identity = dict(S.PROFILES["candidate677"]["identity"])
-        self.collision = self.dependencies / "Origo_Bifrost Foundation_28.0.12.677.app"
+        self.identity = dict(S.PROFILES["candidate858"]["identity"])
+        self.collision = self.dependencies / "Origo_Bifrost Foundation_28.0.19.858.app"
         fixture(self.collision, self.identity)
         with_friend(self.collision)
         self.approved_source = self.root / "approved.app"
         fixture(self.approved_source, self.identity)
         self.archive = archive_of(self.approved_source, self.root / "apps.zip")
-        self.config = copy.deepcopy(S.PROFILES["candidate677"])
+        self.config = copy.deepcopy(S.PROFILES["candidate858"])
         self.config["pin"] = S.file_hash(self.approved_source)
         self.config["testPin"] = S.file_hash(self.collision)
         self.config["source"] = ""
@@ -158,7 +158,7 @@ class FoundationRestore(unittest.TestCase):
         return destination
 
     def restore(self):
-        with patch.dict(S.PROFILES, {"candidate677": self.config}):
+        with patch.dict(S.PROFILES, {"candidate858": self.config}):
             return S.restore_overwritten_foundation(self.root, self.fetch)
 
     def test_testapps_collision_is_replaced_and_other_files_stay(self):
@@ -175,11 +175,11 @@ class FoundationRestore(unittest.TestCase):
         self.collision.unlink()
         symbols = self.root / "compiler-symbols"
         symbols.mkdir()
-        external = symbols / "Origo_Bifrost Foundation_28.0.12.677.app"
+        external = symbols / "Origo_Bifrost Foundation_28.0.19.858.app"
         fixture(external, self.identity)
         with_friend(external)
         self.config["testPin"] = S.file_hash(external)
-        with patch.dict(S.PROFILES, {"candidate677": self.config}):
+        with patch.dict(S.PROFILES, {"candidate858": self.config}):
             result = S.restore_overwritten_foundation(self.root, self.fetch, symbols=symbols)
         self.assertEqual([str(external)], result["restored"])
         self.assertEqual(self.config["pin"], S.file_hash(external))
@@ -212,11 +212,13 @@ class FoundationRestore(unittest.TestCase):
         fixture(path, identity)
         if friend:
             with_friend(path)
+        # The approved profile has no separate probe; give this synthetic probe both pins.
+        self.config["probePin"] = self.config["probeTestPin"] = "f" * 64
         self.config["probeIdentity"] = identity
         self.config["probeTestPin" if friend else "probePin"] = S.file_hash(path)
         return path
 
-    def test_pinned_release_probe_stages677_and_preserves_helper_input_path(self):
+    def test_pinned_release_probe_stages_approved_and_preserves_helper_input_path(self):
         path = self.probe()
         result = self.restore()
         self.assertEqual([str(path)], result["restored"])
@@ -243,7 +245,7 @@ class FoundationRestore(unittest.TestCase):
     def test_invalid_download_leaves_the_release_probe_intact(self):
         path = self.probe()
         before = path.read_bytes()
-        self.config["artifacts"]["Apps"] = (13435013060, "0" * 64)
+        self.config["artifacts"]["Apps"] = (15407201460, "0" * 64)
         with self.assertRaisesRegex(S.GateError, "Changed Foundation Apps artifact"):
             self.restore()
         self.assertEqual(before, path.read_bytes())

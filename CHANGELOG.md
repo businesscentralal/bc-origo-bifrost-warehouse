@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- #136: `Warehouse.Movement.Create` with inline lines and no named worksheet still needs a Whse. Worksheet Template of type Movement in the company. When none exists the PreconditionFailed `nextStep` now says so (was: check the identifier with Warehouse.Activity.Get) and the `lines` help states the requirement; is-IS in sync. No behaviour change otherwise, no new object IDs.
 - #137: Receipt.Create for purchase and sales return orders, and Shipment.Create for sales orders, check locationCode against pending routed warehouse requests rather than the header. Blank or differing header locations are accepted when routed requests match; mixed routed locations are refused before creation. Non-routed locations do not participate. Transfer and service source contracts are unchanged. Test codeunit 97037 `Whse Source Location Tests ori` adds regression coverage; bilingual contract help and is-IS translations are synchronized. No new product objects.
 
 - CI: the AppSource gate approves the released Foundation 28.0.20.865 instead of 28.0.19.858, because Foundation 28.0.20 is live on AppSource. `FOUNDATION_CANDIDATE` in `tools/appsource_gate.py` and the staging profile `candidate865` in `tools/stage_foundation_inputs.py` pin release `28.0.20` (tag commit `9c6c0b0`, CI/CD run 46674028954): package SHA256, source commit, build URL, compiler version, and the Apps/TestApps artifact IDs and archive hashes. `.AL-Go/settings.json` probes release 28.0.20, which is that package. All checks stay exact; unknown bytes still fail. App floors are unchanged.

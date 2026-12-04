@@ -5229,6 +5229,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Ekkert færslublaðssniðmát fannst.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Movement Create Impl ori - Method ResolveWorksheet - NamedType NoTemplateLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 296295310 - Method 528680182 - NamedType 678482130" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Inline lines need a Whse. Worksheet Template of type Movement in the company. Create one with a worksheet name, then send worksheetTemplateName and worksheetName or repeat the request.</source>
+          <target>Beinar línur þurfa vöruhúsablaðssniðmát af gerðinni Færsla í fyrirtækinu. Stofnaðu það ásamt blaðsheiti og sendu worksheetTemplateName og worksheetName eða endurtaktu beiðnina.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Beinar línur þurfa vöruhúsablaðssniðmát af gerðinni Færsla í fyrirtækinu. Stofnaðu það ásamt blaðsheiti og sendu worksheetTemplateName og worksheetName eða endurtaktu beiðnina.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Movement Create Impl ori - Method ResolveWorksheet - NamedType NoTemplateNextStepLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 296295310 - Method 528680182 - NamedType 2160166432" size-unit="char" translate="yes" xml:space="preserve">
           <source>Check the identifier with Warehouse.Activity.Get (activityType Movement).</source>
           <target>Athugaðu auðkennið með Warehouse.Activity.Get (activityType Movement).</target>

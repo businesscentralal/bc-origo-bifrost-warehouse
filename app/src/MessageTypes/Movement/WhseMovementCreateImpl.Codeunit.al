@@ -113,7 +113,7 @@ codeunit 10078421 "Whse Movement Create Impl ori" implements "Msg Interface ori"
         Parameters.Add(ContractMgt.Parameter('locationCode', 'string', true, 'Directed put-away and pick location. Required when subject is empty.'));
         Parameters.Add(ContractMgt.Parameter('worksheetTemplateName', 'string', false, 'Movement worksheet template. Required when lines are omitted.'));
         Parameters.Add(ContractMgt.Parameter('worksheetName', 'string', false, 'Movement worksheet name. Required when lines are omitted.'));
-        LinesParameter := ContractMgt.Parameter('lines', 'array', false, 'Inline lines. Written to the worksheet before the movement is created. Required when no worksheet is named.');
+        LinesParameter := ContractMgt.Parameter('lines', 'array', false, 'Inline lines. Written to the worksheet before the movement is created. Required when no worksheet is named. Without a named worksheet the company still needs a Whse. Worksheet Template of type Movement; a temporary worksheet is created on it.');
         LineChildren.Add(ContractMgt.Parameter('itemNo', 'string', true, 'Item number on an inline line.'));
         LineChildren.Add(ContractMgt.Parameter('variantCode', 'string', false, 'Item variant. Optional.'));
         LineChildren.Add(ContractMgt.Parameter('unitOfMeasureCode', 'string', false, 'Unit of measure. Defaults to the item base unit.'));
@@ -474,6 +474,7 @@ codeunit 10078421 "Whse Movement Create Impl ori" implements "Msg Interface ori"
         NotFoundLbl: Label 'Movement worksheet template %1 was not found.', Comment = '%1 = template, is-IS=Færslublaðssniðmát %1 fannst ekki.';
         NoTemplateLbl: Label 'No movement worksheet template was found.', Comment = 'is-IS=Ekkert færslublaðssniðmát fannst.';
         NotFoundNextStepLbl: Label 'Check the identifier with Warehouse.Activity.Get (activityType Movement).', Comment = 'is-IS=Athugaðu auðkennið með Warehouse.Activity.Get (activityType Movement).';
+        NoTemplateNextStepLbl: Label 'Inline lines need a Whse. Worksheet Template of type Movement in the company. Create one with a worksheet name, then send worksheetTemplateName and worksheetName or repeat the request.', Comment = 'is-IS=Beinar línur þurfa vöruhúsablaðssniðmát af gerðinni Færsla í fyrirtækinu. Stofnaðu það ásamt blaðsheiti og sendu worksheetTemplateName og worksheetName eða endurtaktu beiðnina.';
         TypeLbl: Label 'Worksheet template %1 is not a movement template.', Comment = '%1 = template, is-IS=Blaðssniðmát %1 er ekki færslusniðmát.';
         TypeNextStepLbl: Label 'Send a movement worksheet template.', Comment = 'is-IS=Sendu sniðmát fyrir færslublað.';
     begin
@@ -494,7 +495,7 @@ codeunit 10078421 "Whse Movement Create Impl ori" implements "Msg Interface ori"
             end;
             WorksheetTemplate.SetRange(Type, WorksheetTemplate.Type::Movement);
             if not WorksheetTemplate.FindFirst() then begin
-                Argument.AddError("Bifrost Error Code ori"::PreconditionFailed, NoTemplateLbl, 'worksheetTemplateName', '', '', NotFoundNextStepLbl);
+                Argument.AddError("Bifrost Error Code ori"::PreconditionFailed, NoTemplateLbl, 'worksheetTemplateName', '', '', NoTemplateNextStepLbl);
                 exit;
             end;
             TemplateName := WorksheetTemplate.Name;

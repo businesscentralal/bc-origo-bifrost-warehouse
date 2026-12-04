@@ -52,6 +52,44 @@ codeunit 97083 "Whse Movement Create Tests ori"
         Assert.IsTrue(WorksheetName.IsEmpty(), 'The worksheet name generated for inline lines should be removed.');
     end;
 
+    /// <summary>Inline lines without a movement worksheet template in the company are refused with a next step that names the missing setup.</summary>
+    [Test]
+    procedure Create_InlineLine_WithoutMovementTemplate_NamesSetupAsNextStep()
+    var
+        Location: Record Location;
+        Item: Record Item;
+        FromBin: Record Bin;
+        ToBin: Record Bin;
+        ActivityHeader: Record "Warehouse Activity Header";
+        WorksheetTemplate: Record "Whse. Worksheet Template";
+        TempSavedTemplate: Record "Whse. Worksheet Template" temporary;
+        ResponseJson: JsonObject;
+    begin
+        PrepareDirectedStock(Location, Item, FromBin, ToBin);
+        WorksheetTemplate.SetRange(Type, WorksheetTemplate.Type::Movement);
+        if WorksheetTemplate.FindSet() then
+            repeat
+                TempSavedTemplate := WorksheetTemplate;
+                TempSavedTemplate.Insert(false);
+            until WorksheetTemplate.Next() = 0;
+        WorksheetTemplate.DeleteAll(false);
+
+        Run('{"locationCode":"' + Location.Code + '","lines":[{"itemNo":"' + Item."No." + '","quantity":2,"fromBin":"' + FromBin.Code + '","toBin":"' + ToBin.Code + '"}]}', '', ResponseJson);
+
+        if TempSavedTemplate.FindSet() then
+            repeat
+                WorksheetTemplate := TempSavedTemplate;
+                WorksheetTemplate.Insert(false);
+            until TempSavedTemplate.Next() = 0;
+
+        Assert.AreEqual('PreconditionFailed', TextValue(ResponseJson, 'code'), ResponseText(ResponseJson));
+        Assert.AreEqual('worksheetTemplateName', TextValue(ResponseJson, 'parameter'), 'The error should name worksheetTemplateName.');
+        Assert.IsTrue(StrPos(TextValue(ResponseJson, 'nextStep'), 'Whse. Worksheet Template of type Movement') > 0, 'The next step should name the missing movement worksheet template: ' + TextValue(ResponseJson, 'nextStep'));
+        ActivityHeader.SetRange(Type, ActivityHeader.Type::Movement);
+        ActivityHeader.SetRange("Location Code", Location.Code);
+        Assert.IsTrue(ActivityHeader.IsEmpty(), 'No movement should be created.');
+    end;
+
     /// <summary>A location without directed put-away and pick is refused and writes nothing.</summary>
     [Test]
     procedure Create_BasicLocation_IsRefused()

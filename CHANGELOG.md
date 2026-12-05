@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- #143 (Refs #25): Source Guards runs the unchanged `tools/Test-HelpLinks.ps1` guard against a read-only checkout of `businesscentralal/bifrost` main (the docs commit SHA is logged); a checkout or guard failure fails the job. Infrastructure only, no AL change.
 - #136: `Warehouse.Movement.Create` with inline lines and no named worksheet still needs a Whse. Worksheet Template of type Movement in the company. When none exists the PreconditionFailed `nextStep` now says so (was: check the identifier with Warehouse.Activity.Get) and the `lines` help states the requirement; is-IS in sync. No behaviour change otherwise, no new object IDs.
 - #137: Receipt.Create for purchase and sales return orders, and Shipment.Create for sales orders, check locationCode against pending routed warehouse requests rather than the header. Blank or differing header locations are accepted when routed requests match; mixed routed locations are refused before creation. Non-routed locations do not participate. Transfer and service source contracts are unchanged. Test codeunit 97037 `Whse Source Location Tests ori` adds regression coverage; bilingual contract help and is-IS translations are synchronized. No new product objects.
 

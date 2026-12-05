@@ -167,7 +167,8 @@ codeunit 10078421 "Whse Movement Create Impl ori" implements "Msg Interface ori"
     begin
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PreconditionFailed, 'The location does not use directed put-away and pick.', 'Use Warehouse.InventoryMovement.Create for basic warehouse locations.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::InvalidLine, 'A line asks for more than the bin content in fromBin.', 'Read Warehouse.BinContent.Get for the bin and lower the quantity.');
-        AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::RecordNotFound, 'The item or bin was not found.', 'Check the identifier with Warehouse.Activity.Get (activityType Movement).');
+        AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::RecordNotFound, 'The item, unit or variant was not found.', 'Check the identifier with Warehouse.Activity.Get (activityType Movement).');
+        AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::RecordNotFound, 'A fromBin or toBin was not found at the location.', 'Check the bin with Warehouse.Bin.Get (locationCode, binCode).');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::MissingParameter, 'locationCode, or a worksheet, or the lines array is missing.', 'Send locationCode and either a movement worksheet or at least one line.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::InvalidParameter, 'worksheetTemplateName is not a movement worksheet template.', 'Send a movement worksheet template.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::InvalidParameter, 'A line quantity is zero or negative.', 'Send a quantity greater than zero.');
@@ -608,9 +609,13 @@ codeunit 10078421 "Whse Movement Create Impl ori" implements "Msg Interface ori"
         RequestedBase: Decimal;
         NotFoundLbl: Label '%1 %2 was not found.', Comment = '%1 = table, %2 = value, is-IS=%1 %2 fannst ekki.';
         NotFoundNextStepLbl: Label 'Check the identifier with Warehouse.Activity.Get (activityType Movement).', Comment = 'is-IS=Athugaðu auðkennið með Warehouse.Activity.Get (activityType Movement).';
+        BinNextStepLbl: Label 'Check the bin with Warehouse.Bin.Get (locationCode, binCode).', Comment = 'is-IS=Athugaðu hólfið með Warehouse.Bin.Get (locationCode, binCode).';
+        FromBinFound: Boolean;
         ShortLbl: Label 'Bin %1 does not contain enough of item %2.', Comment = '%1 = bin, %2 = item, is-IS=Hólf %1 inniheldur ekki nóg af vöru %2.';
         ShortNextStepLbl: Label 'Read Warehouse.BinContent.Get for the bin and lower the quantity.', Comment = 'is-IS=Lestu Warehouse.BinContent.Get fyrir hólfið og lækkaðu magnið.';
     begin
+        Bin.SetLoadFields(Code);
+        FromBinFound := FromPresent and Bin.Get(LocationCode, CopyStr(FromBin, 1, MaxStrLen(Bin.Code)));
         if ItemPresent then begin
             Item.SetLoadFields("No.", "Base Unit of Measure");
             if not Item.Get(CopyStr(ItemNo, 1, MaxStrLen(Item."No."))) then
@@ -627,7 +632,7 @@ codeunit 10078421 "Whse Movement Create Impl ori" implements "Msg Interface ori"
                 if not ItemUnit.Get(Item."No.", CopyStr(UnitCode, 1, MaxStrLen(ItemUnit.Code))) then
                     Argument.AddError("Bifrost Error Code ori"::RecordNotFound, StrSubstNo(NotFoundLbl, ItemUnit.TableCaption(), UnitCode), LineParameter(Index, 'unitOfMeasureCode'), UnitCode, '', NotFoundNextStepLbl)
                 else
-                    if QuantityPresent and FromPresent then begin
+                    if QuantityPresent and FromBinFound then begin
                         RequestedBase := Quantity * ItemUnit."Qty. per Unit of Measure";
                         BinContent.SetRange("Location Code", LocationCode);
                         BinContent.SetRange("Bin Code", CopyStr(FromBin, 1, MaxStrLen(BinContent."Bin Code")));
@@ -638,13 +643,11 @@ codeunit 10078421 "Whse Movement Create Impl ori" implements "Msg Interface ori"
                     end;
             end;
         end;
-        Bin.SetLoadFields(Code);
-        if FromPresent then
-            if not Bin.Get(LocationCode, CopyStr(FromBin, 1, MaxStrLen(Bin.Code))) then
-                Argument.AddError("Bifrost Error Code ori"::RecordNotFound, StrSubstNo(NotFoundLbl, Bin.TableCaption(), FromBin), LineParameter(Index, 'fromBin'), FromBin, '', NotFoundNextStepLbl);
+        if FromPresent and not FromBinFound then
+            Argument.AddError("Bifrost Error Code ori"::RecordNotFound, StrSubstNo(NotFoundLbl, Bin.TableCaption(), FromBin), LineParameter(Index, 'fromBin'), FromBin, '', BinNextStepLbl);
         if ToPresent then
             if not Bin.Get(LocationCode, CopyStr(ToBin, 1, MaxStrLen(Bin.Code))) then
-                Argument.AddError("Bifrost Error Code ori"::RecordNotFound, StrSubstNo(NotFoundLbl, Bin.TableCaption(), ToBin), LineParameter(Index, 'toBin'), ToBin, '', NotFoundNextStepLbl);
+                Argument.AddError("Bifrost Error Code ori"::RecordNotFound, StrSubstNo(NotFoundLbl, Bin.TableCaption(), ToBin), LineParameter(Index, 'toBin'), ToBin, '', BinNextStepLbl);
     end;
 
     local procedure SumQuantityBase(var BinContent: Record "Bin Content"): Decimal

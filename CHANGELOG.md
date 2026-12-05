@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- #140: `Warehouse.Movement.Create` now checks that fromBin exists before checking its stock, so an absent source bin no longer also reports a stock shortage. The missing-bin `RecordNotFound` `nextStep` names `Warehouse.Bin.Get` (locationCode, binCode) instead of `Warehouse.Activity.Get`, in English and Icelandic; the declared errors list a separate entry for bins. No new objects. Tests added to 97083.
 - #143 (Refs #25): Source Guards runs the unchanged `tools/Test-HelpLinks.ps1` guard against a read-only checkout of `businesscentralal/bifrost` main (the docs commit SHA is logged); a checkout or guard failure fails the job. Infrastructure only, no AL change.
 - #143 (Refs #25): Help guidance in `AGENTS.md` and `.claude/CLAUDE.md` now says what exists: the setup wizard declares the bilingual slug `warehouse-setup-wizard` and the Bifröst page extension inherits Foundation help (the "no pages" wording was stale). Wiring `tools/Test-HelpLinks.ps1` into Source Guards is PENDING: it is an infrastructure change to `.github/workflows/SourceGuards.yaml` applied by the host (ci-config-fix); this entry will be updated when it lands. No AL change.
 - #136: `Warehouse.Movement.Create` with inline lines and no named worksheet still needs a Whse. Worksheet Template of type Movement in the company. When none exists the PreconditionFailed `nextStep` now says so (was: check the identifier with Warehouse.Activity.Get) and the `lines` help states the requirement; is-IS in sync. No behaviour change otherwise, no new object IDs.

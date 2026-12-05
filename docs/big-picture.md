@@ -22,15 +22,16 @@ warehouse activities (README, public docs data).
 ## Standing design rules
 | Rule | Date | Source |
 |---|---|---|
-| Own posting gate: `Warehouse.Shipment.Post` always checks warehouse posting and adds the invoice/G-L check when `invoice = true`; preview never gated | 29.09.2026 | AGENTS/CLAUDE mention the posting gate (verified); behaviour UNVERIFIED (memory) |
+| Own posting gate: `Warehouse.Shipment.Post` always calls `AssertCanPost` (permission set `BIFROST WhsePost ori`) and calls `AssertCanInvoice` only when `invoice = true`; that check is write permission on the `Whse Invoice ori` token table, granted by `BIFROST WhseInv ori`, not a G/L permission. Preview never consults the gate | 29.09.2026 | `WhseShipmentPostImpl.Codeunit.al:250`, `WhsePostingGate.Codeunit.al:80`, `WhseShipPrevPostImpl.Codeunit.al:31`, `.claude/CLAUDE.md:9,18` (verified) |
 | `application` 28.0.0.0 (README still says BC 28.3) | 26.11.2026 | app.json (verified); README stale |
-| Three-part names; new types need Gunnar's decision; `irreversible` only for posting | 16.10 / 06.11 / 21.11.2026 | UNVERIFIED in this repo |
+| Three-part names (`Domain.Entity.Action`) | 16.10.2026 | `AGENTS.md:47` (verified) |
+| New message types need Gunnar's decision; `irreversible` is declared by effect, not by name: posting (`Warehouse.*.Post`) and registering (`Warehouse.Pick.Register`, `WhsePickRegisterImpl.Codeunit.al:115`) are both irreversible and both go through the posting gate | 06.11 / 21.11.2026 | decision part UNVERIFIED in this repo; irreversible declarations verified in code |
 
 ## Current direction and sequencing
-- Released on AppSource (28.3.5 public). The repo `.claude/CLAUDE.md` is an object-ID ledger only (see GAPS.md).
+- Released on AppSource (public version UNVERIFIED here; `app/app.json` is 28.3.6.0). `.claude/CLAUDE.md` holds the standing rules (namespace, Foundation floor, permission sets, posting and invoicing gates, one Impl codeunit per message type, lines 5-19) as well as the object-ID ledger.
 
 ## A story here must always state
 1. Affected message types with effect and commit behaviour; whether any is new (Gunnar decision link).
 2. Posting gate checks per type and permission sets touched.
 3. Bin/location setup the change depends on, and the refusal when it is missing.
-4. Object IDs from `app/app.json` and the ledger in `.claude/CLAUDE.md`, checked against open PRs.
+4. Object IDs: range `10078385-10078484` from `app/app.json` (`idRanges`); per-object IDs from the ledger in `.claude/CLAUDE.md`; checked against open PRs.

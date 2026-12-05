@@ -260,8 +260,8 @@ codeunit 97083 "Whse Movement Create Tests ori"
         Item: Record Item;
         FromBin: Record Bin;
         ToBin: Record Bin;
-        ResponseJson: JsonObject;
         Helper: Codeunit "Whse Receipt Test Helper ori";
+        ResponseJson: JsonObject;
     begin
         PrepareDirectedStock(Location, Item, FromBin, ToBin);
         Assert.IsTrue(Helper.RunMessageInLanguage(Enum::"Message Type ori"::"Warehouse.Movement.Create", '', '{"locationCode":"' + Location.Code + '","lines":[{"itemNo":"' + Item."No." + '","quantity":1,"fromBin":"BIFT-NOBIN","toBin":"' + ToBin.Code + '"}]}', ResponseJson, 1039), 'The response should be JSON.');

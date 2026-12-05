@@ -252,6 +252,24 @@ codeunit 97083 "Whse Movement Create Tests ori"
         Assert.AreEqual('Check the bin with Warehouse.Bin.Get (locationCode, binCode).', TextValue(ResponseJson, 'nextStep'), 'The next step should name Bin.Get.');
     end;
 
+    /// <summary>The missing-bin next step is localized in Icelandic with unchanged identifiers (#140).</summary>
+    [Test]
+    procedure Create_MissingFromBin_NextStepIsIcelandic()
+    var
+        Location: Record Location;
+        Item: Record Item;
+        FromBin: Record Bin;
+        ToBin: Record Bin;
+        ResponseJson: JsonObject;
+        Helper: Codeunit "Whse Receipt Test Helper ori";
+    begin
+        PrepareDirectedStock(Location, Item, FromBin, ToBin);
+        Assert.IsTrue(Helper.RunMessageInLanguage(Enum::"Message Type ori"::"Warehouse.Movement.Create", '', '{"locationCode":"' + Location.Code + '","lines":[{"itemNo":"' + Item."No." + '","quantity":1,"fromBin":"BIFT-NOBIN","toBin":"' + ToBin.Code + '"}]}', ResponseJson, 1039), 'The response should be JSON.');
+        Assert.AreEqual('RecordNotFound', TextValue(ResponseJson, 'code'), ResponseText(ResponseJson));
+        Assert.AreEqual('lines[0].fromBin', TextValue(ResponseJson, 'parameter'), 'The parameter identifier must not change.');
+        Assert.AreEqual('Athugaðu hólfið með Warehouse.Bin.Get (locationCode, binCode).', TextValue(ResponseJson, 'nextStep'), 'The next step should be Icelandic.');
+    end;
+
     /// <summary>An existing source bin without stock still gets the quantity refusal (#140).</summary>
     [Test]
     procedure Create_EmptyExistingFromBin_IsShortage()

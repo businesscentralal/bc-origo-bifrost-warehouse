@@ -5301,7 +5301,7 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Athugaðu auðkennið með Warehouse.Activity.Get (activityType Movement).</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Movement Create Impl ori - Method ValidateLineAgainstLocation - NamedType NotFoundNextStepLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 296295310 - Method 1963828310 - NamedType 2160166433" size-unit="char" translate="yes" xml:space="preserve">
+        <trans-unit id="Codeunit 296295310 - Method 1963828310 - NamedType 510256046" size-unit="char" translate="yes" xml:space="preserve">
           <source>Check the bin with Warehouse.Bin.Get (locationCode, binCode).</source>
           <target>Athugaðu hólfið með Warehouse.Bin.Get (locationCode, binCode).</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Athugaðu hólfið með Warehouse.Bin.Get (locationCode, binCode).</note>

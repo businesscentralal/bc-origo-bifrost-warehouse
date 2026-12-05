@@ -1,5 +1,7 @@
 # Bifrost Warehouse
 
+> **Story writers and checkers:** read [docs/big-picture.md](docs/big-picture.md) first: scope, neighbours, standing design rules with date and source, and what a story in this repository must always state. The cross-app rules are on the portfolio page in the private support repository.
+
 - Namespace: `Origo.Bifrost.Warehouse` / `Origo.Bifrost.Warehouse.Test`
 - Follow OrigoSoftwareSolutions/bc-dev-standards.
 - Permissions: reads and document creation extend Foundation's `BIFROST Read ori` /
@@ -12,7 +14,7 @@
 - Product and test app Foundation floor is 28.0.19.0 (the Bifröst page ships in Foundation
   28.0.19). CI probes and the AppSource gate approves the released Foundation 28.0.20.865
   (release `28.0.20`, build `865`);
-  `application` floor 28.3.0.0. CodeCop, UICop and AppSourceCop run on app and test app with
+  `application` floor 28.0.0.0 (#123). CodeCop, UICop and AppSourceCop run on app and test app with
   `failOn: warning`.
 - No pages: `contextSensitiveHelpUrl` is `https://docs.bifrost.origo.is/{0}/help/warehouse/`; a new
   page needs a `ContextSensitiveHelpPage` slug and both locale pages in businesscentralal/bifrost.

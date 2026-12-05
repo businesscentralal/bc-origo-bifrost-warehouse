@@ -1,8 +1,10 @@
 # Bifrost Warehouse
 
+> **Story writers and checkers:** read [docs/big-picture.md](../docs/big-picture.md) first: scope, neighbours, standing design rules with date and source, and what a story in this repository must always state. The cross-app rules are on the portfolio page in the private support repository.
+
 - Namespace: `Origo.Bifrost.Warehouse`
 - Test namespace: `Origo.Bifrost.Warehouse.Test`
-- Foundation dependency: Bifrost Foundation `28.0.19.0` (release `28.0.19`; the Bifröst page is needed for #131); app and test app compile against it with CodeCop/UICop/AppSourceCop at 0 warnings (19.10.2026). `application` floor 28.3.0.0.
+- Foundation dependency: Bifrost Foundation `28.0.19.0` (release `28.0.19`; the Bifröst page is needed for #131); app and test app compile against it with CodeCop/UICop/AppSourceCop at 0 warnings (19.10.2026). `application` floor 28.0.0.0 (#123).
 - Permissions: PermissionSetExtensions onto `BIFROST Read ori` / `BIFROST Full ori`
 - Own permission sets only for the posting and invoicing gates (`BIFROST WhsePost ori`, `BIFROST WhseInv ori`). Both are `Assignable = true` on purpose: they are the only grants of the gate token tables (`Whse Posting ori`, `Whse Invoice ori`) and must stay out of the read/full extensions. No direct `Setup ori` tabledata access.
 - No pages; context-sensitive help base `https://docs.bifrost.origo.is/{0}/help/warehouse/`.

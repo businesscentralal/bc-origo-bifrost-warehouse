@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 - #140: `Warehouse.Movement.Create` now checks that fromBin exists before checking its stock, so an absent source bin no longer also reports a stock shortage. The missing-bin `RecordNotFound` `nextStep` names `Warehouse.Bin.Get` (locationCode, binCode) instead of `Warehouse.Activity.Get`, in English and Icelandic; the declared errors list a separate entry for bins. No new objects. Tests added to 97083.
+- #143 (Refs #25): Help guidance in `AGENTS.md` and `.claude/CLAUDE.md` now says what exists: the setup wizard declares the bilingual slug `warehouse-setup-wizard` and the Bifröst page extension inherits Foundation help (the "no pages" wording was stale). Wiring `tools/Test-HelpLinks.ps1` into Source Guards is PENDING: it is an infrastructure change to `.github/workflows/SourceGuards.yaml` applied by the host (ci-config-fix); this entry will be updated when it lands. No AL change.
 - #136: `Warehouse.Movement.Create` with inline lines and no named worksheet still needs a Whse. Worksheet Template of type Movement in the company. When none exists the PreconditionFailed `nextStep` now says so (was: check the identifier with Warehouse.Activity.Get) and the `lines` help states the requirement; is-IS in sync. No behaviour change otherwise, no new object IDs.
 - #137: Receipt.Create for purchase and sales return orders, and Shipment.Create for sales orders, check locationCode against pending routed warehouse requests rather than the header. Blank or differing header locations are accepted when routed requests match; mixed routed locations are refused before creation. Non-routed locations do not participate. Transfer and service source contracts are unchanged. Test codeunit 97037 `Whse Source Location Tests ori` adds regression coverage; bilingual contract help and is-IS translations are synchronized. No new product objects.
 
@@ -187,7 +188,7 @@
 - The AppSource build gate from Bifrost Inventory / Attachments (`tools/Assert-AppSourceBuild.ps1`, `tools/appsource_gate.py`, `tools/stage_foundation_inputs.py`, the `.AL-Go` compile hooks and the Pipeline stage in `_BuildALGoProject.yaml`) runs in every build; see `tools/AppSourceBuildGate.md`. The Signed stage stays deferred. `*.al` files are checked out with LF so source hashes match on Windows and Linux.
 - Source Guards add unique object/enum value IDs (`tools/Test-UniqueObjectIds.ps1`), build inputs (`tools/check_build_inputs.py`: allocations and the Foundation floor) and the compiler symbol-alias gate.
 - README follows the Origo template. The AppSource listing, release checklist and market list are in `app/docs/appsource/`; screenshots and the product sheet still need to be made.
-- Source Guards now run the contract parameter keys (#24) and mixed-language labels (#27) guards in full, and the Icelandic xlf guard's self-test (#26; the full xlf comparison needs a compile). Help links (#25) stay unwired: the app has no pages, so the documentation site has no help folder for it (bifrost#109).
+- Source Guards now run the contract parameter keys (#24) and mixed-language labels (#27) guards in full, and the Icelandic xlf guard's self-test (#26; the full xlf comparison needs a compile). Help links (#25) stayed unwired at that time: the app had no pages, so the documentation site had no help folder for it (bifrost#109). Historical; see #143 for the current state.
 
 ### Changed (2026-10-19) - Three-part receipt preview name (#40)
 
@@ -279,7 +280,7 @@
 - Replace repeated/filler discovery keywords in Whse Pick Create Impl ori (10078412), Whse Shipment Create Impl ori (10078406) and Whse Shipment Post Impl ori (10078407) with Icelandic equivalents and regenerate translations.
 - Extend receipt creation tests (97014) and shipment posting tests (97012) for typed-input rejection and persisted date overrides; assert captured entry counts in receipt/shipment preview suites (97016, 97013).
 - Align the seven ordinary (non-forced) write-restriction calls in Whse Write Restrict Tests ori (97026), rename the Whse MsgType EnumExt ori (10078385) file, and preserve contract serialization/paging while removing mechanical warnings in Whse Contract Parts ori (10078459) and Whse Activity Get Impl ori (10078390).
-- Help Links is not wired in until `businesscentralal/bifrost` main has `help/warehouse/`.
+- Historical (19.10.2026): Help Links was not wired in until `businesscentralal/bifrost` main had `help/warehouse/`. See #143 for the current state.
 
 ### Changed (2026-10-01) - Warehouse.Putaway.Create declares effect irreversible (#14)
 

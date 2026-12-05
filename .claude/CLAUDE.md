@@ -7,7 +7,7 @@
 - Foundation dependency: Bifrost Foundation `28.0.19.0` (release `28.0.19`; the Bifröst page is needed for #131); app and test app compile against it with CodeCop/UICop/AppSourceCop at 0 warnings (19.10.2026). `application` floor 28.0.0.0 (#123).
 - Permissions: PermissionSetExtensions onto `BIFROST Read ori` / `BIFROST Full ori`
 - Own permission sets only for the posting and invoicing gates (`BIFROST WhsePost ori`, `BIFROST WhseInv ori`). Both are `Assignable = true` on purpose: they are the only grants of the gate token tables (`Whse Posting ori`, `Whse Invoice ori`) and must stay out of the read/full extensions. No direct `Setup ori` tabledata access.
-- No pages; context-sensitive help base `https://docs.bifrost.origo.is/{0}/help/warehouse/`.
+- Help: base `https://docs.bifrost.origo.is/{0}/help/warehouse/`. The setup wizard (10078385) declares `warehouse-setup-wizard` (en-US and is-IS pages in businesscentralal/bifrost); the Bifröst page extension (10078470) adds no slug and inherits Foundation help.
 - AppSource build gate: see `tools/AppSourceBuildGate.md` (ported from Bifrost Inventory / Attachments). Build runs with `failOn: warning`.
 - Message types: all `Warehouse.*` types in `app/src/MessageTypes/`.
 - One Impl codeunit per message type. The write types of #41-#50 and #55-#57 run their own `OnRun` in

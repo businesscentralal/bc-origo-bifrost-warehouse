@@ -122,7 +122,8 @@ Test range: `97000–97099`.
 | 97033 | `Whse Test Confirmation ori` (#93) |
 | 97034 | `Whse Confirmation Tests ori` (#93) |
 | 97035 | `Whse CrossDock Tests ori` (#108) |
-| 97036–97039 | Free |
+| 97037 | `Whse Source Location Tests ori` (#137) |
+| 97038–97039 | Free |
 | 97040 | `Whse Rcpt GetSrcDocs Tests ori` (#51) |
 | 97041 | `Whse Ship GetSrcDocs Tests ori` (#52) |
 | 97042 | `Whse Ship Release Tests ori` (#53) |

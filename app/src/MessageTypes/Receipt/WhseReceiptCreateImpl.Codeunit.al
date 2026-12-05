@@ -76,13 +76,14 @@ codeunit 10078409 "Whse Receipt Create Impl ori" implements "Msg Interface ori",
         ContractMgt: Codeunit "Msg Contract Mgt ori";
         SourceChildren: JsonArray;
         SourceParameter: JsonObject;
+        LocationCheckLbl: Label 'Optional check of all routed warehouse request locations for sales and purchase documents; transfer orders use the header. It does not override or filter source lines.', Comment = 'is-IS=Valfrjáls athugun á birgðageymslum vöruhúsabeiðna fyrir sölu- og innkaupaskjöl; millifærslupantanir nota hausinn. Upprunalínum er hvorki breytt né síað.';
     begin
         SourceChildren.Add(ContractMgt.Parameter('sourceType', 'string', true, 'Kind of source document: SalesReturnOrder, PurchaseOrder or TransferOrder. Not case sensitive.'));
         SourceChildren.Add(ContractMgt.Parameter('documentNo', 'string', true, 'No. of the released source document, at most 20 characters.'));
         SourceParameter := ContractMgt.Parameter('sourceDocuments', 'array', true, 'One or more source documents. Each child has sourceType (SalesReturnOrder, PurchaseOrder or TransferOrder) and documentNo.');
         SourceParameter.Add('children', SourceChildren);
         Parameters.Add(SourceParameter);
-        Parameters.Add(ContractMgt.Parameter('locationCode', 'string', false, 'Optional source-location check. It does not override the source document.'));
+        Parameters.Add(ContractMgt.Parameter('locationCode', 'string', false, LocationCheckLbl));
         Parameters.Add(ContractMgt.Parameter('assignedUserId', 'string', false, 'User assigned to each created Warehouse Receipt Header.'));
         Parameters.Add(ContractMgt.Parameter('postingDate', 'string', false, 'Posting date applied to each created Warehouse Receipt Header.'));
         exit(true);
@@ -163,10 +164,12 @@ codeunit 10078409 "Whse Receipt Create Impl ori" implements "Msg Interface ori",
     end;
 
     procedure GetNotes(var Notes: Text): Boolean
+    var
+        LocationNoteLbl: Label 'For sales and purchase documents, locationCode checks all pending routed warehouse requests, not the header location; mixed locations are refused before creation. It never moves or filters source lines. Transfer orders use their source header location. ', Comment = 'is-IS=Fyrir sölu- og innkaupaskjöl athugar locationCode allar óafgreiddar vöruhúsabeiðnir sem krefjast vöruhúsameðhöndlunar, ekki birgðageymslu haussins; mismunandi birgðageymslum er hafnað áður en skjal er stofnað. Upprunalínum er hvorki breytt né síað. Millifærslupantanir nota birgðageymslu haussins. ';
     begin
         Notes := 'One Warehouse Receipt is created per source document, in the order listed, and Business Central commits as it goes: if a later source is refused, the receipts already created for earlier sources stay. ' +
-            'Each source must exist and be Released, and its location (the Transfer-to location for a transfer order) must have Require Receive set. ' +
-            'locationCode is only a check against the source location and never moves the receipt; a mismatch is refused. ' +
+            'Each source must exist and be Released, and its warehouse request locations (the Transfer-to location for a transfer order) must have Require Receive set. ' +
+            LocationNoteLbl +
             'sourceType accepts SalesReturnOrder, PurchaseOrder and TransferOrder only, not case sensitive; a sales order or purchase return order is refused. ' +
             'assignedUserId and postingDate are applied to each header after it is created, so a user that does not exist or a date Business Central refuses leaves the receipt created without that value. postingDate must be an ISO date (YYYY-MM-DD). ' +
             'If no receipt lines exist for a source afterwards (no lines left to receive, or put-away already started) the call is refused. linesCreated counts every line on the receipt that is reported for the source. ' +
@@ -306,11 +309,8 @@ codeunit 10078409 "Whse Receipt Create Impl ori" implements "Msg Interface ori",
     local procedure CreateFromSalesReturnOrder(var Argument: Record "Message Argument ori"; DocumentNo: Code[20]; LocationFilter: Code[10]; var CreatedHeaderNo: Code[20]): Boolean
     var
         SalesHeader: Record "Sales Header";
-        Location: Record Location;
         GetSourceDocInbound: Codeunit "Get Source Doc. Inbound";
         SalesNotReleasedErr: Label 'Sales Return Order ''%1'' is not Released. Release it before creating a Warehouse Receipt.', Comment = '%1 = sales return order no., is-IS=Söluskilapöntun ''%1'' er ekki útgefin. Gefðu hana út áður en þú stofnar vöruhúsamóttöku.';
-        LocationMismatchErr: Label 'Sales Return Order ''%1'' uses location ''%2'' which does not match the requested locationCode ''%3''.', Comment = '%1 = sales return order no., %2 = source location, %3 = requested location, is-IS=Söluskilapöntun ''%1'' notar birgðageymslu ''%2'' sem samsvarar ekki umbeðnu locationCode ''%3''.';
-        LocationNotRequireReceiveErr: Label 'Location ''%1'' (from Sales Return Order ''%2'') does not require receipt routing — set ''Require Receive'' on the Location card to enable warehouse receipts.', Comment = '%1 = location code, %2 = sales return order no., is-IS=Birgðageymsla ''%1'' (úr söluskilapöntun ''%2'') krefst ekki móttöku — veldu ''Krefjast móttöku'' á birgðageymsluspjaldinu til að virkja vöruhúsamóttökur.';
     begin
         if not SalesHeader.Get(SalesHeader."Document Type"::"Return Order", DocumentNo) then begin
             Argument.RespondWithRecordNotFound(Database::"Sales Header", DocumentNo, 'sourceDocuments.documentNo');
@@ -320,17 +320,8 @@ codeunit 10078409 "Whse Receipt Create Impl ori" implements "Msg Interface ori",
             Argument.RespondWithError(StrSubstNo(SalesNotReleasedErr, DocumentNo));
             exit(false);
         end;
-        if (LocationFilter <> '') and (LocationFilter <> SalesHeader."Location Code") then begin
-            Argument.RespondWithError(StrSubstNo(LocationMismatchErr, DocumentNo, SalesHeader."Location Code", LocationFilter));
+        if not CheckSourceLocation(Argument, Database::"Sales Line", SalesHeader."Document Type".AsInteger(), DocumentNo, LocationFilter) then
             exit(false);
-        end;
-        if SalesHeader."Location Code" <> '' then begin
-            Location.Get(SalesHeader."Location Code");
-            if not Location."Require Receive" then begin
-                Argument.RespondWithError(StrSubstNo(LocationNotRequireReceiveErr, Location.Code, DocumentNo));
-                exit(false);
-            end;
-        end;
 
         GetSourceDocInbound.CreateFromSalesReturnOrderHideDialog(SalesHeader);
         CreatedHeaderNo := FindHeaderForSource(Database::"Sales Line", SalesHeader."Document Type".AsInteger(), DocumentNo);
@@ -340,11 +331,8 @@ codeunit 10078409 "Whse Receipt Create Impl ori" implements "Msg Interface ori",
     local procedure CreateFromPurchaseOrder(var Argument: Record "Message Argument ori"; DocumentNo: Code[20]; LocationFilter: Code[10]; var CreatedHeaderNo: Code[20]): Boolean
     var
         PurchaseHeader: Record "Purchase Header";
-        Location: Record Location;
         GetSourceDocInbound: Codeunit "Get Source Doc. Inbound";
         PurchNotReleasedErr: Label 'Purchase Order ''%1'' is not Released. Release it before creating a Warehouse Receipt.', Comment = '%1 = purchase order no., is-IS=Innkaupapöntun ''%1'' er ekki útgefin. Gefðu hana út áður en þú stofnar vöruhúsamóttöku.';
-        LocationMismatchErr: Label 'Purchase Order ''%1'' uses location ''%2'' which does not match the requested locationCode ''%3''.', Comment = '%1 = purchase order no., %2 = source location, %3 = requested location, is-IS=Innkaupapöntun ''%1'' notar birgðageymslu ''%2'' sem samsvarar ekki umbeðnu locationCode ''%3''.';
-        LocationNotRequireReceiveErr: Label 'Location ''%1'' (from Purchase Order ''%2'') does not require receipt routing — set ''Require Receive'' on the Location card to enable warehouse receipts.', Comment = '%1 = location code, %2 = purchase order no., is-IS=Birgðageymsla ''%1'' (úr innkaupapöntun ''%2'') krefst ekki móttöku — veldu ''Krefjast móttöku'' á birgðageymsluspjaldinu til að virkja vöruhúsamóttökur.';
     begin
         if not PurchaseHeader.Get(PurchaseHeader."Document Type"::Order, DocumentNo) then begin
             Argument.RespondWithRecordNotFound(Database::"Purchase Header", DocumentNo, 'sourceDocuments.documentNo');
@@ -354,17 +342,8 @@ codeunit 10078409 "Whse Receipt Create Impl ori" implements "Msg Interface ori",
             Argument.RespondWithError(StrSubstNo(PurchNotReleasedErr, DocumentNo));
             exit(false);
         end;
-        if (LocationFilter <> '') and (LocationFilter <> PurchaseHeader."Location Code") then begin
-            Argument.RespondWithError(StrSubstNo(LocationMismatchErr, DocumentNo, PurchaseHeader."Location Code", LocationFilter));
+        if not CheckSourceLocation(Argument, Database::"Purchase Line", PurchaseHeader."Document Type".AsInteger(), DocumentNo, LocationFilter) then
             exit(false);
-        end;
-        if PurchaseHeader."Location Code" <> '' then begin
-            Location.Get(PurchaseHeader."Location Code");
-            if not Location."Require Receive" then begin
-                Argument.RespondWithError(StrSubstNo(LocationNotRequireReceiveErr, Location.Code, DocumentNo));
-                exit(false);
-            end;
-        end;
 
         GetSourceDocInbound.CreateFromPurchOrderHideDialog(PurchaseHeader);
         CreatedHeaderNo := FindHeaderForSource(Database::"Purchase Line", PurchaseHeader."Document Type".AsInteger(), DocumentNo);
@@ -422,6 +401,30 @@ codeunit 10078409 "Whse Receipt Create Impl ori" implements "Msg Interface ori",
         if not WhseReceiptLine.FindLast() then
             exit('');
         exit(WhseReceiptLine."No.");
+    end;
+
+    local procedure CheckSourceLocation(var Argument: Record "Message Argument ori"; SourceTableNo: Integer; SourceSubtype: Integer; DocumentNo: Code[20]; LocationFilter: Code[10]): Boolean
+    var
+        WarehouseRequest: Record "Warehouse Request";
+        GetSourceDocuments: Codeunit "Get Source Doc. Inbound";
+        LocationMismatchErr: Label 'Source document ''%1'' has warehouse requests at location ''%2'' which does not match the requested locationCode ''%3''.', Comment = '%1 = source document no., %2 = warehouse request location, %3 = requested location, is-IS=Upprunaskjal ''%1'' er með vöruhúsabeiðnir í birgðageymslu ''%2'' sem samsvarar ekki umbeðnu locationCode ''%3''.';
+    begin
+        if LocationFilter = '' then
+            exit(true);
+
+        WarehouseRequest.SetRange(Type, WarehouseRequest.Type::Inbound);
+        WarehouseRequest.SetSourceFilter(SourceTableNo, SourceSubtype, DocumentNo);
+        WarehouseRequest.SetRange("Document Status", WarehouseRequest."Document Status"::Released);
+        WarehouseRequest.SetRange("Completely Handled", false);
+        GetSourceDocuments.GetRequireReceiveRqst(WarehouseRequest);
+        if WarehouseRequest.FindSet() then
+            repeat
+                if WarehouseRequest."Location Code" <> LocationFilter then begin
+                    Argument.RespondWithError(StrSubstNo(LocationMismatchErr, DocumentNo, WarehouseRequest."Location Code", LocationFilter));
+                    exit(false);
+                end;
+            until WarehouseRequest.Next() = 0;
+        exit(true);
     end;
 
     local procedure CountLines(HeaderNo: Code[20]): Integer

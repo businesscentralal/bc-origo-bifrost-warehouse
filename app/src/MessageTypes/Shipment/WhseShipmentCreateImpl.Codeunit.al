@@ -76,13 +76,14 @@ codeunit 10078406 "Whse Shipment Create Impl ori" implements "Msg Interface ori"
         ContractMgt: Codeunit "Msg Contract Mgt ori";
         SourceChildren: JsonArray;
         SourceParameter: JsonObject;
+        LocationCheckLbl: Label 'Optional check of all routed warehouse request locations for sales documents; transfer and service orders use the header. It does not override or filter source lines.', Comment = 'is-IS=Valfrjáls athugun á birgðageymslum vöruhúsabeiðna fyrir söluskjöl; millifærslu- og þjónustupantanir nota hausinn. Upprunalínum er hvorki breytt né síað.';
     begin
         SourceChildren.Add(ContractMgt.Parameter('sourceType', 'string', true, 'Kind of source document: SalesOrder, TransferOrder or ServiceOrder. Not case sensitive.'));
         SourceChildren.Add(ContractMgt.Parameter('documentNo', 'string', true, 'No. of the released source document, at most 20 characters.'));
         SourceParameter := ContractMgt.Parameter('sourceDocuments', 'array', true, 'One or more source documents. Each child has sourceType (SalesOrder, TransferOrder or ServiceOrder) and documentNo.');
         SourceParameter.Add('children', SourceChildren);
         Parameters.Add(SourceParameter);
-        Parameters.Add(ContractMgt.Parameter('locationCode', 'string', false, 'Optional source-location check. It does not override the source document.'));
+        Parameters.Add(ContractMgt.Parameter('locationCode', 'string', false, LocationCheckLbl));
         Parameters.Add(ContractMgt.Parameter('assignedUserId', 'string', false, 'User assigned to each created Warehouse Shipment Header.'));
         Parameters.Add(ContractMgt.Parameter('postingDate', 'string', false, 'Posting date applied to each created Warehouse Shipment Header.'));
         exit(true);
@@ -167,10 +168,12 @@ codeunit 10078406 "Whse Shipment Create Impl ori" implements "Msg Interface ori"
     end;
 
     procedure GetNotes(var Notes: Text): Boolean
+    var
+        LocationNoteLbl: Label 'For sales documents, locationCode checks all pending routed warehouse requests, not the header location; mixed locations are refused before creation. It never moves or filters source lines. Transfer and service orders use their source header location. ', Comment = 'is-IS=Fyrir söluskjöl athugar locationCode allar óafgreiddar vöruhúsabeiðnir sem krefjast vöruhúsameðhöndlunar, ekki birgðageymslu haussins; mismunandi birgðageymslum er hafnað áður en skjal er stofnað. Upprunalínum er hvorki breytt né síað. Millifærslu- og þjónustupantanir nota birgðageymslu haussins. ';
     begin
         Notes := 'One Warehouse Shipment is created per source document, in the order listed. If a later source is refused, the shipments already created for earlier sources are not rolled back by this type. ' +
-            'Each source must exist and be Released, and its location (the Transfer-from location for a transfer order) must have Require Shipment set. ' +
-            'locationCode is only a check against the source location and never moves the shipment; a mismatch is refused. ' +
+            'Each source must exist and be Released, and its warehouse request locations (the Transfer-from location for a transfer order) must have Require Shipment set. ' +
+            LocationNoteLbl +
             'ServiceOrder requires Premium and Release Status Released to Ship. sourceType accepts SalesOrder, TransferOrder and ServiceOrder, not case sensitive; other kinds such as a purchase return order are refused. ' +
             'assignedUserId and postingDate are applied to each header after it is created, so a user that does not exist or a date Business Central refuses leaves the shipment created without that value. postingDate must be an ISO date (YYYY-MM-DD). ' +
             'If no shipment lines exist for a source afterwards (no lines left to ship, or pick already started) the call is refused. linesCreated counts every line on the shipment that is reported for the source. ' +
@@ -310,11 +313,8 @@ codeunit 10078406 "Whse Shipment Create Impl ori" implements "Msg Interface ori"
     local procedure CreateFromSalesOrder(var Argument: Record "Message Argument ori"; DocumentNo: Code[20]; LocationFilter: Code[10]; var CreatedHeaderNo: Code[20]): Boolean
     var
         SalesHeader: Record "Sales Header";
-        Location: Record Location;
         GetSourceDocOutbound: Codeunit "Get Source Doc. Outbound";
         SalesNotReleasedErr: Label 'Sales Order ''%1'' is not Released. Release it before creating a Warehouse Shipment.', Comment = '%1 = sales order no., is-IS=Sölupöntun ''%1'' er ekki útgefin. Gefðu hana út áður en þú stofnar vöruhúsaafhendingu.';
-        LocationMismatchErr: Label 'Sales Order ''%1'' uses location ''%2'' which does not match the requested locationCode ''%3''.', Comment = '%1 = sales order no., %2 = source location, %3 = requested location, is-IS=Sölupöntun ''%1'' notar birgðageymslu ''%2'' sem samsvarar ekki umbeðnu locationCode ''%3''.';
-        LocationNotRequireShipmentErr: Label 'Location ''%1'' (from Sales Order ''%2'') does not require shipment routing — set ''Require Shipment'' on the Location card to enable warehouse shipments.', Comment = '%1 = location code, %2 = sales order no., is-IS=Birgðageymsla ''%1'' (úr sölupöntun ''%2'') krefst ekki afhendingar — veldu ''Krefjast afhendingar'' á birgðageymsluspjaldinu til að virkja vöruhúsaafhendingar.';
     begin
         if not SalesHeader.Get(SalesHeader."Document Type"::Order, DocumentNo) then begin
             Argument.RespondWithRecordNotFound(Database::"Sales Header", DocumentNo, 'sourceDocuments.documentNo');
@@ -324,17 +324,8 @@ codeunit 10078406 "Whse Shipment Create Impl ori" implements "Msg Interface ori"
             Argument.RespondWithError(StrSubstNo(SalesNotReleasedErr, DocumentNo));
             exit(false);
         end;
-        if (LocationFilter <> '') and (LocationFilter <> SalesHeader."Location Code") then begin
-            Argument.RespondWithError(StrSubstNo(LocationMismatchErr, DocumentNo, SalesHeader."Location Code", LocationFilter));
+        if not CheckSourceLocation(Argument, Database::"Sales Line", SalesHeader."Document Type".AsInteger(), DocumentNo, LocationFilter) then
             exit(false);
-        end;
-        if SalesHeader."Location Code" <> '' then begin
-            Location.Get(SalesHeader."Location Code");
-            if not Location."Require Shipment" then begin
-                Argument.RespondWithError(StrSubstNo(LocationNotRequireShipmentErr, Location.Code, DocumentNo));
-                exit(false);
-            end;
-        end;
 
         GetSourceDocOutbound.CreateFromSalesOrderHideDialog(SalesHeader);
         CreatedHeaderNo := FindHeaderForSource(Database::"Sales Line", SalesHeader."Document Type".AsInteger(), DocumentNo);
@@ -425,6 +416,30 @@ codeunit 10078406 "Whse Shipment Create Impl ori" implements "Msg Interface ori"
         if not WhseShipmentLine.FindLast() then
             exit('');
         exit(WhseShipmentLine."No.");
+    end;
+
+    local procedure CheckSourceLocation(var Argument: Record "Message Argument ori"; SourceTableNo: Integer; SourceSubtype: Integer; DocumentNo: Code[20]; LocationFilter: Code[10]): Boolean
+    var
+        WarehouseRequest: Record "Warehouse Request";
+        GetSourceDocuments: Codeunit "Get Source Doc. Outbound";
+        LocationMismatchErr: Label 'Source document ''%1'' has warehouse requests at location ''%2'' which does not match the requested locationCode ''%3''.', Comment = '%1 = source document no., %2 = warehouse request location, %3 = requested location, is-IS=Upprunaskjal ''%1'' er með vöruhúsabeiðnir í birgðageymslu ''%2'' sem samsvarar ekki umbeðnu locationCode ''%3''.';
+    begin
+        if LocationFilter = '' then
+            exit(true);
+
+        WarehouseRequest.SetRange(Type, WarehouseRequest.Type::Outbound);
+        WarehouseRequest.SetSourceFilter(SourceTableNo, SourceSubtype, DocumentNo);
+        WarehouseRequest.SetRange("Document Status", WarehouseRequest."Document Status"::Released);
+        WarehouseRequest.SetRange("Completely Handled", false);
+        GetSourceDocuments.GetRequireShipRqst(WarehouseRequest);
+        if WarehouseRequest.FindSet() then
+            repeat
+                if WarehouseRequest."Location Code" <> LocationFilter then begin
+                    Argument.RespondWithError(StrSubstNo(LocationMismatchErr, DocumentNo, WarehouseRequest."Location Code", LocationFilter));
+                    exit(false);
+                end;
+            until WarehouseRequest.Next() = 0;
+        exit(true);
     end;
 
     local procedure CountLines(HeaderNo: Code[20]): Integer

@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- #140: `Warehouse.Movement.Create` now checks that fromBin exists before checking its stock, so an absent source bin no longer also reports a stock shortage. The missing-bin `RecordNotFound` `nextStep` names `Warehouse.Bin.Get` (locationCode, binCode) instead of `Warehouse.Activity.Get`, in English and Icelandic; the declared errors list a separate entry for bins. No new objects. Tests added to 97083.
 - #136: `Warehouse.Movement.Create` with inline lines and no named worksheet still needs a Whse. Worksheet Template of type Movement in the company. When none exists the PreconditionFailed `nextStep` now says so (was: check the identifier with Warehouse.Activity.Get) and the `lines` help states the requirement; is-IS in sync. No behaviour change otherwise, no new object IDs.
 - #137: Receipt.Create for purchase and sales return orders, and Shipment.Create for sales orders, check locationCode against pending routed warehouse requests rather than the header. Blank or differing header locations are accepted when routed requests match; mixed routed locations are refused before creation. Non-routed locations do not participate. Transfer and service source contracts are unchanged. Test codeunit 97037 `Whse Source Location Tests ori` adds regression coverage; bilingual contract help and is-IS translations are synchronized. No new product objects.
 

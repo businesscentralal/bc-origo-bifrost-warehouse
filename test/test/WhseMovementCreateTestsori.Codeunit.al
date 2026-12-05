@@ -207,6 +207,111 @@ codeunit 97083 "Whse Movement Create Tests ori"
         Assert.IsTrue(ActivityHeader.IsEmpty(), 'No movement should be created.');
     end;
 
+    /// <summary>An absent fromBin is RecordNotFound with Bin.Get guidance, no false shortage, and nothing is written (#140).</summary>
+    [Test]
+    procedure Create_MissingFromBin_NamesBinGetWithoutShortage()
+    var
+        Location: Record Location;
+        Item: Record Item;
+        FromBin: Record Bin;
+        ToBin: Record Bin;
+        WorksheetLine: Record "Whse. Worksheet Line";
+        ActivityHeader: Record "Warehouse Activity Header";
+        ResponseJson: JsonObject;
+    begin
+        PrepareDirectedStock(Location, Item, FromBin, ToBin);
+
+        Run('{"locationCode":"' + Location.Code + '","lines":[{"itemNo":"' + Item."No." + '","quantity":1,"fromBin":"BIFT-NOBIN","toBin":"' + ToBin.Code + '"}]}', '', ResponseJson);
+
+        Assert.AreEqual('RecordNotFound', TextValue(ResponseJson, 'code'), ResponseText(ResponseJson));
+        Assert.AreEqual('lines[0].fromBin', TextValue(ResponseJson, 'parameter'), 'The error should name the from bin.');
+        Assert.AreEqual('BIFT-NOBIN', TextValue(ResponseJson, 'received'), 'The error should echo the bin code.');
+        Assert.AreEqual('Check the bin with Warehouse.Bin.Get (locationCode, binCode).', TextValue(ResponseJson, 'nextStep'), 'The next step should name Bin.Get.');
+        WorksheetLine.SetRange("Location Code", Location.Code);
+        Assert.IsTrue(WorksheetLine.IsEmpty(), 'No worksheet line should be written.');
+        ActivityHeader.SetRange("Location Code", Location.Code);
+        Assert.IsTrue(ActivityHeader.IsEmpty(), 'No movement should be created.');
+    end;
+
+    /// <summary>An absent toBin is RecordNotFound with Bin.Get guidance (#140).</summary>
+    [Test]
+    procedure Create_MissingToBin_NamesBinGet()
+    var
+        Location: Record Location;
+        Item: Record Item;
+        FromBin: Record Bin;
+        ToBin: Record Bin;
+        ResponseJson: JsonObject;
+    begin
+        PrepareDirectedStock(Location, Item, FromBin, ToBin);
+
+        Run('{"locationCode":"' + Location.Code + '","lines":[{"itemNo":"' + Item."No." + '","quantity":1,"fromBin":"' + FromBin.Code + '","toBin":"BIFT-NOBIN"}]}', '', ResponseJson);
+
+        Assert.AreEqual('RecordNotFound', TextValue(ResponseJson, 'code'), ResponseText(ResponseJson));
+        Assert.AreEqual('lines[0].toBin', TextValue(ResponseJson, 'parameter'), 'The error should name the to bin.');
+        Assert.AreEqual('Check the bin with Warehouse.Bin.Get (locationCode, binCode).', TextValue(ResponseJson, 'nextStep'), 'The next step should name Bin.Get.');
+    end;
+
+    /// <summary>An existing source bin without stock still gets the quantity refusal (#140).</summary>
+    [Test]
+    procedure Create_EmptyExistingFromBin_IsShortage()
+    var
+        Location: Record Location;
+        Item: Record Item;
+        FromBin: Record Bin;
+        ToBin: Record Bin;
+        ResponseJson: JsonObject;
+    begin
+        PrepareDirectedStock(Location, Item, FromBin, ToBin);
+
+        Run('{"locationCode":"' + Location.Code + '","lines":[{"itemNo":"' + Item."No." + '","quantity":1,"fromBin":"' + ToBin.Code + '","toBin":"' + FromBin.Code + '"}]}', '', ResponseJson);
+
+        Assert.AreEqual('InvalidLine', TextValue(ResponseJson, 'code'), ResponseText(ResponseJson));
+        Assert.AreEqual('lines[0].quantity', TextValue(ResponseJson, 'parameter'), 'The error should name the quantity.');
+        Assert.AreEqual('Read Warehouse.BinContent.Get for the bin and lower the quantity.', TextValue(ResponseJson, 'nextStep'), 'The next step should name BinContent.Get.');
+    end;
+
+    /// <summary>The reported two-line request returns the real shortage and one missing-bin error (#140).</summary>
+    [Test]
+    procedure Create_ShortageAndMissingBin_ReturnsExactlyTwoErrors()
+    var
+        Location: Record Location;
+        Item: Record Item;
+        FromBin: Record Bin;
+        ToBin: Record Bin;
+        ResponseJson: JsonObject;
+        Token: JsonToken;
+        ErrorToken: JsonToken;
+        Errors: JsonArray;
+    begin
+        PrepareDirectedStock(Location, Item, FromBin, ToBin);
+
+        Run('{"locationCode":"' + Location.Code + '","lines":[{"itemNo":"' + Item."No." + '","quantity":999,"fromBin":"' + FromBin.Code + '","toBin":"' + ToBin.Code + '"},{"itemNo":"' + Item."No." + '","quantity":1,"fromBin":"BIFT-NOBIN","toBin":"' + ToBin.Code + '"}]}', '', ResponseJson);
+
+        Assert.AreEqual('MultipleErrors', TextValue(ResponseJson, 'code'), ResponseText(ResponseJson));
+        Assert.IsTrue(ResponseJson.Get('errors', Token), 'The response should list errors.');
+        Errors := Token.AsArray();
+        Assert.AreEqual(2, Errors.Count(), ResponseText(ResponseJson));
+        Errors.Get(0, ErrorToken);
+        Assert.AreEqual('lines[0].quantity', TextValue(ErrorToken.AsObject(), 'parameter'), 'The first error is the real shortage.');
+        Errors.Get(1, ErrorToken);
+        Assert.AreEqual('lines[1].fromBin', TextValue(ErrorToken.AsObject(), 'parameter'), 'The second error is the missing bin.');
+    end;
+
+    /// <summary>The declared errors name Bin.Get for bins and keep Activity.Get for items (#140).</summary>
+    [Test]
+    procedure GetErrors_MissingBin_NamesBinGet()
+    var
+        CreateImpl: Codeunit "Whse Movement Create Impl ori";
+        Errors: JsonArray;
+        ErrorText: Text;
+    begin
+        Assert.IsTrue(CreateImpl.GetErrors(Errors), 'Errors should be declared.');
+        Errors.WriteTo(ErrorText);
+        Assert.IsTrue(StrPos(ErrorText, 'Check the bin with Warehouse.Bin.Get (locationCode, binCode).') > 0, 'Bin.Get should be the missing-bin recovery.');
+        Assert.IsTrue(StrPos(ErrorText, 'The item, unit or variant was not found.') > 0, 'Missing items keep their own entry.');
+    end;
+
     /// <summary>Create is disabled and returns PermissionDenied without worksheet write permission.</summary>
     [Test]
     [TestPermissions(TestPermissions::Restrictive)]

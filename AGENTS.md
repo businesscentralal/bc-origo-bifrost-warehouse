@@ -16,8 +16,10 @@
   (release `28.0.20`, build `865`);
   `application` floor 28.0.0.0 (#123). CodeCop, UICop and AppSourceCop run on app and test app with
   `failOn: warning`.
-- No pages: `contextSensitiveHelpUrl` is `https://docs.bifrost.origo.is/{0}/help/warehouse/`; a new
-  page needs a `ContextSensitiveHelpPage` slug and both locale pages in businesscentralal/bifrost.
+- Help: `contextSensitiveHelpUrl` is `https://docs.bifrost.origo.is/{0}/help/warehouse/`. The Warehouse Setup
+  Wizard (page 10078385) declares the slug `warehouse-setup-wizard`, with an en-US and an is-IS page in
+  businesscentralal/bifrost. The Bifröst page extension (10078470) adds no slug and inherits Foundation help.
+  A new page needs its own `ContextSensitiveHelpPage` slug and both locale pages.
 - Do not grant or read Foundation's `Setup ori` table directly.
 - App ID range: `10078385–10078484` (100 IDs; the warehouse#4 move and P2 Warehouse Movement both fit); test ID range: `97000–97099`.
 

@@ -8575,6 +8575,13 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Location Get Impl ori - Method ExecuteBifrostTask - NamedType NullNextStepLbl</note>
         </trans-unit>
 
+<trans-unit id="Codeunit 909635202 - Method 1158096087 - NamedType 2270216465" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Remove this key or consult Help.Implementation.Get for the declared parameters.</source>
+          <target>Fjarlægðu þennan lykil eða skoðaðu Help.Implementation.Get til að sjá skilgreind viðföng.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fjarlægðu þennan lykil eða skoðaðu Help.Implementation.Get til að sjá skilgreind viðföng.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Location Get Impl ori - Method GetErrors - NamedType UnknownNextStepLbl</note>
+        </trans-unit>
+
       </group>
     </body>
   </file>

@@ -149,21 +149,18 @@ codeunit 10078475 "Whse Location Get Impl ori" implements "Msg Interface ori", "
     var
         ContractMgt: Codeunit "Msg Contract Mgt ori";
         Parts: Codeunit "Whse Contract Parts ori";
-        OriginalLanguage: Integer;
+        UnknownNextStepLbl: Label 'Remove this key or consult Help.Implementation.Get for the declared parameters.', Comment = 'is-IS=Fjarlægðu þennan lykil eða skoðaðu Help.Implementation.Get til að sjá skilgreind viðföng.';
     begin
-        OriginalLanguage := GlobalLanguage();
-        GlobalLanguage(1033);
         AddDeclaredError(Errors, ContractMgt, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot read locations.', 'Ask an administrator to assign location read permission and BIFROST Whse - Read ori.');
         AddDeclaredError(Errors, ContractMgt, "Bifrost Error Code ori"::RecordNotFound, 'The location code does not exist.', 'Use an existing locationCode or omit it to list locations.');
         AddDeclaredError(Errors, ContractMgt, "Bifrost Error Code ori"::InvalidParameter, 'locationCode is combined with directed or binMandatory.', 'Send locationCode alone or use directed and binMandatory filters without it.');
         AddDeclaredError(Errors, ContractMgt, "Bifrost Error Code ori"::InvalidParameterFormat, 'A parameter has the wrong JSON type or locationCode exceeds ten characters.', 'Send true or false.');
-        AddDeclaredError(Errors, ContractMgt, "Bifrost Error Code ori"::UnknownParameter, 'An undeclared parameter was supplied.', 'Remove this key or consult Help.Implementation.Get for the declared parameters.');
+        AddDeclaredError(Errors, ContractMgt, "Bifrost Error Code ori"::UnknownParameter, 'An undeclared parameter was supplied.', UnknownNextStepLbl);
         AddDeclaredError(Errors, ContractMgt, "Bifrost Error Code ori"::MultipleErrors, 'Several parameters failed validation.', 'Correct every listed value and send the request again.');
         AddDeclaredError(Errors, ContractMgt, "Bifrost Error Code ori"::InvalidParameterFormat, 'locationCode is not text.', 'Send text for codes, numbers for quantities and true or false for options.');
         AddDeclaredError(Errors, ContractMgt, "Bifrost Error Code ori"::InvalidParameterFormat, 'locationCode exceeds ten characters.', 'Send a shorter value.');
         AddDeclaredError(Errors, ContractMgt, "Bifrost Error Code ori"::InvalidParameterFormat, 'A supplied parameter is null.', 'Omit optional parameters or send a value of the declared type.');
         Parts.AddPagingErrors(Errors, true);
-        GlobalLanguage(OriginalLanguage);
         exit(true);
     end;
 
@@ -415,6 +412,7 @@ codeunit 10078475 "Whse Location Get Impl ori" implements "Msg Interface ori", "
         Result.Add('warehouseEmployeesIncluded', Employee.ReadPermission());
         if not Employee.ReadPermission() then
             exit;
+        Employee.ReadIsolation := IsolationLevel::ReadCommitted;
         Employee.SetRange("Location Code", LocationCode);
         Employee.SetLoadFields("User ID", "Location Code", Default);
         if Employee.FindSet() then

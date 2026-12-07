@@ -271,20 +271,20 @@ codeunit 97065 "Whse Location Get Tests ori"
     var
         Location: Record Location;
         Employee: Record "Warehouse Employee";
-        TempArgument: Record "Message Argument ori" temporary;
         Implementation: Codeunit "Whse Location Get Impl ori";
         LowerPermissions: Codeunit "Library - Lower Permissions";
         Profile: JsonObject;
+        Response: JsonObject;
     begin
         // Story #109, AC09 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
         CreateLocation(Location);
-        PrepareArgument(TempArgument, '{"locationCode":"' + Location.Code + '"}');
-        LowerPermissions.PushPermissionSetWithoutDefaults('Whse LocRead Tst ori');
+        LowerPermissions.PushPermissionSetWithoutDefaults('BIFROST Read ori');
+        LowerPermissions.AddPermissionSet('Whse LocRead Tst ori');
         Assert.IsTrue(Implementation.IsEnabled(), 'Location remains readable.');
         Assert.IsFalse(Employee.ReadPermission(), 'Employee permission is absent.');
-        Implementation.ExecuteBifrostTask(TempArgument);
-        Success(TempArgument.GetResponseJson());
-        Profile := First(TempArgument.GetResponseJson(), 'locations');
+        Run('{"locationCode":"' + Location.Code + '"}', 1033, Response);
+        Success(Response);
+        Profile := First(Response, 'locations');
         Assert.IsFalse(BooleanOf(Profile, 'warehouseEmployeesIncluded'), 'Omission is explicit.');
         Assert.IsFalse(Profile.Contains('warehouseEmployees'), 'No employee rows leak.');
     end;

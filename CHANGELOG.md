@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Add chargeable, read-only `Warehouse.Location.Get` with warehouse flow profiles, setup fields, applicable operation lists, optional employee visibility, filters and paging (#109). Employee administration remains in Business Central or Foundation Setup Mode.
+- New objects: implementation and enum value 10078475; test codeunit 97065; restrictive test permission set 97066. Correct the ledger's overlapping free range at page extension 10078470.
+
+
 ## [Unreleased]
 
 - #140: `Warehouse.Movement.Create` now checks that fromBin exists before checking its stock, so an absent source bin no longer also reports a stock shortage. The missing-bin `RecordNotFound` `nextStep` names `Warehouse.Bin.Get` (locationCode, binCode) instead of `Warehouse.Activity.Get`, in English and Icelandic; the declared errors list a separate entry for bins. No new objects. Tests added to 97083.

@@ -437,4 +437,10 @@ enumextension 10078385 "Whse MsgType EnumExt ori" extends "Message Type ori"
         Caption = 'Warehouse.Receipt.CalculateCrossDock', Locked = true;
         Implementation = "Msg Interface ori" = "Whse Rcpt CrossDock Impl ori", "Msg Contract ori" = "Whse Rcpt CrossDock Impl ori", "Msg Discovery ori" = "Whse Rcpt CrossDock Impl ori";
     }
+    /// <summary>Reads the warehouse profile of a location.</summary>
+    value(10078475; "Warehouse.Location.Get")
+    {
+        Caption = 'Warehouse.Location.Get', Locked = true;
+        Implementation = "Msg Interface ori" = "Whse Location Get Impl ori", "Msg Contract ori" = "Whse Location Get Impl ori", "Msg Discovery ori" = "Whse Location Get Impl ori";
+    }
 }

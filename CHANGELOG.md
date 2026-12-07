@@ -1,5 +1,14 @@
 # Changelog
 
+## [28.3.6.0] - Unreleased
+
+- Correct `Warehouse.Location.Get` help so boolean-filter guidance applies only to `directed` and `binMandatory`; overlong location codes have one dedicated shorter-value error. Add a bilingual contract regression (#109, PR #148 F1).
+
+- Add chargeable, read-only `Warehouse.Location.Get` with warehouse flow profiles, setup fields, applicable operation lists, optional employee visibility, filters and paging (#109). Employee administration remains in Business Central or Foundation Setup Mode.
+- New objects: implementation and enum value 10078475; test codeunit 97065; restrictive test permission set 97066. Correct the ledger's overlapping free range at page extension 10078470.
+- Keep the location help contract's unknown-parameter next step localized when called directly; Foundation continues to render canonical help chapters in English. Read employee rows at committed isolation.
+
+
 ## [Unreleased]
 
 - #140: `Warehouse.Movement.Create` now checks that fromBin exists before checking its stock, so an absent source bin no longer also reports a stock shortage. The missing-bin `RecordNotFound` `nextStep` names `Warehouse.Bin.Get` (locationCode, binCode) instead of `Warehouse.Activity.Get`, in English and Icelandic; the declared errors list a separate entry for bins. No new objects. Tests added to 97083.

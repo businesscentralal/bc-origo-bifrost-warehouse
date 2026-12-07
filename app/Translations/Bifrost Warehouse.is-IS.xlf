@@ -8477,6 +8477,111 @@
           <target>Valfrjáls athugun á birgðageymslum vöruhúsabeiðna fyrir söluskjöl; millifærslu- og þjónustupantanir nota hausinn. Upprunalínum er hvorki breytt né síað.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Valfrjáls athugun á birgðageymslum vöruhúsabeiðna fyrir söluskjöl; millifærslu- og þjónustupantanir nota hausinn. Upprunalínum er hvorki breytt né síað.</note>
         </trans-unit>
+<trans-unit id="Codeunit 909635202 - Method 3571782927 - NamedType 286034047" size-unit="char" translate="yes" xml:space="preserve">
+          <source>You do not have permission to read locations.</source>
+          <target>Þú hefur ekki heimild til að lesa birgðastaði.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Þú hefur ekki heimild til að lesa birgðastaði.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Location Get Impl ori - Method ExecuteBifrostTask - NamedType DeniedLbl</note>
+        </trans-unit>
+
+<trans-unit id="Codeunit 909635202 - Method 3571782927 - NamedType 3389031044" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Ask an administrator to assign location read permission and BIFROST Whse - Read ori.</source>
+          <target>Biddu stjórnanda um að úthluta lesheimild á birgðastaði og BIFROST Whse - Read ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta lesheimild á birgðastaði og BIFROST Whse - Read ori.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Location Get Impl ori - Method ExecuteBifrostTask - NamedType DeniedNextStepLbl</note>
+        </trans-unit>
+
+<trans-unit id="Codeunit 909635202 - Method 3571782927 - NamedType 1300278838" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The request has invalid values.</source>
+          <target>Beiðnin hefur ógild gildi.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Beiðnin hefur ógild gildi.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Location Get Impl ori - Method ExecuteBifrostTask - NamedType ProblemsLbl</note>
+        </trans-unit>
+
+<trans-unit id="Codeunit 909635202 - Method 3571782927 - NamedType 131153979" size-unit="char" translate="yes" xml:space="preserve">
+          <source>locationCode cannot be combined with directed or binMandatory.</source>
+          <target>Ekki er hægt að nota locationCode með directed eða binMandatory.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Ekki er hægt að nota locationCode með directed eða binMandatory.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Location Get Impl ori - Method ExecuteBifrostTask - NamedType FiltersLbl</note>
+        </trans-unit>
+
+<trans-unit id="Codeunit 909635202 - Method 3571782927 - NamedType 554930264" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send locationCode alone or use directed and binMandatory filters without it.</source>
+          <target>Sendu locationCode eitt og sér eða notaðu síurnar directed og binMandatory án þess.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu locationCode eitt og sér eða notaðu síurnar directed og binMandatory án þess.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Location Get Impl ori - Method ExecuteBifrostTask - NamedType FiltersNextStepLbl</note>
+        </trans-unit>
+
+<trans-unit id="Codeunit 909635202 - Method 3571782927 - NamedType 1128910002" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Location %1 was not found.</source>
+          <target>Birgðastaður %1 fannst ekki.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = location code, is-IS=Birgðastaður %1 fannst ekki.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Location Get Impl ori - Method ExecuteBifrostTask - NamedType MissingLbl</note>
+        </trans-unit>
+
+<trans-unit id="Codeunit 909635202 - Method 3571782927 - NamedType 2259951957" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Use an existing locationCode or omit it to list locations.</source>
+          <target>Notaðu gildan locationCode eða slepptu honum til að fá lista yfir birgðastaði.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Notaðu gildan locationCode eða slepptu honum til að fá lista yfir birgðastaði.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Location Get Impl ori - Method ExecuteBifrostTask - NamedType MissingNextStepLbl</note>
+        </trans-unit>
+
+<trans-unit id="Codeunit 909635202 - Method 3571782927 - NamedType 1773691126" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The key %1 is not a declared parameter.</source>
+          <target>Lykillinn %1 er ekki skilgreind færibreyta.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki skilgreind færibreyta.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Location Get Impl ori - Method ExecuteBifrostTask - NamedType UnknownLbl</note>
+        </trans-unit>
+
+<trans-unit id="Codeunit 909635202 - Method 3571782927 - NamedType 2270216465" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Remove this key or consult Help.Implementation.Get for the declared parameters.</source>
+          <target>Fjarlægðu þennan lykil eða skoðaðu Help.Implementation.Get til að sjá skilgreind viðföng.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fjarlægðu þennan lykil eða skoðaðu Help.Implementation.Get til að sjá skilgreind viðföng.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Location Get Impl ori - Method ExecuteBifrostTask - NamedType UnknownNextStepLbl</note>
+        </trans-unit>
+
+<trans-unit id="Codeunit 909635202 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Reads location warehouse setup, applicable warehouse operations and accessible warehouse employees.</source>
+          <target>Les vöruhúsauppsetningu birgðastaða, viðeigandi vöruhúsaaðgerðir og aðgengilega vöruhúsastarfsmenn. Leitarorð: birgðastaður, vöruhús, móttaka, afhending, tínsla, frágangur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Les vöruhúsauppsetningu birgðastaða, viðeigandi vöruhúsaaðgerðir og aðgengilega vöruhúsastarfsmenn. Leitarorð: birgðastaður, vöruhús, móttaka, afhending, tínsla, frágangur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Location Get Impl ori - Method GetDescription - NamedType DescriptionLbl</note>
+        </trans-unit>
+
+<trans-unit id="Codeunit 909635202 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
+          <source>location, warehouse setup, warehouse flow, directed put-away and pick, warehouse employee</source>
+          <target>birgðastaður, vöruhúsauppsetning, vöruhúsaferli, stýrður frágangur og tínsla, vöruhúsastarfsmaður</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=birgðastaður, vöruhúsauppsetning, vöruhúsaferli, stýrður frágangur og tínsla, vöruhúsastarfsmaður</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Location Get Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
+        </trans-unit>
+
+<trans-unit id="Codeunit 909635202 - Method 79446908 - NamedType 895773054" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Read-only. Select a location code or filter by directed handling and mandatory bins. Without filters, reads all locations, paged.</source>
+          <target>Lesaðgangur. Veldu kóða birgðastaðar eða síaðu eftir stýrðri meðhöndlun og skylduhólfum. Án sía eru allir birgðastaðir lesnir, blaðsíðuskipt.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Lesaðgangur. Veldu kóða birgðastaðar eða síaðu eftir stýrðri meðhöndlun og skylduhólfum. Án sía eru allir birgðastaðir lesnir, blaðsíðuskipt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Location Get Impl ori - Method GetSelectionDescription - NamedType SelectionLbl</note>
+        </trans-unit>
+
+<trans-unit id="Codeunit 909635202 - Method 3571782927 - NamedType 1531890835" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Parameter %1 cannot be null.</source>
+          <target>Færibreytan %1 má ekki vera null.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter, is-IS=Færibreytan %1 má ekki vera null.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Location Get Impl ori - Method ExecuteBifrostTask - NamedType NullLbl</note>
+        </trans-unit>
+
+<trans-unit id="Codeunit 909635202 - Method 3571782927 - NamedType 3719123184" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Omit optional parameters or send a value of the declared type.</source>
+          <target>Slepptu valfrjálsum færibreytum eða sendu gildi af skilgreindri gerð.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Slepptu valfrjálsum færibreytum eða sendu gildi af skilgreindri gerð.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Location Get Impl ori - Method ExecuteBifrostTask - NamedType NullNextStepLbl</note>
+        </trans-unit>
+
+<trans-unit id="Codeunit 909635202 - Method 1158096087 - NamedType 2270216465" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Remove this key or consult Help.Implementation.Get for the declared parameters.</source>
+          <target>Fjarlægðu þennan lykil eða skoðaðu Help.Implementation.Get til að sjá skilgreind viðföng.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fjarlægðu þennan lykil eða skoðaðu Help.Implementation.Get til að sjá skilgreind viðföng.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Location Get Impl ori - Method GetErrors - NamedType UnknownNextStepLbl</note>
+        </trans-unit>
+
       </group>
     </body>
   </file>

@@ -12,8 +12,8 @@
   `Warehouse.Shipment.Post` with `invoice` true. Both must stay assignable and stay out of the
   read/full extensions: nothing else grants posting or invoicing. Add no other assignable set.
 - Product and test app Foundation floor is 28.0.19.0 (the Bifröst page ships in Foundation
-  28.0.19). CI probes and the AppSource gate approves the released Foundation 28.0.20.865
-  (release `28.0.20`, build `865`);
+  28.0.19). CI probes and the AppSource gate approves the released Foundation 28.0.22.896
+  (release `28.0.22`, build `896`);
   `application` floor 28.0.0.0 (#123). CodeCop, UICop and AppSourceCop run on app and test app with
   `failOn: warning`.
 - Help: `contextSensitiveHelpUrl` is `https://docs.bifrost.origo.is/{0}/help/warehouse/`. The Warehouse Setup

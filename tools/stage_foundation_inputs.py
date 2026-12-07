@@ -36,19 +36,19 @@ MAX_BYTES = 128 * 1024 * 1024
 PROFILES = {
     'controlled523': dict(source=SOURCE, run=RUN, attempt=2, artifacts=ARTIFACTS,
                           identity=IDENTITY, pin=PIN, testPin=TEST_PIN, buildUrl=BUILD_URL),
-    # Released Foundation 28.0.20 (GitHub release 28.0.20, tag commit 9c6c0b0), built by
-    # CI/CD run 46674028954 (#865). The release Apps/TestApps assets are byte-identical to
-    # these artifacts. CI probes release 28.0.20, which is this exact package, so no
+    # Released Foundation 28.0.22 (GitHub release 28.0.22, tag commit 9c79c86), built by
+    # CI/CD run 47902459757 (#896). The release Apps/TestApps assets are byte-identical to
+    # these artifacts. CI probes release 28.0.22, which is this exact package, so no
     # separate probe identity is approved.
-    'candidate865': dict(source='9c6c0b0408212cc4e80b1ad2d65204cde582c6c0', run=46674028954, attempt=1,
+    'candidate896': dict(source='9c79c86da18d9540cdd31edafdf1babc9e07e633', run=47902459757, attempt=1,
         artifacts={
-            'Apps': (15504190629, '8900b4c28e0dd8a338185a96d5d78034567045bb24f9bc1f2dc963a6a46f7161'),
-            'TestApps': (15510890209, 'f55845ef11fe0688550b93f7fd14fd1e65324f56d54b89754eb3d45496d257bd'),
+            'Apps': (16099136793, '75a5c59cf39fef4b87561ce95f90b0cfda15a97f33ef06bbb010512326870b88'),
+            'TestApps': (16100913273, '44f8ad202e5d75ff39b893e3d6bb9f940a6f6aa0460633ecb0ed4d55211dde14'),
         },
-        identity=dict(id=FOUNDATION, publisher='Origo', name='Bifrost Foundation', version='28.0.20.865'),
-        pin='83ed02d92549cbea6b6d0efbb17d91702ab17583078b754c2c3d940b41e5574b',
-        testPin='b99ef111f8fee5027f1e84320a733450e3ecb3c4c2de6869383d49f4c24ab507',
-        buildUrl='https://github.com/OrigoSoftwareSolutions/bc-origo-bifrost-core/actions/runs/46674028954'),
+        identity=dict(id=FOUNDATION, publisher='Origo', name='Bifrost Foundation', version='28.0.22.896'),
+        pin='db779acb70cdb2b29289b7c0c3d13b446b7918b3f7204f781c9792be69678331',
+        testPin='4c8b24047ddc9c8d3e17ffa17c3ede7e7625e21106b927825cd7f56c77226ce3',
+        buildUrl='https://github.com/OrigoSoftwareSolutions/bc-origo-bifrost-core/actions/runs/47902459757'),
 }
 
 
@@ -161,7 +161,7 @@ def validate(receipt_path, context, install_apps, install_tests, symbols=None):
 
 def stage(request, destination):
     """Use immutable archives and a fresh directory. Never delete another input."""
-    profile = request.get('profile', 'candidate865')
+    profile = request.get('profile', 'candidate896')
     profile_config(profile)
     context = request['context']
     context_check(context)
@@ -197,7 +197,7 @@ def _foundation_filename(identity):
     return f"{identity['publisher']}_{identity['name']}_{identity['version']}.app"
 
 
-def restore_overwritten_foundation(root, fetch_archive, profile="candidate865", symbols=None):
+def restore_overwritten_foundation(root, fetch_archive, profile="candidate896", symbols=None):
     """Restore the approved Apps bytes after a known TestApps or release-probe input.
 
     A profile may name a separate release probe (probeIdentity). Recognize only
@@ -383,7 +383,7 @@ def _download_url(url, token, destination):
         time.sleep(attempt + 1)
 
 
-def download_apps_archive(destination, profile="candidate865"):
+def download_apps_archive(destination, profile="candidate896"):
     config = profile_config(profile)
     artifact_id = config["artifacts"]["Apps"][0]
     url = ("https://api.github.com/repos/OrigoSoftwareSolutions/bc-origo-bifrost-core/actions/artifacts/"

@@ -4,7 +4,7 @@
 
 - Namespace: `Origo.Bifrost.Warehouse`
 - Test namespace: `Origo.Bifrost.Warehouse.Test`
-- Foundation dependency: Bifrost Foundation `28.0.19.0` (release `28.0.19`; the Bifröst page is needed for #131); app and test app compile against it with CodeCop/UICop/AppSourceCop at 0 warnings (19.10.2026). `application` floor 28.0.0.0 (#123).
+- Foundation dependency: Bifrost Foundation `28.0.22.0` (Help.Apps.Get `OnGetAppStatus`, #149; the Bifröst page was needed for #131); app and test app compile against it with CodeCop/UICop/AppSourceCop at 0 warnings (19.10.2026). `application` floor 28.0.0.0 (#123).
 - Permissions: PermissionSetExtensions onto `BIFROST Read ori` / `BIFROST Full ori`
 - Own permission sets only for the posting and invoicing gates (`BIFROST WhsePost ori`, `BIFROST WhseInv ori`). Both are `Assignable = true` on purpose: they are the only grants of the gate token tables (`Whse Posting ori`, `Whse Invoice ori`) and must stay out of the read/full extensions. No direct `Setup ori` tabledata access.
 - Help: base `https://docs.bifrost.origo.is/{0}/help/warehouse/`. The setup wizard (10078385) declares `warehouse-setup-wizard` (en-US and is-IS pages in businesscentralal/bifrost); the Bifröst page extension (10078470) adds no slug and inherits Foundation help.
@@ -27,6 +27,7 @@ App range: `10078385–10078484` (private block, 100 IDs).
 | 10078470 | page extension `Whse Bifrost Page ori` on Bifröst (#131) |
 | 10078385 | page `Whse Setup Wizard ori`, codeunit `Whse Wizard Reg. ori`, `Whse MsgType EnumExt ori` (enum values 10078386–10078387, 10078396–10078405) |
 | 10078386 | codeunit `Whse Wizard Mgt ori` |
+| 10078387 | codeunit `Whse App Status ori` (Help.Apps.Get `OnGetAppStatus` subscriber, #149) |
 | 10078388 | `Whse BinContent Get Impl ori` |
 | 10078390 | `Whse Activity Get Impl ori` |
 | 10078392 | `Warehouse Install ori` |
@@ -123,7 +124,8 @@ Test range: `97000–97099`.
 | 97034 | `Whse Confirmation Tests ori` (#93) |
 | 97035 | `Whse CrossDock Tests ori` (#108) |
 | 97037 | `Whse Source Location Tests ori` (#137) |
-| 97038–97039 | Free |
+| 97038 | `Whse App Status Tests ori` (#149) |
+| 97039 | Free |
 | 97040 | `Whse Rcpt GetSrcDocs Tests ori` (#51) |
 | 97041 | `Whse Ship GetSrcDocs Tests ori` (#52) |
 | 97042 | `Whse Ship Release Tests ori` (#53) |

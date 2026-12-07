@@ -909,48 +909,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Gögnin fyrir leiðréttingu vöruhúss voru tóm.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Adjustment Calc Impl ori - Method OnRun - NamedType MissingPayloadErr</note>
         </trans-unit>
-        <trans-unit id="Codeunit 3918846204 - NamedType 2388501912" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Open Bifrost Setup and allow HTTP requests for Bifrost Warehouse. An administrator with permission to change extension settings must do this.</source>
-          <target>Opnaðu Bifröst uppsetningu og leyfðu HTTP-beiðnir fyrir Bifröst vöruhús. Stjórnandi með heimild til að breyta stillingum viðbóta þarf að gera þetta.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Opnaðu Bifröst uppsetningu og leyfðu HTTP-beiðnir fyrir Bifröst vöruhús. Stjórnandi með heimild til að breyta stillingum viðbóta þarf að gera þetta.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse App Status ori - NamedType HttpActionLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3918846204 - NamedType 1450761284" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Outbound HTTP for Bifrost Warehouse</source>
-          <target>HTTP út á við fyrir Bifröst vöruhús</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=HTTP út á við fyrir Bifröst vöruhús</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse App Status ori - NamedType HttpStepLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3918846204 - NamedType 3415974635" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Open Locations and set up at least one location that uses bins, receipts, shipments, picks or put-aways.</source>
-          <target>Opnaðu birgðageymslur og settu upp a.m.k. eina birgðageymslu sem notar hólf, móttökur, afhendingar, tínslu eða frágang.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Opnaðu birgðageymslur og settu upp a.m.k. eina birgðageymslu sem notar hólf, móttökur, afhendingar, tínslu eða frágang.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse App Status ori - NamedType LocationActionLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3918846204 - NamedType 4287057999" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Location with warehouse handling</source>
-          <target>Birgðageymsla með vöruhúsameðhöndlun</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Birgðageymsla með vöruhúsameðhöndlun</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse App Status ori - NamedType LocationStepLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3918846204 - NamedType 2153863243" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Posting and registering need the permission set BIFROST WhsePost ori; invoicing when a shipment is posted also needs BIFROST WhseInv ori.</source>
-          <target>Bókun og skráning þurfa heimildasamstæðuna BIFROST WhsePost ori; reikningsfærsla við bókun afhendingar þarf einnig BIFROST WhseInv ori.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Bókun og skráning þurfa heimildasamstæðuna BIFROST WhsePost ori; reikningsfærsla við bókun afhendingar þarf einnig BIFROST WhseInv ori.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse App Status ori - NamedType PermissionNoteLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3918846204 - NamedType 4227937506" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Read open warehouse receipts and shipments with Warehouse.Document.Get.</source>
-          <target>Lestu opnar vöruhúsamóttökur og -afhendingar með Warehouse.Document.Get.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Lestu opnar vöruhúsamóttökur og -afhendingar með Warehouse.Document.Get.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse App Status ori - NamedType ReadyNextLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3918846204 - NamedType 2812804659" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The assisted setup Set up Bifrost Warehouse walks through HTTP and user access.</source>
-          <target>Uppsetning með leiðsögn, Setja upp Bifröst vöruhús, fer yfir HTTP og aðgang notenda.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Uppsetning með leiðsögn, Setja upp Bifröst vöruhús, fer yfir HTTP og aðgang notenda.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse App Status ori - NamedType WizardNoteLbl</note>
-        </trans-unit>
         <trans-unit id="Codeunit 323364814 - Method 2658456857 - NamedType 3351566181" size-unit="char" translate="yes" xml:space="preserve">
           <source>locationCode is required.</source>
           <target>locationCode er nauðsynlegt.</target>
@@ -5271,17 +5229,17 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Ekkert færslublaðssniðmát fannst.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Movement Create Impl ori - Method ResolveWorksheet - NamedType NoTemplateLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 296295310 - Method 528680182 - NamedType 2160166432" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Check the identifier with Warehouse.Activity.Get (activityType Movement).</source>
-          <target>Athugaðu auðkennið með Warehouse.Activity.Get (activityType Movement).</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Athugaðu auðkennið með Warehouse.Activity.Get (activityType Movement).</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Movement Create Impl ori - Method ResolveWorksheet - NamedType NotFoundNextStepLbl</note>
-        </trans-unit>
         <trans-unit id="Codeunit 296295310 - Method 528680182 - NamedType 678482130" size-unit="char" translate="yes" xml:space="preserve">
           <source>Inline lines need a Whse. Worksheet Template of type Movement in the company. Create one with a worksheet name, then send worksheetTemplateName and worksheetName or repeat the request.</source>
           <target>Beinar línur þurfa vöruhúsablaðssniðmát af gerðinni Færsla í fyrirtækinu. Stofnaðu það ásamt blaðsheiti og sendu worksheetTemplateName og worksheetName eða endurtaktu beiðnina.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Beinar línur þurfa vöruhúsablaðssniðmát af gerðinni Færsla í fyrirtækinu. Stofnaðu það ásamt blaðsheiti og sendu worksheetTemplateName og worksheetName eða endurtaktu beiðnina.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Movement Create Impl ori - Method ResolveWorksheet - NamedType NoTemplateNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 296295310 - Method 528680182 - NamedType 2160166432" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Check the identifier with Warehouse.Activity.Get (activityType Movement).</source>
+          <target>Athugaðu auðkennið með Warehouse.Activity.Get (activityType Movement).</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Athugaðu auðkennið með Warehouse.Activity.Get (activityType Movement).</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Movement Create Impl ori - Method ResolveWorksheet - NamedType NotFoundNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 296295310 - Method 528680182 - NamedType 961827798" size-unit="char" translate="yes" xml:space="preserve">
           <source>Worksheet template %1 is not a movement template.</source>
@@ -6621,12 +6579,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Fjarlægðu þennan lykil eða skoðaðu Help.Implementation.Get til að sjá skilgreind viðföng.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Rcpt Post Prev. Impl ori - Method RefuseUnknownKeys - NamedType UnknownNextStepLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 2572656007 - Method 4073305882 - NamedType 3794945912" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Source document '%1' has warehouse requests at location '%2' which does not match the requested locationCode '%3'.</source>
-          <target>Upprunaskjal '%1' er með vöruhúsabeiðnir í birgðageymslu '%2' sem samsvarar ekki umbeðnu locationCode '%3'.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = source document no., %2 = warehouse request location, %3 = requested location, is-IS=Upprunaskjal '%1' er með vöruhúsabeiðnir í birgðageymslu '%2' sem samsvarar ekki umbeðnu locationCode '%3'.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Receipt Create Impl ori - Method CheckSourceLocation - NamedType LocationMismatchErr</note>
-        </trans-unit>
         <trans-unit id="Codeunit 2572656007 - Method 2602747073 - NamedType 830660715" size-unit="char" translate="yes" xml:space="preserve">
           <source>Purchase Order '%1' is not Released. Release it before creating a Warehouse Receipt.</source>
           <target>Innkaupapöntun '%1' er ekki útgefin. Gefðu hana út áður en þú stofnar vöruhúsamóttöku.</target>
@@ -6680,18 +6632,6 @@
           <target>vöruhúsamóttaka, stofna móttöku, von á vörum, undirbúa móttöku, innmóttaka, vörur á leiðinni</target>
           <note from="Developer" annotates="general" priority="2">is-IS=vöruhúsamóttaka, stofna móttöku, von á vörum, undirbúa móttöku, innmóttaka, vörur á leiðinni</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Receipt Create Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2572656007 - Method 3650283039 - NamedType 3158667025" size-unit="char" translate="yes" xml:space="preserve">
-          <source>For sales and purchase documents, locationCode checks all pending routed warehouse requests, not the header location; mixed locations are refused before creation. It never moves or filters source lines. Transfer orders use their source header location. </source>
-          <target>Fyrir sölu- og innkaupaskjöl athugar locationCode allar óafgreiddar vöruhúsabeiðnir sem krefjast vöruhúsameðhöndlunar, ekki birgðageymslu haussins; mismunandi birgðageymslum er hafnað áður en skjal er stofnað. Upprunalínum er hvorki breytt né síað. Millifærslupantanir nota birgðageymslu haussins.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Fyrir sölu- og innkaupaskjöl athugar locationCode allar óafgreiddar vöruhúsabeiðnir sem krefjast vöruhúsameðhöndlunar, ekki birgðageymslu haussins; mismunandi birgðageymslum er hafnað áður en skjal er stofnað. Upprunalínum er hvorki breytt né síað. Millifærslupantanir nota birgðageymslu haussins. </note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Receipt Create Impl ori - Method GetNotes - NamedType LocationNoteLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2572656007 - Method 3615801952 - NamedType 2761213771" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Optional check of all routed warehouse request locations for sales and purchase documents; transfer orders use the header. It does not override or filter source lines.</source>
-          <target>Valfrjáls athugun á birgðageymslum vöruhúsabeiðna fyrir sölu- og innkaupaskjöl; millifærslupantanir nota hausinn. Upprunalínum er hvorki breytt né síað.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Valfrjáls athugun á birgðageymslum vöruhúsabeiðna fyrir sölu- og innkaupaskjöl; millifærslupantanir nota hausinn. Upprunalínum er hvorki breytt né síað.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Receipt Create Impl ori - Method GetParameters - NamedType LocationCheckLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2572656007 - Method 79446908 - NamedType 895773054" size-unit="char" translate="yes" xml:space="preserve">
           <source>Creates inbound warehouse receipts from released sales return, purchase, or transfer orders; use Warehouse.Receipt.Post to receive one.</source>
@@ -7443,12 +7383,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Fjarlægðu þennan lykil eða skoðaðu Help.Implementation.Get til að sjá skilgreind viðföng.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Ship. Prev. Post Impl ori - Method RefuseUnknownKeys - NamedType UnknownNextStepLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 2578593995 - Method 4073305882 - NamedType 3794945912" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Source document '%1' has warehouse requests at location '%2' which does not match the requested locationCode '%3'.</source>
-          <target>Upprunaskjal '%1' er með vöruhúsabeiðnir í birgðageymslu '%2' sem samsvarar ekki umbeðnu locationCode '%3'.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = source document no., %2 = warehouse request location, %3 = requested location, is-IS=Upprunaskjal '%1' er með vöruhúsabeiðnir í birgðageymslu '%2' sem samsvarar ekki umbeðnu locationCode '%3'.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Shipment Create Impl ori - Method CheckSourceLocation - NamedType LocationMismatchErr</note>
-        </trans-unit>
         <trans-unit id="Codeunit 2578593995 - Method 2274743296 - NamedType 506796343" size-unit="char" translate="yes" xml:space="preserve">
           <source>Sales Order '%1' is not Released. Release it before creating a Warehouse Shipment.</source>
           <target>Sölupöntun '%1' er ekki útgefin. Gefðu hana út áður en þú stofnar vöruhúsaafhendingu.</target>
@@ -7520,18 +7454,6 @@
           <target>vöruhúsaafhending, stofna afhendingu, undirbúa afhendingu, senda pöntun frá vöruhúsi, útsending, senda af stað</target>
           <note from="Developer" annotates="general" priority="2">is-IS=vöruhúsaafhending, stofna afhendingu, undirbúa afhendingu, senda pöntun frá vöruhúsi, útsending, senda af stað</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Shipment Create Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2578593995 - Method 3650283039 - NamedType 3158667025" size-unit="char" translate="yes" xml:space="preserve">
-          <source>For sales documents, locationCode checks all pending routed warehouse requests, not the header location; mixed locations are refused before creation. It never moves or filters source lines. Transfer and service orders use their source header location. </source>
-          <target>Fyrir söluskjöl athugar locationCode allar óafgreiddar vöruhúsabeiðnir sem krefjast vöruhúsameðhöndlunar, ekki birgðageymslu haussins; mismunandi birgðageymslum er hafnað áður en skjal er stofnað. Upprunalínum er hvorki breytt né síað. Millifærslu- og þjónustupantanir nota birgðageymslu haussins.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Fyrir söluskjöl athugar locationCode allar óafgreiddar vöruhúsabeiðnir sem krefjast vöruhúsameðhöndlunar, ekki birgðageymslu haussins; mismunandi birgðageymslum er hafnað áður en skjal er stofnað. Upprunalínum er hvorki breytt né síað. Millifærslu- og þjónustupantanir nota birgðageymslu haussins. </note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Shipment Create Impl ori - Method GetNotes - NamedType LocationNoteLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2578593995 - Method 3615801952 - NamedType 2761213771" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Optional check of all routed warehouse request locations for sales documents; transfer and service orders use the header. It does not override or filter source lines.</source>
-          <target>Valfrjáls athugun á birgðageymslum vöruhúsabeiðna fyrir söluskjöl; millifærslu- og þjónustupantanir nota hausinn. Upprunalínum er hvorki breytt né síað.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Valfrjáls athugun á birgðageymslum vöruhúsabeiðna fyrir söluskjöl; millifærslu- og þjónustupantanir nota hausinn. Upprunalínum er hvorki breytt né síað.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Shipment Create Impl ori - Method GetParameters - NamedType LocationCheckLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2578593995 - Method 79446908 - NamedType 895773054" size-unit="char" translate="yes" xml:space="preserve">
           <source>Creates outbound warehouse shipments from released sales, transfer or service orders; use Warehouse.Shipment.Post to post one.</source>
@@ -8505,6 +8427,175 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Bókunarhlið vörugeymslu</note>
           <note from="Xliff Generator" annotates="general" priority="3">PermissionSet BIFROST WhsePost ori - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Codeunit 2572656007 - Method 4073305882 - NamedType 3794945912" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Source document '%1' has warehouse requests at location '%2' which does not match the requested locationCode '%3'.</source>
+          <target>Upprunaskjal '%1' er með vöruhúsabeiðnir í birgðageymslu '%2' sem samsvarar ekki umbeðnu locationCode '%3'.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = source document no., %2 = warehouse request location, %3 = requested location, is-IS=Upprunaskjal '%1' er með vöruhúsabeiðnir í birgðageymslu '%2' sem samsvarar ekki umbeðnu locationCode '%3'.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Receipt Create Impl ori - Method CheckSourceLocation - NamedType LocationMismatchErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2578593995 - Method 4073305882 - NamedType 3794945912" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Source document '%1' has warehouse requests at location '%2' which does not match the requested locationCode '%3'.</source>
+          <target>Upprunaskjal '%1' er með vöruhúsabeiðnir í birgðageymslu '%2' sem samsvarar ekki umbeðnu locationCode '%3'.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = source document no., %2 = warehouse request location, %3 = requested location, is-IS=Upprunaskjal '%1' er með vöruhúsabeiðnir í birgðageymslu '%2' sem samsvarar ekki umbeðnu locationCode '%3'.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Shipment Create Impl ori - Method CheckSourceLocation - NamedType LocationMismatchErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2572656007 - Method 3650283039 - NamedType 3158667025" size-unit="char" translate="yes" xml:space="preserve">
+          <source>For sales and purchase documents, locationCode checks all pending routed warehouse requests, not the header location; mixed locations are refused before creation. It never moves or filters source lines. Transfer orders use their source header location. </source>
+          <target>Fyrir sölu- og innkaupaskjöl athugar locationCode allar óafgreiddar vöruhúsabeiðnir sem krefjast vöruhúsameðhöndlunar, ekki birgðageymslu haussins; mismunandi birgðageymslum er hafnað áður en skjal er stofnað. Upprunalínum er hvorki breytt né síað. Millifærslupantanir nota birgðageymslu haussins.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fyrir sölu- og innkaupaskjöl athugar locationCode allar óafgreiddar vöruhúsabeiðnir sem krefjast vöruhúsameðhöndlunar, ekki birgðageymslu haussins; mismunandi birgðageymslum er hafnað áður en skjal er stofnað. Upprunalínum er hvorki breytt né síað. Millifærslupantanir nota birgðageymslu haussins. </note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Receipt Create Impl ori - Method GetNotes - NamedType LocationNoteLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2572656007 - Method 3615801952 - NamedType 2761213771" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Optional check of all routed warehouse request locations for sales and purchase documents; transfer orders use the header. It does not override or filter source lines.</source>
+          <target>Valfrjáls athugun á birgðageymslum vöruhúsabeiðna fyrir sölu- og innkaupaskjöl; millifærslupantanir nota hausinn. Upprunalínum er hvorki breytt né síað.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Valfrjáls athugun á birgðageymslum vöruhúsabeiðna fyrir sölu- og innkaupaskjöl; millifærslupantanir nota hausinn. Upprunalínum er hvorki breytt né síað.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Receipt Create Impl ori - Method GetParameters - NamedType LocationCheckLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2578593995 - Method 3650283039 - NamedType 3158667025" size-unit="char" translate="yes" xml:space="preserve">
+          <source>For sales documents, locationCode checks all pending routed warehouse requests, not the header location; mixed locations are refused before creation. It never moves or filters source lines. Transfer and service orders use their source header location. </source>
+          <target>Fyrir söluskjöl athugar locationCode allar óafgreiddar vöruhúsabeiðnir sem krefjast vöruhúsameðhöndlunar, ekki birgðageymslu haussins; mismunandi birgðageymslum er hafnað áður en skjal er stofnað. Upprunalínum er hvorki breytt né síað. Millifærslu- og þjónustupantanir nota birgðageymslu haussins.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fyrir söluskjöl athugar locationCode allar óafgreiddar vöruhúsabeiðnir sem krefjast vöruhúsameðhöndlunar, ekki birgðageymslu haussins; mismunandi birgðageymslum er hafnað áður en skjal er stofnað. Upprunalínum er hvorki breytt né síað. Millifærslu- og þjónustupantanir nota birgðageymslu haussins. </note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Shipment Create Impl ori - Method GetNotes - NamedType LocationNoteLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2578593995 - Method 3615801952 - NamedType 2761213771" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Optional check of all routed warehouse request locations for sales documents; transfer and service orders use the header. It does not override or filter source lines.</source>
+          <target>Valfrjáls athugun á birgðageymslum vöruhúsabeiðna fyrir söluskjöl; millifærslu- og þjónustupantanir nota hausinn. Upprunalínum er hvorki breytt né síað.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Valfrjáls athugun á birgðageymslum vöruhúsabeiðna fyrir söluskjöl; millifærslu- og þjónustupantanir nota hausinn. Upprunalínum er hvorki breytt né síað.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Shipment Create Impl ori - Method GetParameters - NamedType LocationCheckLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 909635202 - Method 3571782927 - NamedType 286034047" size-unit="char" translate="yes" xml:space="preserve">
+          <source>You do not have permission to read locations.</source>
+          <target>Þú hefur ekki heimild til að lesa birgðastaði.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Þú hefur ekki heimild til að lesa birgðastaði.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Location Get Impl ori - Method ExecuteBifrostTask - NamedType DeniedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 909635202 - Method 3571782927 - NamedType 3389031044" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Ask an administrator to assign location read permission and BIFROST Whse - Read ori.</source>
+          <target>Biddu stjórnanda um að úthluta lesheimild á birgðastaði og BIFROST Whse - Read ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta lesheimild á birgðastaði og BIFROST Whse - Read ori.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Location Get Impl ori - Method ExecuteBifrostTask - NamedType DeniedNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 909635202 - Method 3571782927 - NamedType 1300278838" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The request has invalid values.</source>
+          <target>Beiðnin hefur ógild gildi.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Beiðnin hefur ógild gildi.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Location Get Impl ori - Method ExecuteBifrostTask - NamedType ProblemsLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 909635202 - Method 3571782927 - NamedType 131153979" size-unit="char" translate="yes" xml:space="preserve">
+          <source>locationCode cannot be combined with directed or binMandatory.</source>
+          <target>Ekki er hægt að nota locationCode með directed eða binMandatory.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Ekki er hægt að nota locationCode með directed eða binMandatory.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Location Get Impl ori - Method ExecuteBifrostTask - NamedType FiltersLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 909635202 - Method 3571782927 - NamedType 554930264" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send locationCode alone or use directed and binMandatory filters without it.</source>
+          <target>Sendu locationCode eitt og sér eða notaðu síurnar directed og binMandatory án þess.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu locationCode eitt og sér eða notaðu síurnar directed og binMandatory án þess.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Location Get Impl ori - Method ExecuteBifrostTask - NamedType FiltersNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 909635202 - Method 3571782927 - NamedType 1128910002" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Location %1 was not found.</source>
+          <target>Birgðastaður %1 fannst ekki.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = location code, is-IS=Birgðastaður %1 fannst ekki.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Location Get Impl ori - Method ExecuteBifrostTask - NamedType MissingLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 909635202 - Method 3571782927 - NamedType 2259951957" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Use an existing locationCode or omit it to list locations.</source>
+          <target>Notaðu gildan locationCode eða slepptu honum til að fá lista yfir birgðastaði.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Notaðu gildan locationCode eða slepptu honum til að fá lista yfir birgðastaði.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Location Get Impl ori - Method ExecuteBifrostTask - NamedType MissingNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 909635202 - Method 3571782927 - NamedType 1773691126" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The key %1 is not a declared parameter.</source>
+          <target>Lykillinn %1 er ekki skilgreind færibreyta.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki skilgreind færibreyta.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Location Get Impl ori - Method ExecuteBifrostTask - NamedType UnknownLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 909635202 - Method 3571782927 - NamedType 2270216465" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Remove this key or consult Help.Implementation.Get for the declared parameters.</source>
+          <target>Fjarlægðu þennan lykil eða skoðaðu Help.Implementation.Get til að sjá skilgreind viðföng.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fjarlægðu þennan lykil eða skoðaðu Help.Implementation.Get til að sjá skilgreind viðföng.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Location Get Impl ori - Method ExecuteBifrostTask - NamedType UnknownNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 909635202 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Reads location warehouse setup, applicable warehouse operations and accessible warehouse employees.</source>
+          <target>Les vöruhúsauppsetningu birgðastaða, viðeigandi vöruhúsaaðgerðir og aðgengilega vöruhúsastarfsmenn. Leitarorð: birgðastaður, vöruhús, móttaka, afhending, tínsla, frágangur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Les vöruhúsauppsetningu birgðastaða, viðeigandi vöruhúsaaðgerðir og aðgengilega vöruhúsastarfsmenn. Leitarorð: birgðastaður, vöruhús, móttaka, afhending, tínsla, frágangur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Location Get Impl ori - Method GetDescription - NamedType DescriptionLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 909635202 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
+          <source>location, warehouse setup, warehouse flow, directed put-away and pick, warehouse employee</source>
+          <target>birgðastaður, vöruhúsauppsetning, vöruhúsaferli, stýrður frágangur og tínsla, vöruhúsastarfsmaður</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=birgðastaður, vöruhúsauppsetning, vöruhúsaferli, stýrður frágangur og tínsla, vöruhúsastarfsmaður</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Location Get Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 909635202 - Method 79446908 - NamedType 895773054" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Read-only. Select a location code or filter by directed handling and mandatory bins. Without filters, reads all locations, paged.</source>
+          <target>Lesaðgangur. Veldu kóða birgðastaðar eða síaðu eftir stýrðri meðhöndlun og skylduhólfum. Án sía eru allir birgðastaðir lesnir, blaðsíðuskipt.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Lesaðgangur. Veldu kóða birgðastaðar eða síaðu eftir stýrðri meðhöndlun og skylduhólfum. Án sía eru allir birgðastaðir lesnir, blaðsíðuskipt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Location Get Impl ori - Method GetSelectionDescription - NamedType SelectionLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 909635202 - Method 3571782927 - NamedType 1531890835" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Parameter %1 cannot be null.</source>
+          <target>Færibreytan %1 má ekki vera null.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter, is-IS=Færibreytan %1 má ekki vera null.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Location Get Impl ori - Method ExecuteBifrostTask - NamedType NullLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 909635202 - Method 3571782927 - NamedType 3719123184" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Omit optional parameters or send a value of the declared type.</source>
+          <target>Slepptu valfrjálsum færibreytum eða sendu gildi af skilgreindri gerð.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Slepptu valfrjálsum færibreytum eða sendu gildi af skilgreindri gerð.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Location Get Impl ori - Method ExecuteBifrostTask - NamedType NullNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 909635202 - Method 1158096087 - NamedType 2270216465" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Remove this key or consult Help.Implementation.Get for the declared parameters.</source>
+          <target>Fjarlægðu þennan lykil eða skoðaðu Help.Implementation.Get til að sjá skilgreind viðföng.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fjarlægðu þennan lykil eða skoðaðu Help.Implementation.Get til að sjá skilgreind viðföng.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Location Get Impl ori - Method GetErrors - NamedType UnknownNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3918846204 - NamedType 2388501912" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Open Bifrost Setup and allow HTTP requests for Bifrost Warehouse. An administrator with permission to change extension settings must do this.</source>
+          <target>Opnaðu Bifröst uppsetningu og leyfðu HTTP-beiðnir fyrir Bifröst vöruhús. Stjórnandi með heimild til að breyta stillingum viðbóta þarf að gera þetta.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Opnaðu Bifröst uppsetningu og leyfðu HTTP-beiðnir fyrir Bifröst vöruhús. Stjórnandi með heimild til að breyta stillingum viðbóta þarf að gera þetta.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse App Status ori - NamedType HttpActionLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3918846204 - NamedType 1450761284" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Outbound HTTP for Bifrost Warehouse</source>
+          <target>HTTP út á við fyrir Bifröst vöruhús</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=HTTP út á við fyrir Bifröst vöruhús</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse App Status ori - NamedType HttpStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3918846204 - NamedType 3415974635" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Open Locations and set up at least one location that uses bins, receipts, shipments, picks or put-aways.</source>
+          <target>Opnaðu birgðageymslur og settu upp a.m.k. eina birgðageymslu sem notar hólf, móttökur, afhendingar, tínslu eða frágang.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Opnaðu birgðageymslur og settu upp a.m.k. eina birgðageymslu sem notar hólf, móttökur, afhendingar, tínslu eða frágang.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse App Status ori - NamedType LocationActionLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3918846204 - NamedType 4287057999" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Location with warehouse handling</source>
+          <target>Birgðageymsla með vöruhúsameðhöndlun</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Birgðageymsla með vöruhúsameðhöndlun</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse App Status ori - NamedType LocationStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3918846204 - NamedType 2153863243" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Posting and registering need the permission set BIFROST WhsePost ori; invoicing when a shipment is posted also needs BIFROST WhseInv ori.</source>
+          <target>Bókun og skráning þurfa heimildasamstæðuna BIFROST WhsePost ori; reikningsfærsla við bókun afhendingar þarf einnig BIFROST WhseInv ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Bókun og skráning þurfa heimildasamstæðuna BIFROST WhsePost ori; reikningsfærsla við bókun afhendingar þarf einnig BIFROST WhseInv ori.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse App Status ori - NamedType PermissionNoteLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3918846204 - NamedType 4227937506" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Read open warehouse receipts and shipments with Warehouse.Document.Get.</source>
+          <target>Lestu opnar vöruhúsamóttökur og -afhendingar með Warehouse.Document.Get.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Lestu opnar vöruhúsamóttökur og -afhendingar með Warehouse.Document.Get.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse App Status ori - NamedType ReadyNextLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3918846204 - NamedType 2812804659" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The assisted setup Set up Bifrost Warehouse walks through HTTP and user access.</source>
+          <target>Uppsetning með leiðsögn, Setja upp Bifröst vöruhús, fer yfir HTTP og aðgang notenda.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Uppsetning með leiðsögn, Setja upp Bifröst vöruhús, fer yfir HTTP og aðgang notenda.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse App Status ori - NamedType WizardNoteLbl</note>
+        </trans-unit>
+
       </group>
     </body>
   </file>

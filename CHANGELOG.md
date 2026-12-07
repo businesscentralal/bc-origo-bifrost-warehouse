@@ -1,5 +1,14 @@
 # Changelog
 
+## [28.3.6.0] - Unreleased
+
+- Correct `Warehouse.Location.Get` help so boolean-filter guidance applies only to `directed` and `binMandatory`; overlong location codes have one dedicated shorter-value error. Add a bilingual contract regression (#109, PR #148 F1).
+
+- Add chargeable, read-only `Warehouse.Location.Get` with warehouse flow profiles, setup fields, applicable operation lists, optional employee visibility, filters and paging (#109). Employee administration remains in Business Central or Foundation Setup Mode.
+- New objects: implementation and enum value 10078475; test codeunit 97065; restrictive test permission set 97066. Correct the ledger's overlapping free range at page extension 10078470.
+- Keep the location help contract's unknown-parameter next step localized when called directly; Foundation continues to render canonical help chapters in English. Read employee rows at committed isolation.
+
+
 ## [Unreleased]
 
 - #149: Bifrost Warehouse reports its own setup state to Foundation's `Help.Apps.Get` (core#1748). New internal codeunit 10078387 `Whse App Status ori` subscribes to `Help Apps Events ori.OnGetAppStatus` and answers only for this app's own id (`NavApp.GetCurrentModuleInfo`). Ready = HTTP allowed for Bifrost Warehouse (NAV App Setting, read-only) and at least one location with bins, receipts, shipments, picks or put-aways (one `IsEmpty`). Steps in order: `HTTP` (Bifrost Setup, page 10077925) and `LOCATION` (Locations, page 15); the next step names the first open step, and when ready `Warehouse.Document.Get`. Detail adds two notes (posting/invoicing permission sets, the assisted setup). Labels in en-US and is-IS. The codeunit is in all four Warehouse permission sets. Foundation floor in `app/app.json` and `test/app.json` rises to 28.0.22.0. New test codeunit 97038 `Whse App Status Tests ori` (Help.Apps.Get through the dispatcher in 1033 and 1039). `Bifrost Warehouse.is-IS.xlf` regenerated: also drops units left behind by #136/#137 renames. The CI probe of Foundation (`.AL-Go/settings.json`) and the AppSource gate pins are not changed here (worker-forbidden infrastructure).

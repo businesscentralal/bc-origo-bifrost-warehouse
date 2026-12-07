@@ -93,7 +93,8 @@ App range: `10078385–10078484` (private block, 100 IDs).
 | 10078444 | `Whse Rcpt CrossDock Impl ori` and enum value `Warehouse.Receipt.CalculateCrossDock` (#108) |
 | 10078445 | `Whse CrossDock Scope ori` (manually bound receipt-line scope, #108) |
 | 10078469 | `Whse Service Source ori` (#112: service source availability) |
-| 10078470–10078482 | Free (13 IDs; #106 took 10078483–10078484) |
+| 10078471–10078474, 10078476–10078482 | Free (11 IDs; 10078470 is the Bifröst page extension) |
+| 10078475 | `Whse Location Get Impl ori` and enum value `Warehouse.Location.Get` (#109) |
 
 Test range: `97000–97099`.
 
@@ -140,7 +141,9 @@ Test range: `97000–97099`.
 | 97062 | `Whse Jnl Contract Tests ori` (contracts, bilingual help and write restrictions of #48-#57) |
 | 97063 | permission set `Whse JnlGate Tst ori` (journal register posting-gate refusal) |
 | 97064 | permission set `Whse RegUser Tst ori` (#70 allowed-user register tests) |
-| 97065–97079 | Free |
+| 97065 | `Whse Location Get Tests ori` (#109) |
+| 97066 | permission set `Whse LocRead Tst ori` (#109) |
+| 97067–97079 | Free |
 | 97080–97091 | Tests of #41-#47: `Whse Bin Get Tests ori`, `Whse Bin Create Tests ori`, `Whse DefBin Set Tests ori`, `Whse Movement Create Tests ori`, `Whse Movement Reg Tests ori`, `Whse InvtPick Create Tests ori`, `Whse InvtPick Post Tests ori`, `Whse InvtPut Create Tests ori`, `Whse InvtPut Post Tests ori`, `Whse InvtMove Create Tests ori`, `Whse InvtMove Reg Tests ori`, `Whse Bin Repl Tests ori` |
 | 97092 | `Whse Count Help Tests ori` (#97) |
 | 97093 | `Whse InvtPut ProdOut Tests ori` (#111) |

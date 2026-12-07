@@ -280,6 +280,7 @@ codeunit 97065 "Whse Location Get Tests ori"
         CreateLocation(Location);
         LowerPermissions.PushPermissionSetWithoutDefaults('BIFROST Read ori');
         LowerPermissions.AddPermissionSet('Whse LocRead Tst ori');
+        LowerPermissions.AddPermissionSet('Whse Gate Test ori');
         Assert.IsTrue(Implementation.IsEnabled(), 'Location remains readable.');
         Assert.IsFalse(Employee.ReadPermission(), 'Employee permission is absent.');
         Run('{"locationCode":"' + Location.Code + '"}', 1033, Response);

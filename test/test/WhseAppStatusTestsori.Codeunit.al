@@ -167,8 +167,14 @@ codeunit 97038 "Whse App Status Tests ori"
     var
         Helper: Codeunit "Whse Receipt Test Helper ori";
         Response: JsonObject;
+        OriginalLanguage: Integer;
+        Succeeded: Boolean;
     begin
-        Assert.IsTrue(Helper.RunMessageInLanguage(Enum::"Message Type ori"::"Help.Apps.Get", Subject, '{}', Response, LanguageId), 'Help.Apps.Get must answer JSON.');
+        OriginalLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        Succeeded := Helper.RunMessageInLanguage(Enum::"Message Type ori"::"Help.Apps.Get", Subject, '{}', Response, LanguageId);
+        GlobalLanguage(OriginalLanguage);
+        Assert.IsTrue(Succeeded, 'Help.Apps.Get must answer JSON.');
         exit(Response);
     end;
 

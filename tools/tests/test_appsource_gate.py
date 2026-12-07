@@ -610,14 +610,14 @@ class GenuinePackages(unittest.TestCase):
         self.state()
         folder = self.root / "compiler-symbols"
         shutil.copy2(self.foundation_candidate, folder / "Foundation.app")
-        shutil.copy2(self.foundation_candidate, folder / "Foundation_28.0.20.865.app")
+        shutil.copy2(self.foundation_candidate, folder / "Foundation_28.0.22.896.app")
         snapshot = G.before_compile(self.root, self.rejection_request())
         foundation_id = "7505e808-6e52-4b96-a328-82573391297a"
         compiler = [s for s in snapshot["compilerSymbols"] if s["identity"]["id"] == foundation_id]
         self.assertEqual(1, len(compiler))
         self.assertEqual(1, len(list(folder.glob("*.app"))))
         self.assertEqual(1, len(snapshot["compilerAliasRemovals"]))
-        self.assertTrue((folder / "Foundation_28.0.20.865.app").is_file())
+        self.assertTrue((folder / "Foundation_28.0.22.896.app").is_file())
         self.assertFalse((folder / "Foundation.app").is_file())
 
     def test_conflicting_compiler_versions_preserve_both_disk_hashes(self):

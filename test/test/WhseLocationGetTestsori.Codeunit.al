@@ -404,6 +404,47 @@ codeunit 97065 "Whse Location Get Tests ori"
         Assert.AreNotEqual(TextOf(EnglishResponse, 'nextStep'), TextOf(IcelandicResponse, 'nextStep'), 'Next step translated.');
     end;
 
+    /// <summary>F1: boolean-filter help never gives boolean guidance for a location code.</summary>
+    [Test]
+    procedure Scenario_F1_ErrorGuidance()
+    var
+        Implementation: Codeunit "Whse Location Get Impl ori";
+        Errors: JsonArray;
+        Entry: JsonToken;
+        DeclaredError: JsonObject;
+        OriginalLanguage: Integer;
+        LanguageId: Integer;
+        LanguageIds: List of [Integer];
+        BooleanRows: Integer;
+        LongCodeRows: Integer;
+    begin
+        // Story #109, AC12/AC17 | Time: independent | Risk: read-only help.
+        OriginalLanguage := GlobalLanguage();
+        LanguageIds.Add(1033);
+        LanguageIds.Add(1039);
+        foreach LanguageId in LanguageIds do begin
+            GlobalLanguage(LanguageId);
+            Clear(Errors);
+            BooleanRows := 0;
+            LongCodeRows := 0;
+            Implementation.GetErrors(Errors);
+            foreach Entry in Errors do begin
+                DeclaredError := Entry.AsObject();
+                if TextOf(DeclaredError, 'nextStep') = 'Send true or false.' then begin
+                    BooleanRows += 1;
+                    Assert.AreEqual('directed or binMandatory is not a boolean.', TextOf(DeclaredError, 'when'), 'Boolean guidance applies only to boolean filters.');
+                end;
+                if TextOf(DeclaredError, 'when').Contains('exceeds ten characters') then begin
+                    LongCodeRows += 1;
+                    Assert.AreEqual('Send a shorter value.', TextOf(DeclaredError, 'nextStep'), 'Overlong codes require a shorter value.');
+                end;
+            end;
+            GlobalLanguage(OriginalLanguage);
+            Assert.AreEqual(1, BooleanRows, 'One dedicated boolean-filter error.');
+            Assert.AreEqual(1, LongCodeRows, 'Only one error covers overlong location codes.');
+        end;
+    end;
+
     /// <summary>Paging edge cases preserve the total and return stable code order.</summary>
     [Test]
     procedure Scenario_AC13_PagingEdges()

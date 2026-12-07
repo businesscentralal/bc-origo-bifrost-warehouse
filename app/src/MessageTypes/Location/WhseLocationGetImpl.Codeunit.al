@@ -154,7 +154,7 @@ codeunit 10078475 "Whse Location Get Impl ori" implements "Msg Interface ori", "
         AddDeclaredError(Errors, ContractMgt, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot read locations.', 'Ask an administrator to assign location read permission and BIFROST Whse - Read ori.');
         AddDeclaredError(Errors, ContractMgt, "Bifrost Error Code ori"::RecordNotFound, 'The location code does not exist.', 'Use an existing locationCode or omit it to list locations.');
         AddDeclaredError(Errors, ContractMgt, "Bifrost Error Code ori"::InvalidParameter, 'locationCode is combined with directed or binMandatory.', 'Send locationCode alone or use directed and binMandatory filters without it.');
-        AddDeclaredError(Errors, ContractMgt, "Bifrost Error Code ori"::InvalidParameterFormat, 'A parameter has the wrong JSON type or locationCode exceeds ten characters.', 'Send true or false.');
+        AddDeclaredError(Errors, ContractMgt, "Bifrost Error Code ori"::InvalidParameterFormat, 'directed or binMandatory is not a boolean.', 'Send true or false.');
         AddDeclaredError(Errors, ContractMgt, "Bifrost Error Code ori"::UnknownParameter, 'An undeclared parameter was supplied.', UnknownNextStepLbl);
         AddDeclaredError(Errors, ContractMgt, "Bifrost Error Code ori"::MultipleErrors, 'Several parameters failed validation.', 'Correct every listed value and send the request again.');
         AddDeclaredError(Errors, ContractMgt, "Bifrost Error Code ori"::InvalidParameterFormat, 'locationCode is not text.', 'Send text for codes, numbers for quantities and true or false for options.');

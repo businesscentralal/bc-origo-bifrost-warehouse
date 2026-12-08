@@ -14,5 +14,6 @@ permissionset 10078454 "BIFROST WhsePost ori"
         page "Whse Setup Wizard ori" = X,
         codeunit "Whse Wizard Reg. ori" = X,
         codeunit "Whse Wizard Mgt ori" = X,
+        codeunit "Whse App Status ori" = X,
         tabledata "Whse Posting ori" = RIMD;
 }

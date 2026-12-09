@@ -15,7 +15,7 @@ warehouse activities (README, public docs data).
 - Inventory-only operations (Bifrost Inventory); generic record access (Foundation).
 
 ## Neighbours and ownership
-- Depends on Foundation 28.0.19 (app.json). Warehouse types moved here from Foundation (core#163 / warehouse#4).
+- Depends on Foundation 28.0.22 (app.json; Help.Apps.Get status event, #149). Warehouse reports its own setup status to Help.Apps.Get. Warehouse types moved here from Foundation (core#163 / warehouse#4).
   UNVERIFIED (from architect memory, 29.09.2026).
 - Replaces a legacy Cloud Events permission set through Foundation's take-over registry (core CLAUDE.md, warehouse#9).
 

@@ -1,7 +1,21 @@
 # Changelog
 
+## [28.3.6.0] - Unreleased
+
+- #147 — caller contract change: `Warehouse.Receipt.PreviewPost` and `Warehouse.Shipment.PreviewPost` now declare Outbound instead of Inbound. Callers must send them through the outbound read path. Effect stays `read`, previews persist no warehouse or ledger changes, and both types remain chargeable. English/Icelandic help updated. New test codeunit 97039 `Whse Preview Read Tests ori`; no new product object IDs.
+
+- CI: probe and AppSource gate move from Foundation 28.0.20.865 to the released Foundation 28.0.22.896 (release `28.0.22`, source `9c79c86`, CI/CD run 47902459757, released 07.12.2026). `FOUNDATION_CANDIDATE` in `tools/appsource_gate.py` and the staging profile `candidate896` in `tools/stage_foundation_inputs.py` pin the package and archive SHA256 values, source commit, build URL and compiler version 18.1.47.61384. Architect post-release probe switch (Gunnar, 07.12.2026); the app.json Foundation floors are unchanged.
+
+- Correct `Warehouse.Location.Get` help so boolean-filter guidance applies only to `directed` and `binMandatory`; overlong location codes have one dedicated shorter-value error. Add a bilingual contract regression (#109, PR #148 F1).
+
+- Add chargeable, read-only `Warehouse.Location.Get` with warehouse flow profiles, setup fields, applicable operation lists, optional employee visibility, filters and paging (#109). Employee administration remains in Business Central or Foundation Setup Mode.
+- New objects: implementation and enum value 10078475; test codeunit 97065; restrictive test permission set 97066. Correct the ledger's overlapping free range at page extension 10078470.
+- Keep the location help contract's unknown-parameter next step localized when called directly; Foundation continues to render canonical help chapters in English. Read employee rows at committed isolation.
+
+
 ## [Unreleased]
 
+- #149: Bifrost Warehouse reports its own setup state to Foundation's `Help.Apps.Get` (core#1748). New internal codeunit 10078387 `Whse App Status ori` subscribes to `Help Apps Events ori.OnGetAppStatus` and answers only for this app's own id (`NavApp.GetCurrentModuleInfo`). Ready = HTTP allowed for Bifrost Warehouse (NAV App Setting, read-only) and at least one location with bins, receipts, shipments, picks or put-aways (one `IsEmpty`). Steps in order: `HTTP` (Bifrost Setup, page 10077925) and `LOCATION` (Locations, page 15); the next step names the first open step, and when ready `Warehouse.Document.Get`. Detail adds two notes (posting/invoicing permission sets, the assisted setup). Labels in en-US and is-IS. The codeunit is in all four Warehouse permission sets. Foundation floor in `app/app.json` and `test/app.json` rises to 28.0.22.0. New test codeunit 97038 `Whse App Status Tests ori` (Help.Apps.Get through the dispatcher in 1033 and 1039). `Bifrost Warehouse.is-IS.xlf` regenerated: also drops units left behind by #136/#137 renames. The CI probe of Foundation (`.AL-Go/settings.json`) and the AppSource gate pins are not changed here (worker-forbidden infrastructure).
 - #140: `Warehouse.Movement.Create` now checks that fromBin exists before checking its stock, so an absent source bin no longer also reports a stock shortage. The missing-bin `RecordNotFound` `nextStep` names `Warehouse.Bin.Get` (locationCode, binCode) instead of `Warehouse.Activity.Get`, in English and Icelandic; the declared errors list a separate entry for bins. No new objects. Tests added to 97083.
 - #143 (Refs #25): The Source Guards `HelpLinks` job checks out `businesscentralal/bifrost` main read-only, logs the full docs commit SHA, and runs the unchanged `tools/Test-HelpLinks.ps1` guard against that checkout. A checkout or guard failure fails the job. No AL change.
 - #143 (Refs #25): Help guidance in `AGENTS.md` and `.claude/CLAUDE.md` now says what exists: the setup wizard declares the bilingual slug `warehouse-setup-wizard` and the Bifröst page extension inherits Foundation help (the "no pages" wording was stale). No AL change.

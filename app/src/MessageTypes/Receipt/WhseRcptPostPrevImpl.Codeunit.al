@@ -167,7 +167,7 @@ codeunit 10078411 "Whse Rcpt Post Prev. Impl ori" implements "Msg Interface ori"
 
     procedure GetOverview(var Overview: Text): Boolean
     begin
-        Overview := 'Read-only posting preview for a warehouse receipt, the same as the Preview Posting action. It returns the entries that receiving would create and rolls everything back. Optional lines set the quantity to receive per line inside the preview only. It cannot run inside a rollback chain (Omit Commit).';
+        Overview := 'Outbound read type: send this preview through the outbound read path instead of the inbound path. Read-only posting preview for a warehouse receipt, the same as the Preview Posting action. It returns the entries that receiving would create and rolls everything back. Optional lines set the quantity to receive per line inside the preview only. It cannot run inside a rollback chain (Omit Commit).';
         exit(true);
     end;
 
@@ -185,7 +185,7 @@ codeunit 10078411 "Whse Rcpt Post Prev. Impl ori" implements "Msg Interface ori"
 
     procedure GetMessageDirection() MessageDirection: Enum "Msg Direction ori"
     begin
-        exit(Enum::"Msg Direction ori"::Inbound);
+        exit(Enum::"Msg Direction ori"::Outbound);
     end;
 
     procedure ExecuteBifrostTask(var Argument: Record "Message Argument ori")

@@ -126,7 +126,7 @@ Test range: `97000–97099`.
 | 97035 | `Whse CrossDock Tests ori` (#108) |
 | 97037 | `Whse Source Location Tests ori` (#137) |
 | 97038 | `Whse App Status Tests ori` (#149) |
-| 97039 | Free |
+| 97039 | `Whse Preview Read Tests ori` (#147: bilingual outbound preview dispatcher and help contracts) |
 | 97040 | `Whse Rcpt GetSrcDocs Tests ori` (#51) |
 | 97041 | `Whse Ship GetSrcDocs Tests ori` (#52) |
 | 97042 | `Whse Ship Release Tests ori` (#53) |

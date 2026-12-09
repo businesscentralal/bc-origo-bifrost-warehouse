@@ -29,6 +29,10 @@ The list is the enum extension `Whse MsgType EnumExt ori` in
 `app/src/MessageTypes/WhseMsgTypeEnumExt.EnumExt.al`. `Help.Bifrost.Get` and
 `Help.Implementation.Get` return the same list and each type's contract at runtime.
 
+`Warehouse.Receipt.PreviewPost` and `Warehouse.Shipment.PreviewPost` are Outbound read types.
+Callers using the inbound path must switch to the outbound read path. Both remain chargeable;
+preview posting rolls back without saving warehouse or ledger changes.
+
 | Type | Direction | Purpose | Permission |
 |------|-----------|---------|------------|
 | `Warehouse.BinContent.Get` | Outbound | Read bin content by item, location, bin and variant, with paging | `BIFROST Read ori` |

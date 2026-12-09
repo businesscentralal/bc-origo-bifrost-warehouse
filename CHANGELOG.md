@@ -2,6 +2,8 @@
 
 ## [28.3.6.0] - Unreleased
 
+- #147 — caller contract change: `Warehouse.Receipt.PreviewPost` and `Warehouse.Shipment.PreviewPost` now declare Outbound instead of Inbound. Callers must send them through the outbound read path. Effect stays `read`, previews persist no warehouse or ledger changes, and both types remain chargeable. English/Icelandic help updated. New test codeunit 97039 `Whse Preview Read Tests ori`; no new product object IDs.
+
 - CI: probe and AppSource gate move from Foundation 28.0.20.865 to the released Foundation 28.0.22.896 (release `28.0.22`, source `9c79c86`, CI/CD run 47902459757, released 07.12.2026). `FOUNDATION_CANDIDATE` in `tools/appsource_gate.py` and the staging profile `candidate896` in `tools/stage_foundation_inputs.py` pin the package and archive SHA256 values, source commit, build URL and compiler version 18.1.47.61384. Architect post-release probe switch (Gunnar, 07.12.2026); the app.json Foundation floors are unchanged.
 
 - Correct `Warehouse.Location.Get` help so boolean-filter guidance applies only to `directed` and `binMandatory`; overlong location codes have one dedicated shorter-value error. Add a bilingual contract regression (#109, PR #148 F1).

@@ -116,7 +116,7 @@ codeunit 97031 "Whse Contract Parity Tests ori"
         Assert.IsTrue(EntryCount >= 42, 'Error entries were checked.');
     end;
 
-    /// <summary>The direction matches the effect: changes are Inbound, plain reads are Outbound, and the preview types read through an Inbound request.</summary>
+    /// <summary>The direction matches the effect: changes are Inbound and all reads, including posting previews, are Outbound.</summary>
     [Test]
     procedure EveryType_DirectionMatchesEffect()
     var
@@ -142,7 +142,7 @@ codeunit 97031 "Whse Contract Parity Tests ori"
             Assert.AreNotEqual('', TextOf(EffectObject, 'changes'), TypeName + ' effect states what changes.');
             Assert.AreNotEqual('', TextOf(EffectObject, 'permissionSet'), TypeName + ' effect names the permission set.');
             Assert.IsTrue(EffectObject.Contains('idempotent'), TypeName + ' effect states whether it is idempotent.');
-            if (EffectKind = 'read') and not TypeName.EndsWith('PreviewPost') then
+            if EffectKind = 'read' then
                 ExpectedDirection := Enum::"Msg Direction ori"::Outbound
             else
                 ExpectedDirection := Enum::"Msg Direction ori"::Inbound;

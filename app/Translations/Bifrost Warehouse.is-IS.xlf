@@ -2589,6 +2589,144 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Sendu SystemId sem GUID eða sendu númerið í documentNo.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Document Get Impl ori - Method ResolveDocument - NamedType GuidNextStepLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 1458422141 - Method 3571782927 - NamedType 365030004" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Business Central's pick, put-away and movement reports (also the inventory ones) count each print on the activity, and your user has no write access (insert, modify and delete) on Warehouse Activity Header.</source>
+          <target>Skýrslur Business Central fyrir tínslu, uppröðun og tilfærslu telja hverja prentun á aðgerðinni og notandinn þinn hefur ekki skrifheimild (færa inn, breyta og eyða) á Warehouse Activity Header.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Skýrslur Business Central fyrir tínslu, uppröðun og tilfærslu telja hverja prentun á aðgerðinni og notandinn þinn hefur ekki skrifheimild (færa inn, breyta og eyða) á Warehouse Activity Header.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Document Print Impl ori - Method ExecuteBifrostTask - NamedType CountsPrintsLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1458422141 - Method 3571782927 - NamedType 4276028559" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Printing a pick, put-away or movement (also inventory) needs write access (insert, modify and delete) on Warehouse Activity Header from your own Business Central warehouse role. The print count is rolled back.</source>
+          <target>Til að prenta tínslu, uppröðun eða tilfærslu þarf skrifheimild (færa inn, breyta og eyða) á Warehouse Activity Header úr þínu eigin vöruhúsahlutverki í Business Central. Prentfjöldinn er færður til baka.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Til að prenta tínslu, uppröðun eða tilfærslu þarf skrifheimild (færa inn, breyta og eyða) á Warehouse Activity Header úr þínu eigin vöruhúsahlutverki í Business Central. Prentfjöldinn er færður til baka.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Document Print Impl ori - Method ExecuteBifrostTask - NamedType CountsPrintsNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1458422141 - Method 3571782927 - NamedType 286034047" size-unit="char" translate="yes" xml:space="preserve">
+          <source>You do not have permission to print this warehouse document.</source>
+          <target>Þú hefur ekki heimild til að prenta þetta vöruhúsaskjal.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Þú hefur ekki heimild til að prenta þetta vöruhúsaskjal.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Document Print Impl ori - Method ExecuteBifrostTask - NamedType DeniedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1458422141 - Method 3571782927 - NamedType 3389031044" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Ask an administrator to assign BIFROST Whse - Read ori.</source>
+          <target>Biddu stjórnanda um að úthluta BIFROST Whse - Read ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Read ori.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Document Print Impl ori - Method ExecuteBifrostTask - NamedType DeniedNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1458422141 - Method 3571782927 - NamedType 1300278838" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The request has invalid values.</source>
+          <target>Beiðnin hefur ógild gildi.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Beiðnin hefur ógild gildi.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Document Print Impl ori - Method ExecuteBifrostTask - NamedType ProblemsLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1458422141 - Method 3571782927 - NamedType 1128910002" size-unit="char" translate="yes" xml:space="preserve">
+          <source>documentType is required.</source>
+          <target>documentType er nauðsynlegt.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=documentType er nauðsynlegt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Document Print Impl ori - Method ExecuteBifrostTask - NamedType MissingLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1458422141 - Method 3571782927 - NamedType 2259951957" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send documentType pick, putAway, movement, inventoryPick, inventoryPutAway, inventoryMovement, receipt, shipment, postedReceipt or postedShipment.</source>
+          <target>Sendu documentType pick, putAway, movement, inventoryPick, inventoryPutAway, inventoryMovement, receipt, shipment, postedReceipt eða postedShipment.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu documentType pick, putAway, movement, inventoryPick, inventoryPutAway, inventoryMovement, receipt, shipment, postedReceipt eða postedShipment.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Document Print Impl ori - Method ExecuteBifrostTask - NamedType MissingNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1458422141 - Method 3571782927 - NamedType 2442600875" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Parameter %1 has the value %2, which is not one of the values listed in the help.</source>
+          <target>Færibreytan %1 hefur gildið %2 sem er ekki eitt af gildunum sem talin eru upp í hjálpinni.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter, %2 = value, is-IS=Færibreytan %1 hefur gildið %2 sem er ekki eitt af gildunum sem talin eru upp í hjálpinni.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Document Print Impl ori - Method ExecuteBifrostTask - NamedType ValueLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1458422141 - Method 3571782927 - NamedType 3082154152" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Use one of the values listed in the help.</source>
+          <target>Notaðu eitt af gildunum sem talin eru upp í hjálpinni.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Notaðu eitt af gildunum sem talin eru upp í hjálpinni.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Document Print Impl ori - Method ExecuteBifrostTask - NamedType ValueNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1458422141 - Method 3571782927 - NamedType 989287799" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send a language code from the Language list, or leave languageCode out.</source>
+          <target>Sendu tungumálakóða úr tungumálalistanum eða slepptu languageCode.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu tungumálakóða úr tungumálalistanum eða slepptu languageCode.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Document Print Impl ori - Method ExecuteBifrostTask - NamedType LanguageNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1458422141 - Method 3571782927 - NamedType 1343214394" size-unit="char" translate="yes" xml:space="preserve">
+          <source>A code from the Language list</source>
+          <target>Kóði úr tungumálalistanum</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Kóði úr tungumálalistanum</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Document Print Impl ori - Method ExecuteBifrostTask - NamedType LanguageExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1458422141 - Method 3571782927 - NamedType 704880291" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The document was not found for documentType %1.</source>
+          <target>Skjalið fannst ekki fyrir documentType %1.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = document type, is-IS=Skjalið fannst ekki fyrir documentType %1.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Document Print Impl ori - Method ExecuteBifrostTask - NamedType NotFoundLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1458422141 - Method 3571782927 - NamedType 2160166432" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Check the number and documentType, for example with Warehouse.Activity.Get.</source>
+          <target>Athugaðu númerið og documentType, til dæmis með Warehouse.Activity.Get.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Athugaðu númerið og documentType, til dæmis með Warehouse.Activity.Get.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Document Print Impl ori - Method ExecuteBifrostTask - NamedType NotFoundNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1458422141 - Method 3571782927 - NamedType 1799372165" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The warehouse report selection has no report for documentType %1.</source>
+          <target>Skýrsluval vöruhúss hefur enga skýrslu fyrir documentType %1.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = document type, is-IS=Skýrsluval vöruhúss hefur enga skýrslu fyrir documentType %1.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Document Print Impl ori - Method ExecuteBifrostTask - NamedType NoSelectionLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1458422141 - Method 3571782927 - NamedType 4280746434" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Set up a report for this document type in Warehouse Report Selections, then send the request again.</source>
+          <target>Settu upp skýrslu fyrir þessa skjalagerð í skýrsluvali vöruhúss og sendu beiðnina aftur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Settu upp skýrslu fyrir þessa skjalagerð í skýrsluvali vöruhúss og sendu beiðnina aftur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Document Print Impl ori - Method ExecuteBifrostTask - NamedType NoSelectionNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1458422141 - Method 3571782927 - NamedType 1219881997" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The report could not be rendered: %1</source>
+          <target>Ekki tókst að búa til skýrsluna: %1</target>
+          <note from="Developer" annotates="general" priority="2">%1 = Business Central error text, is-IS=Ekki tókst að búa til skýrsluna: %1</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Document Print Impl ori - Method ExecuteBifrostTask - NamedType RenderFailedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1458422141 - Method 3571782927 - NamedType 3810336650" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Fix the cause named in the text, or choose another report in Warehouse Report Selections, then send the request again.</source>
+          <target>Lagaðu orsökina sem textinn nefnir eða veldu aðra skýrslu í skýrsluvali vöruhúss og sendu beiðnina aftur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Lagaðu orsökina sem textinn nefnir eða veldu aðra skýrslu í skýrsluvali vöruhúss og sendu beiðnina aftur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Document Print Impl ori - Method ExecuteBifrostTask - NamedType RenderFailedNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1458422141 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Prints a warehouse pick, put-away, movement, receipt or shipment as a PDF, like the paper list Business Central prints.</source>
+          <target>Prentar tínslulista, uppröðunarlista, tilfærslulista, móttöku eða afhendingu í vöruhúsi sem PDF, eins og pappírslistann sem Business Central prentar. Leitarorð: prenta vöruhúsaskjal, PDF tínslulisti, PDF móttaka, PDF afhending.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Prentar tínslulista, uppröðunarlista, tilfærslulista, móttöku eða afhendingu í vöruhúsi sem PDF, eins og pappírslistann sem Business Central prentar. Leitarorð: prenta vöruhúsaskjal, PDF tínslulisti, PDF móttaka, PDF afhending.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Document Print Impl ori - Method GetDescription - NamedType DescriptionLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1458422141 - Method 1158096087 - NamedType 2931850354" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Remove this key or consult Help.Implementation.Get for the declared parameters.</source>
+          <target>Fjarlægðu þennan lykil eða skoðaðu Help.Implementation.Get til að sjá skilgreind viðföng.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fjarlægðu þennan lykil eða skoðaðu Help.Implementation.Get til að sjá skilgreind viðföng.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Document Print Impl ori - Method GetErrors - NamedType UnknownParameterNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1458422141 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
+          <source>print warehouse document, pdf, picking list, put-away list, movement list, warehouse receipt, warehouse shipment, posted receipt, posted shipment</source>
+          <target>prenta vöruhúsaskjal, pdf, tínslulisti, uppröðunarlisti, tilfærslulisti, vöruhúsamóttaka, vöruhúsaafhending, bókuð móttaka, bókuð afhending</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=prenta vöruhúsaskjal, pdf, tínslulisti, uppröðunarlisti, tilfærslulisti, vöruhúsamóttaka, vöruhúsaafhending, bókuð móttaka, bókuð afhending</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Document Print Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1458422141 - Method 79446908 - NamedType 895773054" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Read-only. Renders one warehouse document as PDF and returns it as base64. Nothing is saved.</source>
+          <target>Lesaðgangur. Býr til PDF af einu vöruhúsaskjali og skilar því sem base64. Engu er vistað.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Lesaðgangur. Býr til PDF af einu vöruhúsaskjali og skilar því sem base64. Engu er vistað.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Document Print Impl ori - Method GetSelectionDescription - NamedType SelectionLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1458422141 - Method 2054439282 - NamedType 1773691126" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The key %1 is not a parameter of this message type.</source>
+          <target>Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Document Print Impl ori - Method RefuseUnknownKeys - NamedType UnknownLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1458422141 - Method 2054439282 - NamedType 2270216465" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Remove this key or consult Help.Implementation.Get for the declared parameters.</source>
+          <target>Fjarlægðu þennan lykil eða skoðaðu Help.Implementation.Get til að sjá skilgreind viðföng.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fjarlægðu þennan lykil eða skoðaðu Help.Implementation.Get til að sjá skilgreind viðföng.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Document Print Impl ori - Method RefuseUnknownKeys - NamedType UnknownNextStepLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 232874797 - Method 2979007805 - NamedType 680257497" size-unit="char" translate="yes" xml:space="preserve">
           <source>Send one identifier, or identifiers that name the same document.</source>
           <target>Sendu eitt auðkenni, eða auðkenni sem nefna sama skjal.</target>
@@ -6248,6 +6386,12 @@
           <target>Biddu stjórnanda um að úthluta heimildasettinu %1.</target>
           <note from="Developer" annotates="general" priority="2">%1 = permission set name, is-IS=Biddu stjórnanda um að úthluta heimildasettinu %1.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Posting Gate ori - Method AssertCanPost - NamedType PostingDeniedNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1866210498 - NamedType 2038633821" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The print render is always rolled back.</source>
+          <target>Prentunin er alltaf dregin til baka.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Prentunin er alltaf dregin til baka.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Print Render ori - NamedType RollbackErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 344402154 - Method 2526119521 - NamedType 3177803720" size-unit="char" translate="yes" xml:space="preserve">
           <source>sortingMethod '%1' is not valid. Expected one of: %2.</source>

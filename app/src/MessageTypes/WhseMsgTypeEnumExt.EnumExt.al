@@ -443,4 +443,10 @@ enumextension 10078385 "Whse MsgType EnumExt ori" extends "Message Type ori"
         Caption = 'Warehouse.Location.Get', Locked = true;
         Implementation = "Msg Interface ori" = "Whse Location Get Impl ori", "Msg Contract ori" = "Whse Location Get Impl ori", "Msg Discovery ori" = "Whse Location Get Impl ori";
     }
+    /// <summary>Prints a warehouse document as PDF through the warehouse report selection.</summary>
+    value(10078472; "Warehouse.Document.Print")
+    {
+        Caption = 'Warehouse.Document.Print', Locked = true;
+        Implementation = "Msg Interface ori" = "Whse Document Print Impl ori", "Msg Contract ori" = "Whse Document Print Impl ori", "Msg Discovery ori" = "Whse Document Print Impl ori";
+    }
 }

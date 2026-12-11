@@ -6,17 +6,20 @@ using Microsoft.Inventory.Item;
 using Microsoft.Inventory.Location;
 using Microsoft.Inventory.Setup;
 using Microsoft.Warehouse.Activity;
+using Microsoft.Warehouse.Document;
 using Microsoft.Warehouse.Reports;
 using Microsoft.Warehouse.Setup;
 using Microsoft.Warehouse.Structure;
 
-/// <summary>Modify on the activity header is what Whse.-Printed needs for No. Printed inside the render (rolled back); see the PR note on the reader role. Restrictive set for #110: only what printing a pick through its report selection needs; no write, no Origo object.</summary>
+/// <summary>Restrictive set for #110: only what printing a pick through its report selection needs; read only, no write, no Origo object. The No. Printed change is made through the render codeunit's indirect permission and rolled back.</summary>
 permissionset 97068 "Whse PrtRead Tst ori"
 {
     Assignable = true;
     Caption = 'Whse Print Read Test', MaxLength = 30;
-    Permissions = tabledata "Warehouse Activity Header" = RM,
+    Permissions = tabledata "Warehouse Activity Header" = R,
                   tabledata "Warehouse Activity Line" = R,
+                  tabledata "Warehouse Shipment Header" = R,
+                  tabledata "Warehouse Shipment Line" = R,
                   tabledata "Report Selection Warehouse" = R,
                   tabledata "Inventory Setup" = R,
                   tabledata "Company Information" = R,
@@ -28,5 +31,6 @@ permissionset 97068 "Whse PrtRead Tst ori"
                   tabledata Bin = R,
                   tabledata Zone = R,
                   tabledata "Warehouse Setup" = R,
-                  report "Picking List" = X;
+                  report "Picking List" = X,
+                  report "Whse. - Shipment" = X;
 }

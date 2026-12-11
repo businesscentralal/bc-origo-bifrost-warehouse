@@ -339,10 +339,50 @@ codeunit 97067 "Whse Document Print Tests ori"
         AssertRefused(Response, 'PermissionDenied');
     end;
 
-    /// <summary>AC32: BifrostReaderSucceeds.</summary>
+    /// <summary>AC32: BifrostReaderSucceeds (shipment and inventory pick, read only).</summary>
     [Test]
     [TestPermissions(TestPermissions::Restrictive)]
     procedure Scenario_AC32_BifrostReaderSucceeds()
+    var
+        LowerPermissions: Codeunit "Library - Lower Permissions";
+        Response: JsonObject;
+        ShipmentNo: Code[20];
+    begin
+        // Story #110, AC32 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        ShipmentNo := CreateDocument('Shipment');
+        SelectReport('Shipment', 7317);
+        LowerPermissions.PushPermissionSetWithoutDefaults('BIFROST Read ori');
+        LowerPermissions.AddPermissionSet('Whse PrtRead Tst ori');
+        Print('{"documentType":"shipment","documentNo":"' + ShipmentNo + '"}', 1033, Response);
+        Success(Response);
+        Assert.IsTrue(IntegerOf(Response, 'sizeBytes') > 0, 'The shipment PDF is not empty.');
+    end;
+
+    /// <summary>AC32: ReaderInventoryPickWithoutModifyDenied.</summary>
+    [Test]
+    [TestPermissions(TestPermissions::Restrictive)]
+    procedure Scenario_AC32_ReaderInventoryPickWithoutModifyDenied()
+    var
+        LowerPermissions: Codeunit "Library - Lower Permissions";
+        Response: JsonObject;
+        InvtPickNo: Code[20];
+    begin
+        // Story #110, AC32 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        InvtPickNo := CreateActivity("Warehouse Activity Type"::"Invt. Pick");
+        SelectReport('Invt. Pick', 5752);
+        LowerPermissions.PushPermissionSetWithoutDefaults('BIFROST Read ori');
+        LowerPermissions.AddPermissionSet('Whse PrtRead Tst ori');
+        Print('{"documentType":"inventoryPick","documentNo":"' + InvtPickNo + '"}', 1033, Response);
+        // Business Central's Picking List counts prints for inventory picks too, so the reader is refused like for a pick.
+        AssertRefused(Response, 'PermissionDenied');
+        Assert.IsFalse(Response.Contains('contentBase64'), 'No PDF is returned with a refusal.');
+        AssertPrintedKept("Warehouse Activity Type"::"Invt. Pick", InvtPickNo);
+    end;
+
+    /// <summary>AC32: ActivityReaderWithoutModifyDenied.</summary>
+    [Test]
+    [TestPermissions(TestPermissions::Restrictive)]
+    procedure Scenario_AC32_ActivityReaderWithoutModifyDenied()
     var
         LowerPermissions: Codeunit "Library - Lower Permissions";
         Response: JsonObject;
@@ -354,8 +394,30 @@ codeunit 97067 "Whse Document Print Tests ori"
         LowerPermissions.PushPermissionSetWithoutDefaults('BIFROST Read ori');
         LowerPermissions.AddPermissionSet('Whse PrtRead Tst ori');
         Print('{"documentType":"pick","documentNo":"' + PickNo + '"}', 1033, Response);
+        AssertRefused(Response, 'PermissionDenied');
+        Assert.IsFalse(Response.Contains('contentBase64'), 'No PDF is returned with a refusal.');
+        AssertPrintedKept("Warehouse Activity Type"::Pick, PickNo);
+    end;
+
+    /// <summary>AC32: ActivityWithOwnRoleSucceeds.</summary>
+    [Test]
+    [TestPermissions(TestPermissions::Restrictive)]
+    procedure Scenario_AC32_ActivityWithOwnRoleSucceeds()
+    var
+        LowerPermissions: Codeunit "Library - Lower Permissions";
+        Response: JsonObject;
+        PickNo: Code[20];
+    begin
+        // Story #110, AC32 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        PickNo := CreateActivity("Warehouse Activity Type"::Pick);
+        SelectReport('Pick', 5752);
+        LowerPermissions.PushPermissionSetWithoutDefaults('BIFROST Read ori');
+        LowerPermissions.AddPermissionSet('Whse PrtRead Tst ori');
+        LowerPermissions.AddPermissionSet('Whse PrtMod Tst ori');
+        Print('{"documentType":"pick","documentNo":"' + PickNo + '"}', 1033, Response);
         Success(Response);
         Assert.IsTrue(TextOf(Response, 'contentBase64').StartsWith('JVBER'), 'A PDF came back.');
+        AssertPrintedKept("Warehouse Activity Type"::Pick, PickNo);
     end;
 
     /// <summary>AC33: NoRoleDenied.</summary>
@@ -370,10 +432,11 @@ codeunit 97067 "Whse Document Print Tests ori"
         // Story #110, AC33 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
         PickNo := CreateActivity("Warehouse Activity Type"::Pick);
         SelectReport('Pick', 5752);
-        LowerPermissions.PushPermissionSetWithoutDefaults('Whse PrtRead Tst ori');
-        // Without the BIFROST role Foundation itself refuses the call with a permission error before any answer exists.
-        asserterror Print('{"documentType":"pick","documentNo":"' + PickNo + '"}', 1033, Response);
-        Assert.ExpectedError('permissions prevented the action');
+        LowerPermissions.PushPermissionSetWithoutDefaults('BIFROST Read ori');
+        // Without BIFROST Whse - Read ori the caller gets the JSON refusal that names the role.
+        Print('{"documentType":"pick","documentNo":"' + PickNo + '"}', 1033, Response);
+        AssertRefused(Response, 'PermissionDenied');
+        Assert.IsTrue(JsonText(Response).Contains('BIFROST Whse - Read ori'), 'The refusal names the role: ' + JsonText(Response));
     end;
 
     /// <summary>AC34: EffectRead.</summary>
@@ -582,6 +645,14 @@ codeunit 97067 "Whse Document Print Tests ori"
         SelectReport('Pick', ReportId);
         Print('{"documentType":"pick","documentNo":"' + ActivityNo + '"}', 1033, Response);
         ClearTestSelections();
+    end;
+
+    local procedure AssertPrintedKept(ActivityType: Enum "Warehouse Activity Type"; ActivityNo: Code[20])
+    var
+        ActivityHeader: Record "Warehouse Activity Header";
+    begin
+        ActivityHeader.Get(ActivityType, ActivityNo);
+        Assert.AreEqual(2, ActivityHeader."No. Printed", 'No. Printed is as before.');
     end;
 
     local procedure AssertSeedKept(ActivityNo: Code[20])

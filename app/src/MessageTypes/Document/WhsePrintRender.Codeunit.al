@@ -12,8 +12,6 @@ codeunit 10078396 "Whse Print Render ori"
 {
     Access = Internal;
     EventSubscriberInstance = Manual;
-    // Whse.-Printed raises No. Printed inside the render for a reader; the change is rolled back with the render.
-    Permissions = tabledata "Warehouse Activity Header" = m;
 
     var
         PdfBlob: Codeunit "Temp Blob";

@@ -148,7 +148,8 @@ Test range: `97000–97099`.
 | 97067 | `Whse Document Print Tests ori` (#110) |
 | 97068 | permission set `Whse PrtRead Tst ori` (#110) |
 | 97069–97072 | test reports `Whse Print Change Tst ori`, `Whse Print Fail Tst ori`, `Whse Print Commit Tst ori`, `Whse Print CommitFail Tst ori` (#110) |
-| 97073–97079 | Free |
+| 97073 | permission set `Whse PrtMod Tst ori` (#110, stands for the user's own BC warehouse role) |
+| 97074–97079 | Free |
 | 97080–97091 | Tests of #41-#47: `Whse Bin Get Tests ori`, `Whse Bin Create Tests ori`, `Whse DefBin Set Tests ori`, `Whse Movement Create Tests ori`, `Whse Movement Reg Tests ori`, `Whse InvtPick Create Tests ori`, `Whse InvtPick Post Tests ori`, `Whse InvtPut Create Tests ori`, `Whse InvtPut Post Tests ori`, `Whse InvtMove Create Tests ori`, `Whse InvtMove Reg Tests ori`, `Whse Bin Repl Tests ori` |
 | 97092 | `Whse Count Help Tests ori` (#97) |
 | 97093 | `Whse InvtPut ProdOut Tests ori` (#111) |

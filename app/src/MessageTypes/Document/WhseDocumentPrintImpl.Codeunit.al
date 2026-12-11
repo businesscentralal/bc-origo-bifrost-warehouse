@@ -148,7 +148,7 @@ codeunit 10078472 "Whse Document Print Impl ori" implements "Msg Interface ori",
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::ConflictingIdentifiers, 'The supplied identifiers name different documents.', 'Send only identifiers for the same document.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::InvalidParameterFormat, 'A value has the wrong JSON type or is not a valid identifier.', 'Send text for every parameter.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::UnknownParameter, 'The request contains a key this type does not accept.', UnknownNextStep);
-        AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot read the document table or the warehouse report selection.', 'Ask an administrator to assign BIFROST Whse - Read ori.');
+        AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot read the document table or the warehouse report selection, or prints a pick, put-away or movement (also inventory) without Modify on Warehouse Activity Header (the report counts prints).', 'Ask an administrator to assign BIFROST Whse - Read ori. Printing a pick, put-away or movement (also inventory) also needs Modify on Warehouse Activity Header from the user''s own Business Central warehouse role; the print count is rolled back.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PreconditionFailed, 'The warehouse report selection has no report for the document type, or the report failed to render. The message carries Business Central''s own text.', 'Set up the report in Warehouse Report Selections for that document type, or fix the cause named in the text, then send the request again.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::MultipleErrors, 'More than one value failed validation.', 'Correct every listed value and send the request again.');
         Parts.AddLookupErrors(Errors, 'warehouse document', 'documentNo, systemId, id');
@@ -231,7 +231,7 @@ codeunit 10078472 "Whse Document Print Impl ori" implements "Msg Interface ori",
     /// <returns>True. The notes list edge cases.</returns>
     procedure GetNotes(var Notes: Text): Boolean
     begin
-        Notes := 'documentType is required and ignores case. documentNo, systemId, id and subject must all identify the same document of that type. Registered activities are not printed. ' +
+        Notes := 'documentType is required and ignores case. documentNo, systemId, id and subject must all identify the same document of that type. Registered activities are not printed. Printing a pick, put-away or movement (also inventory) needs the user''s own Modify on Warehouse Activity Header from their Business Central warehouse role, because Business Central''s reports count prints; the count is rolled back. ' +
             'The report is the lowest Sequence row of the warehouse report selection for the document type; other layouts are not chosen. ' +
             'Printing does not count: the number of times printed on a pick, put-away or movement stays as it was, and changes the report makes are not kept. ' +
             'A report that fails answers PreconditionFailed with Business Central''s own text. A report or subscriber that starts a separate process and uses its result inside the render may commit; no standard warehouse report does that. ' +
@@ -250,6 +250,7 @@ codeunit 10078472 "Whse Document Print Impl ori" implements "Msg Interface ori",
     /// <param name="Argument">The request and response message argument.</param>
     procedure ExecuteBifrostTask(var Argument: Record "Message Argument ori")
     var
+        WarehouseActivityHeader: Record "Warehouse Activity Header";
         ReportSelection: Record "Report Selection Warehouse";
         Lookup: Codeunit "Whse Record Lookup ori";
         Context: Codeunit "Whse Write Context ori";
@@ -268,6 +269,8 @@ codeunit 10078472 "Whse Document Print Impl ori" implements "Msg Interface ori",
         Present: Boolean;
         DocumentTypeKnown: Boolean;
         Rendered: Boolean;
+        CountsPrintsLbl: Label 'Business Central''s pick, put-away and movement reports (also the inventory ones) count each print on the activity, and your user may not change Warehouse Activity Header.', Comment = 'is-IS=Skýrslur Business Central fyrir tínslu, uppröðun og tilfærslu telja hverja prentun á aðgerðinni og notandinn þinn má ekki breyta Warehouse Activity Header.';
+        CountsPrintsNextStepLbl: Label 'Printing a pick, put-away or movement (also inventory) needs Modify on Warehouse Activity Header from your own Business Central warehouse role. The print count is rolled back.', Comment = 'is-IS=Til að prenta tínslu, uppröðun eða tilfærslu þarf breytingarheimild á Warehouse Activity Header úr þínu eigin vöruhúsahlutverki í Business Central. Prentfjöldinn er færður til baka.';
         DeniedLbl: Label 'You do not have permission to print this warehouse document.', Comment = 'is-IS=Þú hefur ekki heimild til að prenta þetta vöruhúsaskjal.';
         DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Whse - Read ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Read ori.';
         ProblemsLbl: Label 'The request has invalid values.', Comment = 'is-IS=Beiðnin hefur ógild gildi.';
@@ -312,6 +315,13 @@ codeunit 10078472 "Whse Document Print Impl ori" implements "Msg Interface ori",
         if not CanReadTable(TableNo) then begin
             Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, DeniedLbl, '', '', '', DeniedNextStepLbl);
             exit;
+        end;
+        if CountsPrints(Usage) then begin
+            WarehouseActivityHeader.Reset();
+            if not WarehouseActivityHeader.WritePermission() then begin
+                Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, CountsPrintsLbl, '', '', '', CountsPrintsNextStepLbl);
+                exit;
+            end;
         end;
         if not ResolveDocument(Argument, TableNo, ActivityType, DocumentId, DocumentNo) then
             exit;
@@ -363,6 +373,11 @@ codeunit 10078472 "Whse Document Print Impl ori" implements "Msg Interface ori",
         ResponseJson.Add('sizeBytes', Pdf.Length());
         Argument.SetResponseJson(ResponseJson);
         Argument."Content Type" := Argument.GetContentTypeJson();
+    end;
+
+    local procedure CountsPrints(Usage: Enum "Report Selection Warehouse Usage"): Boolean
+    begin
+        exit(Usage in [Usage::Pick, Usage::"Put-away", Usage::Movement, Usage::"Invt. Pick", Usage::"Invt. Put-away", Usage::"Invt. Movement"]);
     end;
 
     local procedure ResolveType(Received: Text; var Usage: Enum "Report Selection Warehouse Usage"; var TableNo: Integer; var ActivityType: Integer): Boolean

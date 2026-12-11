@@ -2,6 +2,8 @@
 
 ## [28.3.6.0] - Unreleased
 
+- #159: Correct the read-only test permission set 97068 summary to require activity-print write access from the user's own role (97073), and record existing render helper codeunit 10078396 in the object ID ledger. Documentation only; no behaviour change or new object IDs.
+
 - Add chargeable, read-only `Warehouse.Document.Print` (#110): renders one warehouse pick, put-away, movement, inventory pick/put-away/movement, receipt, shipment, posted receipt or posted shipment as PDF through the first report of Business Central's warehouse report selection. The render runs in `Codeunit.Run` with commits ignored and ends in a deliberate rollback, so `No. Printed` and any change a report makes are not kept; a failing report answers `PreconditionFailed`. Permission `BIFROST Whse - Read ori`. Known limit: a nested `Codeunit.Run` with a return value started by a report inside the render is outside the rollback guarantee.
 - New objects: implementation and enum value 10078472 `Whse Document Print Impl ori`; helper codeunit 10078396 `Whse Print Render ori`; test codeunit 97067 `Whse Document Print Tests ori`; permission sets 97068 `Whse PrtRead Tst ori` (read only) and 97073 `Whse PrtMod Tst ori` (stands for the user's own warehouse role); test reports 97069 `Whse Print Change Tst ori`, 97070 `Whse Print Fail Tst ori`, 97071 `Whse Print Commit Tst ori`, 97072 `Whse Print CommitFail Tst ori`.
 - #110 amend: pick, put-away and movement (also the inventory ones) print only for a caller with write access (insert, modify and delete) on Warehouse Activity Header from their own Business Central role (otherwise `PermissionDenied`, no render); no write grant in any Bifröst set. AC32 pick case split to #158 per Architect ruling 11.12.2026.

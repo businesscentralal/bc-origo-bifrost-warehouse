@@ -95,6 +95,7 @@ App range: `10078385–10078484` (private block, 100 IDs).
 | 10078469 | `Whse Service Source ori` (#112: service source availability) |
 | 10078471 | Free |
 | 10078472 | `Whse Document Print Impl ori` and enum value `Warehouse.Document.Print` (#110) |
+| 10078396 | codeunit `Whse Print Render ori` (render helper of Warehouse.Document.Print, #110) |
 | 10078473–10078474, 10078476–10078482 | Free (10078470 is the Bifröst page extension) |
 | 10078475 | `Whse Location Get Impl ori` and enum value `Warehouse.Location.Get` (#109) |
 

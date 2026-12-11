@@ -11,7 +11,13 @@ using Microsoft.Warehouse.Reports;
 using Microsoft.Warehouse.Setup;
 using Microsoft.Warehouse.Structure;
 
-/// <summary>Restrictive set for #110: only what printing a pick through its report selection needs; read only, no write, no Origo object. The No. Printed change is made through the render codeunit's indirect permission and rolled back.</summary>
+/// <summary>
+/// Restrictive read-only set for #110: read warehouse document, setup and master tables,
+/// execute the pick and shipment reports; no write access and no Origo object.
+/// Pick, put-away and movement prints (including inventory activities) count prints and need
+/// Warehouse Activity Header write access from the user's own role (97073 Whse PrtMod Tst ori).
+/// Without that access, Warehouse.Document.Print refuses with PermissionDenied before rendering.
+/// </summary>
 permissionset 97068 "Whse PrtRead Tst ori"
 {
     Assignable = true;

@@ -92,6 +92,14 @@ Evidence collected at Finalize (not from
 - exactly one `.buildartifacts/Apps/*.app` whose NAVX `sourceCommit` equals that SHA
   and whose identity matches `app/app.json`
 
+Those two ids are set by the AL-Go action and are visible to Finalize, which runs
+inside that action. The Pipeline stage is the next job step, so it does not inherit
+them. Finalize writes `.buildartifacts/AppSourceGate/<mode>/baseline-product-reuse.json`
+and, when `GITHUB_ENV` is present, exports the same ids. Pipeline reads the file
+when the environment is empty, then still requires the single Apps package and the
+sourceCommit/hash checks. A missing or malformed file fails closed. Signed does not
+accept this path.
+
 In Test mode, BeforeCompile only seeks this reuse when compiling the test app (so a
 `tools/**` full rebuild can still compile the product normally). The test compile must
 consume the exact reused product bytes (`packageSha256`). **Signed** builds still require

@@ -2637,6 +2637,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Sendu tungumálakóða úr tungumálalistanum eða slepptu languageCode.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Document Print Impl ori - Method ExecuteBifrostTask - NamedType LanguageNextStepLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 1458422141 - Method 3571782927 - NamedType 1343214394" size-unit="char" translate="yes" xml:space="preserve">
+          <source>A code from the Language list</source>
+          <target>Kóði úr tungumálalistanum</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Kóði úr tungumálalistanum</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Document Print Impl ori - Method ExecuteBifrostTask - NamedType LanguageExpectedLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 1458422141 - Method 3571782927 - NamedType 704880291" size-unit="char" translate="yes" xml:space="preserve">
           <source>The document was not found for documentType %1.</source>
           <target>Skjalið fannst ekki fyrir documentType %1.</target>
@@ -6368,6 +6374,12 @@
           <target>Biddu stjórnanda um að úthluta heimildasettinu %1.</target>
           <note from="Developer" annotates="general" priority="2">%1 = permission set name, is-IS=Biddu stjórnanda um að úthluta heimildasettinu %1.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Posting Gate ori - Method AssertCanPost - NamedType PostingDeniedNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1866210498 - NamedType 2038633821" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The print render is always rolled back.</source>
+          <target>Prentunin er alltaf dregin til baka.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Prentunin er alltaf dregin til baka.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Print Render ori - NamedType RollbackErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 344402154 - Method 2526119521 - NamedType 3177803720" size-unit="char" translate="yes" xml:space="preserve">
           <source>sortingMethod '%1' is not valid. Expected one of: %2.</source>

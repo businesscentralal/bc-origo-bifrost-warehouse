@@ -276,6 +276,7 @@ codeunit 10078472 "Whse Document Print Impl ori" implements "Msg Interface ori",
         ValueLbl: Label 'Parameter %1 has the value %2, which is not one of the values listed in the help.', Comment = '%1 = parameter, %2 = value, is-IS=Færibreytan %1 hefur gildið %2 sem er ekki eitt af gildunum sem talin eru upp í hjálpinni.';
         ValueNextStepLbl: Label 'Use one of the values listed in the help.', Comment = 'is-IS=Notaðu eitt af gildunum sem talin eru upp í hjálpinni.';
         LanguageNextStepLbl: Label 'Send a language code from the Language list, or leave languageCode out.', Comment = 'is-IS=Sendu tungumálakóða úr tungumálalistanum eða slepptu languageCode.';
+        LanguageExpectedLbl: Label 'A code from the Language list', Comment = 'is-IS=Kóði úr tungumálalistanum';
         NotFoundLbl: Label 'The document was not found for documentType %1.', Comment = '%1 = document type, is-IS=Skjalið fannst ekki fyrir documentType %1.';
         NotFoundNextStepLbl: Label 'Check the number and documentType, for example with Warehouse.Activity.Get.', Comment = 'is-IS=Athugaðu númerið og documentType, til dæmis með Warehouse.Activity.Get.';
         NoSelectionLbl: Label 'The warehouse report selection has no report for documentType %1.', Comment = '%1 = document type, is-IS=Skýrsluval vöruhúss hefur enga skýrslu fyrir documentType %1.';
@@ -303,7 +304,7 @@ codeunit 10078472 "Whse Document Print Impl ori" implements "Msg Interface ori",
         if Context.ReadText(RequestJson, 'languageCode', 10, Argument, LanguageCode, Present, 'languageCode') then
             if Present then
                 if not FindLanguageId(LanguageCode, LanguageId) then
-                    Argument.AddError("Bifrost Error Code ori"::InvalidParameter, StrSubstNo(ValueLbl, 'languageCode', LanguageCode), 'languageCode', LanguageCode, 'A code from the Language list', LanguageNextStepLbl);
+                    Argument.AddError("Bifrost Error Code ori"::InvalidParameter, StrSubstNo(ValueLbl, 'languageCode', LanguageCode), 'languageCode', LanguageCode, LanguageExpectedLbl, LanguageNextStepLbl);
         if Argument.HasCollectedErrors() then begin
             Argument.RespondWithCollectedErrors("Bifrost Error Code ori"::MultipleErrors, ProblemsLbl);
             exit;

@@ -21,7 +21,7 @@ codeunit 10078396 "Whse Print Render ori"
         TableNoValue: Integer;
         DocumentIdValue: Guid;
         Rendered: Boolean;
-        RollbackErr: Label 'The print render is always rolled back.', Locked = true;
+        RollbackErr: Label 'The print render is always rolled back.', Comment = 'is-IS=Prentunin er alltaf dregin til baka.';
 
     trigger OnRun()
     begin

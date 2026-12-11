@@ -145,32 +145,92 @@ function Test-AppFolderUntouched {
     return $true
 }
 
+function Get-BaselineReuseSidecarPath {
+    param([string] $RepositoryRoot, [string] $Mode)
+    # Mode is the AL-Go BuildMode (Default/Test), the same directory Initialize uses.
+    if ($Mode -notmatch '^(Default|Test)$') { return $null }
+    return Join-Path $RepositoryRoot ".buildartifacts/AppSourceGate/$Mode/baseline-product-reuse.json"
+}
+
+function Read-BaselineReuseSidecar {
+    param([string] $Path)
+    if (-not $Path -or -not (Test-Path -LiteralPath $Path -PathType Leaf)) { return $null }
+    try {
+        $saved = Get-Content -LiteralPath $Path -Raw -Encoding UTF8 | ConvertFrom-Json
+    }
+    catch { return $null }
+    if ($null -eq $saved) { return $null }
+    if (-not $saved.PSObject.Properties['baselineWorkflowRunId'] -or -not $saved.PSObject.Properties['baselineWorkflowSHA']) {
+        return $null
+    }
+    return $saved
+}
+
+function Save-BaselineReuseForNextStep {
+    param([string] $RepositoryRoot, [string] $Mode, [string] $BaselineRun, [string] $BaselineSha)
+    # RunPipeline sets _baselineWorkflowRunId/_baselineWorkflowSHA only inside the
+    # AL-Go action. The next job step (Assert-AppSourceBuild.ps1 -Stage Pipeline)
+    # is a new process and does not see them. Persist the ids Finalize already
+    # checked, and export them when GITHUB_ENV is the job file.
+    $sidecarPath = Get-BaselineReuseSidecarPath -RepositoryRoot $RepositoryRoot -Mode $Mode
+    if ($sidecarPath) {
+        $parent = Split-Path -Parent $sidecarPath
+        if (-not (Test-Path -LiteralPath $parent -PathType Container)) {
+            New-Item -Path $parent -ItemType Directory -Force | Out-Null
+        }
+        $json = @{
+            baselineWorkflowRunId = $BaselineRun
+            baselineWorkflowSHA = $BaselineSha
+        } | ConvertTo-Json
+        [System.IO.File]::WriteAllText($sidecarPath, $json, [System.Text.UTF8Encoding]::new($false))
+    }
+    # GITHUB_ENV is a file. A BOM on an appended line would rename the variable, so write raw UTF-8.
+    if ($env:GITHUB_ENV -and (Test-Path -LiteralPath $env:GITHUB_ENV -PathType Leaf)) {
+        $export = "_baselineWorkflowRunId=$BaselineRun`n_baselineWorkflowSHA=$BaselineSha`n"
+        [System.IO.File]::AppendAllText($env:GITHUB_ENV, $export, [System.Text.UTF8Encoding]::new($false))
+    }
+}
+
 function Get-BaselineProductReuseEvidence {
-    param([string] $RepositoryRoot)
+    param([string] $RepositoryRoot, [string] $Mode)
     # AL-Go prints "Get unmodified apps from baseline workflow run" to job stdout,
     # not BuildOutput.txt. Finalize evidence is the baseline env + Apps package.
+    # Pipeline, a later step, reads the same ids from the sidecar Finalize wrote.
     $baselineRun = [string]$env:_baselineWorkflowRunId
     if (-not $baselineRun) { $baselineRun = [string]$env:baselineWorkflowRunId }
     $baselineSha = [string]$env:_baselineWorkflowSHA
     if (-not $baselineSha) { $baselineSha = [string]$env:baselineWorkflowSHA }
+    $fromSidecar = $false
+    if ($baselineRun -notmatch '^[0-9]+$' -or $baselineSha -notmatch '^[a-f0-9]{40}$') {
+        $saved = Read-BaselineReuseSidecar -Path (Get-BaselineReuseSidecarPath -RepositoryRoot $RepositoryRoot -Mode $Mode)
+        if ($null -ne $saved) {
+            $baselineRun = [string]$saved.baselineWorkflowRunId
+            $baselineSha = [string]$saved.baselineWorkflowSHA
+            $fromSidecar = $true
+        }
+    }
     if ($baselineRun -notmatch '^[0-9]+$' -or $baselineSha -notmatch '^[a-f0-9]{40}$') {
         return $null
     }
+    $baselineSha = $baselineSha.ToLowerInvariant()
     $apps = @(Get-ChildItem -LiteralPath (Join-Path $RepositoryRoot '.buildartifacts/Apps') -Filter '*.app' -File -ErrorAction SilentlyContinue)
     if ($apps.Count -ne 1) {
         return $null
     }
+    if (-not $fromSidecar) {
+        Save-BaselineReuseForNextStep -RepositoryRoot $RepositoryRoot -Mode $Mode -BaselineRun $baselineRun -BaselineSha $baselineSha
+    }
     $relative = $apps[0].FullName.Substring((Resolve-Path -LiteralPath $RepositoryRoot).Path.Length).TrimStart('\', '/')
     return @{
         baselineWorkflowRunId = $baselineRun
-        baselineWorkflowSHA = $baselineSha.ToLowerInvariant()
+        baselineWorkflowSHA = $baselineSha
         packageFile = $relative.Replace('\', '/')
         packageSha256 = (Get-FileHash -LiteralPath $apps[0].FullName -Algorithm SHA256).Hash.ToLowerInvariant()
     }
 }
 
 function Get-ProductReuseRequest {
-    param([string] $RepositoryRoot, $State)
+    param([string] $RepositoryRoot, $State, [string] $Mode)
     $hasAppReceipt = $false
     if ($null -ne $State -and $null -ne $State.receipts) {
         $hasAppReceipt = $null -ne $State.receipts.PSObject.Properties['app']
@@ -183,7 +243,7 @@ function Get-ProductReuseRequest {
     if (-not $untouched) {
         return $null
     }
-    $evidence = Get-BaselineProductReuseEvidence -RepositoryRoot $RepositoryRoot
+    $evidence = Get-BaselineProductReuseEvidence -RepositoryRoot $RepositoryRoot -Mode $Mode
     if ($null -eq $evidence) {
         throw 'Product compile receipt missing and baseline product reuse could not be verified from baseline env/Apps; AppSource gate fails closed.'
     }
@@ -225,6 +285,8 @@ function Invoke-Gate {
     }
 }
 
+# Dot-sourcing (tests) loads the functions and stops. A normal pipeline invocation runs the stage.
+if ($MyInvocation.InvocationName -ne '.') {
 $context = Get-Context
 $directory = Join-Path $Root ".buildartifacts/AppSourceGate/$($context.mode)"
 $settings = Read-Settings
@@ -324,7 +386,7 @@ if ($Stage -eq 'BeforeCompile') {
             $compileManifest = Get-Content -LiteralPath (Join-Path $CompilationParams.appProjectFolder 'app.json') -Raw -Encoding UTF8 | ConvertFrom-Json
             if ([string]$compileManifest.id -cne [string]$productManifest.id) {
                 $state = Get-Content -LiteralPath $statePath -Raw -Encoding UTF8 | ConvertFrom-Json
-                $reuse = Get-ProductReuseRequest -RepositoryRoot $Root -State $state
+                $reuse = Get-ProductReuseRequest -RepositoryRoot $Root -State $state -Mode $context.mode
                 if ($null -ne $reuse) { $beforeRequest.productReuse = $reuse }
             }
         }
@@ -508,7 +570,7 @@ if ($Stage -in @('Finalize', 'Pipeline', 'Signed')) {
         throw 'PipelineInitialize receipt missing before finalize/pipeline/signed.'
     }
     $state = Get-Content -LiteralPath $statePath -Raw -Encoding UTF8 | ConvertFrom-Json
-    $reuse = Get-ProductReuseRequest -RepositoryRoot $Root -State $state
+    $reuse = Get-ProductReuseRequest -RepositoryRoot $Root -State $state -Mode $context.mode
     if ($null -ne $reuse) {
         if ($Stage -eq 'Signed') {
             throw 'Signed stage requires a current-run product compile receipt; baseline reuse is not accepted.'
@@ -517,3 +579,4 @@ if ($Stage -in @('Finalize', 'Pipeline', 'Signed')) {
     }
 }
 Invoke-Gate $Stage.ToLowerInvariant() $finalRequest
+}

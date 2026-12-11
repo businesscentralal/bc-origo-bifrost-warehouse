@@ -9,8 +9,9 @@ name: Source Guards
 # Contract parameter keys (#24) and mixed-language labels (#27) run in full since the contract batch (#61) made main clean.
 # The Icelandic xlf check (tools/Test-IcelandicXlfInSync.ps1, #26) needs the compiler's g.xlf: its self-test runs here,
 # the full comparison is run by hand after a compile before a PR.
-# Help links (tools/Test-HelpLinks.ps1, #25) stay unwired: the app has no pages and the docs site creates no
-# help/warehouse folder for an app without pages (bifrost#109).
+# Help links (tools/Test-HelpLinks.ps1, #25/#143): the unchanged guard runs against a read-only checkout of
+# businesscentralal/bifrost main (full SHA logged); the setup wizard declares warehouse-setup-wizard, the page
+# extension inherits Foundation help. A checkout or guard failure fails the job.
 # Unique object IDs, build inputs and the symbol-alias gate were ported from Bifrost Inventory/Attachments (19.10.2026);
 # the AppSource build gate itself runs inside the AL-Go build (tools/AppSourceBuildGate.md).
 
@@ -183,3 +184,26 @@ jobs:
       - name: Shipped message type names have exactly three parts
         shell: pwsh
         run: ./tools/Test-MessageTypeNames.ps1 -AppFolder ./app
+
+  HelpLinks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Checkout documentation site (read-only, main)
+        uses: actions/checkout@v4
+        with:
+          repository: businesscentralal/bifrost
+          ref: main
+          path: docs-site
+          persist-credentials: false
+
+      - name: Log the resolved docs commit
+        run: echo "docs SHA $(git -C docs-site rev-parse HEAD)"
+
+      - name: Every page links to a help page in en-US and is-IS
+        shell: pwsh
+        run: ./tools/Test-HelpLinks.ps1 -DocsPath ./docs-site

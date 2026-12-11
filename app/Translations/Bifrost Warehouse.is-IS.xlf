@@ -2589,6 +2589,18 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Sendu SystemId sem GUID eða sendu númerið í documentNo.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Document Get Impl ori - Method ResolveDocument - NamedType GuidNextStepLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 1458422141 - Method 3571782927 - NamedType 365030004" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Business Central's pick, put-away and movement reports (also the inventory ones) count each print on the activity, and your user has no write access (insert, modify and delete) on Warehouse Activity Header.</source>
+          <target>Skýrslur Business Central fyrir tínslu, uppröðun og tilfærslu telja hverja prentun á aðgerðinni og notandinn þinn hefur ekki skrifheimild (færa inn, breyta og eyða) á Warehouse Activity Header.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Skýrslur Business Central fyrir tínslu, uppröðun og tilfærslu telja hverja prentun á aðgerðinni og notandinn þinn hefur ekki skrifheimild (færa inn, breyta og eyða) á Warehouse Activity Header.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Document Print Impl ori - Method ExecuteBifrostTask - NamedType CountsPrintsLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1458422141 - Method 3571782927 - NamedType 4276028559" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Printing a pick, put-away or movement (also inventory) needs write access (insert, modify and delete) on Warehouse Activity Header from your own Business Central warehouse role. The print count is rolled back.</source>
+          <target>Til að prenta tínslu, uppröðun eða tilfærslu þarf skrifheimild (færa inn, breyta og eyða) á Warehouse Activity Header úr þínu eigin vöruhúsahlutverki í Business Central. Prentfjöldinn er færður til baka.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Til að prenta tínslu, uppröðun eða tilfærslu þarf skrifheimild (færa inn, breyta og eyða) á Warehouse Activity Header úr þínu eigin vöruhúsahlutverki í Business Central. Prentfjöldinn er færður til baka.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Document Print Impl ori - Method ExecuteBifrostTask - NamedType CountsPrintsNextStepLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 1458422141 - Method 3571782927 - NamedType 286034047" size-unit="char" translate="yes" xml:space="preserve">
           <source>You do not have permission to print this warehouse document.</source>
           <target>Þú hefur ekki heimild til að prenta þetta vöruhúsaskjal.</target>
@@ -8726,18 +8738,6 @@
           <target>Bókunarhlið vörugeymslu</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Bókunarhlið vörugeymslu</note>
           <note from="Xliff Generator" annotates="general" priority="3">PermissionSet BIFROST WhsePost ori - Property Caption</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 1458422141 - Method 3571782927 - NamedType 365030004" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Business Central's pick, put-away and movement reports (also the inventory ones) count each print on the activity, and your user has no write access (insert, modify and delete) on Warehouse Activity Header.</source>
-          <target>Skýrslur Business Central fyrir tínslu, uppröðun og tilfærslu telja hverja prentun á aðgerðinni og notandinn þinn hefur ekki skrifheimild (færa inn, breyta og eyða) á Warehouse Activity Header.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Skýrslur Business Central fyrir tínslu, uppröðun og tilfærslu telja hverja prentun á aðgerðinni og notandinn þinn hefur ekki skrifheimild (færa inn, breyta og eyða) á Warehouse Activity Header.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Document Print Impl ori - Method ExecuteBifrostTask - NamedType CountsPrintsLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 1458422141 - Method 3571782927 - NamedType 4276028559" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Printing a pick, put-away or movement (also inventory) needs write access (insert, modify and delete) on Warehouse Activity Header from your own Business Central warehouse role. The print count is rolled back.</source>
-          <target>Til að prenta tínslu, uppröðun eða tilfærslu þarf skrifheimild (færa inn, breyta og eyða) á Warehouse Activity Header úr þínu eigin vöruhúsahlutverki í Business Central. Prentfjöldinn er færður til baka.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Til að prenta tínslu, uppröðun eða tilfærslu þarf skrifheimild (færa inn, breyta og eyða) á Warehouse Activity Header úr þínu eigin vöruhúsahlutverki í Business Central. Prentfjöldinn er færður til baka.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Document Print Impl ori - Method ExecuteBifrostTask - NamedType CountsPrintsNextStepLbl</note>
         </trans-unit>
       </group>
     </body>

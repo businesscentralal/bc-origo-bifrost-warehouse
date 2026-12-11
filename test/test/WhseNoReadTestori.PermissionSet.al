@@ -14,6 +14,7 @@ permissionset 97010 "Whse NoRead Test ori"
         codeunit "Whse Location Get Impl ori" = X,
         codeunit "Whse Rcpt CrossDock Impl ori" = X,
         codeunit "Whse Document Get Impl ori" = X,
+        codeunit "Whse Document Print Impl ori" = X,
         codeunit "Whse Activity Get Impl ori" = X,
         codeunit "Whse BinContent Get Impl ori" = X,
         codeunit "Whse Bin Get Impl ori" = X,

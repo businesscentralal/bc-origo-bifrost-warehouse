@@ -70,6 +70,7 @@ preview posting rolls back without saving warehouse or ledger changes.
 | `Warehouse.Request.Get` | Outbound | Read the warehouse requests at a location (source documents waiting for a receipt or shipment), with paging | `BIFROST Read ori` |
 | `Warehouse.Location.Get` | Outbound | Read location warehouse setup, flow, applicable operations and permitted employee records, with filters and paging | `BIFROST Read ori` |
 | `Warehouse.Document.Get` | Outbound | Read open receipts and shipments with lines, outstanding quantities and picking progress; filter and page results. | `BIFROST Read ori` |
+| `Warehouse.Document.Print` | Outbound | Print a warehouse pick, put-away, movement, receipt, shipment or posted receipt/shipment as PDF through the warehouse report selection; nothing is saved (No. Printed stays). Known limit: a nested `Codeunit.Run` with a return value started by a report inside the render is outside the rollback. | `BIFROST Read ori` |
 | `Warehouse.Document.Update` | Inbound | Change header data (posting date, vendor shipment no., shipment date, shipping agent, external document no., assigned user, sorting method, default bin) and line zones and bins on an open receipt or shipment; all or nothing, a released shipment is refused. | `BIFROST Whse - Full ori` |
 | `Warehouse.Activity.Assign` | Inbound | Assign picks, put-aways and movements to any warehouse employee at the location (an empty user unassigns), re-sort them and set the line due date; all or nothing. | `BIFROST Whse - Full ori` |
 | `Warehouse.PostedDocument.Get` | Outbound | Read posted warehouse receipts or shipments, optionally with lines, with paging | `BIFROST Read ori` |
@@ -225,6 +226,7 @@ None. The app has no pages or page extensions.
 | 10078430 | Write isolation | `Whse Write Context ori` |
 | 10078431–10078434, 10078438 | Document flow | `Whse Rcpt GetSrcDocs Impl ori`, `Whse Ship GetSrcDocs Impl ori`, `Whse Shipment Release Impl ori`, `Whse Shipment Reopen Impl ori`, `Whse Doc Line Qty ori` |
 | 10078439 | Open documents | `Whse Document Get Impl ori` |
+| 10078472 | Print document as PDF | `Whse Document Print Impl ori` |
 | 10078440 | Availability | `Whse Availability Get Impl ori` |
 | 10078435–10078437 | Requests and history | `Whse Request Get Impl ori`, `Whse PostedDoc Get Impl ori`, `Whse RegActivity Get Impl ori` |
 | 10078392, 10078393, 10078458 | Lifecycle | `Warehouse Install ori`, `Warehouse Upgrade ori`, `Whse Data Restrict ori` |

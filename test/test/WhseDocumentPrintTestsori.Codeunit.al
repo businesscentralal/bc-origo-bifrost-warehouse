@@ -1,0 +1,786 @@
+namespace Origo.Bifrost.Warehouse.Test;
+
+using Microsoft.Warehouse.Activity;
+using Microsoft.Warehouse.Document;
+using Microsoft.Warehouse.History;
+using Microsoft.Warehouse.Setup;
+using Origo.Bifrost;
+using Origo.Bifrost.Warehouse;
+using System.TestLibraries.Utilities;
+using System.Utilities;
+
+/// <summary>Verifies Warehouse.Document.Print: PDF per document type, No. Printed and report changes rolled back, refusals, permissions and help (#110).</summary>
+codeunit 97067 "Whse Document Print Tests ori"
+{
+    Subtype = Test;
+    TestPermissions = Disabled;
+
+    var
+        Assert: Codeunit "Library Assert";
+        SeedExternalNoTok: Label 'XWH110-SEED', Locked = true;
+        FailTextTok: Label 'XWH110-RENDER-FAILED', Locked = true;
+
+    /// <summary>AC01: PickPrints.</summary>
+    [Test]
+    procedure Scenario_AC01_PickPrints()
+    begin
+        // Story #110, AC01 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        AssertPrints('pick', 'Pick', 5752);
+    end;
+
+    /// <summary>AC02: PutAwayPrints.</summary>
+    [Test]
+    procedure Scenario_AC02_PutAwayPrints()
+    begin
+        // Story #110, AC02 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        AssertPrints('putAway', 'Put-away', 5751);
+    end;
+
+    /// <summary>AC03: MovementPrints.</summary>
+    [Test]
+    procedure Scenario_AC03_MovementPrints()
+    begin
+        // Story #110, AC03 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        AssertPrints('movement', 'Movement', 7301);
+    end;
+
+    /// <summary>AC04: InvtPickPrints.</summary>
+    [Test]
+    procedure Scenario_AC04_InvtPickPrints()
+    begin
+        // Story #110, AC04 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        AssertPrints('inventoryPick', 'Invt. Pick', 5752);
+    end;
+
+    /// <summary>AC05: InvtPutAwayPrints.</summary>
+    [Test]
+    procedure Scenario_AC05_InvtPutAwayPrints()
+    begin
+        // Story #110, AC05 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        AssertPrints('inventoryPutAway', 'Invt. Put-away', 5751);
+    end;
+
+    /// <summary>AC06: InvtMovementPrints.</summary>
+    [Test]
+    procedure Scenario_AC06_InvtMovementPrints()
+    begin
+        // Story #110, AC06 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        AssertPrints('inventoryMovement', 'Invt. Movement', 7301);
+    end;
+
+    /// <summary>AC07: ReceiptPrints.</summary>
+    [Test]
+    procedure Scenario_AC07_ReceiptPrints()
+    begin
+        // Story #110, AC07 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        AssertPrints('receipt', 'Receipt', 7316);
+    end;
+
+    /// <summary>AC08: ShipmentPrints.</summary>
+    [Test]
+    procedure Scenario_AC08_ShipmentPrints()
+    begin
+        // Story #110, AC08 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        AssertPrints('shipment', 'Shipment', 7317);
+    end;
+
+    /// <summary>AC09: PostedReceiptPrints.</summary>
+    [Test]
+    procedure Scenario_AC09_PostedReceiptPrints()
+    begin
+        // Story #110, AC09 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        AssertPrints('postedReceipt', 'Posted Receipt', 7308);
+    end;
+
+    /// <summary>AC10: PostedShipmentPrints.</summary>
+    [Test]
+    procedure Scenario_AC10_PostedShipmentPrints()
+    begin
+        // Story #110, AC10 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        AssertPrints('postedShipment', 'Posted Shipment', 7309);
+    end;
+
+    /// <summary>AC11: PickCounterKept.</summary>
+    [Test]
+    procedure Scenario_AC11_PickCounterKept()
+    begin
+        // Story #110, AC11 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        AssertCounterKept('pick', 'Pick', 5752);
+    end;
+
+    /// <summary>AC12: PutAwayCounterKept.</summary>
+    [Test]
+    procedure Scenario_AC12_PutAwayCounterKept()
+    begin
+        // Story #110, AC12 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        AssertCounterKept('putAway', 'Put-away', 5751);
+    end;
+
+    /// <summary>AC13: MovementCounterKept.</summary>
+    [Test]
+    procedure Scenario_AC13_MovementCounterKept()
+    begin
+        // Story #110, AC13 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        AssertCounterKept('movement', 'Movement', 7301);
+    end;
+
+    /// <summary>AC14: InvtPickCounterKept.</summary>
+    [Test]
+    procedure Scenario_AC14_InvtPickCounterKept()
+    begin
+        // Story #110, AC14 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        AssertCounterKept('inventoryPick', 'Invt. Pick', 5752);
+    end;
+
+    /// <summary>AC15: InvtPutAwayCounterKept.</summary>
+    [Test]
+    procedure Scenario_AC15_InvtPutAwayCounterKept()
+    begin
+        // Story #110, AC15 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        AssertCounterKept('inventoryPutAway', 'Invt. Put-away', 5751);
+    end;
+
+    /// <summary>AC16: InvtMoveCounterKept.</summary>
+    [Test]
+    procedure Scenario_AC16_InvtMoveCounterKept()
+    begin
+        // Story #110, AC16 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        AssertCounterKept('inventoryMovement', 'Invt. Movement', 7301);
+    end;
+
+    /// <summary>AC17: ChangingReportSucceeds.</summary>
+    [Test]
+    procedure Scenario_AC17_ChangingReportSucceeds()
+    var
+        Response: JsonObject;
+        ActivityNo: Code[20];
+    begin
+        // Story #110, AC17 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        RunChanging(97069, Response, ActivityNo);
+        Success(Response);
+        Assert.IsTrue(TextOf(Response, 'contentBase64').StartsWith('JVBER'), 'A PDF came back.');
+    end;
+
+    /// <summary>AC18: ChangingReportNotSaved.</summary>
+    [Test]
+    procedure Scenario_AC18_ChangingReportNotSaved()
+    var
+        Response: JsonObject;
+        ActivityNo: Code[20];
+    begin
+        // Story #110, AC18 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        RunChanging(97069, Response, ActivityNo);
+        Success(Response);
+        AssertSeedKept(ActivityNo);
+    end;
+
+    /// <summary>AC19: RenderErrorRefused.</summary>
+    [Test]
+    procedure Scenario_AC19_RenderErrorRefused()
+    var
+        Response: JsonObject;
+        ActivityNo: Code[20];
+    begin
+        // Story #110, AC19 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        RunChanging(97070, Response, ActivityNo);
+        AssertRefused(Response, 'PreconditionFailed');
+        Assert.IsTrue(TextOf(Response, 'error').Contains(FailTextTok), 'Business Central text is carried: ' + JsonText(Response));
+    end;
+
+    /// <summary>AC20: RenderErrorNothingSaved.</summary>
+    [Test]
+    procedure Scenario_AC20_RenderErrorNothingSaved()
+    var
+        Response: JsonObject;
+        ActivityNo: Code[20];
+    begin
+        // Story #110, AC20 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        RunChanging(97070, Response, ActivityNo);
+        AssertRefused(Response, 'PreconditionFailed');
+        AssertSeedKept(ActivityNo);
+    end;
+
+    /// <summary>AC21: RenderErrorNextStep.</summary>
+    [Test]
+    procedure Scenario_AC21_RenderErrorNextStep()
+    var
+        Response: JsonObject;
+        ActivityNo: Code[20];
+    begin
+        // Story #110, AC21 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        RunChanging(97070, Response, ActivityNo);
+        Assert.AreNotEqual('', TextOf(Response, 'nextStep'), 'The render failure explains the next step.');
+    end;
+
+    /// <summary>AC22: RenderErrorHelpEntry.</summary>
+    [Test]
+    procedure Scenario_AC22_RenderErrorHelpEntry()
+    var
+        Impl: Codeunit "Whse Document Print Impl ori";
+        Errors: JsonArray;
+        Entry: JsonToken;
+        Found: Boolean;
+    begin
+        // Story #110, AC22 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        Impl.GetErrors(Errors);
+        foreach Entry in Errors do
+            if TextOf(Entry.AsObject(), 'code') = 'PreconditionFailed' then
+                if TextOf(Entry.AsObject(), 'when').Contains('failed to render') and (TextOf(Entry.AsObject(), 'nextStep') <> '') then
+                    Found := true;
+        Assert.IsTrue(Found, 'Help lists the render failure with a next step.');
+    end;
+
+    /// <summary>AC23: NoSelectionRefused.</summary>
+    [Test]
+    procedure Scenario_AC23_NoSelectionRefused()
+    var
+        TempBackup: Record "Report Selection Warehouse" temporary;
+        Usage: Enum "Report Selection Warehouse Usage";
+        Response: JsonObject;
+        PickNo: Code[20];
+    begin
+        // Story #110, AC23 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        PickNo := CreateActivity("Warehouse Activity Type"::Pick);
+        Usage := Usage::Pick;
+        BackupAndClearSelection(Usage, TempBackup);
+        Print('{"documentType":"pick","documentNo":"' + PickNo + '"}', 1033, Response);
+        RestoreSelection(TempBackup);
+        AssertRefused(Response, 'PreconditionFailed');
+    end;
+
+    /// <summary>AC24: UnknownTypeRefused.</summary>
+    [Test]
+    procedure Scenario_AC24_UnknownTypeRefused()
+    begin
+        // Story #110, AC24 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        Refuse('{"documentType":"invoice","documentNo":"X1"}', 'InvalidParameter');
+    end;
+
+    /// <summary>AC25: MissingTypeRefused.</summary>
+    [Test]
+    procedure Scenario_AC25_MissingTypeRefused()
+    begin
+        // Story #110, AC25 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        Refuse('{"documentNo":"X1"}', 'MissingParameter');
+    end;
+
+    /// <summary>AC26: UnknownKeyRefused.</summary>
+    [Test]
+    procedure Scenario_AC26_UnknownKeyRefused()
+    begin
+        // Story #110, AC26 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        Refuse('{"documentType":"pick","documentNo":"X1","surprise":true}', 'UnknownParameter');
+    end;
+
+    /// <summary>AC27: UnknownDocumentRefused.</summary>
+    [Test]
+    procedure Scenario_AC27_UnknownDocumentRefused()
+    begin
+        // Story #110, AC27 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        Refuse('{"documentType":"pick","documentNo":"XWH110-NONE"}', 'RecordNotFound');
+    end;
+
+    /// <summary>AC28: ConflictingIdsRefused.</summary>
+    [Test]
+    procedure Scenario_AC28_ConflictingIdsRefused()
+    var
+        Second: Record "Warehouse Activity Header";
+        FirstNo: Code[20];
+        SecondNo: Code[20];
+    begin
+        // Story #110, AC28 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        FirstNo := CreateActivity("Warehouse Activity Type"::Pick);
+        SecondNo := CreateActivity("Warehouse Activity Type"::Pick);
+        Second.Get("Warehouse Activity Type"::Pick, SecondNo);
+        Refuse('{"documentType":"pick","documentNo":"' + FirstNo + '","systemId":"' + Format(Second.SystemId, 0, 4) + '"}', 'ConflictingIdentifiers');
+    end;
+
+    /// <summary>AC29: UnknownLanguageRefused.</summary>
+    [Test]
+    procedure Scenario_AC29_UnknownLanguageRefused()
+    var
+        PickNo: Code[20];
+    begin
+        // Story #110, AC29 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        PickNo := CreateActivity("Warehouse Activity Type"::Pick);
+        Refuse('{"documentType":"pick","documentNo":"' + PickNo + '","languageCode":"QQQQQ"}', 'InvalidParameter');
+    end;
+
+    /// <summary>AC30: NoDocumentReadDenied.</summary>
+    [Test]
+    [TestPermissions(TestPermissions::Restrictive)]
+    procedure Scenario_AC30_NoDocumentReadDenied()
+    var
+        Receipt: Record "Warehouse Receipt Header";
+        LowerPermissions: Codeunit "Library - Lower Permissions";
+        Response: JsonObject;
+    begin
+        // Story #110, AC30 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        LowerPermissions.PushPermissionSetWithoutDefaults('BIFROST Read ori');
+        LowerPermissions.AddPermissionSet('Whse PrtRead Tst ori');
+        Assert.IsFalse(Receipt.ReadPermission(), 'Receipt table is not readable.');
+        Print('{"documentType":"receipt","documentNo":"XWH110"}', 1033, Response);
+        AssertRefused(Response, 'PermissionDenied');
+    end;
+
+    /// <summary>AC31: NoSelectionReadDenied.</summary>
+    [Test]
+    [TestPermissions(TestPermissions::Restrictive)]
+    procedure Scenario_AC31_NoSelectionReadDenied()
+    var
+        ReportSelection: Record "Report Selection Warehouse";
+        LowerPermissions: Codeunit "Library - Lower Permissions";
+        Response: JsonObject;
+    begin
+        // Story #110, AC31 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        LowerPermissions.PushPermissionSetWithoutDefaults('BIFROST Read ori');
+        Assert.IsFalse(ReportSelection.ReadPermission(), 'Report selection is not readable.');
+        Print('{"documentType":"pick","documentNo":"XWH110"}', 1033, Response);
+        AssertRefused(Response, 'PermissionDenied');
+    end;
+
+    /// <summary>AC32: BifrostReaderSucceeds.</summary>
+    [Test]
+    [TestPermissions(TestPermissions::Restrictive)]
+    procedure Scenario_AC32_BifrostReaderSucceeds()
+    var
+        LowerPermissions: Codeunit "Library - Lower Permissions";
+        Response: JsonObject;
+        PickNo: Code[20];
+    begin
+        // Story #110, AC32 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        PickNo := CreateActivity("Warehouse Activity Type"::Pick);
+        SelectReport('Pick', 5752);
+        LowerPermissions.PushPermissionSetWithoutDefaults('BIFROST Read ori');
+        LowerPermissions.AddPermissionSet('Whse PrtRead Tst ori');
+        Print('{"documentType":"pick","documentNo":"' + PickNo + '"}', 1033, Response);
+        Success(Response);
+        Assert.IsTrue(TextOf(Response, 'contentBase64').StartsWith('JVBER'), 'A PDF came back.');
+    end;
+
+    /// <summary>AC33: NoRoleDenied.</summary>
+    [Test]
+    [TestPermissions(TestPermissions::Restrictive)]
+    procedure Scenario_AC33_NoRoleDenied()
+    var
+        LowerPermissions: Codeunit "Library - Lower Permissions";
+        Response: JsonObject;
+        PickNo: Code[20];
+    begin
+        // Story #110, AC33 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        PickNo := CreateActivity("Warehouse Activity Type"::Pick);
+        SelectReport('Pick', 5752);
+        LowerPermissions.PushPermissionSetWithoutDefaults('Whse PrtRead Tst ori');
+        // Without the BIFROST role Foundation itself refuses the call with a permission error before any answer exists.
+        asserterror Print('{"documentType":"pick","documentNo":"' + PickNo + '"}', 1033, Response);
+        Assert.ExpectedError('permissions prevented the action');
+    end;
+
+    /// <summary>AC34: EffectRead.</summary>
+    [Test]
+    procedure Scenario_AC34_EffectRead()
+    var
+        Helper: Codeunit "Whse Shipment Test Helper ori";
+        Response: JsonObject;
+        Token: JsonToken;
+    begin
+        // Story #110, AC34 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        Commit();
+        Assert.IsTrue(Helper.RunLocalizedMessage("Message Type ori"::"Help.Implementation.Get", '{"messageTypes":["Warehouse.Document.Print"],"chapters":["effect"]}', 1033, Response), 'Help is JSON.');
+        Success(Response);
+        Response := First(Response, 'result');
+        Response.Get('effect', Token);
+        Assert.AreEqual('read', TextOf(Token.AsObject(), 'effect'), 'Printing is a read.');
+    end;
+
+    /// <summary>AC35: Chargeable.</summary>
+    [Test]
+    procedure Scenario_AC35_Chargeable()
+    var
+        Helper: Codeunit "Whse Shipment Test Helper ori";
+        Response: JsonObject;
+        Token: JsonToken;
+    begin
+        // Story #110, AC35 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        Commit();
+        Assert.IsTrue(Helper.RunLocalizedMessage("Message Type ori"::"Help.Implementation.Get", '{"messageTypes":["Warehouse.Document.Print"],"chapters":["metering"]}', 1033, Response), 'Help is JSON.');
+        Success(Response);
+        Response := First(Response, 'result');
+        Response.Get('metering', Token);
+        Assert.IsTrue(BooleanOf(Token.AsObject(), 'chargeable'), 'Warehouse operations are chargeable.');
+    end;
+
+    /// <summary>AC36: Discovery1033.</summary>
+    [Test]
+    procedure Scenario_AC36_Discovery1033()
+    var
+        Impl: Codeunit "Whse Document Print Impl ori";
+        OriginalLanguage: Integer;
+        Description: Text;
+    begin
+        // Story #110, AC36 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        OriginalLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        Description := Impl.GetDescription();
+        GlobalLanguage(OriginalLanguage);
+        Assert.IsTrue(Description.StartsWith('Prints a warehouse'), 'English discovery text: ' + Description);
+    end;
+
+    /// <summary>AC37: Discovery1039.</summary>
+    [Test]
+    procedure Scenario_AC37_Discovery1039()
+    var
+        Impl: Codeunit "Whse Document Print Impl ori";
+        OriginalLanguage: Integer;
+        Description: Text;
+    begin
+        // Story #110, AC37 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        OriginalLanguage := GlobalLanguage();
+        GlobalLanguage(1039);
+        Description := Impl.GetDescription();
+        GlobalLanguage(OriginalLanguage);
+        Assert.IsTrue(Description.StartsWith('Prentar'), 'Icelandic discovery text: ' + Description);
+    end;
+
+    /// <summary>AC38: Refusal1039.</summary>
+    [Test]
+    procedure Scenario_AC38_Refusal1039()
+    var
+        English: JsonObject;
+        Icelandic: JsonObject;
+    begin
+        // Story #110, AC38 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        Print('{"documentType":"pick","documentNo":"X1","surprise":true}', 1033, English);
+        Print('{"documentType":"pick","documentNo":"X1","surprise":true}', 1039, Icelandic);
+        Assert.AreEqual('UnknownParameter', TextOf(Icelandic, 'code'), 'Stable machine code.');
+        Assert.AreNotEqual(TextOf(English, 'error'), TextOf(Icelandic, 'error'), 'Refusal translated.');
+    end;
+
+    /// <summary>AC39: NextStep1039.</summary>
+    [Test]
+    procedure Scenario_AC39_NextStep1039()
+    var
+        English: JsonObject;
+        Icelandic: JsonObject;
+    begin
+        // Story #110, AC39 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        Print('{"documentType":"pick","documentNo":"X1","surprise":true}', 1033, English);
+        Print('{"documentType":"pick","documentNo":"X1","surprise":true}', 1039, Icelandic);
+        Assert.AreNotEqual('', TextOf(Icelandic, 'nextStep'), 'A next step is given.');
+        Assert.AreNotEqual(TextOf(English, 'nextStep'), TextOf(Icelandic, 'nextStep'), 'Next step translated.');
+    end;
+
+    /// <summary>AC40: ChapterStaysEnglish.</summary>
+    [Test]
+    procedure Scenario_AC40_ChapterStaysEnglish()
+    var
+        ContractMgt: Codeunit "Msg Contract Mgt ori";
+        EnglishContract: JsonObject;
+        IcelandicContract: JsonObject;
+        OriginalLanguage: Integer;
+    begin
+        // Story #110, AC40 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        OriginalLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        ContractMgt.GetContract("Message Type ori"::"Warehouse.Document.Print", EnglishContract);
+        GlobalLanguage(1039);
+        ContractMgt.GetContract("Message Type ori"::"Warehouse.Document.Print", IcelandicContract);
+        GlobalLanguage(OriginalLanguage);
+        Assert.AreEqual(JsonText(EnglishContract), JsonText(IcelandicContract), 'Every help chapter stays English.');
+    end;
+
+    /// <summary>AC42: CommittingReportSucceeds.</summary>
+    [Test]
+    procedure Scenario_AC42_CommittingReportSucceeds()
+    var
+        Response: JsonObject;
+        ActivityNo: Code[20];
+    begin
+        // Story #110, AC42 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        RunChanging(97071, Response, ActivityNo);
+        Success(Response);
+        Assert.IsTrue(TextOf(Response, 'contentBase64').StartsWith('JVBER'), 'A PDF came back.');
+    end;
+
+    /// <summary>AC43: CommittingReportNotSaved.</summary>
+    [Test]
+    procedure Scenario_AC43_CommittingReportNotSaved()
+    var
+        Response: JsonObject;
+        ActivityNo: Code[20];
+    begin
+        // Story #110, AC43 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        RunChanging(97071, Response, ActivityNo);
+        Success(Response);
+        AssertSeedKept(ActivityNo);
+    end;
+
+    /// <summary>AC44: CommitThenErrorRefused.</summary>
+    [Test]
+    procedure Scenario_AC44_CommitThenErrorRefused()
+    var
+        Response: JsonObject;
+        ActivityNo: Code[20];
+    begin
+        // Story #110, AC44 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        RunChanging(97072, Response, ActivityNo);
+        AssertRefused(Response, 'PreconditionFailed');
+        Assert.IsTrue(TextOf(Response, 'error').Contains(FailTextTok), 'Business Central text is carried: ' + JsonText(Response));
+    end;
+
+    /// <summary>AC45: CommitThenErrorNothingSaved.</summary>
+    [Test]
+    procedure Scenario_AC45_CommitThenErrorNothingSaved()
+    var
+        Response: JsonObject;
+        ActivityNo: Code[20];
+    begin
+        // Story #110, AC45 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        RunChanging(97072, Response, ActivityNo);
+        AssertRefused(Response, 'PreconditionFailed');
+        AssertSeedKept(ActivityNo);
+    end;
+
+    local procedure AssertPrints(DocumentType: Text; UsageName: Text; ReportId: Integer)
+    var
+        Response: JsonObject;
+        DocumentNo: Code[20];
+    begin
+        DocumentNo := CreateDocument(UsageName);
+        SelectReport(UsageName, ReportId);
+        Print('{"documentType":"' + DocumentType + '","documentNo":"' + DocumentNo + '"}', 1033, Response);
+        ClearTestSelections();
+        Success(Response);
+        Assert.AreEqual(DocumentType, TextOf(Response, 'documentType'), 'Document type echoed.');
+        Assert.AreEqual(DocumentNo, TextOf(Response, 'documentNo'), 'Document number echoed.');
+        Assert.AreEqual(ReportId, IntegerOf(Response, 'reportId'), 'The selected report ran.');
+        Assert.AreEqual('application/pdf', TextOf(Response, 'mimeType'), 'PDF mime type.');
+        Assert.IsTrue(IntegerOf(Response, 'sizeBytes') > 0, 'The PDF is not empty.');
+        Assert.IsTrue(TextOf(Response, 'contentBase64').StartsWith('JVBER'), 'The content is a PDF.');
+    end;
+
+    local procedure AssertCounterKept(DocumentType: Text; UsageName: Text; ReportId: Integer)
+    var
+        ActivityHeader: Record "Warehouse Activity Header";
+        ActivityType: Enum "Warehouse Activity Type";
+        Response: JsonObject;
+        ActivityNo: Code[20];
+    begin
+        Evaluate(ActivityType, UsageName);
+        ActivityNo := CreateActivity(ActivityType);
+        SelectReport(UsageName, ReportId);
+        Print('{"documentType":"' + DocumentType + '","documentNo":"' + ActivityNo + '"}', 1033, Response);
+        ClearTestSelections();
+        Success(Response);
+        ActivityHeader.Get(ActivityType, ActivityNo);
+        Assert.AreEqual(2, ActivityHeader."No. Printed", 'No. Printed is as before.');
+    end;
+
+    local procedure RunChanging(ReportId: Integer; var Response: JsonObject; var ActivityNo: Code[20])
+    begin
+        ActivityNo := CreateActivity("Warehouse Activity Type"::Pick);
+        SelectReport('Pick', ReportId);
+        Print('{"documentType":"pick","documentNo":"' + ActivityNo + '"}', 1033, Response);
+        ClearTestSelections();
+    end;
+
+    local procedure AssertSeedKept(ActivityNo: Code[20])
+    var
+        ActivityHeader: Record "Warehouse Activity Header";
+    begin
+        ActivityHeader.Get("Warehouse Activity Type"::Pick, ActivityNo);
+        Assert.AreEqual(SeedExternalNoTok, ActivityHeader."External Document No.", 'External Document No. is as before.');
+        Assert.AreEqual(2, ActivityHeader."No. Printed", 'No. Printed is as before.');
+    end;
+
+    local procedure CreateDocument(UsageName: Text): Code[20]
+    var
+        ReceiptHeader: Record "Warehouse Receipt Header";
+        ShipmentHeader: Record "Warehouse Shipment Header";
+        PostedReceipt: Record "Posted Whse. Receipt Header";
+        PostedShipment: Record "Posted Whse. Shipment Header";
+        ActivityType: Enum "Warehouse Activity Type";
+        DocumentNo: Code[20];
+    begin
+        if Evaluate(ActivityType, UsageName) then
+            exit(CreateActivity(ActivityType));
+        DocumentNo := CopyStr('XWH110' + CopyStr(Format(CreateGuid(), 0, 3), 1, 10), 1, 20);
+        case UsageName of
+            'Receipt':
+                begin
+                    ReceiptHeader.Init();
+                    ReceiptHeader."No." := DocumentNo;
+                    ReceiptHeader.Insert(false);
+                end;
+            'Shipment':
+                begin
+                    ShipmentHeader.Init();
+                    ShipmentHeader."No." := DocumentNo;
+                    ShipmentHeader.Insert(false);
+                end;
+            'Posted Receipt':
+                begin
+                    PostedReceipt.Init();
+                    PostedReceipt."No." := DocumentNo;
+                    PostedReceipt.Insert(false);
+                end;
+            'Posted Shipment':
+                begin
+                    PostedShipment.Init();
+                    PostedShipment."No." := DocumentNo;
+                    PostedShipment.Insert(false);
+                end;
+        end;
+        exit(DocumentNo);
+    end;
+
+    local procedure CreateActivity(ActivityType: Enum "Warehouse Activity Type"): Code[20]
+    var
+        ActivityHeader: Record "Warehouse Activity Header";
+        TestData: Codeunit "Whse Test Data ori";
+        ActivityNo: Code[20];
+    begin
+        ActivityNo := CopyStr('XWH110' + CopyStr(Format(CreateGuid(), 0, 3), 1, 10), 1, 20);
+        TestData.CreateActivityHeader(ActivityType, ActivityNo, '', '');
+        ActivityHeader.Get(ActivityType, ActivityNo);
+        ActivityHeader."External Document No." := SeedExternalNoTok;
+        ActivityHeader."No. Printed" := 2;
+        ActivityHeader.Modify(false);
+        exit(ActivityNo);
+    end;
+
+    local procedure SelectReport(UsageName: Text; ReportId: Integer)
+    var
+        ReportSelection: Record "Report Selection Warehouse";
+        Usage: Enum "Report Selection Warehouse Usage";
+    begin
+        ClearTestSelections();
+        Evaluate(Usage, UsageName);
+        ReportSelection.Init();
+        ReportSelection.Usage := Usage;
+        ReportSelection.Sequence := '0';
+        ReportSelection."Report ID" := ReportId;
+        ReportSelection.Insert(false);
+    end;
+
+    local procedure ClearTestSelections()
+    var
+        ReportSelection: Record "Report Selection Warehouse";
+    begin
+        ReportSelection.SetRange(Sequence, '0');
+        ReportSelection.DeleteAll(false);
+    end;
+
+    local procedure BackupAndClearSelection(Usage: Enum "Report Selection Warehouse Usage"; var TempBackup: Record "Report Selection Warehouse" temporary)
+    var
+        ReportSelection: Record "Report Selection Warehouse";
+    begin
+        ClearTestSelections();
+        ReportSelection.SetRange(Usage, Usage);
+        if ReportSelection.FindSet() then
+            repeat
+                TempBackup := ReportSelection;
+                TempBackup.Insert();
+            until ReportSelection.Next() = 0;
+        ReportSelection.DeleteAll(false);
+    end;
+
+    local procedure RestoreSelection(var TempBackup: Record "Report Selection Warehouse" temporary)
+    var
+        ReportSelection: Record "Report Selection Warehouse";
+    begin
+        if TempBackup.FindSet() then
+            repeat
+                ReportSelection := TempBackup;
+                ReportSelection.Insert(false);
+            until TempBackup.Next() = 0;
+    end;
+
+    local procedure Print(RequestText: Text; LanguageId: Integer; var Response: JsonObject)
+    var
+        Dispatcher: Codeunit "Dispatcher ori";
+        RequestContent: BigText;
+        ResponseContent: BigText;
+        ResponseContentType: Text[100];
+        ResponseText: Text;
+        ResponseTime: Duration;
+        EmptyTask: Guid;
+        MessageId: Guid;
+    begin
+        Clear(Response);
+        RequestContent.AddText(RequestText);
+        Commit();
+        Dispatcher.EnqueueAndProcess("Message Type ori"::"Warehouse.Document.Print", "Message Version ori"::"1.0", '',
+            'XWAREHOUSE110', 'application/json', RequestContent, EmptyTask, LanguageId, MessageId,
+            ResponseContent, ResponseContentType, ResponseTime);
+        ResponseContent.GetSubText(ResponseText, 1, ResponseContent.Length());
+        Assert.IsTrue(Response.ReadFrom(ResponseText), 'Dispatcher returns JSON: ' + ResponseText);
+    end;
+
+    local procedure Refuse(RequestText: Text; ExpectedCode: Text)
+    var
+        Response: JsonObject;
+    begin
+        Print(RequestText, 1033, Response);
+        AssertRefused(Response, ExpectedCode);
+        Assert.IsFalse(Response.Contains('contentBase64'), 'No PDF is returned with a refusal.');
+    end;
+
+    local procedure AssertRefused(Response: JsonObject; ExpectedCode: Text)
+    begin
+        Assert.AreEqual('Error', TextOf(Response, 'status'), JsonText(Response));
+        Assert.AreEqual(ExpectedCode, TextOf(Response, 'code'), JsonText(Response));
+        Assert.AreNotEqual('', TextOf(Response, 'nextStep'), 'Every refusal explains the next step: ' + JsonText(Response));
+    end;
+
+    local procedure Success(Response: JsonObject)
+    begin
+        Assert.AreEqual('Success', TextOf(Response, 'status'), JsonText(Response));
+    end;
+
+    local procedure First(Response: JsonObject; PropertyName: Text): JsonObject
+    var
+        Token: JsonToken;
+        Items: JsonArray;
+    begin
+        Response.Get(PropertyName, Token);
+        Items := Token.AsArray();
+        Items.Get(0, Token);
+        exit(Token.AsObject());
+    end;
+
+    local procedure TextOf(Source: JsonObject; PropertyName: Text): Text
+    var
+        Token: JsonToken;
+    begin
+        if not Source.Get(PropertyName, Token) then
+            exit('');
+        if not Token.IsValue() then
+            exit('');
+        exit(Token.AsValue().AsText());
+    end;
+
+    local procedure IntegerOf(Source: JsonObject; PropertyName: Text): Integer
+    var
+        Token: JsonToken;
+    begin
+        Source.Get(PropertyName, Token);
+        exit(Token.AsValue().AsInteger());
+    end;
+
+    local procedure BooleanOf(Source: JsonObject; PropertyName: Text): Boolean
+    var
+        Token: JsonToken;
+    begin
+        Source.Get(PropertyName, Token);
+        exit(Token.AsValue().AsBoolean());
+    end;
+
+    local procedure JsonText(Source: JsonObject): Text
+    var
+        Result: Text;
+    begin
+        Source.WriteTo(Result);
+        exit(CopyStr(Result, 1, 2000));
+    end;
+}

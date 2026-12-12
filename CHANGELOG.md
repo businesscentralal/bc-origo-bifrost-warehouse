@@ -2,6 +2,8 @@
 
 ## [28.3.6.0] - Unreleased
 
+- #163: Prepare the Runtime Package workflow sync from core#1832: skip BC majors below the released app's application floor with a step-summary reason. Workflow delivery uses the gated CI-config host push. No AL or new object IDs.
+
 - #159: Correct the read-only test permission set 97068 summary to require activity-print write access from the user's own role (97073), and record existing render helper codeunit 10078396 in the object ID ledger. Documentation only; no behaviour change or new object IDs.
 
 - Add chargeable, read-only `Warehouse.Document.Print` (#110): renders one warehouse pick, put-away, movement, inventory pick/put-away/movement, receipt, shipment, posted receipt or posted shipment as PDF through the first report of Business Central's warehouse report selection. The render runs in `Codeunit.Run` with commits ignored and ends in a deliberate rollback, so `No. Printed` and any change a report makes are not kept; a failing report answers `PreconditionFailed`. Permission `BIFROST Whse - Read ori`. Known limit: a nested `Codeunit.Run` with a return value started by a report inside the render is outside the rollback guarantee.

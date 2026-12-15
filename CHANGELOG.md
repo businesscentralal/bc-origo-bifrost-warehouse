@@ -2,6 +2,8 @@
 
 ## [28.3.6.0] - Unreleased
 
+- #165 (Step 1): Promote the existing `WhseSetupWizard` action into Setup on the Bifröst menu bar with `WhseSetupWizard_Promoted` in page extension 10078470. Captions, destination and product permissions are unchanged; en-US and is-IS translations stay in sync. Foundation dependency floors rise to 28.0.26.0 for the grouped action anchors (core#1878). This draft is verified against Foundation main and waits for its release before the CI pins move or it can merge. Test codeunit 97074 `Whse Setup Action Tests ori` and internal test-only permission sets 97074 `Whse Page Tst ori` / 97075 `Whse Page Plat ori` compare Full, Read and page-only behavior before and after in 1033/1039. No new product objects.
+
 - #163: Prepare the Runtime Package workflow sync from core#1832: skip BC majors below the released app's application floor with a step-summary reason. Workflow delivery uses the gated CI-config host push. No AL or new object IDs.
 
 - #159: Correct the read-only test permission set 97068 summary to require activity-print write access from the user's own role (97073), and record existing render helper codeunit 10078396 in the object ID ledger. Documentation only; no behaviour change or new object IDs.

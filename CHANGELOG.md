@@ -2,6 +2,8 @@
 
 ## [28.3.6.0] - Unreleased
 
+- #168: Warehouse.Document.Print: removed the unreleased `id` alias; use `systemId`. No new object IDs.
+
 - #163: Prepare the Runtime Package workflow sync from core#1832: skip BC majors below the released app's application floor with a step-summary reason. Workflow delivery uses the gated CI-config host push. No AL or new object IDs.
 
 - #159: Correct the read-only test permission set 97068 summary to require activity-print write access from the user's own role (97073), and record existing render helper codeunit 10078396 in the object ID ledger. Documentation only; no behaviour change or new object IDs.

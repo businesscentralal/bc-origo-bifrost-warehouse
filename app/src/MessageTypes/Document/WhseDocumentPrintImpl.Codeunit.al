@@ -85,7 +85,7 @@ codeunit 10078472 "Whse Document Print Impl ori" implements "Msg Interface ori",
     begin
         Target.Add(ContractMgt.TargetEntry('subject', 'document no.', 'The number of the document to print.'));
         Target.Add(ContractMgt.TargetEntry('data.documentNo', 'document no.', 'The number of the document to print.'));
-        Target.Add(ContractMgt.TargetEntry('data.systemId', 'systemId', 'SystemId of the document. id is an alias.'));
+        Target.Add(ContractMgt.TargetEntry('data.systemId', 'systemId', 'SystemId of the document.'));
         exit(true);
     end;
 
@@ -99,7 +99,6 @@ codeunit 10078472 "Whse Document Print Impl ori" implements "Msg Interface ori",
         Parameters.Add(ContractMgt.Parameter('documentType', 'string', true, 'pick, putAway, movement, inventoryPick, inventoryPutAway, inventoryMovement, receipt, shipment, postedReceipt or postedShipment.'));
         Parameters.Add(ContractMgt.Parameter('documentNo', 'string', false, 'Document number. Send documentNo or systemId.'));
         Parameters.Add(ContractMgt.Parameter('systemId', 'string', false, 'SystemId of the document.'));
-        Parameters.Add(ContractMgt.Parameter('id', 'string', false, 'Alias for systemId.'));
         Parameters.Add(ContractMgt.Parameter('languageCode', 'string', false, 'Language code the report is rendered in. Defaults to the language of the call.'));
         exit(true);
     end;
@@ -151,7 +150,7 @@ codeunit 10078472 "Whse Document Print Impl ori" implements "Msg Interface ori",
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot read the document table or the warehouse report selection, or prints a pick, put-away or movement (also inventory) without write access (insert, modify and delete) on Warehouse Activity Header (the report counts prints).', 'Ask an administrator to assign BIFROST Whse - Read ori. Printing a pick, put-away or movement (also inventory) also needs write access (insert, modify and delete) on Warehouse Activity Header from the user''s own Business Central warehouse role; the print count is rolled back.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PreconditionFailed, 'The warehouse report selection has no report for the document type, or the report failed to render. The message carries Business Central''s own text.', 'Set up the report in Warehouse Report Selections for that document type, or fix the cause named in the text, then send the request again.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::MultipleErrors, 'More than one value failed validation.', 'Correct every listed value and send the request again.');
-        Parts.AddLookupErrors(Errors, 'warehouse document', 'documentNo, systemId, id');
+        Parts.AddLookupErrors(Errors, 'warehouse document', 'documentNo, systemId');
         GlobalLanguage(OriginalLanguage);
         exit(true);
     end;
@@ -231,7 +230,7 @@ codeunit 10078472 "Whse Document Print Impl ori" implements "Msg Interface ori",
     /// <returns>True. The notes list edge cases.</returns>
     procedure GetNotes(var Notes: Text): Boolean
     begin
-        Notes := 'documentType is required and ignores case. documentNo, systemId, id and subject must all identify the same document of that type. Registered activities are not printed. Printing a pick, put-away or movement (also inventory) needs the user''s own write access (insert, modify and delete) on Warehouse Activity Header from their Business Central warehouse role, because Business Central''s reports count prints; the count is rolled back. ' +
+        Notes := 'documentType is required and ignores case. documentNo, systemId and subject must all identify the same document of that type. Registered activities are not printed. Printing a pick, put-away or movement (also inventory) needs the user''s own write access (insert, modify and delete) on Warehouse Activity Header from their Business Central warehouse role, because Business Central''s reports count prints; the count is rolled back. ' +
             'The report is the lowest Sequence row of the warehouse report selection for the document type; other layouts are not chosen. ' +
             'Printing does not count: the number of times printed on a pick, put-away or movement stays as it was, and changes the report makes are not kept. ' +
             'A report that fails answers PreconditionFailed with Business Central''s own text. A report or subscriber that starts a separate process and uses its result inside the render may commit; no standard warehouse report does that. ' +
@@ -293,7 +292,7 @@ codeunit 10078472 "Whse Document Print Impl ori" implements "Msg Interface ori",
         end;
         Argument.AssertIsLicensed();
         Argument.AssertVersion1();
-        if not Lookup.TryReadIdentifiers(Argument, 'documentNo=no,systemId=guid,id=guid', RequestJson) then
+        if not Lookup.TryReadIdentifiers(Argument, 'documentNo=no,systemId=guid', RequestJson) then
             exit;
         RefuseUnknownKeys(RequestJson, Argument);
         if Context.ReadText(RequestJson, 'documentType', 30, Argument, DocumentTypeText, Present, 'documentType') then
@@ -462,7 +461,7 @@ codeunit 10078472 "Whse Document Print Impl ori" implements "Msg Interface ori",
         NumberKind := 'no';
         if ActivityType >= 0 then
             NumberKind := 'doc' + Format(ActivityType, 0, 9) + ':documentNo';
-        KeySpec := 'documentNo=' + NumberKind + ',systemId=guid,id=guid';
+        KeySpec := 'documentNo=' + NumberKind + ',systemId=guid';
         if not Lookup.FindRecord(Argument, TableNo, 'guid|' + NumberKind, KeySpec, DocumentId) then
             exit(false);
         RecordReference.Open(TableNo);
@@ -490,7 +489,7 @@ codeunit 10078472 "Whse Document Print Impl ori" implements "Msg Interface ori",
         UnknownNextStepLbl: Label 'Remove this key or consult Help.Implementation.Get for the declared parameters.', Comment = 'is-IS=Fjarlægðu þennan lykil eða skoðaðu Help.Implementation.Get til að sjá skilgreind viðföng.';
     begin
         foreach KeyName in RequestJson.Keys() do
-            if not (KeyName in ['documentType', 'documentNo', 'systemId', 'id', 'languageCode']) then
+            if not (KeyName in ['documentType', 'documentNo', 'systemId', 'languageCode']) then
                 Argument.AddError("Bifrost Error Code ori"::UnknownParameter, StrSubstNo(UnknownLbl, KeyName), KeyName, KeyName, '', UnknownNextStepLbl);
     end;
 

@@ -272,6 +272,56 @@ codeunit 97067 "Whse Document Print Tests ori"
         Refuse('{"documentType":"pick","documentNo":"X1","surprise":true}', 'UnknownParameter');
     end;
 
+    /// <summary>Story #168 AC2: The removed id alias is refused in both languages.</summary>
+    [Test]
+    procedure Scenario_168_AC2_IdRefused()
+    begin
+        // Story #168, AC2 | Time: independent of Today and WorkDate | Risk: no document writes.
+        AssertIdRefused('{"documentType":"pick","id":"' + Format(CreateGuid(), 0, 4) + '"}');
+    end;
+
+    /// <summary>Story #168 AC2: A valid systemId does not hide the unknown id key.</summary>
+    [Test]
+    procedure Scenario_168_AC2_IdWithSystemIdRefused()
+    var
+        ActivityHeader: Record "Warehouse Activity Header";
+        ActivityNo: Code[20];
+        DocumentId: Text;
+    begin
+        // Story #168, AC2 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        ActivityNo := CreateActivity("Warehouse Activity Type"::Pick);
+        ActivityHeader.Get("Warehouse Activity Type"::Pick, ActivityNo);
+        DocumentId := Format(ActivityHeader.SystemId, 0, 4);
+        AssertIdRefused('{"documentType":"pick","systemId":"' + DocumentId + '","id":"' + DocumentId + '"}');
+    end;
+
+    /// <summary>Story #168 AC1: systemId still renders a PDF in both languages.</summary>
+    [Test]
+    procedure Scenario_168_AC1_SystemIdPrints()
+    var
+        ActivityHeader: Record "Warehouse Activity Header";
+        English: JsonObject;
+        Icelandic: JsonObject;
+        ActivityNo: Code[20];
+        RequestText: Text;
+    begin
+        // Story #168, AC1 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        ActivityNo := CreateActivity("Warehouse Activity Type"::Pick);
+        ActivityHeader.Get("Warehouse Activity Type"::Pick, ActivityNo);
+        SelectReport('Pick', 5752);
+        RequestText := '{"documentType":"pick","systemId":"' + Format(ActivityHeader.SystemId, 0, 4) + '"}';
+        Print(RequestText, 1033, English);
+        Print(RequestText, 1039, Icelandic);
+        ClearTestSelections();
+        Success(English);
+        Success(Icelandic);
+        Assert.AreEqual(ActivityNo, TextOf(English, 'documentNo'), 'English resolves systemId.');
+        Assert.AreEqual(ActivityNo, TextOf(Icelandic, 'documentNo'), 'Icelandic resolves systemId.');
+        Assert.IsTrue(TextOf(English, 'contentBase64').StartsWith('JVBER'), 'English PDF.');
+        Assert.IsTrue(TextOf(Icelandic, 'contentBase64').StartsWith('JVBER'), 'Icelandic PDF.');
+        AssertPrintedKept("Warehouse Activity Type"::Pick, ActivityNo);
+    end;
+
     /// <summary>AC27: UnknownDocumentRefused.</summary>
     [Test]
     procedure Scenario_AC27_UnknownDocumentRefused()
@@ -795,6 +845,22 @@ codeunit 97067 "Whse Document Print Tests ori"
         Print(RequestText, 1033, Response);
         AssertRefused(Response, ExpectedCode);
         Assert.IsFalse(Response.Contains('contentBase64'), 'No PDF is returned with a refusal.');
+    end;
+
+    local procedure AssertIdRefused(RequestText: Text)
+    var
+        English: JsonObject;
+        Icelandic: JsonObject;
+    begin
+        Print(RequestText, 1033, English);
+        Print(RequestText, 1039, Icelandic);
+        AssertRefused(English, 'UnknownParameter');
+        AssertRefused(Icelandic, 'UnknownParameter');
+        Assert.AreEqual('The key id is not a parameter of this message type.', TextOf(English, 'error'), 'English names the unknown key.');
+        Assert.AreEqual('Lykillinn id er ekki færibreyta þessarar skilaboðagerðar.', TextOf(Icelandic, 'error'), 'Icelandic names the unknown key.');
+        Assert.AreNotEqual(TextOf(English, 'nextStep'), TextOf(Icelandic, 'nextStep'), 'Next step translated.');
+        Assert.IsFalse(English.Contains('contentBase64'), 'No English PDF on refusal.');
+        Assert.IsFalse(Icelandic.Contains('contentBase64'), 'No Icelandic PDF on refusal.');
     end;
 
     local procedure AssertRefused(Response: JsonObject; ExpectedCode: Text)

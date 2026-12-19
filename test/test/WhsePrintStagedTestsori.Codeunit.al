@@ -23,6 +23,7 @@ codeunit 97076 "Whse Print Staged Tests ori"
         ActivityHeader: Record "Warehouse Activity Header";
         BlobStaging: Codeunit "Blob Staging ori";
         TempBlob: Codeunit "Temp Blob";
+        GoneBlob: Codeunit "Temp Blob";
         Response: JsonObject;
         StagingId: Guid;
         PickNo: Code[20];
@@ -38,7 +39,7 @@ codeunit 97076 "Whse Print Staged Tests ori"
         Assert.AreEqual(2, ActivityHeader."No. Printed", 'No. Printed is as before.');
         Evaluate(StagingId, TextOf(Response, 'stagingId'));
         Assert.IsTrue(BlobStaging.Take(StagingId, TempBlob), 'The staged file is taken.');
-        Assert.IsFalse(BlobStaging.Read(StagingId, TempBlob), 'The staged file is gone.');
+        Assert.IsFalse(BlobStaging.Take(StagingId, GoneBlob), 'The staged file is gone.');
     end;
 
     local procedure CreateActivity(): Code[20]

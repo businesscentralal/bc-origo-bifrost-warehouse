@@ -662,6 +662,7 @@ codeunit 97067 "Whse Document Print Tests ori"
     var
         BlobStaging: Codeunit "Blob Staging ori";
         TempBlob: Codeunit "Temp Blob";
+        GoneBlob: Codeunit "Temp Blob";
         Base64Convert: Codeunit "Base64 Convert";
         Response: JsonObject;
         StagedStream: InStream;
@@ -693,7 +694,7 @@ codeunit 97067 "Whse Document Print Tests ori"
         TempBlob.CreateInStream(StagedStream);
         Encoded := Base64Convert.ToBase64(StagedStream);
         Assert.IsTrue(Encoded.StartsWith('JVBER'), 'The staged file is a PDF.');
-        Assert.IsFalse(BlobStaging.Read(StagingId, TempBlob), 'Taking deleted the staged file.');
+        Assert.IsFalse(BlobStaging.Take(StagingId, GoneBlob), 'Taking deleted the staged file.');
     end;
 
     /// <summary>#170 AC1: inline is the default and explicit inline is the same.</summary>

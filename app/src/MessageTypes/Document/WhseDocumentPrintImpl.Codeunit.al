@@ -201,9 +201,9 @@ codeunit 10078472 "Whse Document Print Impl ori" implements "Msg Interface ori",
         Steps: JsonArray;
     begin
         Steps.Add(ContractMgt.WorkflowStep('Warehouse.Activity.Get', 'Find the pick, put-away or movement.'));
-        Steps.Add(ContractMgt.WorkflowStep('Warehouse.Document.Print', 'Print it as PDF for the person on the floor.'));
+        Steps.Add(ContractMgt.WorkflowStep('Warehouse.Document.Print', 'Print it as PDF for the person on the floor; send output staged to get a stagingId instead of contentBase64.'));
         Workflow.Add('steps', Steps);
-        Workflow.Add('text', 'Other layouts than the one in the warehouse report selection are not offered here; when the Orchestrator app is installed its report-to-file operation can render any report.');
+        Workflow.Add('text', 'To pass the PDF to a later step of a playbook, print with output staged and chain @N.stagingId (N = the step number of this print) into the next step, for example Data.Content.Convert. Other layouts than the one in the warehouse report selection are not offered here; when the Orchestrator app is installed its report-to-file operation can render any report.');
         exit(true);
     end;
 
@@ -230,7 +230,7 @@ codeunit 10078472 "Whse Document Print Impl ori" implements "Msg Interface ori",
     /// <returns>True when an overview is declared.</returns>
     procedure GetOverview(var Overview: Text): Boolean
     begin
-        Overview := 'Print one warehouse document as PDF: a pick, put-away or movement (warehouse or inventory), a warehouse receipt or shipment, or a posted receipt or shipment. The report is the first one in Business Central''s warehouse report selection for the document type. The PDF comes back as base64. Nothing is saved.';
+        Overview := 'Print one warehouse document as PDF: a pick, put-away or movement (warehouse or inventory), a warehouse receipt or shipment, or a posted receipt or shipment. The report is the first one in Business Central''s warehouse report selection for the document type. The PDF comes back as base64 (output inline, the default) or, with output staged, as a staged file whose stagingId the next step takes. No business data is saved.';
         exit(true);
     end;
 
@@ -243,7 +243,7 @@ codeunit 10078472 "Whse Document Print Impl ori" implements "Msg Interface ori",
             'The report is the lowest Sequence row of the warehouse report selection for the document type; other layouts are not chosen. ' +
             'Printing does not count: the number of times printed on a pick, put-away or movement stays as it was, and changes the report makes are not kept. ' +
             'A report that fails answers PreconditionFailed with Business Central''s own text. A report or subscriber that starts a separate process and uses its result inside the render may commit; no standard warehouse report does that. ' +
-            'output is inline (default) or staged. With staged the PDF is stored as a new staged file of the calling user and company (Source Warehouse.Document.Print) and the answer has no contentBase64; each staged call creates a new file, which the next step takes or the retention policy deletes. Staged files are not limited to 1,048,576 bytes. ' +
+            'output is inline (default) or staged. With staged the PDF is stored as a new staged file of the calling user and company (Source Warehouse.Document.Print) and the answer has no contentBase64; each staged call creates a new file, which the next step takes or the retention policy deletes. Chain the file to the next step with @N.stagingId. Staged files are not limited to 1,048,576 bytes. ' +
             'The call is chargeable, one unit per call. Help chapters remain English in every language.';
         exit(true);
     end;
@@ -375,6 +375,7 @@ codeunit 10078472 "Whse Document Print Impl ori" implements "Msg Interface ori",
     begin
         if AllObjWithCaption.Get(AllObjWithCaption."Object Type"::Report, ReportId) then
             ReportName := AllObjWithCaption."Object Caption";
+        OnBeforeOutputPdf(Pdf, Staged);
         Pdf.CreateInStream(PdfStream);
         FileName := DocumentTypeText + '-' + DocumentNo + '.pdf';
         ResponseJson.Add('status', 'Success');
@@ -397,6 +398,14 @@ codeunit 10078472 "Whse Document Print Impl ori" implements "Msg Interface ori",
         end;
         Argument.SetResponseJson(ResponseJson);
         Argument."Content Type" := Argument.GetContentTypeJson();
+    end;
+
+    /// <summary>Raised once per rendered PDF, before it is staged or encoded inline; subscribers must not change the PDF.</summary>
+    /// <param name="Pdf">The rendered PDF of this invocation.</param>
+    /// <param name="Staged">True when the PDF is about to be staged.</param>
+    [InternalEvent(false)]
+    local procedure OnBeforeOutputPdf(Pdf: Codeunit "Temp Blob"; Staged: Boolean)
+    begin
     end;
 
     /// <summary>Reads output: absent or null is inline; a string must be inline or staged (case-insensitive, no trimming).</summary>

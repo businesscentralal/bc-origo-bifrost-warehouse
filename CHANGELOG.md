@@ -2,7 +2,7 @@
 
 ## [28.3.6.0] - Unreleased
 
-- #170: `Warehouse.Document.Print` accepts `output` `inline` (default) or `staged`. Staged stores the PDF through Foundation's `Blob Staging ori` (Source `Warehouse.Document.Print`) and answers `staged`, `stagingId`, `contentType`, `fileName`, `byteSize` without `contentBase64`; the effect is now `idempotent: false`. Invalid `output` gives InvalidParameter or InvalidParameterFormat. New object: test codeunit 97076 `Whse Print Staged Tests ori`. No new app object IDs.
+- #170: `Warehouse.Document.Print` accepts `output` `inline` (default) or `staged`. Staged stores the PDF through Foundation's `Blob Staging ori` (Source `Warehouse.Document.Print`) and answers `staged`, `stagingId`, `contentType`, `fileName`, `byteSize` without `contentBase64`; the effect is now `idempotent: false`. Invalid `output` gives InvalidParameter or InvalidParameterFormat. New objects: test codeunits 97076 `Whse Print Staged Tests ori` and 97077 `Whse Print Capture Tst ori` (byte-for-byte capture through the internal event `OnBeforeOutputPdf`). Runtime help now describes staging and @N.stagingId chaining. No new app object IDs.
 
 - #168: Warehouse.Document.Print: removed the unreleased `id` alias; use `systemId`. No new object IDs.
 

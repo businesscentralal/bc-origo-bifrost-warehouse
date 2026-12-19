@@ -18,6 +18,7 @@ codeunit 97067 "Whse Document Print Tests ori"
 
     var
         Assert: Codeunit "Library Assert";
+        Capture: Codeunit "Whse Print Capture Tst ori";
         SeedExternalNoTok: Label 'XWH110-SEED', Locked = true;
         FailTextTok: Label 'XWH110-RENDER-FAILED', Locked = true;
 
@@ -675,9 +676,14 @@ codeunit 97067 "Whse Document Print Tests ori"
         // Story #170, AC1, AC2, AC5 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
         ShipmentNo := CreateDocument('Shipment');
         SelectReport('Shipment', 7317);
+        Capture.Reset();
+        BindSubscription(Capture);
         Print('{"documentType":"shipment","documentNo":"' + ShipmentNo + '","output":"Staged"}', 1033, Response);
+        UnbindSubscription(Capture);
         ClearTestSelections();
         Success(Response);
+        Assert.AreEqual(1, Capture.Count(), 'One PDF is captured for the call.');
+        Assert.IsTrue(Capture.WasStaged(), 'The capture is of a staged call.');
         Assert.IsFalse(Response.Contains('contentBase64'), 'A staged answer has no inline content.');
         Assert.IsTrue(BooleanOf(Response, 'staged'), 'staged is true.');
         Assert.AreEqual('application/pdf', TextOf(Response, 'contentType'), 'contentType.');
@@ -694,7 +700,142 @@ codeunit 97067 "Whse Document Print Tests ori"
         TempBlob.CreateInStream(StagedStream);
         Encoded := Base64Convert.ToBase64(StagedStream);
         Assert.IsTrue(Encoded.StartsWith('JVBER'), 'The staged file is a PDF.');
+        Assert.AreEqual(Capture.Length(), TempBlob.Length(), 'Captured and staged lengths agree.');
+        Assert.IsTrue(Capture.EqualsBlob(TempBlob), 'Every staged byte equals the PDF captured in the same call.');
         Assert.IsFalse(BlobStaging.Take(StagingId, GoneBlob), 'Taking deleted the staged file.');
+    end;
+
+    /// <summary>#170 AC07 in both languages: staged bytes equal the same-call capture.</summary>
+    [Test]
+    procedure Scenario_170_Staged1039BytesEqualCapture()
+    var
+        BlobStaging: Codeunit "Blob Staging ori";
+        TempBlob: Codeunit "Temp Blob";
+        Response: JsonObject;
+        StagingId: Guid;
+        ShipmentNo: Code[20];
+    begin
+        // Story #170, AC07 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        ShipmentNo := CreateDocument('Shipment');
+        SelectReport('Shipment', 7317);
+        Capture.Reset();
+        BindSubscription(Capture);
+        Print('{"documentType":"shipment","documentNo":"' + ShipmentNo + '","output":"staged"}', 1039, Response);
+        UnbindSubscription(Capture);
+        ClearTestSelections();
+        Success(Response);
+        Assert.AreEqual(1, Capture.Count(), 'One PDF is captured.');
+        Assert.IsTrue(Evaluate(StagingId, TextOf(Response, 'stagingId')), 'stagingId is a GUID.');
+        Assert.IsTrue(BlobStaging.Take(StagingId, TempBlob), 'The staged file is taken.');
+        Assert.IsTrue(Capture.EqualsBlob(TempBlob), 'Every staged byte equals the captured PDF (1039).');
+        Assert.IsFalse(BlobStaging.Take(StagingId, TempBlob), 'The id is consumed.');
+    end;
+
+    /// <summary>#170 AC01/AC02: inline bytes equal the same-call capture, default and explicit.</summary>
+    [Test]
+    procedure Scenario_170_InlineBytesEqualCapture()
+    var
+        Absent: JsonObject;
+        Explicit: JsonObject;
+        ShipmentNo: Code[20];
+    begin
+        // Story #170, AC01, AC02 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        ShipmentNo := CreateDocument('Shipment');
+        SelectReport('Shipment', 7317);
+        Capture.Reset();
+        BindSubscription(Capture);
+        Print('{"documentType":"shipment","documentNo":"' + ShipmentNo + '"}', 1033, Absent);
+        Assert.IsFalse(Capture.WasStaged(), 'Default is inline.');
+        Assert.IsTrue(Capture.EqualsBase64(TextOf(Absent, 'contentBase64')), 'Default inline bytes equal the capture.');
+        Print('{"documentType":"shipment","documentNo":"' + ShipmentNo + '","output":"InLiNe"}', 1039, Explicit);
+        UnbindSubscription(Capture);
+        ClearTestSelections();
+        Assert.AreEqual(2, Capture.Count(), 'One capture per call.');
+        Assert.IsTrue(Capture.EqualsBase64(TextOf(Explicit, 'contentBase64')), 'Explicit inline bytes equal the capture.');
+        Assert.IsFalse(Capture.WasStaged(), 'Explicit inline is not staged.');
+    end;
+
+    /// <summary>#170 AC15: a staged print whose report fails stages nothing.</summary>
+    [Test]
+    procedure Scenario_170_StagedRenderErrorStagesNothing()
+    var
+        Response: JsonObject;
+        Icelandic: JsonObject;
+        ActivityNo: Code[20];
+    begin
+        // Story #170, AC15 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        ActivityNo := CreateActivity("Warehouse Activity Type"::Pick);
+        SelectReport('Pick', 97070);
+        Capture.Reset();
+        BindSubscription(Capture);
+        Print('{"documentType":"pick","documentNo":"' + ActivityNo + '","output":"staged"}', 1033, Response);
+        Print('{"documentType":"pick","documentNo":"' + ActivityNo + '","output":"staged"}', 1039, Icelandic);
+        UnbindSubscription(Capture);
+        ClearTestSelections();
+        AssertRefused(Response, 'PreconditionFailed');
+        AssertRefused(Icelandic, 'PreconditionFailed');
+        Assert.AreEqual(0, Capture.Count(), 'A failed render reaches neither capture nor staging.');
+        Assert.IsFalse(Response.Contains('stagingId'), 'No stagingId on a failed render.');
+        Assert.IsFalse(Icelandic.Contains('stagingId'), 'No stagingId on a failed render (1039).');
+        AssertSeedKept(ActivityNo);
+    end;
+
+    /// <summary>#170 AC16: a staged shipment prints for a read-only Bifrost reader.</summary>
+    [Test]
+    [TestPermissions(TestPermissions::Restrictive)]
+    procedure Scenario_170_StagedBifrostReaderSucceeds()
+    var
+        LowerPermissions: Codeunit "Library - Lower Permissions";
+        Response: JsonObject;
+        ShipmentNo: Code[20];
+    begin
+        // Story #170, AC16 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        ShipmentNo := CreateDocument('Shipment');
+        SelectReport('Shipment', 7317);
+        LowerPermissions.PushPermissionSetWithoutDefaults('BIFROST Read ori');
+        LowerPermissions.AddPermissionSet('Whse PrtRead Tst ori');
+        Capture.Reset();
+        BindSubscription(Capture);
+        Print('{"documentType":"shipment","documentNo":"' + ShipmentNo + '","output":"staged"}', 1033, Response);
+        UnbindSubscription(Capture);
+        Success(Response);
+        Assert.IsTrue(BooleanOf(Response, 'staged'), 'The answer is staged.');
+        Assert.AreEqual(1, Capture.Count(), 'One PDF is captured.');
+        Assert.AreEqual(Capture.Length(), IntegerOf(Response, 'byteSize'), 'byteSize is the captured length.');
+        TakeStaged(Response);
+    end;
+
+    /// <summary>#170 AC25: a staged receipt print without document read access is refused and stages nothing.</summary>
+    [Test]
+    [TestPermissions(TestPermissions::Restrictive)]
+    procedure Scenario_170_StagedNoDocumentReadDenied()
+    var
+        Receipt: Record "Warehouse Receipt Header";
+        LowerPermissions: Codeunit "Library - Lower Permissions";
+        Response: JsonObject;
+    begin
+        // Story #170, AC25 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        LowerPermissions.PushPermissionSetWithoutDefaults('BIFROST Read ori');
+        LowerPermissions.AddPermissionSet('Whse PrtRead Tst ori');
+        Assert.IsFalse(Receipt.ReadPermission(), 'Receipt table is not readable.');
+        Capture.Reset();
+        BindSubscription(Capture);
+        Print('{"documentType":"receipt","documentNo":"XWH110","output":"staged"}', 1033, Response);
+        UnbindSubscription(Capture);
+        AssertRefused(Response, 'PermissionDenied');
+        Assert.AreEqual(0, Capture.Count(), 'A refusal never reaches capture or staging.');
+        Assert.IsFalse(Response.Contains('stagingId'), 'No stagingId on a refusal.');
+    end;
+
+    local procedure TakeStaged(Response: JsonObject)
+    var
+        BlobStaging: Codeunit "Blob Staging ori";
+        TempBlob: Codeunit "Temp Blob";
+        StagingId: Guid;
+    begin
+        Assert.IsTrue(Evaluate(StagingId, TextOf(Response, 'stagingId')), 'stagingId is a GUID.');
+        Assert.IsTrue(BlobStaging.Take(StagingId, TempBlob), 'The staged file is taken.');
+        Assert.IsTrue(Capture.EqualsBlob(TempBlob), 'Every staged byte equals the captured PDF.');
     end;
 
     /// <summary>#170 AC1: inline is the default and explicit inline is the same.</summary>

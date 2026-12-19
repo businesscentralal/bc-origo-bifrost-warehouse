@@ -504,6 +504,7 @@ codeunit 97067 "Whse Document Print Tests ori"
         Response := First(Response, 'result');
         Response.Get('effect', Token);
         Assert.AreEqual('read', TextOf(Token.AsObject(), 'effect'), 'Printing is a read.');
+        Assert.IsFalse(BooleanOf(Token.AsObject(), 'idempotent'), 'A staged print creates a new file on each call, so it is not idempotent.');
     end;
 
     /// <summary>AC35: Chargeable.</summary>
@@ -652,6 +653,148 @@ codeunit 97067 "Whse Document Print Tests ori"
         RunChanging(97072, Response, ActivityNo);
         AssertRefused(Response, 'PreconditionFailed');
         AssertSeedKept(ActivityNo);
+    end;
+
+    /// <summary>#170 AC1/AC2: the staged answer has no inline content and the staged file holds the PDF.</summary>
+    [Test]
+    procedure Scenario_170_StagedCreatedAndReadBack()
+    var
+        BlobStaging: Codeunit "Blob Staging ori";
+        TempBlob: Codeunit "Temp Blob";
+        Base64Convert: Codeunit "Base64 Convert";
+        Response: JsonObject;
+        StagedStream: InStream;
+        StagingId: Guid;
+        StoredType: Text;
+        StoredName: Text;
+        ShipmentNo: Code[20];
+        Encoded: Text;
+    begin
+        // Story #170, AC1, AC2, AC5 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        ShipmentNo := CreateDocument('Shipment');
+        SelectReport('Shipment', 7317);
+        Print('{"documentType":"shipment","documentNo":"' + ShipmentNo + '","output":"Staged"}', 1033, Response);
+        ClearTestSelections();
+        Success(Response);
+        Assert.IsFalse(Response.Contains('contentBase64'), 'A staged answer has no inline content.');
+        Assert.IsTrue(BooleanOf(Response, 'staged'), 'staged is true.');
+        Assert.AreEqual('application/pdf', TextOf(Response, 'contentType'), 'contentType.');
+        Assert.AreEqual('shipment-' + ShipmentNo + '.pdf', TextOf(Response, 'fileName'), 'fileName.');
+        Assert.IsTrue(IntegerOf(Response, 'byteSize') > 0, 'byteSize is positive.');
+        Assert.AreEqual(IntegerOf(Response, 'byteSize'), IntegerOf(Response, 'sizeBytes'), 'sizeBytes and byteSize agree.');
+        Assert.AreEqual(LowerCase(TextOf(Response, 'stagingId')), TextOf(Response, 'stagingId'), 'stagingId is lowercase.');
+        Assert.IsFalse(TextOf(Response, 'stagingId').Contains('{'), 'stagingId has no braces.');
+        Assert.IsTrue(Evaluate(StagingId, TextOf(Response, 'stagingId')), 'stagingId is a GUID.');
+        Assert.IsTrue(BlobStaging.Take(StagingId, TempBlob, StoredType, StoredName), 'The staged file belongs to the caller.');
+        Assert.AreEqual(IntegerOf(Response, 'byteSize'), TempBlob.Length(), 'The staged file has byteSize bytes.');
+        Assert.AreEqual('application/pdf', StoredType, 'Stored content type.');
+        Assert.AreEqual(TextOf(Response, 'fileName'), StoredName, 'Stored file name.');
+        TempBlob.CreateInStream(StagedStream);
+        Encoded := Base64Convert.ToBase64(StagedStream);
+        Assert.IsTrue(Encoded.StartsWith('JVBER'), 'The staged file is a PDF.');
+        Assert.IsFalse(BlobStaging.Read(StagingId, TempBlob), 'Taking deleted the staged file.');
+    end;
+
+    /// <summary>#170 AC1: inline is the default and explicit inline is the same.</summary>
+    [Test]
+    procedure Scenario_170_InlineDefault()
+    var
+        Absent: JsonObject;
+        Explicit: JsonObject;
+        NullValue: JsonObject;
+        ShipmentNo: Code[20];
+    begin
+        // Story #170, AC1 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        ShipmentNo := CreateDocument('Shipment');
+        SelectReport('Shipment', 7317);
+        Print('{"documentType":"shipment","documentNo":"' + ShipmentNo + '"}', 1033, Absent);
+        Print('{"documentType":"shipment","documentNo":"' + ShipmentNo + '","output":"INLINE"}', 1033, Explicit);
+        Print('{"documentType":"shipment","documentNo":"' + ShipmentNo + '","output":null}', 1033, NullValue);
+        ClearTestSelections();
+        AssertInline(Absent);
+        AssertInline(Explicit);
+        AssertInline(NullValue);
+    end;
+
+    /// <summary>#170 AC3: every invalid output is refused, with the code the ruling names.</summary>
+    [Test]
+    procedure Scenario_170_InvalidOutputRefused()
+    var
+        Response: JsonObject;
+    begin
+        // Story #170, AC3 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        Refuse('{"documentType":"pick","documentNo":"X1","output":"pdf"}', 'InvalidParameter');
+        Refuse('{"documentType":"pick","documentNo":"X1","output":""}', 'InvalidParameter');
+        Refuse('{"documentType":"pick","documentNo":"X1","output":" staged"}', 'InvalidParameter');
+        Refuse('{"documentType":"pick","documentNo":"X1","output":"staged "}', 'InvalidParameter');
+        Refuse('{"documentType":"pick","documentNo":"X1","output":"' + PadStr('', 300, 'x') + '"}', 'InvalidParameter');
+        Refuse('{"documentType":"pick","documentNo":"X1","output":true}', 'InvalidParameterFormat');
+        Refuse('{"documentType":"pick","documentNo":"X1","output":5}', 'InvalidParameterFormat');
+        Refuse('{"documentType":"pick","documentNo":"X1","output":{}}', 'InvalidParameterFormat');
+        Refuse('{"documentType":"pick","documentNo":"X1","output":["staged"]}', 'InvalidParameterFormat');
+        Print('{"documentType":"pick","documentNo":"X1","output":"pdf"}', 1033, Response);
+        Assert.AreEqual('output', TextOf(Response, 'parameter'), JsonText(Response));
+        Assert.AreEqual('inline, staged', TextOf(Response, 'expected'), JsonText(Response));
+    end;
+
+    /// <summary>#170 AC3: output together with another invalid value gives MultipleErrors.</summary>
+    [Test]
+    procedure Scenario_170_OutputWithOtherErrorIsMultiple()
+    begin
+        // Story #170, AC3 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        Refuse('{"documentType":"invoice","documentNo":"X1","output":"pdf"}', 'MultipleErrors');
+        Refuse('{"documentType":"pick","documentNo":"X1","output":"pdf","languageCode":"QQQQQ"}', 'MultipleErrors');
+    end;
+
+    /// <summary>#170 AC3: the output refusal is localized in 1033 and 1039.</summary>
+    [Test]
+    procedure Scenario_170_InvalidOutput1039()
+    var
+        English: JsonObject;
+        Icelandic: JsonObject;
+    begin
+        // Story #170, AC3 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        Print('{"documentType":"pick","documentNo":"X1","output":"pdf"}', 1033, English);
+        Print('{"documentType":"pick","documentNo":"X1","output":"pdf"}', 1039, Icelandic);
+        AssertRefused(English, 'InvalidParameter');
+        AssertRefused(Icelandic, 'InvalidParameter');
+        Assert.AreNotEqual(TextOf(English, 'error'), TextOf(Icelandic, 'error'), 'Refusal text is translated.');
+        Assert.AreNotEqual(TextOf(English, 'nextStep'), TextOf(Icelandic, 'nextStep'), 'Next step is translated.');
+    end;
+
+    /// <summary>#170 AC4: the help names output staged and @N.stagingId chaining in 1033 and 1039.</summary>
+    [Test]
+    procedure Scenario_170_HelpDocumentsStaged()
+    begin
+        // Story #170, AC4 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        Commit();
+        AssertHelpStaged(1033);
+        AssertHelpStaged(1039);
+    end;
+
+    local procedure AssertHelpStaged(LanguageId: Integer)
+    var
+        Helper: Codeunit "Whse Shipment Test Helper ori";
+        Response: JsonObject;
+        HelpText: Text;
+    begin
+        Assert.IsTrue(Helper.RunLocalizedMessage("Message Type ori"::"Help.Implementation.Get", '{"messageTypes":["Warehouse.Document.Print"],"chapters":["parameters","response","errors","examples","notes","effect"]}', LanguageId, Response), 'Help is JSON.');
+        Success(Response);
+        Response.WriteTo(HelpText);
+        Assert.IsTrue(HelpText.Contains('"output"'), 'output is a declared parameter.');
+        Assert.IsTrue(HelpText.Contains('@N.stagingId'), 'Chaining is documented.');
+        Assert.IsTrue(HelpText.Contains('byteSize'), 'The staged response fields are documented.');
+        Assert.IsTrue(HelpText.Contains('inline or staged'), 'The values are documented.');
+    end;
+
+    local procedure AssertInline(Response: JsonObject)
+    begin
+        Success(Response);
+        Assert.IsTrue(TextOf(Response, 'contentBase64').StartsWith('JVBER'), 'Inline content is a PDF.');
+        Assert.IsFalse(Response.Contains('stagingId'), 'No stagingId inline.');
+        Assert.IsFalse(Response.Contains('staged'), 'No staged flag inline.');
+        Assert.IsFalse(Response.Contains('byteSize'), 'Inline shape is unchanged.');
+        Assert.IsTrue(IntegerOf(Response, 'sizeBytes') > 0, 'sizeBytes is set.');
     end;
 
     local procedure AssertPrints(DocumentType: Text; UsageName: Text; ReportId: Integer)

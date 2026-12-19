@@ -57,7 +57,7 @@ codeunit 10078472 "Whse Document Print Impl ori" implements "Msg Interface ori",
     /// <returns>Selection description.</returns>
     procedure GetSelectionDescription(): Text
     var
-        SelectionLbl: Label 'Read-only. Renders one warehouse document as PDF and returns it as base64. Nothing is saved.', Comment = 'is-IS=Lesaðgangur. Býr til PDF af einu vöruhúsaskjali og skilar því sem base64. Engu er vistað.';
+        SelectionLbl: Label 'Read-only. Renders one warehouse document as PDF and returns it as base64, or as a staged file with output staged. Nothing else is saved.', Comment = 'is-IS=Lesaðgangur. Býr til PDF af einu vöruhúsaskjali og skilar því sem base64, eða sem vistaðri skrá með output staged. Engu öðru er vistað.';
     begin
         exit(SelectionLbl);
     end;
@@ -100,6 +100,7 @@ codeunit 10078472 "Whse Document Print Impl ori" implements "Msg Interface ori",
         Parameters.Add(ContractMgt.Parameter('documentNo', 'string', false, 'Document number. Send documentNo or systemId.'));
         Parameters.Add(ContractMgt.Parameter('systemId', 'string', false, 'SystemId of the document.'));
         Parameters.Add(ContractMgt.Parameter('languageCode', 'string', false, 'Language code the report is rendered in. Defaults to the language of the call.'));
+        Parameters.Add(ContractMgt.Parameter('output', 'string', false, 'inline or staged, not case-sensitive, no trimming. Default inline: the PDF is returned as contentBase64. staged: the PDF is stored as a new staged file of the caller and the answer carries stagingId, contentType, fileName and byteSize instead of contentBase64. Chain it with @N.stagingId, for example into Email.Draft.Set attachments.'));
         exit(true);
     end;
 
@@ -119,8 +120,12 @@ codeunit 10078472 "Whse Document Print Impl ori" implements "Msg Interface ori",
         Fields.Add(ContractMgt.ResponseField('reportName', 'string', 'The caption of that report.'));
         Fields.Add(ContractMgt.ResponseField('fileName', 'string', 'A file name for the PDF.'));
         Fields.Add(ContractMgt.ResponseField('mimeType', 'string', 'Always application/pdf.'));
-        Fields.Add(ContractMgt.ResponseField('contentBase64', 'string', 'The PDF, base64 encoded.'));
+        Fields.Add(ContractMgt.ResponseField('contentBase64', 'string', 'output inline (default): the PDF, base64 encoded. Left out with output staged.'));
         Fields.Add(ContractMgt.ResponseField('sizeBytes', 'integer', 'Size of the PDF in bytes.'));
+        Fields.Add(ContractMgt.ResponseField('staged', 'boolean', 'output staged: true.'));
+        Fields.Add(ContractMgt.ResponseField('stagingId', 'string', 'output staged: the SystemId of the new staged file, a lowercase GUID without braces. Use @N.stagingId in the next playbook step.'));
+        Fields.Add(ContractMgt.ResponseField('contentType', 'string', 'output staged: the stored content type, application/pdf.'));
+        Fields.Add(ContractMgt.ResponseField('byteSize', 'integer', 'output staged: the size of the staged PDF in bytes.'));
         Parts.Response(Response, Fields);
         exit(true);
     end;
@@ -142,10 +147,10 @@ codeunit 10078472 "Whse Document Print Impl ori" implements "Msg Interface ori",
         OriginalLanguage := GlobalLanguage();
         GlobalLanguage(1033);
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::MissingParameter, 'documentType is missing, or no document identifier was sent.', 'Send documentType and documentNo or systemId.');
-        AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::InvalidParameter, 'documentType or languageCode is unknown.', 'Use one of the documentType values listed in the help, or a language code from the Language list.');
+        AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::InvalidParameter, 'documentType, languageCode or output is unknown. output must be inline or staged exactly (case-insensitive, no spaces).', 'Use one of the documentType values listed in the help, a language code from the Language list, and output inline or staged.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::RecordNotFound, 'The named document does not exist for that documentType.', 'Read the document first with Warehouse.Document.Get, Warehouse.Activity.Get or Warehouse.PostedDocument.Get.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::ConflictingIdentifiers, 'The supplied identifiers name different documents.', 'Send only identifiers for the same document.');
-        AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::InvalidParameterFormat, 'A value has the wrong JSON type or is not a valid identifier.', 'Send text for every parameter.');
+        AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::InvalidParameterFormat, 'A value has the wrong JSON type (output must be a string) or is not a valid identifier.', 'Send text for every parameter.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::UnknownParameter, 'The request contains a key this type does not accept.', UnknownNextStep);
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot read the document table or the warehouse report selection, or prints a pick, put-away or movement (also inventory) without write access (insert, modify and delete) on Warehouse Activity Header (the report counts prints).', 'Ask an administrator to assign BIFROST Whse - Read ori. Printing a pick, put-away or movement (also inventory) also needs write access (insert, modify and delete) on Warehouse Activity Header from the user''s own Business Central warehouse role; the print count is rolled back.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PreconditionFailed, 'The warehouse report selection has no report for the document type, or the report failed to render. The message carries Business Central''s own text.', 'Set up the report in Warehouse Report Selections for that document type, or fix the cause named in the text, then send the request again.');
@@ -162,7 +167,7 @@ codeunit 10078472 "Whse Document Print Impl ori" implements "Msg Interface ori",
     var
         Parts: Codeunit "Whse Contract Parts ori";
     begin
-        Parts.ReadEffect(Effect, 'Renders the document as PDF. Nothing is saved: the number of times printed stays as it was.', 'BIFROST Whse - Read ori');
+        Parts.ReadEffect(Effect, 'Renders the document as PDF. Nothing in Business Central changes and No. Printed stays as it was; output staged stores the PDF as a new staged file on each call.', 'BIFROST Whse - Read ori', false);
         exit(true);
     end;
 
@@ -210,6 +215,10 @@ codeunit 10078472 "Whse Document Print Impl ori" implements "Msg Interface ori",
         ContractMgt: Codeunit "Msg Contract Mgt ori";
     begin
         Examples.Add(ContractMgt.Example(
+            'Print a pick as a staged file for a playbook (chain @N.stagingId)',
+            '{"documentType":"pick","documentNo":"PI000001","output":"staged"}',
+            '{"status":"Success","documentType":"pick","documentNo":"PI000001","reportId":5752,"reportName":"Picking List","fileName":"pick-PI000001.pdf","mimeType":"application/pdf","sizeBytes":24576,"staged":true,"stagingId":"<new stagingId>","contentType":"application/pdf","byteSize":24576}'));
+        Examples.Add(ContractMgt.Example(
             'Print a pick',
             '{"documentType":"pick","documentNo":"PI000001"}',
             '{"status":"Success","documentType":"pick","documentNo":"PI000001","reportId":5752,"reportName":"Picking List","fileName":"pick-PI000001.pdf","mimeType":"application/pdf","contentBase64":"JVBERi0x...","sizeBytes":24576}'));
@@ -234,6 +243,7 @@ codeunit 10078472 "Whse Document Print Impl ori" implements "Msg Interface ori",
             'The report is the lowest Sequence row of the warehouse report selection for the document type; other layouts are not chosen. ' +
             'Printing does not count: the number of times printed on a pick, put-away or movement stays as it was, and changes the report makes are not kept. ' +
             'A report that fails answers PreconditionFailed with Business Central''s own text. A report or subscriber that starts a separate process and uses its result inside the render may commit; no standard warehouse report does that. ' +
+            'output is inline (default) or staged. With staged the PDF is stored as a new staged file of the calling user and company (Source Warehouse.Document.Print) and the answer has no contentBase64; each staged call creates a new file, which the next step takes or the retention policy deletes. Staged files are not limited to 1,048,576 bytes. ' +
             'The call is chargeable, one unit per call. Help chapters remain English in every language.';
         exit(true);
     end;
@@ -268,6 +278,7 @@ codeunit 10078472 "Whse Document Print Impl ori" implements "Msg Interface ori",
         Present: Boolean;
         DocumentTypeKnown: Boolean;
         Rendered: Boolean;
+        Staged: Boolean;
         CountsPrintsLbl: Label 'Business Central''s pick, put-away and movement reports (also the inventory ones) count each print on the activity, and your user has no write access (insert, modify and delete) on Warehouse Activity Header.', Comment = 'is-IS=Skýrslur Business Central fyrir tínslu, uppröðun og tilfærslu telja hverja prentun á aðgerðinni og notandinn þinn hefur ekki skrifheimild (færa inn, breyta og eyða) á Warehouse Activity Header.';
         CountsPrintsNextStepLbl: Label 'Printing a pick, put-away or movement (also inventory) needs write access (insert, modify and delete) on Warehouse Activity Header from your own Business Central warehouse role. The print count is rolled back.', Comment = 'is-IS=Til að prenta tínslu, uppröðun eða tilfærslu þarf skrifheimild (færa inn, breyta og eyða) á Warehouse Activity Header úr þínu eigin vöruhúsahlutverki í Business Central. Prentfjöldinn er færður til baka.';
         DeniedLbl: Label 'You do not have permission to print this warehouse document.', Comment = 'is-IS=Þú hefur ekki heimild til að prenta þetta vöruhúsaskjal.';
@@ -307,6 +318,7 @@ codeunit 10078472 "Whse Document Print Impl ori" implements "Msg Interface ori",
             if Present then
                 if not FindLanguageId(LanguageCode, LanguageId) then
                     Argument.AddError("Bifrost Error Code ori"::InvalidParameter, StrSubstNo(ValueLbl, 'languageCode', LanguageCode), 'languageCode', LanguageCode, LanguageExpectedLbl, LanguageNextStepLbl);
+        ReadOutput(RequestJson, Argument, Staged);
         if Argument.HasCollectedErrors() then begin
             Argument.RespondWithCollectedErrors("Bifrost Error Code ori"::MultipleErrors, ProblemsLbl);
             exit;
@@ -347,11 +359,14 @@ codeunit 10078472 "Whse Document Print Impl ori" implements "Msg Interface ori",
             exit;
         end;
         Render.GetPdf(Pdf);
-        WriteResponse(Argument, DocumentTypeText, DocumentNo, ReportSelection."Report ID", Pdf);
+        WriteResponse(Argument, DocumentTypeText, DocumentNo, ReportSelection."Report ID", Pdf, Staged);
     end;
 
-    local procedure WriteResponse(var Argument: Record "Message Argument ori"; DocumentTypeText: Text; DocumentNo: Text; ReportId: Integer; Pdf: Codeunit "Temp Blob")
+    local procedure WriteResponse(var Argument: Record "Message Argument ori"; DocumentTypeText: Text; DocumentNo: Text; ReportId: Integer; Pdf: Codeunit "Temp Blob"; Staged: Boolean)
     var
+        BlobStaging: Codeunit "Blob Staging ori";
+        StagingId: Guid;
+        FileName: Text;
         AllObjWithCaption: Record AllObjWithCaption;
         Base64Convert: Codeunit "Base64 Convert";
         PdfStream: InStream;
@@ -361,17 +376,60 @@ codeunit 10078472 "Whse Document Print Impl ori" implements "Msg Interface ori",
         if AllObjWithCaption.Get(AllObjWithCaption."Object Type"::Report, ReportId) then
             ReportName := AllObjWithCaption."Object Caption";
         Pdf.CreateInStream(PdfStream);
+        FileName := DocumentTypeText + '-' + DocumentNo + '.pdf';
         ResponseJson.Add('status', 'Success');
         ResponseJson.Add('documentType', DocumentTypeText);
         ResponseJson.Add('documentNo', DocumentNo);
         ResponseJson.Add('reportId', ReportId);
         ResponseJson.Add('reportName', ReportName);
-        ResponseJson.Add('fileName', DocumentTypeText + '-' + DocumentNo + '.pdf');
+        ResponseJson.Add('fileName', FileName);
         ResponseJson.Add('mimeType', 'application/pdf');
-        ResponseJson.Add('contentBase64', Base64Convert.ToBase64(PdfStream));
-        ResponseJson.Add('sizeBytes', Pdf.Length());
+        if Staged then begin
+            StagingId := BlobStaging.Create(PdfStream, FileName, 'application/pdf', 'Warehouse.Document.Print');
+            ResponseJson.Add('sizeBytes', Pdf.Length());
+            ResponseJson.Add('staged', true);
+            ResponseJson.Add('stagingId', LowerCase(Format(StagingId, 0, 4)));
+            ResponseJson.Add('contentType', 'application/pdf');
+            ResponseJson.Add('byteSize', Pdf.Length());
+        end else begin
+            ResponseJson.Add('contentBase64', Base64Convert.ToBase64(PdfStream));
+            ResponseJson.Add('sizeBytes', Pdf.Length());
+        end;
         Argument.SetResponseJson(ResponseJson);
         Argument."Content Type" := Argument.GetContentTypeJson();
+    end;
+
+    /// <summary>Reads output: absent or null is inline; a string must be inline or staged (case-insensitive, no trimming).</summary>
+    local procedure ReadOutput(RequestJson: JsonObject; var Argument: Record "Message Argument ori"; var Staged: Boolean)
+    var
+        Token: JsonToken;
+        Written: Text;
+        OutputText: Text;
+        FormatLbl: Label 'Parameter output must be text.', Comment = 'is-IS=Færibreytan output verður að vera texti.';
+        FormatNextStepLbl: Label 'Send output as text: inline or staged.', Comment = 'is-IS=Sendu output sem texta: inline eða staged.';
+        ValueLbl: Label 'Parameter %1 has the value %2, which is not one of the values listed in the help.', Comment = '%1 = parameter, %2 = value, is-IS=Færibreytan %1 hefur gildið %2 sem er ekki eitt af gildunum sem talin eru upp í hjálpinni.';
+        ValueNextStepLbl: Label 'Send output inline or staged, or leave output out.', Comment = 'is-IS=Sendu output inline eða staged, eða slepptu output.';
+    begin
+        Staged := false;
+        if not RequestJson.Get('output', Token) then
+            exit;
+        if Token.IsValue() then
+            if Token.AsValue().IsNull() then
+                exit;
+        Token.WriteTo(Written);
+        if not Token.IsValue() or (CopyStr(Written, 1, 1) <> '"') then begin
+            Argument.AddError("Bifrost Error Code ori"::InvalidParameterFormat, FormatLbl, 'output', '', 'inline, staged', FormatNextStepLbl);
+            exit;
+        end;
+        OutputText := Token.AsValue().AsText();
+        case LowerCase(OutputText) of
+            'inline':
+                exit;
+            'staged':
+                Staged := true;
+            else
+                Argument.AddError("Bifrost Error Code ori"::InvalidParameter, StrSubstNo(ValueLbl, 'output', CopyStr(OutputText, 1, 80)), 'output', CopyStr(OutputText, 1, 80), 'inline, staged', ValueNextStepLbl);
+        end;
     end;
 
     local procedure CountsPrints(Usage: Enum "Report Selection Warehouse Usage"): Boolean
@@ -489,7 +547,7 @@ codeunit 10078472 "Whse Document Print Impl ori" implements "Msg Interface ori",
         UnknownNextStepLbl: Label 'Remove this key or consult Help.Implementation.Get for the declared parameters.', Comment = 'is-IS=Fjarlægðu þennan lykil eða skoðaðu Help.Implementation.Get til að sjá skilgreind viðföng.';
     begin
         foreach KeyName in RequestJson.Keys() do
-            if not (KeyName in ['documentType', 'documentNo', 'systemId', 'languageCode']) then
+            if not (KeyName in ['documentType', 'documentNo', 'systemId', 'languageCode', 'output']) then
                 Argument.AddError("Bifrost Error Code ori"::UnknownParameter, StrSubstNo(UnknownLbl, KeyName), KeyName, KeyName, '', UnknownNextStepLbl);
     end;
 

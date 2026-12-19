@@ -409,9 +409,14 @@ codeunit 10078459 "Whse Contract Parts ori"
 
     internal procedure ReadEffect(var Effect: JsonObject; Changes: Text; PermissionSetName: Text)
     begin
+        ReadEffect(Effect, Changes, PermissionSetName, true);
+    end;
+
+    internal procedure ReadEffect(var Effect: JsonObject; Changes: Text; PermissionSetName: Text; Idempotent: Boolean)
+    begin
         Effect.Add('effect', 'read');
         Effect.Add('changes', Changes);
-        Effect.Add('idempotent', true);
+        Effect.Add('idempotent', Idempotent);
         Effect.Add('permissionSet', PermissionSetName);
     end;
 

@@ -827,6 +827,53 @@ codeunit 97067 "Whse Document Print Tests ori"
         Assert.IsFalse(Response.Contains('stagingId'), 'No stagingId on a refusal.');
     end;
 
+    /// <summary>#170 AC16 (1039): a staged shipment prints for a read-only Bifrost reader in Icelandic.</summary>
+    [Test]
+    [TestPermissions(TestPermissions::Restrictive)]
+    procedure Scenario_170_StagedBifrostReaderSucceeds1039()
+    var
+        LowerPermissions: Codeunit "Library - Lower Permissions";
+        Response: JsonObject;
+        ShipmentNo: Code[20];
+    begin
+        // Story #170, AC16 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        ShipmentNo := CreateDocument('Shipment');
+        SelectReport('Shipment', 7317);
+        LowerPermissions.PushPermissionSetWithoutDefaults('BIFROST Read ori');
+        LowerPermissions.AddPermissionSet('Whse PrtRead Tst ori');
+        Capture.Reset();
+        BindSubscription(Capture);
+        Print('{"documentType":"shipment","documentNo":"' + ShipmentNo + '","output":"staged"}', 1039, Response);
+        UnbindSubscription(Capture);
+        Success(Response);
+        Assert.IsTrue(BooleanOf(Response, 'staged'), 'The answer is staged (1039).');
+        Assert.AreEqual(1, Capture.Count(), 'One PDF is captured (1039).');
+        Assert.AreEqual(Capture.Length(), IntegerOf(Response, 'byteSize'), 'byteSize is the captured length (1039).');
+        TakeStaged(Response);
+    end;
+
+    /// <summary>#170 AC25 (1039): a staged receipt print without document read access is refused and stages nothing.</summary>
+    [Test]
+    [TestPermissions(TestPermissions::Restrictive)]
+    procedure Scenario_170_StagedNoDocumentReadDenied1039()
+    var
+        Receipt: Record "Warehouse Receipt Header";
+        LowerPermissions: Codeunit "Library - Lower Permissions";
+        Response: JsonObject;
+    begin
+        // Story #170, AC25 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        LowerPermissions.PushPermissionSetWithoutDefaults('BIFROST Read ori');
+        LowerPermissions.AddPermissionSet('Whse PrtRead Tst ori');
+        Assert.IsFalse(Receipt.ReadPermission(), 'Receipt table is not readable.');
+        Capture.Reset();
+        BindSubscription(Capture);
+        Print('{"documentType":"receipt","documentNo":"XWH110","output":"staged"}', 1039, Response);
+        UnbindSubscription(Capture);
+        AssertRefused(Response, 'PermissionDenied');
+        Assert.AreEqual(0, Capture.Count(), 'A refusal never reaches capture or staging (1039).');
+        Assert.IsFalse(Response.Contains('stagingId'), 'No stagingId on a refusal (1039).');
+    end;
+
     local procedure TakeStaged(Response: JsonObject)
     var
         BlobStaging: Codeunit "Blob Staging ori";

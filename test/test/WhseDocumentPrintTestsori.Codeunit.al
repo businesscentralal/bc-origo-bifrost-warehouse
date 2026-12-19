@@ -7,6 +7,7 @@ using Microsoft.Warehouse.Setup;
 using Origo.Bifrost;
 using Origo.Bifrost.Warehouse;
 using System.TestLibraries.Utilities;
+using System.Text;
 using System.Utilities;
 
 /// <summary>Verifies Warehouse.Document.Print: PDF per document type, No. Printed and report changes rolled back, refusals, permissions and help (#110).</summary>
@@ -740,10 +741,14 @@ codeunit 97067 "Whse Document Print Tests ori"
     /// <summary>#170 AC3: output together with another invalid value gives MultipleErrors.</summary>
     [Test]
     procedure Scenario_170_OutputWithOtherErrorIsMultiple()
+    var
+        Response: JsonObject;
     begin
         // Story #170, AC3 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
-        Refuse('{"documentType":"invoice","documentNo":"X1","output":"pdf"}', 'MultipleErrors');
-        Refuse('{"documentType":"pick","documentNo":"X1","output":"pdf","languageCode":"QQQQQ"}', 'MultipleErrors');
+        Print('{"documentType":"invoice","documentNo":"X1","output":"pdf"}', 1033, Response);
+        Assert.AreEqual('MultipleErrors', TextOf(Response, 'code'), JsonText(Response));
+        Print('{"documentType":"pick","documentNo":"X1","output":"pdf","languageCode":"QQQQQ"}', 1033, Response);
+        Assert.AreEqual('MultipleErrors', TextOf(Response, 'code'), JsonText(Response));
     end;
 
     /// <summary>#170 AC3: the output refusal is localized in 1033 and 1039.</summary>

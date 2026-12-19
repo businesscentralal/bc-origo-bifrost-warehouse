@@ -364,14 +364,14 @@ codeunit 10078472 "Whse Document Print Impl ori" implements "Msg Interface ori",
 
     local procedure WriteResponse(var Argument: Record "Message Argument ori"; DocumentTypeText: Text; DocumentNo: Text; ReportId: Integer; Pdf: Codeunit "Temp Blob"; Staged: Boolean)
     var
-        BlobStaging: Codeunit "Blob Staging ori";
-        StagingId: Guid;
-        FileName: Text;
         AllObjWithCaption: Record AllObjWithCaption;
+        BlobStaging: Codeunit "Blob Staging ori";
         Base64Convert: Codeunit "Base64 Convert";
         PdfStream: InStream;
         ResponseJson: JsonObject;
         ReportName: Text;
+        FileName: Text;
+        StagingId: Guid;
     begin
         if AllObjWithCaption.Get(AllObjWithCaption."Object Type"::Report, ReportId) then
             ReportName := AllObjWithCaption."Object Caption";

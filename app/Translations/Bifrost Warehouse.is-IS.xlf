@@ -2710,10 +2710,34 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Document Print Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1458422141 - Method 79446908 - NamedType 895773054" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Read-only. Renders one warehouse document as PDF and returns it as base64. Nothing is saved.</source>
-          <target>Lesaðgangur. Býr til PDF af einu vöruhúsaskjali og skilar því sem base64. Engu er vistað.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Lesaðgangur. Býr til PDF af einu vöruhúsaskjali og skilar því sem base64. Engu er vistað.</note>
+          <source>Read-only. Renders one warehouse document as PDF and returns it as base64, or as a staged file with output staged. Nothing else is saved.</source>
+          <target>Lesaðgangur. Býr til PDF af einu vöruhúsaskjali og skilar því sem base64, eða sem vistaðri skrá með output staged. Engu öðru er vistað.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Lesaðgangur. Býr til PDF af einu vöruhúsaskjali og skilar því sem base64, eða sem vistaðri skrá með output staged. Engu öðru er vistað.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Document Print Impl ori - Method GetSelectionDescription - NamedType SelectionLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1458422141 - Method 2162536935 - NamedType 2588563411" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Parameter output must be text.</source>
+          <target>Færibreytan output verður að vera texti.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Færibreytan output verður að vera texti.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Document Print Impl ori - Method ReadOutput - NamedType FormatLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1458422141 - Method 2162536935 - NamedType 26043952" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send output as text: inline or staged.</source>
+          <target>Sendu output sem texta: inline eða staged.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu output sem texta: inline eða staged.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Document Print Impl ori - Method ReadOutput - NamedType FormatNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1458422141 - Method 2162536935 - NamedType 2442600875" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Parameter %1 has the value %2, which is not one of the values listed in the help.</source>
+          <target>Færibreytan %1 hefur gildið %2 sem er ekki eitt af gildunum sem talin eru upp í hjálpinni.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter, %2 = value, is-IS=Færibreytan %1 hefur gildið %2 sem er ekki eitt af gildunum sem talin eru upp í hjálpinni.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Document Print Impl ori - Method ReadOutput - NamedType ValueLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1458422141 - Method 2162536935 - NamedType 3082154152" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send output inline or staged, or leave output out.</source>
+          <target>Sendu output inline eða staged, eða slepptu output.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu output inline eða staged, eða slepptu output.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Document Print Impl ori - Method ReadOutput - NamedType ValueNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1458422141 - Method 2054439282 - NamedType 1773691126" size-unit="char" translate="yes" xml:space="preserve">
           <source>The key %1 is not a parameter of this message type.</source>

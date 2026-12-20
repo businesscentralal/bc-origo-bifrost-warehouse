@@ -150,6 +150,9 @@ Test range: `97000–97099`.
 | 97068 | permission set `Whse PrtRead Tst ori` (#110) |
 | 97069–97072 | test reports `Whse Print Change Tst ori`, `Whse Print Fail Tst ori`, `Whse Print Commit Tst ori`, `Whse Print CommitFail Tst ori` (#110) |
 | 97073 | permission set `Whse PrtMod Tst ori` (#110, stands for the user's own BC warehouse role) |
+| 97074–97075, 97078–97079 | Free |
+| 97076 | `Whse Print Staged Tests ori` (#170) |
+| 97077 | `Whse Print Capture Tst ori` (#170) |
 | 97074 | `Whse Setup Action Tests ori` and internal permission set `Whse Page Tst ori` (#165) |
 | 97075 | Internal permission set `Whse Page Plat ori` (#165, platform-only notification reads/execute) |
 | 97076–97079 | Free |

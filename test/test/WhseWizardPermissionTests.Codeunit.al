@@ -4,7 +4,7 @@ using Origo.Bifrost.Warehouse;
 using System.Environment.Configuration;
 using System.TestLibraries.Utilities;
 
-/// <summary>Verifies setup HTTP reads and administrator guidance with indirect read and no settings write access.</summary>
+/// <summary>Verifies setup HTTP reads and the wizard walk-through with indirect read and no settings write access.</summary>
 codeunit 97004 "Whse Wizard Permission Tests"
 {
     Subtype = Test;
@@ -32,29 +32,26 @@ codeunit 97004 "Whse Wizard Permission Tests"
         Assert.IsFalse(WizardMgt.CanEnableHttp(), 'The read grant must not enable settings writes.');
     end;
 
-    /// <summary>AC03: restricted callers see administrator guidance and a read-only actual HTTP status.</summary>
+    /// <summary>#172: a restricted caller reaches the summary with no HTTP step to complete and no settings write.</summary>
     [Test]
-    procedure AC03_NoWriteShowsAdministratorNote()
+    procedure AC03_NoWriteReachesSummaryWithoutHttpSetup()
     var
         AppSetting: Record "NAV App Setting";
         Assert: Codeunit "Library Assert";
         LibraryLowerPermissions: Codeunit "Library - Lower Permissions";
         Wizard: TestPage "Whse Setup Wizard ori";
-        ExpectedEnabled: Boolean;
     begin
-        // Story #83, AC03 | Time: independent of Today/WorkDate | Risk: no setup, HTTP or permission-assignment writes.
+        // Story #172 | Time: independent of Today/WorkDate | Risk: no setup, HTTP or permission-assignment writes.
         // [GIVEN] An indirect-read caller without permission to change extension settings.
-        if AppSetting.Get('47acac54-3873-496f-9e88-157f36413e89') then
-            ExpectedEnabled := AppSetting."Allow HttpClient Requests";
         LibraryLowerPermissions.PushPermissionSetWithoutDefaults('Whse Wizard Test ori');
         Assert.IsFalse(AppSetting.WritePermission(), 'The caller must not have settings write access.');
-        // [WHEN] The user navigates to the HTTP step.
+        // [WHEN] The user walks through every step.
         Wizard.OpenView();
         Wizard.Next.Invoke();
-        // [THEN] The actual status stays read-only and administrator guidance is visible.
-        Wizard.HttpEnabled.AssertEquals(ExpectedEnabled);
-        Assert.IsFalse(Wizard.HttpEnabled.Editable(), 'HTTP status must remain read-only.');
-        Assert.IsTrue(Wizard.HttpPermissionNote.Visible(), 'A caller without settings write permission needs administrator guidance.');
+        Wizard.Next.Invoke();
+        Wizard.Next.Invoke();
+        // [THEN] The summary can be finished without any HTTP action.
+        Assert.IsTrue(Wizard.Finish.Visible(), 'No HTTP setup blocks the summary.');
         Wizard.Close();
     end;
 }

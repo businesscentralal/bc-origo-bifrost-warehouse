@@ -17,7 +17,7 @@ codeunit 10078385 "Whse Wizard Reg. ori"
         GuidedExperience: Codeunit "Guided Experience";
         TitleLbl: Label 'Set up Bifrost Warehouse', Comment = 'is-IS=Setja upp Bifröst vöruhús';
         ShortTitleLbl: Label 'Bifrost Warehouse', Comment = 'is-IS=Bifröst vöruhús';
-        DescriptionLbl: Label 'Learn what Warehouse adds to Bifrost, check HTTP through Bifrost Setup, and review user access.', Comment = 'is-IS=Kynntu þér hvað Vöruhús bætir við Bifröst, athugaðu HTTP í Bifröst uppsetningu og farðu yfir aðgang notenda.';
+        DescriptionLbl: Label 'Learn what Warehouse adds to Bifrost and review user access. Warehouse makes no outbound HTTP calls of its own.', Comment = 'is-IS=Kynntu þér hvað Vöruhús bætir við Bifröst og farðu yfir aðgang notenda. Vöruhús sendir engar eigin HTTP-beiðnir út á við.';
     begin
         GuidedExperience.InsertAssistedSetup(TitleLbl, ShortTitleLbl, DescriptionLbl, 5,
             ObjectType::Page, Page::"Whse Setup Wizard ori", Enum::"Assisted Setup Group"::Extensions,
@@ -30,6 +30,8 @@ codeunit 10078385 "Whse Wizard Reg. ori"
         AppInfo: ModuleInfo;
     begin
         NavApp.GetCurrentModuleInfo(AppInfo);
-        AppRegistry.AddApp(Apps, AppInfo.Id(), CopyStr(AppInfo.Name(), 1, MaxStrLen(Apps."App Name")), Page::"Whse Setup Wizard ori");
+        AppRegistry.AddApp(Apps, AppInfo.Id(), CopyStr(AppInfo.Name(), 1, MaxStrLen(Apps."App Name")), Page::"Whse Setup Wizard ori",
+            // HttpRequired false: no HttpClient in app/src. Foundation's licensing calls do not count.
+            false);
     end;
 }

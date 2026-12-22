@@ -330,6 +330,6 @@ locale pages in businesscentralal/bifrost.
 
 ## Set up with the wizard
 
-Open **Set up Bifrost Warehouse** from Assisted Setup for Warehouse operations, HTTP through Foundation, and user access. See [setup instructions](app/docs/setup-wizard.md).
+Open **Set up Bifrost Warehouse** from Assisted Setup for Warehouse operations and user access; Warehouse needs no outbound HTTP. See [setup instructions](app/docs/setup-wizard.md).
 
 For #108 live MCP checks on an isolated development tenant, run `97035::Scenario_AC01_MCPSeed` with test isolation disabled. It creates only the named `W7XDMCP` / `W7XD-MCP` fixture. Locate its receipt by vendor shipment number `WORKER7-108-MCP`, verify calculation/preview in 1033 and 1039, then run `97035::Scenario_AC01_MCPCleanup` with isolation disabled. Cleanup is restricted to that fixture. Normal test runs keep their codeunit isolation.

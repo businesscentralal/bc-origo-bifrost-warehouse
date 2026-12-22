@@ -18,16 +18,14 @@ codeunit 97038 "Whse App Status Tests ori"
         LibraryWarehouse: Codeunit "Library - Warehouse";
         WarehouseNameTok: Label 'Bifrost Warehouse', Locked = true;
         FoundationNameTok: Label 'Bifrost Foundation', Locked = true;
-        HttpActionEnTxt: Label 'Open Bifrost Setup and allow HTTP requests for Bifrost Warehouse. An administrator with permission to change extension settings must do this.', Locked = true;
         LocationActionEnTxt: Label 'Open Locations and set up at least one location that uses bins, receipts, shipments, picks or put-aways.', Locked = true;
         LocationActionIsTxt: Label 'Opnaðu birgðageymslur og settu upp a.m.k. eina birgðageymslu sem notar hólf, móttökur, afhendingar, tínslu eða frágang.', Locked = true;
-        HttpStepIsTxt: Label 'HTTP út á við fyrir Bifröst vöruhús', Locked = true;
         ReadyNextEnTxt: Label 'Read open warehouse receipts and shipments with Warehouse.Document.Get.', Locked = true;
         ReadyNextIsTxt: Label 'Lestu opnar vöruhúsamóttökur og -afhendingar með Warehouse.Document.Get.', Locked = true;
 
-    /// <summary>Not set up: the overview lists Warehouse as not ready, answered by the app, with the HTTP step next.</summary>
+    /// <summary>#172: HTTP off and no warehouse location: the location step is next in 1033 and 1039, never an HTTP step.</summary>
     [Test]
-    procedure NotSetUp_OverviewNamesHttpNextStep()
+    procedure HttpOffNoLocation_OverviewNamesLocationNextStep()
     var
         Entry: JsonObject;
     begin
@@ -35,14 +33,34 @@ codeunit 97038 "Whse App Status Tests ori"
         SetUp(false, false);
         // [WHEN] Help.Apps.Get overview in 1033
         Entry := FindEntry(Run('', 1033), 'setupNotFinished', WarehouseNameTok);
-        // [THEN] the app answered, is not ready, and names the HTTP step on Bifrost Setup
+        // [THEN] the app answered, is not ready, and names the location step
         Assert.AreEqual('app', TextOf(Entry, 'statusSource'), 'Warehouse must answer for itself.');
-        Assert.AreEqual(HttpActionEnTxt, TextOf(Entry, 'nextStep'), 'HTTP is the first step.');
-        Assert.IsTrue(TextOf(Entry, 'nextPageUrl').Contains('page=10077925'), 'The next step opens Bifrost Setup.');
+        Assert.AreEqual(LocationActionEnTxt, TextOf(Entry, 'nextStep'), 'The location step is next.');
+        Assert.IsTrue(TextOf(Entry, 'nextPageUrl').Contains('page=15'), 'The next step opens the Locations list.');
         Assert.IsFalse(Entry.Contains('setupSteps'), 'The overview has no steps.');
+        // [WHEN] the same in 1039
+        Entry := FindEntry(Run('', 1039), 'setupNotFinished', WarehouseNameTok);
+        // [THEN] the location step is next, in Icelandic
+        Assert.AreEqual(LocationActionIsTxt, TextOf(Entry, 'nextStep'), 'The location step is next, in Icelandic.');
     end;
 
-    /// <summary>HTTP allowed but no warehouse location: the detail in 1039 lists both steps in order, the location step next, and the notes.</summary>
+    /// <summary>#172: HTTP off with a warehouse location: Warehouse is ready, because it makes no outbound calls.</summary>
+    [Test]
+    procedure HttpOffWithLocation_ReadyInBothLanguages()
+    var
+        Entry: JsonObject;
+    begin
+        // [GIVEN] HTTP not allowed for Warehouse and a location with bins
+        SetUp(false, true);
+        // [WHEN] Help.Apps.Get overview in 1033 and 1039
+        Entry := FindEntry(Run('', 1033), 'ready', WarehouseNameTok);
+        // [THEN] ready with the read type next
+        Assert.AreEqual(ReadyNextEnTxt, TextOf(Entry, 'nextStep'), 'Ready without outbound HTTP.');
+        Entry := FindEntry(Run('', 1039), 'ready', WarehouseNameTok);
+        Assert.AreEqual(ReadyNextIsTxt, TextOf(Entry, 'nextStep'), 'Ready without outbound HTTP, in Icelandic.');
+    end;
+
+    /// <summary>No warehouse location: the detail in 1039 lists the location step only, and the notes.</summary>
     [Test]
     procedure NoLocation_DetailStepsAndNotesIcelandic()
     var
@@ -55,32 +73,21 @@ codeunit 97038 "Whse App Status Tests ori"
         SetUp(true, false);
         // [WHEN] Help.Apps.Get detail for Bifrost Warehouse in 1039
         Entry := ResultOf(Run(WarehouseNameTok, 1039));
-        // [THEN] not ready, two steps in order with actions, location next, two notes
+        // [THEN] not ready, one step with its action, two notes
         Assert.AreEqual('app', TextOf(Entry, 'statusSource'), 'Detail names the app as the source.');
         Assert.IsFalse(BoolOf(Entry, 'ready'), 'Without a warehouse location the app is not ready.');
         Assert.AreEqual(LocationActionIsTxt, TextOf(Entry, 'nextStep'), 'The location step is next, in Icelandic.');
         Entry.Get('setupSteps', Token);
         Steps := Token.AsArray();
-        Assert.AreEqual(2, Steps.Count(), 'Two setup steps.');
+        Assert.AreEqual(1, Steps.Count(), 'One setup step; HTTP is not a step.');
         Steps.Get(0, Token);
         Step := Token.AsObject();
-        Assert.AreEqual('HTTP', TextOf(Step, 'code'), 'HTTP is the first step.');
-        Assert.AreEqual(HttpStepIsTxt, TextOf(Step, 'name'), 'Step name in Icelandic.');
-        Assert.IsTrue(BoolOf(Step, 'completed'), 'HTTP is done.');
-        Assert.IsTrue(TextOf(Step, 'pageUrl').Contains('page=10077925'), 'HTTP opens Bifrost Setup.');
-        Steps.Get(1, Token);
-        Step := Token.AsObject();
-        Assert.AreEqual('LOCATION', TextOf(Step, 'code'), 'Location is the second step.');
+        Assert.AreEqual('LOCATION', TextOf(Step, 'code'), 'Location is the only step.');
         Assert.IsFalse(BoolOf(Step, 'completed'), 'No warehouse location yet.');
         Assert.IsTrue(TextOf(Step, 'pageUrl').Contains('page=15'), 'Location opens the Locations list.');
         Assert.AreEqual(LocationActionIsTxt, TextOf(Step, 'text'), 'Step text in Icelandic.');
         Entry.Get('notes', Token);
         Assert.AreEqual(2, Token.AsArray().Count(), 'Two notes.');
-        // [WHEN] the overview in 1033
-        Entry := FindEntry(Run('', 1033), 'setupNotFinished', WarehouseNameTok);
-        // [THEN] the location step is next, in English
-        Assert.AreEqual(LocationActionEnTxt, TextOf(Entry, 'nextStep'), 'The location step is next.');
-        Assert.IsTrue(TextOf(Entry, 'nextPageUrl').Contains('page=15'), 'The next step opens the Locations list.');
     end;
 
     /// <summary>Fully set up: the overview lists Warehouse as ready with a read type next, in 1033 and 1039.</summary>
@@ -115,7 +122,7 @@ codeunit 97038 "Whse App Status Tests ori"
         Entry := ResultOf(Run(WarehouseNameTok, 1033));
         Assert.IsTrue(BoolOf(Entry, 'ready'), 'Detail says ready.');
         Entry.Get('setupSteps', Token);
-        Assert.AreEqual(2, Token.AsArray().Count(), 'Two setup steps.');
+        Assert.AreEqual(1, Token.AsArray().Count(), 'One setup step.');
         foreach StepToken in Token.AsArray() do
             Assert.IsTrue(BoolOf(StepToken.AsObject(), 'completed'), 'Every step is completed.');
     end;

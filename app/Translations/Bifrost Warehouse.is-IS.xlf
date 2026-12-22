@@ -909,18 +909,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Gögnin fyrir leiðréttingu vöruhúss voru tóm.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Adjustment Calc Impl ori - Method OnRun - NamedType MissingPayloadErr</note>
         </trans-unit>
-        <trans-unit id="Codeunit 3918846204 - NamedType 2388501912" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Open Bifrost Setup and allow HTTP requests for Bifrost Warehouse. An administrator with permission to change extension settings must do this.</source>
-          <target>Opnaðu Bifröst uppsetningu og leyfðu HTTP-beiðnir fyrir Bifröst vöruhús. Stjórnandi með heimild til að breyta stillingum viðbóta þarf að gera þetta.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Opnaðu Bifröst uppsetningu og leyfðu HTTP-beiðnir fyrir Bifröst vöruhús. Stjórnandi með heimild til að breyta stillingum viðbóta þarf að gera þetta.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse App Status ori - NamedType HttpActionLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3918846204 - NamedType 1450761284" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Outbound HTTP for Bifrost Warehouse</source>
-          <target>HTTP út á við fyrir Bifröst vöruhús</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=HTTP út á við fyrir Bifröst vöruhús</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse App Status ori - NamedType HttpStepLbl</note>
-        </trans-unit>
         <trans-unit id="Codeunit 3918846204 - NamedType 3415974635" size-unit="char" translate="yes" xml:space="preserve">
           <source>Open Locations and set up at least one location that uses bins, receipts, shipments, picks or put-aways.</source>
           <target>Opnaðu birgðageymslur og settu upp a.m.k. eina birgðageymslu sem notar hólf, móttökur, afhendingar, tínslu eða frágang.</target>
@@ -946,9 +934,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse App Status ori - NamedType ReadyNextLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3918846204 - NamedType 2812804659" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The assisted setup Set up Bifrost Warehouse walks through HTTP and user access.</source>
-          <target>Uppsetning með leiðsögn, Setja upp Bifröst vöruhús, fer yfir HTTP og aðgang notenda.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Uppsetning með leiðsögn, Setja upp Bifröst vöruhús, fer yfir HTTP og aðgang notenda.</note>
+          <source>The assisted setup Set up Bifrost Warehouse walks through user access. Warehouse makes no outbound HTTP calls of its own.</source>
+          <target>Uppsetning með leiðsögn, Setja upp Bifröst vöruhús, fer yfir aðgang notenda. Vöruhús sendir engar eigin HTTP-beiðnir út á við.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Uppsetning með leiðsögn, Setja upp Bifröst vöruhús, fer yfir aðgang notenda. Vöruhús sendir engar eigin HTTP-beiðnir út á við.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse App Status ori - NamedType WizardNoteLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 323364814 - Method 2658456857 - NamedType 3351566181" size-unit="char" translate="yes" xml:space="preserve">
@@ -8050,9 +8038,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Wizard Reg. ori - Method RegisterWizard - NamedType ShortTitleLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 257719388 - Method 550388558 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Learn what Warehouse adds to Bifrost, check HTTP through Bifrost Setup, and review user access.</source>
-          <target>Kynntu þér hvað Vöruhús bætir við Bifröst, athugaðu HTTP í Bifröst uppsetningu og farðu yfir aðgang notenda.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Kynntu þér hvað Vöruhús bætir við Bifröst, athugaðu HTTP í Bifröst uppsetningu og farðu yfir aðgang notenda.</note>
+          <source>Learn what Warehouse adds to Bifrost and review user access. Warehouse makes no outbound HTTP calls of its own.</source>
+          <target>Kynntu þér hvað Vöruhús bætir við Bifröst og farðu yfir aðgang notenda. Vöruhús sendir engar eigin HTTP-beiðnir út á við.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Kynntu þér hvað Vöruhús bætir við Bifröst og farðu yfir aðgang notenda. Vöruhús sendir engar eigin HTTP-beiðnir út á við.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Wizard Reg. ori - Method RegisterWizard - NamedType DescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3297616556 - Method 3350175689 - NamedType 1481985999" size-unit="char" translate="yes" xml:space="preserve">
@@ -8493,23 +8481,11 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Setja upp Bifröst vöruhús</note>
           <note from="Xliff Generator" annotates="general" priority="3">Page Whse Setup Wizard ori - Property Caption</note>
         </trans-unit>
-        <trans-unit id="Page 580138067 - NamedType 2062468955" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Needs an administrator</source>
-          <target>Þarf stjórnanda</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Þarf stjórnanda</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page Whse Setup Wizard ori - NamedType AdministratorLbl</note>
-        </trans-unit>
         <trans-unit id="Page 580138067 - NamedType 1248124158" size-unit="char" translate="yes" xml:space="preserve">
           <source>Done</source>
           <target>Lokið</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Lokið</note>
           <note from="Xliff Generator" annotates="general" priority="3">Page Whse Setup Wizard ori - NamedType DoneLbl</note>
-        </trans-unit>
-        <trans-unit id="Page 580138067 - NamedType 4076658803" size-unit="char" translate="yes" xml:space="preserve">
-          <source>You do not have permission to change extension settings. Ask an administrator with the SUPER permission set (or write permission on table NAV App Setting) to enable Allow HttpClient Requests for Bifrost Warehouse.</source>
-          <target>Þú hefur ekki heimild til að breyta stillingum viðbóta. Biddu kerfisstjóra sem hefur SUPER heimildasamstæðuna (eða skrifheimild á töfluna NAV App Setting) um að virkja Leyfa HttpClient-beiðnir fyrir Bifröst vöruhús.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Þú hefur ekki heimild til að breyta stillingum viðbóta. Biddu kerfisstjóra sem hefur SUPER heimildasamstæðuna (eða skrifheimild á töfluna NAV App Setting) um að virkja Leyfa HttpClient-beiðnir fyrir Bifröst vöruhús.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page Whse Setup Wizard ori - NamedType HttpPermissionNoteLbl</note>
         </trans-unit>
         <trans-unit id="Page 580138067 - Control 1850829176 - Property 1968111052" size-unit="char" translate="yes" xml:space="preserve">
           <source>Users also need the Foundation Bifrost permission sets. Assign sets to users directly or through a Microsoft Entra security group. This wizard does not assign permissions.</source>
@@ -8536,39 +8512,21 @@
           <note from="Xliff Generator" annotates="general" priority="3">Page Whse Setup Wizard ori - Control PostingAccess - Property InstructionalText</note>
         </trans-unit>
         <trans-unit id="Page 580138067 - Control 1627599036 - Property 1968111052" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Bifrost needs outbound HTTP for licensing. Foundation enables Allow HttpClient Requests; this wizard only reads the setting for Bifrost Warehouse.</source>
-          <target>Bifröst þarf HTTP út á við fyrir leyfisveitingu. Grunnkerfið virkjar Leyfa HttpClient-beiðnir; þessi leiðsögn les aðeins stillinguna fyrir Bifröst vöruhús.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Bifröst þarf HTTP út á við fyrir leyfisveitingu. Grunnkerfið virkjar Leyfa HttpClient-beiðnir; þessi leiðsögn les aðeins stillinguna fyrir Bifröst vöruhús.</note>
+          <source>Bifrost Warehouse makes no outbound HTTP calls of its own, so Allow HttpClient Requests does not have to be enabled for it.</source>
+          <target>Bifröst vöruhús sendir engar eigin HTTP-beiðnir út á við, svo ekki þarf að virkja Leyfa HttpClient-beiðnir fyrir það.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Bifröst vöruhús sendir engar eigin HTTP-beiðnir út á við, svo ekki þarf að virkja Leyfa HttpClient-beiðnir fyrir það.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Page Whse Setup Wizard ori - Control Http - Property InstructionalText</note>
         </trans-unit>
         <trans-unit id="Page 580138067 - Control 1627599036 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>HTTP through Bifrost Setup</source>
-          <target>HTTP í gegnum Bifröst uppsetningu</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=HTTP í gegnum Bifröst uppsetningu</note>
+          <source>Outbound HTTP not needed</source>
+          <target>HTTP út á við er óþarft</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=HTTP út á við er óþarft</note>
           <note from="Xliff Generator" annotates="general" priority="3">Page Whse Setup Wizard ori - Control Http - Property Caption</note>
         </trans-unit>
-        <trans-unit id="Page 580138067 - Control 2778804623 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Shows whether Allow HttpClient Requests is enabled for Bifrost Warehouse.</source>
-          <target>Sýnir hvort Leyfa HttpClient-beiðnir sé virkt fyrir Bifröst vöruhús.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Sýnir hvort Leyfa HttpClient-beiðnir sé virkt fyrir Bifröst vöruhús.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page Whse Setup Wizard ori - Control HttpEnabled - Property ToolTip</note>
-        </trans-unit>
-        <trans-unit id="Page 580138067 - Control 2778804623 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>HTTP enabled</source>
-          <target>HTTP virkt</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=HTTP virkt</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page Whse Setup Wizard ori - Control HttpEnabled - Property Caption</note>
-        </trans-unit>
-        <trans-unit id="Page 580138067 - Control 283970885 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Explains who can enable HTTP for Bifrost Warehouse.</source>
-          <target>Útskýrir hver getur virkjað HTTP fyrir Bifröst vöruhús.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Útskýrir hver getur virkjað HTTP fyrir Bifröst vöruhús.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page Whse Setup Wizard ori - Control HttpPermissionNote - Property ToolTip</note>
-        </trans-unit>
         <trans-unit id="Page 580138067 - Control 2166945456 - Property 1968111052" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Review the summary. Finish marks this assisted setup complete, including when HTTP still needs an administrator. You can run the wizard again later.</source>
-          <target>Farðu yfir yfirlitið. Ljúka merkir þessa leiðsögn sem lokið, einnig þegar HTTP þarfnast enn stjórnanda. Þú getur keyrt leiðsögnina aftur síðar.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Farðu yfir yfirlitið. Ljúka merkir þessa leiðsögn sem lokið, einnig þegar HTTP þarfnast enn stjórnanda. Þú getur keyrt leiðsögnina aftur síðar.</note>
+          <source>Review the summary. Finish marks this assisted setup complete. You can run the wizard again later.</source>
+          <target>Farðu yfir yfirlitið. Ljúka merkir þessa leiðsögn sem lokið. Þú getur keyrt leiðsögnina aftur síðar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Farðu yfir yfirlitið. Ljúka merkir þessa leiðsögn sem lokið. Þú getur keyrt leiðsögnina aftur síðar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Page Whse Setup Wizard ori - Control Summary - Property InstructionalText</note>
         </trans-unit>
         <trans-unit id="Page 580138067 - Control 2166945456 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
@@ -8588,18 +8546,6 @@
           <target>Leiðbeiningar um aðgang</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Leiðbeiningar um aðgang</note>
           <note from="Xliff Generator" annotates="general" priority="3">Page Whse Setup Wizard ori - Control AccessSummary - Property Caption</note>
-        </trans-unit>
-        <trans-unit id="Page 580138067 - Control 3679675544 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Shows whether HTTP is enabled or needs an administrator.</source>
-          <target>Sýnir hvort HTTP sé virkt eða þarfnist stjórnanda.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Sýnir hvort HTTP sé virkt eða þarfnist stjórnanda.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page Whse Setup Wizard ori - Control HttpSummary - Property ToolTip</note>
-        </trans-unit>
-        <trans-unit id="Page 580138067 - Control 3679675544 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>HTTP</source>
-          <target>HTTP</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=HTTP</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page Whse Setup Wizard ori - Control HttpSummary - Property Caption</note>
         </trans-unit>
         <trans-unit id="Page 580138067 - Control 3186466314 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
           <source>Confirms that the Warehouse operations have been described.</source>
@@ -8654,18 +8600,6 @@
           <target>Skjölun</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Skjölun</note>
           <note from="Xliff Generator" annotates="general" priority="3">Page Whse Setup Wizard ori - Action Documentation - Property Caption</note>
-        </trans-unit>
-        <trans-unit id="Page 580138067 - Action 3275419427 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Open Foundation setup, then refresh this app’s HTTP status.</source>
-          <target>Opna uppsetningu grunnkerfisins og endurnýja svo HTTP-stöðu þessa forrits.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Opna uppsetningu grunnkerfisins og endurnýja svo HTTP-stöðu þessa forrits.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page Whse Setup Wizard ori - Action EnableHttp - Property ToolTip</note>
-        </trans-unit>
-        <trans-unit id="Page 580138067 - Action 3275419427 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Enable HTTP in Bifrost Setup</source>
-          <target>Virkja HTTP í Bifröst uppsetningu</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Virkja HTTP í Bifröst uppsetningu</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page Whse Setup Wizard ori - Action EnableHttp - Property Caption</note>
         </trans-unit>
         <trans-unit id="Page 580138067 - Action 2667510389 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
           <source>Mark the Warehouse assisted setup complete.</source>
@@ -8726,18 +8660,6 @@
           <target>Sýna aðgerðir</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Sýna aðgerðir</note>
           <note from="Xliff Generator" annotates="general" priority="3">Page Whse Setup Wizard ori - Action ShowOperations - Property Caption</note>
-        </trans-unit>
-        <trans-unit id="Page 580138067 - Action 2156087049 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Refresh the HTTP status for this app.</source>
-          <target>Endurnýja HTTP-stöðu þessa forrits.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Endurnýja HTTP-stöðu þessa forrits.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page Whse Setup Wizard ori - Action Verify - Property ToolTip</note>
-        </trans-unit>
-        <trans-unit id="Page 580138067 - Action 2156087049 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Verify</source>
-          <target>Staðfesta</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Staðfesta</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page Whse Setup Wizard ori - Action Verify - Property Caption</note>
         </trans-unit>
         <trans-unit id="PageExtension 1154583091 - Action 3638044327 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Page 859178725">
           <source>Open the setup of Bifrost Warehouse: HTTP through Bifrost Setup and user access.</source>

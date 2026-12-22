@@ -4,7 +4,7 @@ using Origo.Bifrost;
 using System.Security.AccessControl;
 using System.Security.User;
 
-/// <summary>Explains Warehouse operations, HTTP through Foundation, and the permissions administrators assign.</summary>
+/// <summary>Explains Warehouse operations, that no outbound HTTP is needed, and the permissions administrators assign.</summary>
 page 10078385 "Whse Setup Wizard ori"
 {
     PageType = NavigatePage;
@@ -33,22 +33,8 @@ page 10078385 "Whse Setup Wizard ori"
             group(Http)
             {
                 Visible = CurrentStep = 2;
-                Caption = 'HTTP through Bifrost Setup', Comment = 'is-IS=HTTP í gegnum Bifröst uppsetningu';
-                InstructionalText = 'Bifrost needs outbound HTTP for licensing. Foundation enables Allow HttpClient Requests; this wizard only reads the setting for Bifrost Warehouse.', Comment = 'is-IS=Bifröst þarf HTTP út á við fyrir leyfisveitingu. Grunnkerfið virkjar Leyfa HttpClient-beiðnir; þessi leiðsögn les aðeins stillinguna fyrir Bifröst vöruhús.';
-                field(HttpEnabled; HttpEnabled)
-                {
-                    Caption = 'HTTP enabled', Comment = 'is-IS=HTTP virkt';
-                    ToolTip = 'Shows whether Allow HttpClient Requests is enabled for Bifrost Warehouse.', Comment = 'is-IS=Sýnir hvort Leyfa HttpClient-beiðnir sé virkt fyrir Bifröst vöruhús.';
-                    Editable = false;
-                }
-                field(HttpPermissionNote; HttpPermissionNoteLbl)
-                {
-                    ShowCaption = false;
-                    Editable = false;
-                    MultiLine = true;
-                    Visible = not CanWriteAppSetting;
-                    ToolTip = 'Explains who can enable HTTP for Bifrost Warehouse.', Comment = 'is-IS=Útskýrir hver getur virkjað HTTP fyrir Bifröst vöruhús.';
-                }
+                Caption = 'Outbound HTTP not needed', Comment = 'is-IS=HTTP út á við er óþarft';
+                InstructionalText = 'Bifrost Warehouse makes no outbound HTTP calls of its own, so Allow HttpClient Requests does not have to be enabled for it.', Comment = 'is-IS=Bifröst vöruhús sendir engar eigin HTTP-beiðnir út á við, svo ekki þarf að virkja Leyfa HttpClient-beiðnir fyrir það.';
             }
             group(Access)
             {
@@ -70,17 +56,11 @@ page 10078385 "Whse Setup Wizard ori"
             {
                 Visible = CurrentStep = 4;
                 Caption = 'Ready to finish', Comment = 'is-IS=Tilbúið til að ljúka';
-                InstructionalText = 'Review the summary. Finish marks this assisted setup complete, including when HTTP still needs an administrator. You can run the wizard again later.', Comment = 'is-IS=Farðu yfir yfirlitið. Ljúka merkir þessa leiðsögn sem lokið, einnig þegar HTTP þarfnast enn stjórnanda. Þú getur keyrt leiðsögnina aftur síðar.';
+                InstructionalText = 'Review the summary. Finish marks this assisted setup complete. You can run the wizard again later.', Comment = 'is-IS=Farðu yfir yfirlitið. Ljúka merkir þessa leiðsögn sem lokið. Þú getur keyrt leiðsögnina aftur síðar.';
                 field(WelcomeSummary; DoneLbl)
                 {
                     Caption = 'Warehouse operations', Comment = 'is-IS=Vöruhúsaaðgerðir';
                     ToolTip = 'Confirms that the Warehouse operations have been described.', Comment = 'is-IS=Staðfestir að vöruhúsaaðgerðunum hafi verið lýst.';
-                    Editable = false;
-                }
-                field(HttpSummary; HttpSummary)
-                {
-                    Caption = 'HTTP', Comment = 'is-IS=HTTP';
-                    ToolTip = 'Shows whether HTTP is enabled or needs an administrator.', Comment = 'is-IS=Sýnir hvort HTTP sé virkt eða þarfnist stjórnanda.';
                     Editable = false;
                 }
                 field(AccessSummary; DoneLbl)
@@ -121,7 +101,6 @@ page 10078385 "Whse Setup Wizard ori"
                 trigger OnAction()
                 begin
                     CurrentStep += 1;
-                    RefreshStatus();
                 end;
             }
             action(Finish)
@@ -164,33 +143,6 @@ page 10078385 "Whse Setup Wizard ori"
                     Hyperlink('https://docs.bifrost.origo.is/en-us/warehouse/');
                 end;
             }
-            action(EnableHttp)
-            {
-                Caption = 'Enable HTTP in Bifrost Setup', Comment = 'is-IS=Virkja HTTP í Bifröst uppsetningu';
-                ToolTip = 'Open Foundation setup, then refresh this app’s HTTP status.', Comment = 'is-IS=Opna uppsetningu grunnkerfisins og endurnýja svo HTTP-stöðu þessa forrits.';
-                Image = Setup;
-                InFooterBar = true;
-                Visible = (CurrentStep = 2) and not HttpEnabled;
-
-                trigger OnAction()
-                begin
-                    Page.RunModal(Page::"Setup Wizard ori");
-                    RefreshStatus();
-                end;
-            }
-            action(Verify)
-            {
-                Caption = 'Verify', Comment = 'is-IS=Staðfesta';
-                ToolTip = 'Refresh the HTTP status for this app.', Comment = 'is-IS=Endurnýja HTTP-stöðu þessa forrits.';
-                Image = Refresh;
-                InFooterBar = true;
-                Visible = CurrentStep = 2;
-
-                trigger OnAction()
-                begin
-                    RefreshStatus();
-                end;
-            }
             action(OpenUsers)
             {
                 Caption = 'Open Users', Comment = 'is-IS=Opna notendur';
@@ -223,27 +175,10 @@ page 10078385 "Whse Setup Wizard ori"
     var
         WizardMgt: Codeunit "Whse Wizard Mgt ori";
         CurrentStep: Integer;
-        HttpEnabled: Boolean;
-        CanWriteAppSetting: Boolean;
-        HttpSummary: Text;
-        HttpPermissionNoteLbl: Label 'You do not have permission to change extension settings. Ask an administrator with the SUPER permission set (or write permission on table NAV App Setting) to enable Allow HttpClient Requests for Bifrost Warehouse.', Comment = 'is-IS=Þú hefur ekki heimild til að breyta stillingum viðbóta. Biddu kerfisstjóra sem hefur SUPER heimildasamstæðuna (eða skrifheimild á töfluna NAV App Setting) um að virkja Leyfa HttpClient-beiðnir fyrir Bifröst vöruhús.';
         DoneLbl: Label 'Done', Comment = 'is-IS=Lokið';
-        AdministratorLbl: Label 'Needs an administrator', Comment = 'is-IS=Þarf stjórnanda';
 
     trigger OnOpenPage()
     begin
         CurrentStep := 1;
-        RefreshStatus();
-    end;
-
-    local procedure RefreshStatus()
-    begin
-        HttpEnabled := WizardMgt.IsHttpEnabled();
-        CanWriteAppSetting := WizardMgt.CanEnableHttp();
-        if HttpEnabled then
-            HttpSummary := DoneLbl
-        else
-            HttpSummary := AdministratorLbl;
-        CurrPage.Update(false);
     end;
 }

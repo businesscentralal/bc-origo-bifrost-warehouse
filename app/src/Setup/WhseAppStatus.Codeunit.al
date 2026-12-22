@@ -12,16 +12,13 @@ codeunit 10078387 "Whse App Status ori"
     Access = Internal;
 
     var
-        HttpStepTok: Label 'HTTP', Locked = true;
         LocationStepTok: Label 'LOCATION', Locked = true;
         DocumentGetTok: Label 'Warehouse.Document.Get', Locked = true;
-        HttpStepLbl: Label 'Outbound HTTP for Bifrost Warehouse', Comment = 'is-IS=HTTP út á við fyrir Bifröst vöruhús';
-        HttpActionLbl: Label 'Open Bifrost Setup and allow HTTP requests for Bifrost Warehouse. An administrator with permission to change extension settings must do this.', Comment = 'is-IS=Opnaðu Bifröst uppsetningu og leyfðu HTTP-beiðnir fyrir Bifröst vöruhús. Stjórnandi með heimild til að breyta stillingum viðbóta þarf að gera þetta.';
         LocationStepLbl: Label 'Location with warehouse handling', Comment = 'is-IS=Birgðageymsla með vöruhúsameðhöndlun';
         LocationActionLbl: Label 'Open Locations and set up at least one location that uses bins, receipts, shipments, picks or put-aways.', Comment = 'is-IS=Opnaðu birgðageymslur og settu upp a.m.k. eina birgðageymslu sem notar hólf, móttökur, afhendingar, tínslu eða frágang.';
         ReadyNextLbl: Label 'Read open warehouse receipts and shipments with Warehouse.Document.Get.', Comment = 'is-IS=Lestu opnar vöruhúsamóttökur og -afhendingar með Warehouse.Document.Get.';
         PermissionNoteLbl: Label 'Posting and registering need the permission set BIFROST WhsePost ori; invoicing when a shipment is posted also needs BIFROST WhseInv ori.', Comment = 'is-IS=Bókun og skráning þurfa heimildasamstæðuna BIFROST WhsePost ori; reikningsfærsla við bókun afhendingar þarf einnig BIFROST WhseInv ori.';
-        WizardNoteLbl: Label 'The assisted setup Set up Bifrost Warehouse walks through HTTP and user access.', Comment = 'is-IS=Uppsetning með leiðsögn, Setja upp Bifröst vöruhús, fer yfir HTTP og aðgang notenda.';
+        WizardNoteLbl: Label 'The assisted setup Set up Bifrost Warehouse walks through user access. Warehouse makes no outbound HTTP calls of its own.', Comment = 'is-IS=Uppsetning með leiðsögn, Setja upp Bifröst vöruhús, fer yfir aðgang notenda. Vöruhús sendir engar eigin HTTP-beiðnir út á við.';
 
     [EventSubscriber(ObjectType::Codeunit, Codeunit::"Help Apps Events ori", OnGetAppStatus, '', false, false)]
     local procedure OnGetAppStatus(AppId: Guid; Detail: Boolean; var AppStatus: Codeunit "Help App Status ori")
@@ -34,30 +31,22 @@ codeunit 10078387 "Whse App Status ori"
         WriteStatus(Detail, AppStatus);
     end;
 
-    /// <summary>Fills the builder from this app's setup: HTTP for Bifrost Warehouse, then a location with warehouse handling.</summary>
+    /// <summary>Fills the builder from this app's setup: a location with warehouse handling. Warehouse needs no outbound HTTP.</summary>
     /// <param name="Detail">True for the subject detail: adds the steps and notes.</param>
     /// <param name="AppStatus">The builder Foundation passed for this app.</param>
     internal procedure WriteStatus(Detail: Boolean; var AppStatus: Codeunit "Help App Status ori")
     var
-        WizardMgt: Codeunit "Whse Wizard Mgt ori";
-        HttpEnabled: Boolean;
         HasLocation: Boolean;
     begin
-        HttpEnabled := WizardMgt.IsHttpEnabled();
         HasLocation := HasWarehouseLocation();
-        AppStatus.SetReady(HttpEnabled and HasLocation);
-        if not HttpEnabled then
-            AppStatus.SetNextStep(HttpActionLbl, '', Page::"Setup Wizard ori")
+        AppStatus.SetReady(HasLocation);
+        if HasLocation then
+            AppStatus.SetNextStep(ReadyNextLbl, DocumentGetTok, 0)
         else
-            if not HasLocation then
-                AppStatus.SetNextStep(LocationActionLbl, '', Page::"Location List")
-            else
-                AppStatus.SetNextStep(ReadyNextLbl, DocumentGetTok, 0);
+            AppStatus.SetNextStep(LocationActionLbl, '', Page::"Location List");
         if not Detail then
             exit;
 
-        AppStatus.AddStep(HttpStepTok, HttpStepLbl, HttpEnabled);
-        AppStatus.SetStepAction(HttpStepTok, '', Page::"Setup Wizard ori", HttpActionLbl);
         AppStatus.AddStep(LocationStepTok, LocationStepLbl, HasLocation);
         AppStatus.SetStepAction(LocationStepTok, '', Page::"Location List", LocationActionLbl);
         AppStatus.AddNote(PermissionNoteLbl);

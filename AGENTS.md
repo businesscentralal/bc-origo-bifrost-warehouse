@@ -11,10 +11,9 @@
   registering, and `BIFROST WhseInv ori` (10078457; token table `Whse Invoice ori`) for
   `Warehouse.Shipment.Post` with `invoice` true. Both must stay assignable and stay out of the
   read/full extensions: nothing else grants posting or invoicing. Add no other assignable set.
-- Product and test app Foundation floor is 28.0.26.0 (grouped Bifröst actions, core#1878 / #165).
-  Step-1 draft: verified against own Foundation main; merge waits for the Foundation release.
-  CI pins stay unchanged until Step 2: CI probes and the AppSource gate approve released Foundation 28.0.22.896
-  (release `28.0.22`, build `896`);
+- Product and test app Foundation floor is 28.0.26.0 (the `AddApp` overload with `HttpRequired`, #172, ships
+  in Foundation 28.0.26, not yet released). Until it is, CI probes `latestBuild` 1.0.23.1014 and the AppSource gate approves
+  that core `main` build, Foundation 28.0.26.1014 (commit `6d0734b`); move both to the published 28.0.26 before release (core#1880);
   `application` floor 28.0.0.0 (#123). CodeCop, UICop and AppSourceCop run on app and test app with
   `failOn: warning`.
 - Help: `contextSensitiveHelpUrl` is `https://docs.bifrost.origo.is/{0}/help/warehouse/`. The Warehouse Setup

@@ -84,8 +84,8 @@ class Parameters(unittest.TestCase):
         foundation_probing = settings["appDependencyProbingPaths"]
         self.assertEqual(1, len(foundation_probing))
         self.assertEqual("https://github.com/OrigoSoftwareSolutions/bc-origo-bifrost-core", foundation_probing[0]["repo"])
-        self.assertEqual("release", foundation_probing[0]["release_status"])
-        self.assertEqual("28.0.3", foundation_probing[0]["version"])
+        self.assertEqual("latestBuild", foundation_probing[0]["release_status"])
+        self.assertEqual("1.0.23.1014", foundation_probing[0]["version"])
         for key in ("enableCodeCop", "enableUICop", "enableCodeAnalyzersOnTestApps"):
             self.assertIs(True, settings[key])
         self.assertEqual("warning", settings["failOn"])
@@ -610,14 +610,14 @@ class GenuinePackages(unittest.TestCase):
         self.state()
         folder = self.root / "compiler-symbols"
         shutil.copy2(self.foundation_candidate, folder / "Foundation.app")
-        shutil.copy2(self.foundation_candidate, folder / "Foundation_28.0.22.896.app")
+        shutil.copy2(self.foundation_candidate, folder / "Foundation_28.0.26.1014.app")
         snapshot = G.before_compile(self.root, self.rejection_request())
         foundation_id = "7505e808-6e52-4b96-a328-82573391297a"
         compiler = [s for s in snapshot["compilerSymbols"] if s["identity"]["id"] == foundation_id]
         self.assertEqual(1, len(compiler))
         self.assertEqual(1, len(list(folder.glob("*.app"))))
         self.assertEqual(1, len(snapshot["compilerAliasRemovals"]))
-        self.assertTrue((folder / "Foundation_28.0.22.896.app").is_file())
+        self.assertTrue((folder / "Foundation_28.0.26.1014.app").is_file())
         self.assertFalse((folder / "Foundation.app").is_file())
 
     def test_conflicting_compiler_versions_preserve_both_disk_hashes(self):

@@ -150,9 +150,11 @@ Test range: `97000–97099`.
 | 97068 | permission set `Whse PrtRead Tst ori` (#110) |
 | 97069–97072 | test reports `Whse Print Change Tst ori`, `Whse Print Fail Tst ori`, `Whse Print Commit Tst ori`, `Whse Print CommitFail Tst ori` (#110) |
 | 97073 | permission set `Whse PrtMod Tst ori` (#110, stands for the user's own BC warehouse role) |
-| 97074–97075, 97078–97079 | Free |
+| 97074 | `Whse Setup Action Tests ori` and internal permission set `Whse Page Tst ori` (#165) |
+| 97075 | Internal permission set `Whse Page Plat ori` (#165, platform-only notification reads/execute) |
 | 97076 | `Whse Print Staged Tests ori` (#170) |
 | 97077 | `Whse Print Capture Tst ori` (#170) |
+| 97078–97079 | Free |
 | 97080–97091 | Tests of #41-#47: `Whse Bin Get Tests ori`, `Whse Bin Create Tests ori`, `Whse DefBin Set Tests ori`, `Whse Movement Create Tests ori`, `Whse Movement Reg Tests ori`, `Whse InvtPick Create Tests ori`, `Whse InvtPick Post Tests ori`, `Whse InvtPut Create Tests ori`, `Whse InvtPut Post Tests ori`, `Whse InvtMove Create Tests ori`, `Whse InvtMove Reg Tests ori`, `Whse Bin Repl Tests ori` |
 | 97092 | `Whse Count Help Tests ori` (#97) |
 | 97093 | `Whse InvtPut ProdOut Tests ori` (#111) |

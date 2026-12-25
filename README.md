@@ -20,8 +20,9 @@ Queue → Task → Data API as the rest of Bifröst.
 
 Every write goes through Microsoft's own reports and codeunits (Get Source Documents,
 Whse.-Source - Create Document, warehouse shipment and receipt posting, Whse.-Activity-Register).
-The app reimplements none of that logic. The app has no pages of its own and no setup page: it is
-configured through Bifröst Setup in Foundation and through permission sets.
+The app reimplements none of that logic. Open **Bifröst → Setup → Set up Bifrost Warehouse**
+for the Warehouse setup wizard, or find it under Extensions in Assisted Setup. Access is controlled through
+permission sets.
 
 ### Message types
 

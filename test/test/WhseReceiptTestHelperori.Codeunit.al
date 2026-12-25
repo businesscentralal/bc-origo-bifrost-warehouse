@@ -1,7 +1,6 @@
 namespace Origo.Bifrost.Warehouse.Test;
 
 using Origo.Bifrost;
-using Microsoft.Foundation.Company;
 using Microsoft.Inventory.Item;
 using Microsoft.Inventory.Journal;
 using Microsoft.Inventory.Ledger;
@@ -17,7 +16,6 @@ using Microsoft.Warehouse.History;
 using Microsoft.Warehouse.Journal;
 using Microsoft.Warehouse.Request;
 using Microsoft.Warehouse.Setup;
-using System.Globalization;
 
 /// <summary>
 /// Shared test helper for Warehouse Receipt tests.
@@ -255,19 +253,9 @@ codeunit 97022 "Whse Receipt Test Helper ori"
         exit(WarehouseActivityHeader.FindFirst());
     end;
 
-
     /// <summary>
-    /// Dispatches a message type through public Dispatcher ori and returns whether the response parsed.
-    /// </summary>
-    /// <param name="MessageType">The message type to run.</param>
-    /// <param name="Subject">The message subject. Pass empty when the type does not read it.</param>
-    /// <param name="RequestText">The request payload. Pass empty when no payload is required.</param>
-    /// <param name="ResponseJson">Receives the parsed response JSON.</param>
-    /// <returns>True when the response parsed as JSON.</returns>
-    /// <summary>
-    /// Dispatches a message in a caller language. The public dispatcher answers in the company language when
-    /// Foundation's default is blank, so the company language is set to a test language with that Windows
-    /// language ID for the call and put back afterwards.
+    /// Dispatches a message in a caller language. The language is sent with the message, so it applies whatever
+    /// default language is set on the user, in Bifrost Setup or in Company Information, and no setup is changed.
     /// </summary>
     /// <param name="MessageType">The message type to run.</param>
     /// <param name="Subject">The message subject.</param>
@@ -277,36 +265,20 @@ codeunit 97022 "Whse Receipt Test Helper ori"
     /// <returns>True when the response parses as JSON.</returns>
     internal procedure RunMessageInLanguage(MessageType: Enum "Message Type ori"; Subject: Text; RequestText: Text; var ResponseJson: JsonObject; LanguageId: Integer): Boolean
     var
-        CompanyInformation: Record "Company Information";
-        Language: Record Language;
-        OriginalLanguageCode: Code[10];
-        TestLanguageCode: Code[10];
-        Succeeded: Boolean;
+        Confirmation: Codeunit "Whse Test Confirmation ori";
     begin
-        if LanguageId = 1039 then
-            TestLanguageCode := 'WHIS'
-        else
-            TestLanguageCode := 'WHEN';
-        if not Language.Get(TestLanguageCode) then begin
-            Language.Init();
-            Language.Code := TestLanguageCode;
-            Language.Name := 'Warehouse locale test';
-            Language.Insert();
-        end;
-        Language."Windows Language ID" := LanguageId;
-        Language.Modify();
-        CompanyInformation.Get();
-        OriginalLanguageCode := CompanyInformation."Default Language Code";
-        CompanyInformation."Default Language Code" := Language.Code;
-        CompanyInformation.Modify();
-        Succeeded := RunMessage(MessageType, Subject, RequestText, ResponseJson, false);
-        CompanyInformation.Get();
-        CompanyInformation."Default Language Code" := OriginalLanguageCode;
-        CompanyInformation.Modify();
         Commit();
-        exit(Succeeded);
+        exit(Confirmation.RunMessageInLanguage(MessageType, Subject, RequestText, ResponseJson, LanguageId));
     end;
 
+    /// <summary>
+    /// Dispatches a message type through public Dispatcher ori and returns whether the response parsed.
+    /// </summary>
+    /// <param name="MessageType">The message type to run.</param>
+    /// <param name="Subject">The message subject. Pass empty when the type does not read it.</param>
+    /// <param name="RequestText">The request payload. Pass empty when no payload is required.</param>
+    /// <param name="ResponseJson">Receives the parsed response JSON.</param>
+    /// <returns>True when the response parsed as JSON.</returns>
     internal procedure RunMessage(MessageType: Enum "Message Type ori"; Subject: Text; RequestText: Text; var ResponseJson: JsonObject): Boolean
     begin
         exit(RunMessage(MessageType, Subject, RequestText, ResponseJson, true));

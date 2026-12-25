@@ -1,8 +1,6 @@
 namespace Origo.Bifrost.Warehouse.Test;
 
-using Microsoft.Foundation.Company;
 using Origo.Bifrost;
-using System.Globalization;
 using Microsoft.Inventory.Item;
 using Microsoft.Inventory.Location;
 using Microsoft.Sales.Document;
@@ -180,7 +178,7 @@ codeunit 97018 "Whse Pick Register Tests ori"
         EnglishResponse: JsonObject;
         IcelandicResponse: JsonObject;
     begin
-        // Story #27, AC08 | Time: independent of Today/WorkDate | Risk: native pipeline restores GlobalLanguage; company language restored before assertions.
+        // Story #27, AC08 | Time: independent of Today/WorkDate | Risk: native pipeline restores GlobalLanguage; the language is sent with the message and no setup is changed.
         TestData.CreateActivity(ActivityType::"Put-away", 'W2-IS-PUTAWAY', 'W2LANG', '', 'W2-IS-DOC');
         ActivityHeader.Get(ActivityType::"Put-away", 'W2-IS-PUTAWAY');
         Request.Add('systemId', Format(ActivityHeader.SystemId, 0, 4));
@@ -193,37 +191,12 @@ codeunit 97018 "Whse Pick Register Tests ori"
 
     local procedure ReadLocalizedRefusal(LanguageId: Integer; RequestText: Text; var ResponseJson: JsonObject)
     var
-        CompanyInformation: Record "Company Information";
-        Language: Record Language;
-        ShipmentHelper: Codeunit "Whse Shipment Test Helper ori";
-        OriginalLanguageCode: Code[10];
-        TestLanguageCode: Code[10];
+        LanguageHelper: Codeunit "Whse Receipt Test Helper ori";
         OriginalLanguageId: Integer;
         Succeeded: Boolean;
     begin
-        // The public dispatcher uses the company language when Foundation's default is blank.
-        // Seed an owned language mapping; do not access Foundation Setup or licensing data.
-        if LanguageId = 1039 then
-            TestLanguageCode := 'W2IS'
-        else
-            TestLanguageCode := 'W2EN';
-        if not Language.Get(TestLanguageCode) then begin
-            Language.Init();
-            Language.Code := TestLanguageCode;
-            Language.Name := 'Owned W2 locale test';
-            Language.Insert();
-        end;
-        Language."Windows Language ID" := LanguageId;
-        Language.Modify();
-        CompanyInformation.Get();
-        OriginalLanguageCode := CompanyInformation."Default Language Code";
-        CompanyInformation."Default Language Code" := Language.Code;
-        CompanyInformation.Modify();
         OriginalLanguageId := GlobalLanguage();
-        Succeeded := ShipmentHelper.RunMessage("Message Type ori"::"Warehouse.Pick.Register", '', RequestText, ResponseJson, false);
-        CompanyInformation."Default Language Code" := OriginalLanguageCode;
-        CompanyInformation.Modify();
-        // The orchestrator restores GlobalLanguage; company fixture state is restored before assertions.
+        Succeeded := LanguageHelper.RunMessageInLanguage("Message Type ori"::"Warehouse.Pick.Register", '', RequestText, ResponseJson, LanguageId);
         Assert.AreEqual(OriginalLanguageId, GlobalLanguage(), 'The native pipeline must restore the caller language.');
         Assert.IsTrue(Succeeded, 'Localized request must return JSON.');
     end;

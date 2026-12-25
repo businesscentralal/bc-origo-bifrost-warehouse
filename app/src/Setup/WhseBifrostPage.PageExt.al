@@ -13,7 +13,7 @@ pageextension 10078470 "Whse Bifrost Page ori" extends "Bifrost ori"
             {
                 ApplicationArea = All;
                 Caption = 'Set up Bifrost Warehouse', Comment = 'is-IS=Setja upp Bifröst vöruhús';
-                ToolTip = 'Open the setup of Bifrost Warehouse: HTTP through Bifrost Setup and user access.', Comment = 'is-IS=Opna uppsetningu Bifröst vöruhúss: HTTP í gegnum Bifröst uppsetningu og aðgang notenda.';
+                ToolTip = 'Open the setup of Bifrost Warehouse: Warehouse operations and user access.', Comment = 'is-IS=Opna uppsetningu Bifröst vöruhúss: vöruhúsaaðgerðir og aðgang notenda.';
                 Image = Setup;
                 RunObject = page "Whse Setup Wizard ori";
             }

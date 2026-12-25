@@ -6,7 +6,7 @@ using System.Environment.Configuration;
 using System.Security.AccessControl;
 using System.TestLibraries.Utilities;
 
-/// <summary>Issue #83: verifies the assisted setup lifecycle and read-only HTTP and access guidance.</summary>
+/// <summary>Issue #83: verifies the assisted setup lifecycle and outbound-HTTP and access guidance.</summary>
 codeunit 97003 "Whse Setup Wizard Tests"
 {
     Subtype = Test;
@@ -27,7 +27,7 @@ codeunit 97003 "Whse Setup Wizard Tests"
         Assert.IsFalse(GuidedExperience.IsAssistedSetupComplete(ObjectType::Page, Page::"Whse Setup Wizard ori"), 'Registration must leave the setup incomplete.');
     end;
 
-    /// <summary>AC03: Foundation's real registry includes Warehouse so its HTTP wizard can enable this app.</summary>
+    /// <summary>AC03: Foundation's real registry includes Warehouse and marks it as needing no outbound HTTP (#172), in 1033 and 1039.</summary>
     [Test]
     procedure AC03_FoundationRegistryIncludesWarehouse()
     var
@@ -35,15 +35,25 @@ codeunit 97003 "Whse Setup Wizard Tests"
         AppRegistry: Codeunit "App Registry ori";
         Assert: Codeunit "Library Assert";
         WarehouseAppId: Guid;
+        LanguageId: Integer;
+        OriginalLanguage: Integer;
     begin
         // [GIVEN] Installed Warehouse and Foundation, without writing HTTP or licence settings.
         WarehouseAppId := '47acac54-3873-496f-9e88-157f36413e89';
-        // [WHEN] Foundation builds its registry through the actual integration event.
-        AppRegistry.GetApps(TempApps);
-        // [THEN] Foundation can list and configure the owning Warehouse module, rather than only itself.
-        Assert.IsTrue(TempApps.Get(WarehouseAppId), 'Foundation must include Warehouse in its HTTP application list.');
-        Assert.AreEqual('Bifrost Warehouse', TempApps."App Name", 'The registry must name the Warehouse module.');
-        Assert.AreEqual(Page::"Whse Setup Wizard ori", TempApps."Setup Page Id", 'Warehouse setup must open its own wizard.');
+        OriginalLanguage := GlobalLanguage();
+        foreach LanguageId in Languages() do begin
+            GlobalLanguage(LanguageId);
+            TempApps.Reset();
+            TempApps.DeleteAll();
+            // [WHEN] Foundation builds its registry through the actual integration event.
+            AppRegistry.GetApps(TempApps);
+            GlobalLanguage(OriginalLanguage);
+            // [THEN] Foundation lists the owning Warehouse module with its setup page and no HTTP requirement.
+            Assert.IsTrue(TempApps.Get(WarehouseAppId), 'Foundation must include Warehouse in its application list.');
+            Assert.AreEqual('Bifrost Warehouse', TempApps."App Name", 'The registry must name the Warehouse module.');
+            Assert.AreEqual(Page::"Whse Setup Wizard ori", TempApps."Setup Page Id", 'Warehouse setup must open its own wizard.');
+            Assert.IsFalse(TempApps."Http Required", 'Warehouse makes no outbound HTTP calls of its own.');
+        end;
     end;
 
     /// <summary>AC03: the status reader reflects this application's actual setting, with no test write.</summary>
@@ -94,29 +104,6 @@ codeunit 97003 "Whse Setup Wizard Tests"
         end;
     end;
 
-    /// <summary>AC03 invalid input: the displayed HTTP state cannot be edited and does not persist a setting.</summary>
-    [Test]
-    procedure AC03_HttpDisplayIsReadOnlyAndCannotPersistInput()
-    var
-        Assert: Codeunit "Library Assert";
-        WizardMgt: Codeunit "Whse Wizard Mgt ori";
-        Wizard: TestPage "Whse Setup Wizard ori";
-        PreviousHttpEnabled: Boolean;
-    begin
-        // [GIVEN] The platform HTTP setting and the wizard's read-only status field.
-        PreviousHttpEnabled := WizardMgt.IsHttpEnabled();
-        Wizard.OpenView();
-        Wizard.Next.Invoke();
-        // [WHEN] The test adapter injects a local display value (SetValue bypasses client editability).
-        Assert.IsFalse(Wizard.HttpEnabled.Editable(), 'The actual UI control must be read-only.');
-        Wizard.HttpEnabled.SetValue(not PreviousHttpEnabled);
-        Wizard.Verify.Invoke();
-        Wizard.HttpEnabled.AssertEquals(PreviousHttpEnabled);
-        Wizard.Close();
-        // [THEN] The platform setting remains unchanged; no fixture writes NAV App Setting.
-        Assert.AreEqual(PreviousHttpEnabled, WizardMgt.IsHttpEnabled(), 'The read-only HTTP display must not change extension settings.');
-    end;
-
     /// <summary>AC05: a complete page click-through marks assisted setup complete only on Finish.</summary>
     [Test]
     procedure AC05_FinishCompletesSetup()
@@ -152,9 +139,8 @@ codeunit 97003 "Whse Setup Wizard Tests"
         RegisterWizard();
         PreviousHttpEnabled := WizardMgt.IsHttpEnabled();
         Wizard.OpenView();
-        // [WHEN] The user visits HTTP, verifies, navigates back and closes early.
+        // [WHEN] The user visits the HTTP information, navigates back and closes early.
         Wizard.Next.Invoke();
-        Wizard.Verify.Invoke();
         Wizard.Back.Invoke();
         Wizard.Close();
         // [THEN] Neither completion nor HTTP is changed.
@@ -223,6 +209,12 @@ codeunit 97003 "Whse Setup Wizard Tests"
         Assert: Codeunit "Library Assert";
     begin
         Assert.IsTrue(Operations.First(), 'Installed Bifrost operations must be shown.');
+    end;
+
+    local procedure Languages() LanguageIds: List of [Integer]
+    begin
+        LanguageIds.Add(1033);
+        LanguageIds.Add(1039);
     end;
 
     local procedure RegisterWizard()

@@ -4,7 +4,7 @@
 
 - Namespace: `Origo.Bifrost.Warehouse`
 - Test namespace: `Origo.Bifrost.Warehouse.Test`
-- Foundation dependency: Bifrost Foundation `28.0.26.0` (`AddApp` with `HttpRequired`, #172; CI pins move when 28.0.26 is released); app and test app compile against it with CodeCop/UICop/AppSourceCop at 0 warnings (19.10.2026). `application` floor 28.0.0.0 (#123).
+- Foundation dependency: Bifrost Foundation `28.0.26.0` (`AddApp` with `HttpRequired`, #172; CI pins core build 1.0.23.1014 (28.0.26.1014) until 28.0.26 is released, core#1880); app and test app compile against it with CodeCop/UICop/AppSourceCop at 0 warnings (19.10.2026). `application` floor 28.0.0.0 (#123).
 - Permissions: PermissionSetExtensions onto `BIFROST Read ori` / `BIFROST Full ori`
 - Own permission sets only for the posting and invoicing gates (`BIFROST WhsePost ori`, `BIFROST WhseInv ori`). Both are `Assignable = true` on purpose: they are the only grants of the gate token tables (`Whse Posting ori`, `Whse Invoice ori`) and must stay out of the read/full extensions. No direct `Setup ori` tabledata access.
 - Help: base `https://docs.bifrost.origo.is/{0}/help/warehouse/`. The setup wizard (10078385) declares `warehouse-setup-wizard` (en-US and is-IS pages in businesscentralal/bifrost); the Bifröst page extension (10078470) adds no slug and inherits Foundation help.

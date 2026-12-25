@@ -3,7 +3,7 @@
 ## [28.3.6.0] - Unreleased
 
 - #174: Test helper `RunMessageInLanguage` sends the language with the message, so a default language on the user, in Bifrost Setup or in Company Information no longer changes the result, and the helper changes no setup. The pick register and receipt create tests use the same helper. Two regression tests in 97034. Test code only; no new object IDs.
-- #172: Warehouse registers with Foundation as needing no outbound HTTP (`HttpRequired` = false; no `HttpClient` in `app/src`). The setup wizard and `Help.Apps.Get` no longer ask to enable HTTP: readiness is a location with warehouse handling. Foundation floor raised to 28.0.26.0. No new object IDs.
+- #172: Warehouse registers with Foundation as needing no outbound HTTP (`HttpRequired` = false; no `HttpClient` in `app/src`). The setup wizard and `Help.Apps.Get` no longer ask to enable HTTP: readiness is a location with warehouse handling. Foundation floor raised to 28.0.26.0; CI and the AppSource gate pin the core `main` build 1.0.23.1014 (Foundation 28.0.26.1014) until 28.0.26 is released. No new object IDs.
 
 - #170: `Warehouse.Document.Print` accepts `output` `inline` (default) or `staged`. Staged stores the PDF through Foundation's `Blob Staging ori` (Source `Warehouse.Document.Print`) and answers `staged`, `stagingId`, `contentType`, `fileName`, `byteSize` without `contentBase64`; the effect is now `idempotent: false`. Invalid `output` gives InvalidParameter or InvalidParameterFormat. New objects: test codeunits 97076 `Whse Print Staged Tests ori` and 97077 `Whse Print Capture Tst ori` (byte-for-byte capture through the internal event `OnBeforeOutputPdf`). Runtime help now describes staging and @N.stagingId chaining. No new app object IDs.
 

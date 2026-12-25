@@ -1,7 +1,9 @@
 namespace Origo.Bifrost.Warehouse.Test;
 
+using Microsoft.Foundation.Company;
 using Origo.Bifrost;
 using Origo.Bifrost.Warehouse;
+using System.Globalization;
 using System.TestLibraries.Utilities;
 
 /// <summary>Guards the counted-confirmation fixture helper without disabling Foundation's confirmation gate.</summary>
@@ -97,6 +99,90 @@ codeunit 97034 "Whse Confirmation Tests ori"
         Assert.IsTrue(Helper.RunMessage(Enum::"Message Type ori"::"Warehouse.Journal.Create", '', '{"expectedCount":1}', ResponseJson, false), 'Write validation returns JSON.');
         ResponseJson.WriteTo(ResponseText);
         Assert.IsTrue(ResponseText.Contains('UnknownParameter'), 'An ordinary write keeps strict unknown-key validation.');
+    end;
+
+    /// <summary>Icelandic is asked for while Bifrost Setup defaults to English.</summary>
+    [Test]
+    procedure IcelandicRequest_IgnoresEnglishSetupDefault()
+    begin
+        // #174 AC1, AC2: '{}' is refused before any document is read, so no warehouse data is needed.
+        VerifyLanguageOverSetupDefault(1039, 1033, 'sourceDocuments er nauðsynlegt og verður að innihalda að minnsta kosti eina færslu.');
+    end;
+
+    /// <summary>English is asked for while Bifrost Setup defaults to Icelandic.</summary>
+    [Test]
+    procedure EnglishRequest_IgnoresIcelandicSetupDefault()
+    begin
+        // #174 AC1, AC2: the opposite direction, so a 1033 answer cannot come from the built-in English fallback.
+        VerifyLanguageOverSetupDefault(1033, 1039, 'sourceDocuments is required and must contain at least one entry.');
+    end;
+
+    local procedure VerifyLanguageOverSetupDefault(RequestedLanguageId: Integer; DefaultLanguageId: Integer; ExpectedText: Text)
+    var
+        CompanyInformation: Record "Company Information";
+        Language: Record Language;
+        ReceiptHelper: Codeunit "Whse Receipt Test Helper ori";
+        ResponseJson: JsonObject;
+        ErrorToken: JsonToken;
+        ConflictingCode: Code[10];
+        DefaultAfterCall: Code[10];
+        OriginalCode: Code[10];
+        CompanyVersion: BigInteger;
+        CallerLanguageId: Integer;
+        LanguageCount: Integer;
+        Succeeded: Boolean;
+    begin
+        ConflictingCode := LanguageCodeFor(DefaultLanguageId);
+        OriginalCode := ExchangeSetupLanguage(ConflictingCode);
+        CompanyInformation.Get();
+        CompanyVersion := CompanyInformation.SystemRowVersion;
+        LanguageCount := Language.Count();
+        CallerLanguageId := GlobalLanguage();
+
+        Succeeded := ReceiptHelper.RunMessageInLanguage(Enum::"Message Type ori"::"Warehouse.Receipt.Create", '', '{}', ResponseJson, RequestedLanguageId);
+
+        // Put the default back before any assertion can stop the test.
+        DefaultAfterCall := ExchangeSetupLanguage(OriginalCode);
+        Assert.IsTrue(Succeeded, 'The refusal must be JSON.');
+        Assert.IsTrue(ResponseJson.Get('error', ErrorToken), 'The refusal must have error text.');
+        Assert.AreEqual(ExpectedText, ErrorToken.AsValue().AsText(), 'The answer must be in the requested language, not in the Bifrost Setup default.');
+        Assert.AreEqual(CallerLanguageId, GlobalLanguage(), 'The language of the caller must be restored.');
+        Assert.AreEqual(ConflictingCode, DefaultAfterCall, 'The helper must leave the Bifrost Setup default alone.');
+        CompanyInformation.Get();
+        Assert.AreEqual(CompanyVersion, CompanyInformation.SystemRowVersion, 'The helper must not write Company Information.');
+        Assert.AreEqual(LanguageCount, Language.Count(), 'The helper must not add a language.');
+    end;
+
+    local procedure ExchangeSetupLanguage(NewCode: Code[10]) PreviousCode: Code[10]
+    var
+        SetupRef: RecordRef;
+        LanguageRef: FieldRef;
+    begin
+        // The field is internal to Foundation, so it is reached by number: 14 = Default Language Code.
+        SetupRef.Open(Database::"Setup ori");
+        Assert.IsTrue(SetupRef.FindFirst(), 'Bifrost Setup must exist.');
+        LanguageRef := SetupRef.Field(14);
+        Assert.AreEqual('Default Language Code', LanguageRef.Name(), 'Field 14 must still be the default language.');
+        PreviousCode := LanguageRef.Value();
+        LanguageRef.Value(NewCode);
+        SetupRef.Modify(false);
+        SetupRef.Close();
+        Commit();
+    end;
+
+    local procedure LanguageCodeFor(WindowsLanguageId: Integer): Code[10]
+    var
+        Language: Record Language;
+    begin
+        Language.SetRange("Windows Language ID", WindowsLanguageId);
+        if Language.FindFirst() then
+            exit(Language.Code);
+        Language.Init();
+        Language.Code := CopyStr('W174' + Format(WindowsLanguageId), 1, MaxStrLen(Language.Code));
+        Language.Name := 'Warehouse locale test';
+        Language."Windows Language ID" := WindowsLanguageId;
+        Language.Insert();
+        exit(Language.Code);
     end;
 
     local procedure ResponseCode(ResponseJson: JsonObject): Text

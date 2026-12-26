@@ -2,6 +2,7 @@
 
 ## [28.3.6.0] - Unreleased
 
+- #176: The in-app help of the setup wizard (English and Icelandic) says that **Set up Bifrost Warehouse** is under **Setup** in the menu bar of the Bifröst page. It still named **Related**, where the action was before #165. Help text only; no new object IDs.
 - #174: Test helper `RunMessageInLanguage` sends the language with the message, so a default language on the user, in Bifrost Setup or in Company Information no longer changes the result, and the helper changes no setup. The pick register and receipt create tests use the same helper. Two regression tests in 97034. Test code only; no new object IDs.
 - #172: Warehouse registers with Foundation as needing no outbound HTTP (`HttpRequired` = false; no `HttpClient` in `app/src`). The setup wizard and `Help.Apps.Get` no longer ask to enable HTTP: readiness is a location with warehouse handling. Foundation floor raised to 28.0.26.0; CI and the AppSource gate pin the core `main` build 1.0.23.1014 (Foundation 28.0.26.1014) until 28.0.26 is released. No new object IDs.
 

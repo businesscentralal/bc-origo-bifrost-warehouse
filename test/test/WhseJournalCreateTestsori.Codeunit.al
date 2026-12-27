@@ -263,7 +263,7 @@ codeunit 97051 "Whse Journal Create Tests ori"
         TempArgument.Version := "Message Version ori"::"1.0";
         TempArgument.Insert(true);
         CreateImpl.ExecuteBifrostTask(TempArgument);
-        Helper.ExpectError(TempArgument.GetResponseJson(), 'PermissionDenied', 'Ask an administrator to assign BIFROST Whse - Full ori.');
+        ContractAssert.AssertPermissionNextSteps(MessageTypeInterface, TempArgument, 'Ask an administrator to assign BIFROST Whse - Full ori.', 'Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.');
     end;
 
     /// <summary>#68 item 2: the answer echoes the lot that went on the warehouse item tracking line (1033).</summary>

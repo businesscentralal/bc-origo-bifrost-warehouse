@@ -197,7 +197,7 @@ codeunit 97057 "Whse Wksh CreateAct Tests ori"
         TempArgument.Version := "Message Version ori"::"1.0";
         TempArgument.Insert(true);
         CreateImpl.ExecuteBifrostTask(TempArgument);
-        Helper.ExpectError(TempArgument.GetResponseJson(), 'PermissionDenied', 'Ask an administrator to assign BIFROST Whse - Full ori.');
+        ContractAssert.AssertPermissionNextSteps(MessageTypeInterface, TempArgument, 'Ask an administrator to assign BIFROST Whse - Full ori.', 'Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.');
     end;
 
     local procedure GetDocuments(WorksheetType: Text; WorksheetName: Record "Whse. Worksheet Name")

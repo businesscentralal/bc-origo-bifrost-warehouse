@@ -138,7 +138,7 @@ codeunit 97055 "Whse Adjustment Calc Tests ori"
         TempArgument.Version := "Message Version ori"::"1.0";
         TempArgument.Insert(true);
         CalcImpl.ExecuteBifrostTask(TempArgument);
-        Helper.ExpectError(TempArgument.GetResponseJson(), 'PermissionDenied', 'Ask an administrator to assign BIFROST Whse - Full ori.');
+        ContractAssert.AssertPermissionNextSteps(MessageTypeInterface, TempArgument, 'Ask an administrator to assign BIFROST Whse - Full ori.', 'Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.');
     end;
 
     /// <summary>#68 item 1: the empty line Business Central leaves after posting does not block the calculation (1033).</summary>

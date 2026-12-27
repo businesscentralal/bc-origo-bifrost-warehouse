@@ -247,6 +247,7 @@ BinContent.SetRange("Location Code", Location.Code);
         TempArgument: Record "Message Argument ori" temporary;
         CreateImpl: Codeunit "Whse IntPutAw Create Impl ori";
         LibraryLowerPermissions: Codeunit "Library - Lower Permissions";
+        ContractAssert: Codeunit "Whse Contract Assert ori";
         MessageTypeInterface: Interface "Msg Interface ori";
         ResponseJson: JsonObject;
     begin
@@ -260,7 +261,7 @@ BinContent.SetRange("Location Code", Location.Code);
         CreateImpl.ExecuteBifrostTask(TempArgument);
         ResponseJson := TempArgument.GetResponseJson();
         Assert.AreEqual('PermissionDenied', TextValue(ResponseJson, 'code'), 'The denial must use PermissionDenied.');
-        Assert.AreEqual('Ask an administrator to assign BIFROST Whse - Full ori.', TextValue(ResponseJson, 'nextStep'), 'The next step must name the full permission set.');
+        ContractAssert.AssertPermissionNextSteps(MessageTypeInterface, TempArgument, 'Ask an administrator to assign BIFROST Whse - Full ori.', 'Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.');
     end;
 
     local procedure EnsureInternalDocumentNos()

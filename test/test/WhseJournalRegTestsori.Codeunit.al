@@ -138,6 +138,7 @@ codeunit 97052 "Whse Journal Reg Tests ori"
         TempArgument: Record "Message Argument ori" temporary;
         RegisterImpl: Codeunit "Whse Journal Reg Impl ori";
         LibraryLowerPermissions: Codeunit "Library - Lower Permissions";
+        ContractAssert: Codeunit "Whse Contract Assert ori";
         MessageTypeInterface: Interface "Msg Interface ori";
     begin
         LibraryLowerPermissions.PushPermissionSetWithoutDefaults('Whse NoRead Test ori');
@@ -145,7 +146,7 @@ codeunit 97052 "Whse Journal Reg Tests ori"
         Assert.IsFalse(MessageTypeInterface.IsEnabled(), 'Register must be disabled without journal write permission.');
         PrepareArgument(TempArgument);
         RegisterImpl.ExecuteBifrostTask(TempArgument);
-        Helper.ExpectError(TempArgument.GetResponseJson(), 'PermissionDenied', 'Ask an administrator to assign BIFROST Whse - Full ori.');
+        ContractAssert.AssertPermissionNextSteps(MessageTypeInterface, TempArgument, 'Ask an administrator to assign BIFROST Whse - Full ori.', 'Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.');
     end;
 
     /// <summary>AC08: with journal write permission but without the posting gate the answer names BIFROST WhsePost ori.</summary>
@@ -156,6 +157,7 @@ codeunit 97052 "Whse Journal Reg Tests ori"
         TempArgument: Record "Message Argument ori" temporary;
         RegisterImpl: Codeunit "Whse Journal Reg Impl ori";
         LibraryLowerPermissions: Codeunit "Library - Lower Permissions";
+        ContractAssert: Codeunit "Whse Contract Assert ori";
         MessageTypeInterface: Interface "Msg Interface ori";
     begin
         LibraryLowerPermissions.PushPermissionSetWithoutDefaults('BIFROST Full ori');
@@ -164,7 +166,7 @@ codeunit 97052 "Whse Journal Reg Tests ori"
         Assert.IsFalse(MessageTypeInterface.IsEnabled(), 'Register must be disabled without BIFROST WhsePost ori.');
         PrepareArgument(TempArgument);
         RegisterImpl.ExecuteBifrostTask(TempArgument);
-        Helper.ExpectError(TempArgument.GetResponseJson(), 'PermissionDenied', 'Ask an administrator to assign the BIFROST WhsePost ori permission set.');
+        ContractAssert.AssertPermissionNextSteps(MessageTypeInterface, TempArgument, 'Ask an administrator to assign the BIFROST WhsePost ori permission set.', 'Biddu stjórnanda um að úthluta heimildasettinu BIFROST WhsePost ori.');
     end;
 
     local procedure PrepareArgument(var TempArgument: Record "Message Argument ori" temporary)

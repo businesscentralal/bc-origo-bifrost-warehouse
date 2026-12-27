@@ -127,6 +127,7 @@ codeunit 97056 "Whse Wksh GetDocs Tests ori"
         TempArgument: Record "Message Argument ori" temporary;
         GetDocsImpl: Codeunit "Whse Wksh GetDocs Impl ori";
         LibraryLowerPermissions: Codeunit "Library - Lower Permissions";
+        ContractAssert: Codeunit "Whse Contract Assert ori";
         MessageTypeInterface: Interface "Msg Interface ori";
     begin
         LibraryLowerPermissions.PushPermissionSetWithoutDefaults('Whse NoRead Test ori');
@@ -136,7 +137,7 @@ codeunit 97056 "Whse Wksh GetDocs Tests ori"
         TempArgument.Version := "Message Version ori"::"1.0";
         TempArgument.Insert(true);
         GetDocsImpl.ExecuteBifrostTask(TempArgument);
-        Helper.ExpectError(TempArgument.GetResponseJson(), 'PermissionDenied', 'Ask an administrator to assign BIFROST Whse - Full ori.');
+        ContractAssert.AssertPermissionNextSteps(MessageTypeInterface, TempArgument, 'Ask an administrator to assign BIFROST Whse - Full ori.', 'Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.');
     end;
 
     local procedure Send(RequestText: Text): JsonObject

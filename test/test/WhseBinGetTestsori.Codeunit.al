@@ -140,6 +140,7 @@ codeunit 97080 "Whse Bin Get Tests ori"
         TempArgument: Record "Message Argument ori" temporary;
         GetImpl: Codeunit "Whse Bin Get Impl ori";
         LibraryLowerPermissions: Codeunit "Library - Lower Permissions";
+        ContractAssert: Codeunit "Whse Contract Assert ori";
         MessageTypeInterface: Interface "Msg Interface ori";
         ResponseJson: JsonObject;
     begin
@@ -154,7 +155,7 @@ codeunit 97080 "Whse Bin Get Tests ori"
         GetImpl.ExecuteBifrostTask(TempArgument);
         ResponseJson := TempArgument.GetResponseJson();
         Assert.AreEqual('PermissionDenied', TextValue(ResponseJson, 'code'), 'The denial must use PermissionDenied.');
-        Assert.AreEqual('Ask an administrator to assign BIFROST Whse - Read ori.', TextValue(ResponseJson, 'nextStep'), 'The next step must name the read permission set.');
+        ContractAssert.AssertPermissionNextSteps(MessageTypeInterface, TempArgument, 'Ask an administrator to assign BIFROST Whse - Read ori.', 'Biddu stjórnanda um að úthluta BIFROST Whse - Read ori.');
     end;
 
     local procedure AssertConflictHelp(LanguageId: Integer)

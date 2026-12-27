@@ -241,6 +241,7 @@ codeunit 97006 "Whse Document Get Tests ori"
         TempArgument: Record "Message Argument ori" temporary;
         Implementation: Codeunit "Whse Document Get Impl ori";
         LowerPermissions: Codeunit "Library - Lower Permissions";
+        ContractAssert: Codeunit "Whse Contract Assert ori";
         Response: JsonObject;
     begin
         // Story #104, AC05 | Time: independent | Risk: permissions restored by test runner.
@@ -253,7 +254,7 @@ codeunit 97006 "Whse Document Get Tests ori"
         Response := TempArgument.GetResponseJson();
         Assert.AreEqual('Error', TextOf(Response, 'status'), 'Denied request is an error.');
         Assert.AreEqual('PermissionDenied', TextOf(Response, 'code'), 'Structured permission refusal.');
-        Assert.AreEqual('Ask an administrator to assign BIFROST Whse - Read ori.', TextOf(Response, 'nextStep'), 'Actionable permission next step.');
+        ContractAssert.AssertPermissionNextSteps("Message Type ori"::"Warehouse.Document.Get", TempArgument, 'Ask an administrator to assign BIFROST Whse - Read ori.', 'Biddu stjórnanda um að úthluta BIFROST Whse - Read ori.');
     end;
 
     /// <summary>AC06: help chapters stay English and discovery is translated.</summary>

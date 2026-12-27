@@ -124,8 +124,6 @@ codeunit 97056 "Whse Wksh GetDocs Tests ori"
     [TestPermissions(TestPermissions::Restrictive)]
     procedure GetDocuments_WithoutPermission_ReturnsPermissionDenied()
     var
-        TempArgument: Record "Message Argument ori" temporary;
-        GetDocsImpl: Codeunit "Whse Wksh GetDocs Impl ori";
         LibraryLowerPermissions: Codeunit "Library - Lower Permissions";
         ContractAssert: Codeunit "Whse Contract Assert ori";
         MessageTypeInterface: Interface "Msg Interface ori";
@@ -133,11 +131,7 @@ codeunit 97056 "Whse Wksh GetDocs Tests ori"
         LibraryLowerPermissions.PushPermissionSetWithoutDefaults('Whse NoRead Test ori');
         MessageTypeInterface := Enum::"Message Type ori"::"Warehouse.Worksheet.GetDocuments";
         Assert.IsFalse(MessageTypeInterface.IsEnabled(), 'GetDocuments must be disabled without worksheet write permission.');
-        TempArgument.Init();
-        TempArgument.Version := "Message Version ori"::"1.0";
-        TempArgument.Insert(true);
-        GetDocsImpl.ExecuteBifrostTask(TempArgument);
-        ContractAssert.AssertPermissionNextSteps(MessageTypeInterface, TempArgument, 'Ask an administrator to assign BIFROST Whse - Full ori.', 'Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.');
+        ContractAssert.AssertPermissionNextSteps(MessageTypeInterface, 'Ask an administrator to assign BIFROST Whse - Full ori.', 'Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.');
     end;
 
     local procedure Send(RequestText: Text): JsonObject

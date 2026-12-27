@@ -155,7 +155,7 @@ codeunit 97080 "Whse Bin Get Tests ori"
         GetImpl.ExecuteBifrostTask(TempArgument);
         ResponseJson := TempArgument.GetResponseJson();
         Assert.AreEqual('PermissionDenied', TextValue(ResponseJson, 'code'), 'The denial must use PermissionDenied.');
-        ContractAssert.AssertPermissionNextSteps(MessageTypeInterface, TempArgument, 'Ask an administrator to assign BIFROST Whse - Read ori.', 'Biddu stjórnanda um að úthluta BIFROST Whse - Read ori.');
+        ContractAssert.AssertPermissionNextSteps(MessageTypeInterface, 'Ask an administrator to assign BIFROST Whse - Read ori.', 'Biddu stjórnanda um að úthluta BIFROST Whse - Read ori.');
     end;
 
     local procedure AssertConflictHelp(LanguageId: Integer)

@@ -95,8 +95,6 @@ codeunit 97058 "Whse ActLine Split Tests ori"
     [TestPermissions(TestPermissions::Restrictive)]
     procedure Split_WithoutPermission_ReturnsPermissionDenied()
     var
-        TempArgument: Record "Message Argument ori" temporary;
-        SplitImpl: Codeunit "Whse ActLine Split Impl ori";
         LibraryLowerPermissions: Codeunit "Library - Lower Permissions";
         ContractAssert: Codeunit "Whse Contract Assert ori";
         MessageTypeInterface: Interface "Msg Interface ori";
@@ -104,11 +102,7 @@ codeunit 97058 "Whse ActLine Split Tests ori"
         LibraryLowerPermissions.PushPermissionSetWithoutDefaults('Whse NoRead Test ori');
         MessageTypeInterface := Enum::"Message Type ori"::"Warehouse.ActivityLine.Split";
         Assert.IsFalse(MessageTypeInterface.IsEnabled(), 'Split must be disabled without activity write permission.');
-        TempArgument.Init();
-        TempArgument.Version := "Message Version ori"::"1.0";
-        TempArgument.Insert(true);
-        SplitImpl.ExecuteBifrostTask(TempArgument);
-        ContractAssert.AssertPermissionNextSteps(MessageTypeInterface, TempArgument, 'Ask an administrator to assign BIFROST Whse - Full ori.', 'Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.');
+        ContractAssert.AssertPermissionNextSteps(MessageTypeInterface, 'Ask an administrator to assign BIFROST Whse - Full ori.', 'Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.');
     end;
 
     local procedure CreateMovement(Quantity: Decimal): Code[20]

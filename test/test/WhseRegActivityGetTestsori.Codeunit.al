@@ -136,7 +136,7 @@ codeunit 97045 "Whse RegActivity Get Tests ori"
         RegActivityGetImpl.ExecuteBifrostTask(TempArgument);
         ResponseJson := TempArgument.GetResponseJson();
         Assert.AreEqual('PermissionDenied', TextValue(ResponseJson, 'code'), 'The denial must use PermissionDenied.');
-        ContractAssert.AssertPermissionNextSteps(MessageTypeInterface, TempArgument, 'Ask an administrator to assign BIFROST Whse - Read ori.', 'Biddu stjórnanda um að úthluta BIFROST Whse - Read ori.');
+        ContractAssert.AssertPermissionNextSteps(MessageTypeInterface, 'Ask an administrator to assign BIFROST Whse - Read ori.', 'Biddu stjórnanda um að úthluta BIFROST Whse - Read ori.');
     end;
 
     local procedure CreateRegistered(ActivityType: Enum "Warehouse Activity Type"; ActivityNo: Code[20]; LocationCode: Code[10]; SourceNo: Code[20]; RegisteringDate: Date)

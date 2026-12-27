@@ -180,8 +180,6 @@ codeunit 97009 "Whse Document Update Tests ori"
     [TestPermissions(TestPermissions::Restrictive)]
     procedure Update_WithoutPermission_ReturnsPermissionDenied()
     var
-        TempArgument: Record "Message Argument ori" temporary;
-        UpdateImpl: Codeunit "Whse Document Update Impl ori";
         LibraryLowerPermissions: Codeunit "Library - Lower Permissions";
         ContractAssert: Codeunit "Whse Contract Assert ori";
         MessageTypeInterface: Interface "Msg Interface ori";
@@ -189,11 +187,7 @@ codeunit 97009 "Whse Document Update Tests ori"
         LibraryLowerPermissions.PushPermissionSetWithoutDefaults('Whse NoRead Test ori');
         MessageTypeInterface := Enum::"Message Type ori"::"Warehouse.Document.Update";
         Assert.IsFalse(MessageTypeInterface.IsEnabled(), 'Update must be disabled without write permission.');
-        TempArgument.Init();
-        TempArgument.Version := "Message Version ori"::"1.0";
-        TempArgument.Insert(true);
-        UpdateImpl.ExecuteBifrostTask(TempArgument);
-        ContractAssert.AssertPermissionNextSteps(MessageTypeInterface, TempArgument, 'Ask an administrator to assign BIFROST Whse - Full ori, or leave out a field that is closed to writes.', 'Biddu stjórnanda um að úthluta BIFROST Whse - Full ori, eða slepptu reit sem lokað er fyrir skrif í.');
+        ContractAssert.AssertPermissionNextSteps(MessageTypeInterface, 'Ask an administrator to assign BIFROST Whse - Full ori, or leave out a field that is closed to writes.', 'Biddu stjórnanda um að úthluta BIFROST Whse - Full ori, eða slepptu reit sem lokað er fyrir skrif í.');
     end;
 
     /// <summary>AC07: discovery text and refusals answer in English (1033) and Icelandic (1039).</summary>

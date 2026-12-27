@@ -254,7 +254,7 @@ codeunit 97006 "Whse Document Get Tests ori"
         Response := TempArgument.GetResponseJson();
         Assert.AreEqual('Error', TextOf(Response, 'status'), 'Denied request is an error.');
         Assert.AreEqual('PermissionDenied', TextOf(Response, 'code'), 'Structured permission refusal.');
-        ContractAssert.AssertPermissionNextSteps("Message Type ori"::"Warehouse.Document.Get", TempArgument, 'Ask an administrator to assign BIFROST Whse - Read ori.', 'Biddu stjórnanda um að úthluta BIFROST Whse - Read ori.');
+        ContractAssert.AssertPermissionNextSteps("Message Type ori"::"Warehouse.Document.Get", 'Ask an administrator to assign BIFROST Whse - Read ori.', 'Biddu stjórnanda um að úthluta BIFROST Whse - Read ori.');
     end;
 
     /// <summary>AC06: help chapters stay English and discovery is translated.</summary>

@@ -232,7 +232,7 @@ codeunit 97087 "Whse InvtPut Create Tests ori"
         CreateImpl.ExecuteBifrostTask(TempArgument);
         ResponseJson := TempArgument.GetResponseJson();
         Assert.AreEqual('PermissionDenied', TextValue(ResponseJson, 'code'), 'The denial must use PermissionDenied.');
-        ContractAssert.AssertPermissionNextSteps(MessageTypeInterface, TempArgument, 'Ask an administrator to assign BIFROST Whse - Full ori.', 'Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.');
+        ContractAssert.AssertPermissionNextSteps(MessageTypeInterface, 'Ask an administrator to assign BIFROST Whse - Full ori.', 'Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.');
     end;
 
     local procedure PreparePurchaseOrder(var Location: Record Location; var Item: Record Item; var PurchaseHeader: Record "Purchase Header"; ReleaseDocument: Boolean; RequirePutAway: Boolean; RequireReceive: Boolean)

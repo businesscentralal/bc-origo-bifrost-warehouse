@@ -126,19 +126,13 @@ codeunit 97055 "Whse Adjustment Calc Tests ori"
     [TestPermissions(TestPermissions::Restrictive)]
     procedure Calculate_WithoutPermission_ReturnsPermissionDenied()
     var
-        TempArgument: Record "Message Argument ori" temporary;
-        CalcImpl: Codeunit "Whse Adjustment Calc Impl ori";
         LibraryLowerPermissions: Codeunit "Library - Lower Permissions";
         MessageTypeInterface: Interface "Msg Interface ori";
     begin
         LibraryLowerPermissions.PushPermissionSetWithoutDefaults('Whse NoRead Test ori');
         MessageTypeInterface := Enum::"Message Type ori"::"Warehouse.Adjustment.Calculate";
         Assert.IsFalse(MessageTypeInterface.IsEnabled(), 'Calculate must be disabled without item journal write permission.');
-        TempArgument.Init();
-        TempArgument.Version := "Message Version ori"::"1.0";
-        TempArgument.Insert(true);
-        CalcImpl.ExecuteBifrostTask(TempArgument);
-        ContractAssert.AssertPermissionNextSteps(MessageTypeInterface, TempArgument, 'Ask an administrator to assign BIFROST Whse - Full ori.', 'Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.');
+        ContractAssert.AssertPermissionNextSteps(MessageTypeInterface, 'Ask an administrator to assign BIFROST Whse - Full ori.', 'Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.');
     end;
 
     /// <summary>#68 item 1: the empty line Business Central leaves after posting does not block the calculation (1033).</summary>

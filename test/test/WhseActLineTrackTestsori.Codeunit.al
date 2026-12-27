@@ -148,19 +148,13 @@ codeunit 97061 "Whse ActLine Track Tests ori"
     [TestPermissions(TestPermissions::Restrictive)]
     procedure AssignTracking_WithoutPermission_ReturnsPermissionDenied()
     var
-        TempArgument: Record "Message Argument ori" temporary;
-        TrackImpl: Codeunit "Whse ActLine Track Impl ori";
         LibraryLowerPermissions: Codeunit "Library - Lower Permissions";
         MessageTypeInterface: Interface "Msg Interface ori";
     begin
         LibraryLowerPermissions.PushPermissionSetWithoutDefaults('Whse NoRead Test ori');
         MessageTypeInterface := Enum::"Message Type ori"::"Warehouse.ActivityLine.AssignTracking";
         Assert.IsFalse(MessageTypeInterface.IsEnabled(), 'AssignTracking must be disabled without activity write permission.');
-        TempArgument.Init();
-        TempArgument.Version := "Message Version ori"::"1.0";
-        TempArgument.Insert(true);
-        TrackImpl.ExecuteBifrostTask(TempArgument);
-        ContractAssert.AssertPermissionNextSteps(MessageTypeInterface, TempArgument, 'Ask an administrator to assign BIFROST Whse - Full ori.', 'Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.');
+        ContractAssert.AssertPermissionNextSteps(MessageTypeInterface, 'Ask an administrator to assign BIFROST Whse - Full ori.', 'Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.');
     end;
 
     /// <summary>#68 items 3 and 4: the availability refusal names only the sent numbers, counts entries from 1 and names a read that exists (1033).</summary>

@@ -203,7 +203,7 @@ codeunit 97017 "Whse Pick Create Tests ori"
         Assert.IsTrue(MessageTypeInterface.IsEnabled(), 'Warehouse.Pick.Create must be enabled when the caller can write Warehouse Shipment Header.');
     end;
 
-    /// <summary>Verifies that Warehouse.Pick.Create is disabled without write permission on Warehouse Shipment Header.</summary>
+    /// <summary>Verifies that Warehouse.Pick.Create is disabled without write permission on warehouse activities.</summary>
     [Test]
     [TestPermissions(TestPermissions::Restrictive)]
     procedure IsDisabledWithoutWritePermission()
@@ -213,6 +213,6 @@ codeunit 97017 "Whse Pick Create Tests ori"
     begin
         LibraryLowerPermissions.PushPermissionSetWithoutDefaults('Whse NoRead Test ori');
         MessageTypeInterface := Enum::"Message Type ori"::"Warehouse.Pick.Create";
-        Assert.IsFalse(MessageTypeInterface.IsEnabled(), 'Warehouse.Pick.Create must be disabled without write permission on Warehouse Shipment Header.');
+        Assert.IsFalse(MessageTypeInterface.IsEnabled(), 'Warehouse.Pick.Create must be disabled without write permission on warehouse activities.');
     end;
 }

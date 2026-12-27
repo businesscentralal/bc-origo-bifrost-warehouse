@@ -22,10 +22,10 @@ codeunit 10078406 "Whse Shipment Create Impl ori" implements "Msg Interface ori"
     Access = Internal;
     procedure IsEnabled(): Boolean
     var
-        RecRef: RecordRef;
+        WarehouseShipmentHeader: Record "Warehouse Shipment Header";
+        WarehouseShipmentLine: Record "Warehouse Shipment Line";
     begin
-        RecRef.Open(GetFilterTableNo());
-        exit(RecRef.WritePermission());
+        exit(WarehouseShipmentHeader.WritePermission() and WarehouseShipmentLine.WritePermission());
     end;
     procedure GetFilterTableNo() FilterTableId: Integer
     begin
@@ -109,6 +109,7 @@ codeunit 10078406 "Whse Shipment Create Impl ori" implements "Msg Interface ori"
         ServiceSource: Codeunit "Whse Service Source ori";
         ContractMgt: Codeunit "Msg Contract Mgt ori";
     begin
+        Parts.AddNextStepError(Errors, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot create a warehouse shipment: write permission on warehouse shipment headers and lines is missing.', 'Ask an administrator to assign BIFROST Whse - Full ori.');
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, ServiceSource.UnavailableText(), ServiceSource.NextStepText()));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::ConflictingIdentifiers, 'The service order location does not match locationCode.', 'Use the service order location.'));
         Parts.AddSourceDocumentErrors(Errors, 'SalesOrder, TransferOrder, ServiceOrder');
@@ -203,7 +204,13 @@ codeunit 10078406 "Whse Shipment Create Impl ori" implements "Msg Interface ori"
         I: Integer;
         MissingSourcesErr: Label 'sourceDocuments is required and must contain at least one entry.', Comment = 'is-IS=sourceDocuments er nauðsynlegt og verður að innihalda að minnsta kosti eina færslu.';
         FieldWriteRestrictedErr: Label 'Field %1 is restricted for write on table %2.', Comment = '%1 = field caption, %2 = table caption, is-IS=Ekki er heimilt að skrifa í reitinn %1 í töflunni %2.';
+        DeniedLbl: Label 'You do not have permission to create a warehouse shipment.', Comment = 'is-IS=Þú hefur ekki heimild til að stofna vöruhúsaafhendingu.';
+        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Whse - Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.';
     begin
+        if not IsEnabled() then begin
+            Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, DeniedLbl, '', '', '', DeniedNextStepLbl);
+            exit;
+        end;
         Argument.AssertIsLicensed();
         Argument.AssertVersion1();
         RequestJson := Argument.GetRequestJson();

@@ -28,7 +28,7 @@ codeunit 10078408 "Whse Ship. Prev. Post Impl ori" implements "Msg Interface ori
 
     procedure IsEnabled(): Boolean
     begin
-        // Preview does not consult the warehouse posting gate.
+        // Preview does not consult the warehouse posting gate. Missing write permission is refused when it runs (#190).
         exit(true);
     end;
 
@@ -87,7 +87,7 @@ codeunit 10078408 "Whse Ship. Prev. Post Impl ori" implements "Msg Interface ori
     begin
         LineChildren.Add(ContractMgt.Parameter('lineNo', 'integer', true, 'Warehouse shipment line number. Each line may be listed once.'));
         LineChildren.Add(ContractMgt.Parameter('qtyToShip', 'number', true, 'Quantity to ship on that line in the preview, from zero up to the outstanding quantity, and at a location that requires pick up to the picked quantity not yet shipped.'));
-        LinesParameter := ContractMgt.Parameter('lines', 'array', false, 'Optional per-line quantities to ship in the preview, the same as Warehouse.Shipment.Post. They are rolled back with the preview. Needs write permission on warehouse shipment lines.');
+        LinesParameter := ContractMgt.Parameter('lines', 'array', false, 'Optional per-line quantities to ship in the preview, the same as Warehouse.Shipment.Post. They are rolled back with the preview.');
         LinesParameter.Add('children', LineChildren);
         Parameters.Add(LinesParameter);
         Parameters.Add(ContractMgt.Parameter('lineNo', 'integer', true, 'Warehouse shipment line number (inside lines).'));
@@ -123,7 +123,7 @@ codeunit 10078408 "Whse Ship. Prev. Post Impl ori" implements "Msg Interface ori
     var
         Parts: Codeunit "Whse Contract Parts ori";
     begin
-        Parts.AddDocumentPreviewErrors(Errors, 'Warehouse Shipment Header', 'systemId, recordSystemId, id, shipmentNo, no', 'qtyToShip', true, OmitCommitNextStep(), NothingToPostNextStep(), LinesDeniedNextStep());
+        Parts.AddDocumentPreviewErrors(Errors, 'Warehouse Shipment Header', 'systemId, recordSystemId, id, shipmentNo, no', 'qtyToShip', true, OmitCommitNextStep(), NothingToPostNextStep());
         exit(true);
     end;
 
@@ -131,7 +131,7 @@ codeunit 10078408 "Whse Ship. Prev. Post Impl ori" implements "Msg Interface ori
     var
         Parts: Codeunit "Whse Contract Parts ori";
     begin
-        Parts.ReadEffect(Effect, 'Simulates Ship + Invoice and rolls the transaction back; no persistent records are changed.', 'BIFROST Read ori');
+        Parts.ReadEffect(Effect, 'Simulates Ship + Invoice and rolls the transaction back; no persistent records are changed.', 'BIFROST Full ori');
         exit(true);
     end;
 
@@ -182,7 +182,7 @@ codeunit 10078408 "Whse Ship. Prev. Post Impl ori" implements "Msg Interface ori
         Notes := 'Nothing is saved: Business Central runs the posting and rolls it back, so the shipment, its lines and the ledgers are unchanged. Quantities sent in lines are applied inside the preview only; Qty. to Ship on the shipment keeps its real value. ' +
             'The preview always simulates ship and invoice, so invoice is always true in the answer and the entries include the invoicing of the source documents, even if you later post with Warehouse.Shipment.Post without invoice. ' +
             'The preview cannot run inside a rollback chain (Omit Commit) and is refused there. ' +
-            'It does not use the posting permission sets that Warehouse.Shipment.Post needs, but sending lines needs write permission on warehouse shipment lines. ' +
+            'It does not use the posting permission sets that Warehouse.Shipment.Post needs, but it needs write permission on the warehouse shipment header and lines, because it runs the posting and rolls it back. Without it the answer is PermissionDenied. ' +
             'At a location that requires pick a line quantity above the picked quantity that is not yet shipped is refused, so register the pick first. Unknown keys and bad line values are answered together as MultipleErrors. ' +
             'A shipment with no lines is answered as NothingToPreview, and so is a preview that produces no entries, for example when every line would ship zero. If Business Central refuses the posting during the preview, its error text is returned. ' +
             'linesToPost counts every line on the shipment, not only the lines in the request. predictedNumbers lists the distinct G/L document numbers seen in the rolled-back run, and is empty when no G/L entries are produced. ' +
@@ -226,8 +226,13 @@ codeunit 10078408 "Whse Ship. Prev. Post Impl ori" implements "Msg Interface ori
         OmitCommitPreviewErr: Label 'Posting preview cannot run inside a rollback chain (Omit Commit). Run this message type with Omit Commit set to false.', Comment = 'is-IS=Ekki er hægt að forskoða bókun innan afturköllunarkeðju (Omit Commit). Keyrðu þessa skilaboðategund með Omit Commit stillt á false.';
 
         NothingPreviewedLbl: Label 'Nothing was previewed.', Comment = 'is-IS=Ekkert var forskoðað.';
-        LinesDeniedLbl: Label 'You do not have permission to set quantities on warehouse shipment lines.', Comment = 'is-IS=Þú hefur ekki heimild til að setja magn á línur vöruhúsaafhendingar.';
+        DeniedLbl: Label 'You do not have permission to preview the posting of a warehouse shipment. The preview runs the posting and rolls it back, so it needs write permission on the shipment header and lines.', Comment = 'is-IS=Þú hefur ekki heimild til að forskoða bókun vöruhúsaafhendingar. Forskoðunin keyrir bókunina og afturkallar hana, svo hún krefst skrifheimildar á haus og línur afhendingarinnar.';
+        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Whse - Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.';
     begin
+        if not HasPreviewPermission() then begin
+            Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, DeniedLbl, '', '', '', DeniedNextStepLbl);
+            exit;
+        end;
         Argument.AssertIsLicensed();
         Argument.AssertVersion1();
         if Argument."Omit Commit" then begin
@@ -256,11 +261,6 @@ codeunit 10078408 "Whse Ship. Prev. Post Impl ori" implements "Msg Interface ori
             Argument.RespondWithCollectedErrors("Bifrost Error Code ori"::MultipleErrors, NothingPreviewedLbl);
             exit;
         end;
-        if PlannedLines.Count() > 0 then
-            if not WhseShipmentLine.WritePermission() then begin
-                Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, LinesDeniedLbl, 'lines', '', '', LinesDeniedNextStep());
-                exit;
-            end;
         LinesToPost := WhseShipmentLine.Count();
         PostingDate := WhseShipmentHeader."Posting Date";
         if PostingDate = 0D then
@@ -418,10 +418,12 @@ codeunit 10078408 "Whse Ship. Prev. Post Impl ori" implements "Msg Interface ori
         exit(NextStepLbl);
     end;
 
-    local procedure LinesDeniedNextStep(): Text
+    local procedure HasPreviewPermission(): Boolean
     var
-        NextStepLbl: Label 'Ask an administrator to assign BIFROST Whse - Full ori, or preview without lines.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori eða forskoðaðu án lína.';
+        WarehouseShipmentHeader: Record "Warehouse Shipment Header";
+        WarehouseShipmentLine: Record "Warehouse Shipment Line";
     begin
-        exit(NextStepLbl);
+        // The preview runs the posting and rolls it back, so it writes the document inside the transaction (#190).
+        exit(WarehouseShipmentHeader.WritePermission() and WarehouseShipmentLine.WritePermission());
     end;
 }

@@ -24,7 +24,7 @@ codeunit 10078411 "Whse Rcpt Post Prev. Impl ori" implements "Msg Interface ori"
     Access = Internal;
     procedure IsEnabled(): Boolean
     begin
-        // Preview does not consult the warehouse posting gate.
+        // Preview does not consult the warehouse posting gate. Missing write permission is refused when it runs (#190).
         exit(true);
     end;
 
@@ -83,7 +83,7 @@ codeunit 10078411 "Whse Rcpt Post Prev. Impl ori" implements "Msg Interface ori"
     begin
         LineChildren.Add(ContractMgt.Parameter('lineNo', 'integer', true, 'Warehouse receipt line number. Each line may be listed once.'));
         LineChildren.Add(ContractMgt.Parameter('qtyToReceive', 'number', true, 'Quantity to receive on that line in the preview, from zero up to the outstanding quantity.'));
-        LinesParameter := ContractMgt.Parameter('lines', 'array', false, 'Optional per-line quantities to receive in the preview, the same as Warehouse.Receipt.Post. They are rolled back with the preview. Needs write permission on warehouse receipt lines.');
+        LinesParameter := ContractMgt.Parameter('lines', 'array', false, 'Optional per-line quantities to receive in the preview, the same as Warehouse.Receipt.Post. They are rolled back with the preview.');
         LinesParameter.Add('children', LineChildren);
         Parameters.Add(LinesParameter);
         Parameters.Add(ContractMgt.Parameter('lineNo', 'integer', true, 'Warehouse receipt line number (inside lines).'));
@@ -117,7 +117,7 @@ codeunit 10078411 "Whse Rcpt Post Prev. Impl ori" implements "Msg Interface ori"
     var
         Parts: Codeunit "Whse Contract Parts ori";
     begin
-        Parts.AddDocumentPreviewErrors(Errors, 'Warehouse Receipt Header', 'systemId, recordSystemId, id, receiptNo, no', 'qtyToReceive', false, OmitCommitNextStep(), NothingToPostNextStep(), LinesDeniedNextStep());
+        Parts.AddDocumentPreviewErrors(Errors, 'Warehouse Receipt Header', 'systemId, recordSystemId, id, receiptNo, no', 'qtyToReceive', false, OmitCommitNextStep(), NothingToPostNextStep());
         exit(true);
     end;
 
@@ -125,7 +125,7 @@ codeunit 10078411 "Whse Rcpt Post Prev. Impl ori" implements "Msg Interface ori"
     var
         Parts: Codeunit "Whse Contract Parts ori";
     begin
-        Parts.ReadEffect(Effect, 'Simulates receiving the Warehouse Receipt and rolls the transaction back; no persistent records are changed.', 'BIFROST Read ori');
+        Parts.ReadEffect(Effect, 'Simulates receiving the Warehouse Receipt and rolls the transaction back; no persistent records are changed.', 'BIFROST Full ori');
         exit(true);
     end;
 
@@ -175,7 +175,7 @@ codeunit 10078411 "Whse Rcpt Post Prev. Impl ori" implements "Msg Interface ori"
     begin
         Notes := 'Nothing is saved: Business Central runs the receive posting and rolls it back, so the receipt, its lines and the ledgers are unchanged. Quantities sent in lines are applied inside the preview only; Qty. to Receive on the receipt keeps its real value. ' +
             'The preview cannot run inside a rollback chain (Omit Commit) and is refused there. ' +
-            'It does not use the posting permission set that Warehouse.Receipt.Post needs, but sending lines needs write permission on warehouse receipt lines. ' +
+            'It does not use the posting permission set that Warehouse.Receipt.Post needs, but it needs write permission on the warehouse receipt header and lines, because it runs the posting and rolls it back. Without it the answer is PermissionDenied. ' +
             'Unknown keys and bad line values are answered together as MultipleErrors. A receipt with no lines is answered as NothingToPreview, and so is a preview that produces no entries, for example when every line would receive zero. If Business Central refuses the posting during the preview, its error text is returned. ' +
             'predictedNumbers always holds postedWhseReceiptNo, plus postedPurchaseReceiptNo, postedReturnReceiptNo or postedTransferReceiptNo when the receipt carries that kind of source document; these are the numbers seen in the rolled-back run. ' +
             'sourceDocuments lists the distinct source documents on all lines of the receipt, not only the lines in the request. ' +
@@ -218,8 +218,13 @@ codeunit 10078411 "Whse Rcpt Post Prev. Impl ori" implements "Msg Interface ori"
         OmitCommitPreviewErr: Label 'Posting preview cannot run inside a rollback chain (Omit Commit). Run this message type with Omit Commit set to false.', Comment = 'is-IS=Ekki er hægt að forskoða bókun innan afturköllunarkeðju (Omit Commit). Keyrðu þessa skilaboðategund með Omit Commit stillt á false.';
 
         NothingPreviewedLbl: Label 'Nothing was previewed.', Comment = 'is-IS=Ekkert var forskoðað.';
-        LinesDeniedLbl: Label 'You do not have permission to set quantities on warehouse receipt lines.', Comment = 'is-IS=Þú hefur ekki heimild til að setja magn á línur vöruhúsamóttöku.';
+        DeniedLbl: Label 'You do not have permission to preview the posting of a warehouse receipt. The preview runs the posting and rolls it back, so it needs write permission on the receipt header and lines.', Comment = 'is-IS=Þú hefur ekki heimild til að forskoða bókun vöruhúsamóttöku. Forskoðunin keyrir bókunina og afturkallar hana, svo hún krefst skrifheimildar á haus og línur móttökunnar.';
+        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Whse - Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.';
     begin
+        if not HasPreviewPermission() then begin
+            Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, DeniedLbl, '', '', '', DeniedNextStepLbl);
+            exit;
+        end;
         Argument.AssertIsLicensed();
         Argument.AssertVersion1();
         if Argument."Omit Commit" then begin
@@ -248,11 +253,6 @@ codeunit 10078411 "Whse Rcpt Post Prev. Impl ori" implements "Msg Interface ori"
             Argument.RespondWithCollectedErrors("Bifrost Error Code ori"::MultipleErrors, NothingPreviewedLbl);
             exit;
         end;
-        if PlannedLines.Count() > 0 then
-            if not WhseReceiptLine.WritePermission() then begin
-                Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, LinesDeniedLbl, 'lines', '', '', LinesDeniedNextStep());
-                exit;
-            end;
         WhseReceiptLine.FindFirst();
 
         GLSetup.Get();
@@ -472,10 +472,12 @@ codeunit 10078411 "Whse Rcpt Post Prev. Impl ori" implements "Msg Interface ori"
         exit(NextStepLbl);
     end;
 
-    local procedure LinesDeniedNextStep(): Text
+    local procedure HasPreviewPermission(): Boolean
     var
-        NextStepLbl: Label 'Ask an administrator to assign BIFROST Whse - Full ori, or preview without lines.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori eða forskoðaðu án lína.';
+        WarehouseReceiptHeader: Record "Warehouse Receipt Header";
+        WarehouseReceiptLine: Record "Warehouse Receipt Line";
     begin
-        exit(NextStepLbl);
+        // The preview runs the posting and rolls it back, so it writes the document inside the transaction (#190).
+        exit(WarehouseReceiptHeader.WritePermission() and WarehouseReceiptLine.WritePermission());
     end;
 }

@@ -154,12 +154,14 @@ Test range: `97000–97099`.
 | 97075 | Internal permission set `Whse Page Plat ori` (#165, platform-only notification reads/execute) |
 | 97076 | `Whse Print Staged Tests ori` (#170) |
 | 97077 | `Whse Print Capture Tst ori` (#170) |
-| 97078–97079 | Free |
+| 97078 | `Whse Denied Rights Tests ori` (#188, #190) |
+| 97079 | permission set `Whse DocRead Tst ori` (#188, #190) |
 | 97080–97091 | Tests of #41-#47: `Whse Bin Get Tests ori`, `Whse Bin Create Tests ori`, `Whse DefBin Set Tests ori`, `Whse Movement Create Tests ori`, `Whse Movement Reg Tests ori`, `Whse InvtPick Create Tests ori`, `Whse InvtPick Post Tests ori`, `Whse InvtPut Create Tests ori`, `Whse InvtPut Post Tests ori`, `Whse InvtMove Create Tests ori`, `Whse InvtMove Reg Tests ori`, `Whse Bin Repl Tests ori` |
 | 97092 | `Whse Count Help Tests ori` (#97) |
 | 97093 | `Whse InvtPut ProdOut Tests ori` (#111) |
 | 97094 | `Whse Pick Source Tests ori` (#111) |
 | 97095 | `Whse Service Source Tests ori` (#112) |
-| 97096–97097 | Free |
+| 97096 | permission set `Whse HdrWr Tst ori` (#190) |
+| 97097 | Free |
 | 97098 | `Whse IntPutAw Tests ori` (#106) |
 | 97099 | `Whse IntPick Tests ori` (#106) |

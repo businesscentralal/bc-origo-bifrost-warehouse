@@ -205,16 +205,15 @@ codeunit 10078459 "Whse Contract Parts ori"
     /// <param name="IsShipment">True for the shipment, which also refuses a quantity above the picked quantity.</param>
     /// <param name="OmitCommitNextStep">The nextStep the preview answers inside a rollback chain.</param>
     /// <param name="NothingToPostNextStep">The nextStep the preview answers when nothing would be posted.</param>
-    /// <param name="LinesDeniedNextStep">The nextStep the preview answers when lines is sent without write permission.</param>
-    internal procedure AddDocumentPreviewErrors(var Errors: JsonArray; RecordName: Text; IdentifierKeys: Text; QtyKey: Text; IsShipment: Boolean; OmitCommitNextStep: Text; NothingToPostNextStep: Text; LinesDeniedNextStep: Text)
+    internal procedure AddDocumentPreviewErrors(var Errors: JsonArray; RecordName: Text; IdentifierKeys: Text; QtyKey: Text; IsShipment: Boolean; OmitCommitNextStep: Text; NothingToPostNextStep: Text)
     var
-        LineTable: Text;
+        DocumentName: Text;
         UnknownParameterNextStepLbl: Label 'Remove this key or consult Help.Implementation.Get for the declared parameters.', Comment = 'is-IS=Fjarlægðu þennan lykil eða skoðaðu Help.Implementation.Get til að sjá skilgreind viðföng.';
     begin
         if IsShipment then
-            LineTable := 'warehouse shipment lines'
+            DocumentName := 'warehouse shipment'
         else
-            LineTable := 'warehouse receipt lines';
+            DocumentName := 'warehouse receipt';
         Errors.Add(NextStepEntry("Bifrost Error Code ori"::PreconditionFailed,
             'The request runs inside a rollback chain (Omit Commit), where a posting preview cannot run.',
             OmitCommitNextStep));
@@ -248,8 +247,8 @@ codeunit 10078459 "Whse Contract Parts ori"
             'The request or a line contains a key this type does not accept.',
             UnknownParameterNextStepLbl));
         Errors.Add(NextStepEntry("Bifrost Error Code ori"::PermissionDenied,
-            'lines was sent and the caller cannot write ' + LineTable + '.',
-            LinesDeniedNextStep));
+            'The caller cannot preview the posting: write permission on the ' + DocumentName + ' header and lines is missing. The preview runs the posting and rolls it back.',
+            'Ask an administrator to assign BIFROST Whse - Full ori.'));
         AddBusinessCentralError(Errors, 'invalid quantities, posting setup or source-document state');
     end;
 

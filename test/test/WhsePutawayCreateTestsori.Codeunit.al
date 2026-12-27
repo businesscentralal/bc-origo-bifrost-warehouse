@@ -253,7 +253,7 @@ codeunit 97019 "Whse Putaway Create Tests ori"
         Assert.IsTrue(MessageTypeInterface.IsEnabled(), 'Warehouse.Putaway.Create must be enabled when the caller can write Posted Whse. Receipt Header.');
     end;
 
-    /// <summary>Verifies that Warehouse.Putaway.Create is disabled without write permission on Posted Whse. Receipt Header.</summary>
+    /// <summary>Verifies that Warehouse.Putaway.Create is disabled without write permission on warehouse activities.</summary>
     [Test]
     [TestPermissions(TestPermissions::Restrictive)]
     procedure IsDisabledWithoutWritePermission()
@@ -263,6 +263,6 @@ codeunit 97019 "Whse Putaway Create Tests ori"
     begin
         LibraryLowerPermissions.PushPermissionSetWithoutDefaults('Whse NoRead Test ori');
         MessageTypeInterface := Enum::"Message Type ori"::"Warehouse.Putaway.Create";
-        Assert.IsFalse(MessageTypeInterface.IsEnabled(), 'Warehouse.Putaway.Create must be disabled without write permission on Posted Whse. Receipt Header.');
+        Assert.IsFalse(MessageTypeInterface.IsEnabled(), 'Warehouse.Putaway.Create must be disabled without write permission on warehouse activities.');
     end;
 }

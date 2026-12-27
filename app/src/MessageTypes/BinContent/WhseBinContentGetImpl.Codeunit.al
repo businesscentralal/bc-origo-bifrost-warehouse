@@ -118,6 +118,7 @@ codeunit 10078388 "Whse BinContent Get Impl ori" implements "Msg Interface ori",
         Parts: Codeunit "Whse Contract Parts ori";
         ContractMgt: Codeunit "Msg Contract Mgt ori";
     begin
+        Parts.AddNextStepError(Errors, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot read bin contents.', 'Ask an administrator to assign BIFROST Whse - Read ori.');
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidFilterField, 'A table-view filter names a field that cannot be filtered.', 'Use a valid Bin Content field name.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'A table-view filter value cannot be read. The paging values have their own entry below.', 'Send text filter values.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::MultipleErrors, 'Both skip and take failed validation.', 'Correct every listed value and send the request again.'));
@@ -211,7 +212,13 @@ codeunit 10078388 "Whse BinContent Get Impl ori" implements "Msg Interface ori",
         BinCode: Text;
         VariantCode: Text;
         PagingProblemsLbl: Label 'The warehouse query contains invalid paging values.', Comment = 'is-IS=Fyrirspurn vöruhúss inniheldur ógild síðuskiptingargildi.';
+        DeniedLbl: Label 'You do not have permission to read bin contents.', Comment = 'is-IS=Þú hefur ekki heimild til að lesa hólfainnihald.';
+        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Whse - Read ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Read ori.';
     begin
+        if not IsEnabled() then begin
+            Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, DeniedLbl, '', '', '', DeniedNextStepLbl);
+            exit;
+        end;
         Argument.AssertIsLicensed();
         Argument.AssertVersion1();
 

@@ -39,10 +39,10 @@ preview posting rolls back without saving warehouse or ledger changes.
 | `Warehouse.BinContent.Get` | Outbound | Read bin content by item, location, bin and variant, with paging | `BIFROST Read ori` |
 | `Warehouse.Activity.Get` | Outbound | Read open warehouse activities, optionally with lines, filtered by type, source document, location or assigned user | `BIFROST Read ori` |
 | `Warehouse.Shipment.Create` | Inbound | Create a warehouse shipment from released source documents | `BIFROST Full ori` |
-| `Warehouse.Shipment.PreviewPost` | Outbound | Preview posting a warehouse shipment (ship and invoice), rolled back | `BIFROST Read ori` |
+| `Warehouse.Shipment.PreviewPost` | Outbound | Preview posting a warehouse shipment (ship and invoice), rolled back | `BIFROST Full ori`; the preview runs the posting and rolls it back |
 | `Warehouse.Shipment.Post` | Inbound | Post a warehouse shipment, optionally with a quantity to ship per line and optionally invoicing its source documents | `BIFROST WhsePost ori`; `BIFROST WhseInv ori` when `invoice` is true |
 | `Warehouse.Receipt.Create` | Inbound | Create a warehouse receipt from released source documents | `BIFROST Full ori` |
-| `Warehouse.Receipt.PreviewPost` | Outbound | Preview posting a warehouse receipt, rolled back | `BIFROST Read ori` |
+| `Warehouse.Receipt.PreviewPost` | Outbound | Preview posting a warehouse receipt, rolled back | `BIFROST Full ori`; the preview runs the posting and rolls it back |
 | `Warehouse.Receipt.Post` | Inbound | Post a warehouse receipt (received, not invoiced), optionally with a quantity to receive per line | `BIFROST WhsePost ori` |
 | `Warehouse.Receipt.CalculateCrossDock` | Inbound | Calculate cross-dock demand on selected receipt lines; `apply=false` previews and rolls back | `BIFROST Whse - Full ori` |
 | `Warehouse.Pick.Create` | Inbound | Create a pick for a warehouse shipment | `BIFROST Full ori` |
@@ -162,7 +162,7 @@ Types that need the posting permission: `Warehouse.Shipment.Post`, `Warehouse.Re
 3. Grant permissions:
    - Foundation's `BIFROST Read ori` and `BIFROST Full ori` roles are extended by
      `BIFROST Whse - Read ori` and `BIFROST Whse - Full ori`; no separate assignment is needed for
-     reads and document creation.
+     reads, document creation and posting previews. A posting preview needs `BIFROST Full ori`.
    - Assign **`BIFROST WhsePost ori`** (*Warehouse Posting Gate*) to users or service principals that
      may post shipments and receipts or register picks and put-aways.
    - Assign **`BIFROST WhseInv ori`** (*Whse Invoice Gate*) as well when they may post a shipment with

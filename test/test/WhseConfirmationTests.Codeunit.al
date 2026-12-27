@@ -117,6 +117,32 @@ codeunit 97034 "Whse Confirmation Tests ori"
         VerifyLanguageOverSetupDefault(1033, 1039, 'sourceDocuments is required and must contain at least one entry.');
     end;
 
+    /// <summary>A dispatch without a language runs in English while Bifrost Setup defaults to Icelandic, in both transaction modes.</summary>
+    [Test]
+    procedure DefaultDispatch_IgnoresIcelandicSetupDefault()
+    var
+        CommittedResponse: JsonObject;
+        OmitCommitResponse: JsonObject;
+        ErrorToken: JsonToken;
+        OriginalCode: Code[10];
+        CommittedSucceeded: Boolean;
+        OmitCommitSucceeded: Boolean;
+    begin
+        // #192: the tests compare RunMessage answers with fixed English texts, so the helper itself must fix the language.
+        OriginalCode := ExchangeSetupLanguage(LanguageCodeFor(1039));
+        CommittedSucceeded := Helper.RunMessage(Enum::"Message Type ori"::"Warehouse.Receipt.Create", '', '{}', CommittedResponse, false);
+        OmitCommitSucceeded := Helper.RunMessage(Enum::"Message Type ori"::"Warehouse.Receipt.Create", '', '{}', OmitCommitResponse, true);
+
+        // Put the default back before any assertion can stop the test.
+        ExchangeSetupLanguage(OriginalCode);
+        Assert.IsTrue(CommittedSucceeded, 'The committed refusal must be JSON.');
+        Assert.IsTrue(CommittedResponse.Get('error', ErrorToken), 'The committed refusal must have error text.');
+        Assert.AreEqual('sourceDocuments is required and must contain at least one entry.', ErrorToken.AsValue().AsText(), 'The committed answer must be in English.');
+        Assert.IsTrue(OmitCommitSucceeded, 'The Omit Commit refusal must be JSON.');
+        Assert.IsTrue(OmitCommitResponse.Get('error', ErrorToken), 'The Omit Commit refusal must have error text.');
+        Assert.AreEqual('sourceDocuments is required and must contain at least one entry.', ErrorToken.AsValue().AsText(), 'The Omit Commit answer must be in English.');
+    end;
+
     local procedure VerifyLanguageOverSetupDefault(RequestedLanguageId: Integer; DefaultLanguageId: Integer; ExpectedText: Text)
     var
         CompanyInformation: Record "Company Information";

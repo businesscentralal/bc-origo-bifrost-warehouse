@@ -105,13 +105,18 @@ codeunit 97028 "Whse Omit Commit Tests ori"
         ShipmentNo: Code[20];
         ResponseJson: JsonObject;
         Token: JsonToken;
+        OriginalLanguage: Integer;
     begin
+        // The message runs in English, so the expected posting error is built in English too.
+        OriginalLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
         ShipmentNo := CreateShipmentWithOpenRequest(ExpectedError);
         Assert.IsTrue(ShipmentHelper.RunMessage(Enum::"Message Type ori"::"Warehouse.Shipment.Post", ShipmentNo, '', ResponseJson, false), 'Response must parse.');
         Assert.IsTrue(ResponseJson.Get('status', Token), 'status missing.');
         Assert.AreEqual('Error', Token.AsValue().AsText(), 'Posting failure must remain isolated.');
         Assert.IsTrue(ResponseJson.Get('error', Token), 'error missing.');
         Assert.AreEqual(ExpectedError, Token.AsValue().AsText(), 'The original Business Central posting error must remain in the JSON response.');
+        GlobalLanguage(OriginalLanguage);
     end;
 
     local procedure AssertPreviewRefused(MessageType: Enum "Message Type ori"; ResponseJson: JsonObject)

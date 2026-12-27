@@ -6,7 +6,9 @@ using Microsoft.Manufacturing.Document;
 using Microsoft.Purchases.Document;
 using Microsoft.Sales.Document;
 using Microsoft.Warehouse.Activity;
+using Microsoft.Warehouse.Journal;
 using Microsoft.Warehouse.Request;
+using Microsoft.Warehouse.Structure;
 using Origo.Bifrost;
 
 /// <summary>
@@ -157,12 +159,12 @@ codeunit 10078425 "Whse InvtPut Create Impl ori" implements "Msg Interface ori",
         Putaways.Add('children', PutawayFields);
         Fields.Add(Putaways);
         WarningFields.Add(ContractMgt.ResponseField('code', 'string', 'PreconditionFailed.'));
-        WarningFields.Add(ContractMgt.ResponseField('message', 'string', 'An open inventory put-away already exists for this source document.'));
+        WarningFields.Add(ContractMgt.ResponseField('message', 'string', 'Says that an open inventory put-away already exists, or names a source line that is not on the put-away: line number, item and quantity, and the missing default bin when that is the cause.'));
         WarningFields.Add(ContractMgt.ResponseField('parameter', 'string', 'sourceNo.'));
-        WarningFields.Add(ContractMgt.ResponseField('nextStep', 'string', 'Use Warehouse.InventoryPutAway.Post for the existing inventory put-away.'));
+        WarningFields.Add(ContractMgt.ResponseField('nextStep', 'string', 'Post the existing inventory put-away, or how to get the left-out line put away (Warehouse.DefaultBin.Set or Always Create Put-away Line when there is no default bin).'));
         Warnings.Add('name', 'warnings');
         Warnings.Add('type', 'array');
-        Warnings.Add('description', 'Present only when an open inventory put-away already existed and was returned instead of creating another.');
+        Warnings.Add('description', 'Present when an open inventory put-away already existed and was returned instead of creating another, and when a source line with a quantity to receive is not on the put-away (one warning for each line).');
         Warnings.Add('children', WarningFields);
         Fields.Add(Warnings);
         Parts.Response(Response, Fields);
@@ -181,6 +183,7 @@ codeunit 10078425 "Whse InvtPut Create Impl ori" implements "Msg Interface ori",
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PreconditionFailed, 'The source document is not released, or the location does not require put-away.', 'Release the document first, or post it directly.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PreconditionFailed, 'The location uses warehouse receipts.', 'Use Warehouse.Receipt.Create and Warehouse.Putaway.Create instead.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PreconditionFailed, 'Nothing is waiting to be put away (for Prod. Output: no output is open for warehouse handling).', 'Check the open quantity on the source document; for Prod. Output, post the output first or without warehouse handling.');
+        AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PreconditionFailed, 'No line could be put away because the item has no default bin at a location that requires a bin and uses the default bin policy.', 'Set a default bin with Warehouse.DefaultBin.Set, or turn on Always Create Put-away Line on the location, then send the request again.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PreconditionFailed, 'Prod. Output: the location does not set Prod. Output Whse. Handling to Inventory Put-away.', 'Set Prod. Output Whse. Handling on the location to Inventory Put-away, or post the output without warehouse handling.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::MissingParameter, 'sourceDocument, or a document number or SystemId, is missing.', 'Send sourceDocument and sourceNo or systemId.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::InvalidParameterFormat, 'A value has the wrong JSON type or is too long.', 'Send text for codes and a GUID for systemId.');
@@ -222,6 +225,7 @@ codeunit 10078425 "Whse InvtPut Create Impl ori" implements "Msg Interface ori",
     begin
         Related.Add(ContractMgt.RelatedEntry('Warehouse.InventoryPutAway.Post', 'Use it to post the inventory put-away and receive the source document.'));
         Related.Add(ContractMgt.RelatedEntry('Warehouse.Bin.Get', 'Use it to read the bins the put-away may use.'));
+        Related.Add(ContractMgt.RelatedEntry('Warehouse.DefaultBin.Set', 'Use it when a line is left out because the item has no default bin.'));
         Related.Add(ContractMgt.RelatedEntry('Warehouse.Receipt.Create', 'Use it, with Warehouse.Putaway.Create, when the location requires a warehouse receipt.'));
         exit(true);
     end;
@@ -276,6 +280,7 @@ codeunit 10078425 "Whse InvtPut Create Impl ori" implements "Msg Interface ori",
             'sourceDocument takes Purchase Order, Sales Return Order, Inbound Transfer or Prod. Output. ' +
             'Prod. Output puts away the output of a released production order, found by its number. Its location must set Prod. Output Whse. Handling to Inventory Put-away; posting that put-away with Warehouse.InventoryPutAway.Post posts the output and the put-away together, as Business Central does. ' +
             'If an open inventory put-away already exists for the document, nothing is created: that put-away is returned with a warning, also when the document has lines that put-away does not cover. ' +
+            'Business Central leaves a line out without a message when the location requires a bin, the line has none, the item has no default bin and Always Create Put-away Line is off. Each source line with a quantity to receive that is not on the put-away is listed in warnings; when no line can be put away the call is refused and names the missing default bin. ' +
             'When Business Central creates no put-away, the call is refused with the error No inventory put-away was created. A created put-away is committed, so a later failure does not roll it back. ' +
             'Quantity to handle is set to the outstanding quantity on every line, so the put-away can be posted straight away with Warehouse.InventoryPutAway.Post. The bin on each line is the one Business Central suggests; it is empty at a location without bins. ' +
             'Nothing is received or posted by this call.';
@@ -299,6 +304,9 @@ codeunit 10078425 "Whse InvtPut Create Impl ori" implements "Msg Interface ori",
         Payload: JsonObject;
         SourceDocument: Enum "Warehouse Request Source Document";
         DocumentNo: Code[20];
+        LastErrorText: Text;
+        RefusalText: Text;
+        RefusalNextStep: Text;
         DeniedLbl: Label 'You do not have permission to create an inventory put-away.', Comment = 'is-IS=Þú hefur ekki heimild til að stofna birgðafrágang.';
         DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Whse - Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.';
         ProblemsLbl: Label 'Nothing was written.', Comment = 'is-IS=Ekkert var skrifað.';
@@ -333,13 +341,15 @@ codeunit 10078425 "Whse InvtPut Create Impl ori" implements "Msg Interface ori",
         else
             if not Codeunit.Run(Codeunit::"Whse InvtPut Create Impl ori") then begin
                 Context.Reset();
-                if GetLastErrorText() = NothingToPutAwayText() then
-                    Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, NothingToPutAwayText(), 'sourceNo', DocumentNo, '', NothingNextStep())
+                LastErrorText := GetLastErrorText();
+                NothingRefusal(SourceDocument, DocumentNo, RefusalText, RefusalNextStep);
+                if LastErrorText = RefusalText then
+                    Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, RefusalText, 'sourceNo', DocumentNo, '', RefusalNextStep)
                 else
                     Argument.RespondWithLastError();
                 exit;
             end;
-        WriteCreated(Argument);
+        WriteCreated(Argument, SourceDocument, DocumentNo);
         Context.Reset();
     end;
 
@@ -369,6 +379,7 @@ codeunit 10078425 "Whse InvtPut Create Impl ori" implements "Msg Interface ori",
         Warning.Add('parameter', 'sourceNo');
         Warning.Add('nextStep', ExistsNextStepLbl);
         Warnings.Add(Warning);
+        AddLeftOutWarnings(SourceDocument, DocumentNo, Warnings);
         ResponseJson.Add('status', 'Success');
         ResponseJson.Add('sourceDocument', SourceDocumentName(SourceDocument));
         ResponseJson.Add('sourceNo', DocumentNo);
@@ -380,11 +391,12 @@ codeunit 10078425 "Whse InvtPut Create Impl ori" implements "Msg Interface ori",
         exit(true);
     end;
 
-    local procedure WriteCreated(var Argument: Record "Message Argument ori")
+    local procedure WriteCreated(var Argument: Record "Message Argument ori"; SourceDocument: Enum "Warehouse Request Source Document"; DocumentNo: Code[20])
     var
         Context: Codeunit "Whse Write Context ori";
         Result: JsonObject;
         ResponseJson: JsonObject;
+        Warnings: JsonArray;
         Token: JsonToken;
         MissingResultErr: Label 'The inventory put-away was created but its number was not returned.', Comment = 'is-IS=Birgðafrágangurinn var stofnaður en númer hans skilaði sér ekki.';
         MissingResultNextStepLbl: Label 'Read the returned text and correct the source document or the inventory.', Comment = 'is-IS=Lestu textann sem skilaði sér og leiðréttu upprunaskjalið eða birgðirnar.';
@@ -402,6 +414,9 @@ codeunit 10078425 "Whse InvtPut Create Impl ori" implements "Msg Interface ori",
         end;
         ResponseJson.Add('putawayCount', Token.AsArray().Count());
         ResponseJson.Add('putaways', Token.AsArray());
+        AddLeftOutWarnings(SourceDocument, DocumentNo, Warnings);
+        if Warnings.Count() > 0 then
+            ResponseJson.Add('warnings', Warnings);
         Argument.SetResponseJson(ResponseJson);
         Argument."Content Type" := Argument.GetContentTypeJson();
     end;
@@ -971,6 +986,8 @@ codeunit 10078425 "Whse InvtPut Create Impl ori" implements "Msg Interface ori",
         SourceDocument: Enum "Warehouse Request Source Document";
         SourceNo: Code[20];
         Putaways: JsonArray;
+        RefusalText: Text;
+        RefusalNextStep: Text;
     begin
         SourceDocument := ParseSourceDocument(TextValue(Payload, 'sourceDocument'));
         SourceNo := CopyStr(TextValue(Payload, 'sourceNo'), 1, MaxStrLen(SourceNo));
@@ -987,11 +1004,169 @@ codeunit 10078425 "Whse InvtPut Create Impl ori" implements "Msg Interface ori",
         // Report 7323 leaves Qty. to Handle at zero when the request page is suppressed.
         FillQtyToHandle(SourceDocument, SourceNo);
         BuildPutaways(SourceDocument, SourceNo, Putaways);
-        if Putaways.Count() = 0 then
-            Error(NothingToPutAwayText());
+        if Putaways.Count() = 0 then begin
+            NothingRefusal(SourceDocument, SourceNo, RefusalText, RefusalNextStep);
+            Error(RefusalText);
+        end;
         Result.Add('sourceDocument', TextValue(Payload, 'sourceDocument'));
         Result.Add('sourceNo', SourceNo);
         Result.Add('putaways', Putaways);
+    end;
+
+    local procedure AddLeftOutWarnings(SourceDocument: Enum "Warehouse Request Source Document"; DocumentNo: Code[20]; var Warnings: JsonArray)
+    var
+        TempLeftOutLine: Record "Warehouse Activity Line" temporary;
+        Warning: JsonObject;
+        NoBinLbl: Label 'Line %1 was left out of the inventory put-away: item %2, quantity %3, has no default bin at location %4.', Comment = '%1 = source line number, %2 = item number, %3 = quantity, %4 = location, is-IS=Línu %1 var sleppt úr birgðafráganginum: vara %2, magn %3, er ekki með sjálfgefið hólf á staðsetningu %4.';
+        NoBinNextStepLbl: Label 'Set a default bin with Warehouse.DefaultBin.Set, or turn on Always Create Put-away Line on location %1. Then post this put-away and send Warehouse.InventoryPutAway.Create again for the rest.', Comment = '%1 = location, is-IS=Stilltu sjálfgefið hólf með Warehouse.DefaultBin.Set, eða kveiktu á Always Create Put-away Line á staðsetningu %1. Bókaðu svo þennan frágang og sendu Warehouse.InventoryPutAway.Create aftur fyrir það sem eftir er.';
+        LeftOutLbl: Label 'Line %1 is not on the inventory put-away: item %2, quantity %3.', Comment = '%1 = source line number, %2 = item number, %3 = quantity, is-IS=Lína %1 er ekki á birgðafráganginum: vara %2, magn %3.';
+        LeftOutNextStepLbl: Label 'Check the line on the source document. Then post this put-away and send Warehouse.InventoryPutAway.Create again for the rest.', Comment = 'is-IS=Athugaðu línuna á upprunaskjalinu. Bókaðu svo þennan frágang og sendu Warehouse.InventoryPutAway.Create aftur fyrir það sem eftir er.';
+    begin
+        FindLeftOutLines(SourceDocument, DocumentNo, TempLeftOutLine);
+        if not TempLeftOutLine.FindSet() then
+            exit;
+        repeat
+            Clear(Warning);
+            Warning.Add('code', 'PreconditionFailed');
+            if HasNoDefaultBin(TempLeftOutLine) then begin
+                Warning.Add('message', StrSubstNo(NoBinLbl, TempLeftOutLine."Source Line No.", TempLeftOutLine."Item No.", TempLeftOutLine.Quantity, TempLeftOutLine."Location Code"));
+                Warning.Add('parameter', 'sourceNo');
+                Warning.Add('nextStep', StrSubstNo(NoBinNextStepLbl, TempLeftOutLine."Location Code"));
+            end else begin
+                Warning.Add('message', StrSubstNo(LeftOutLbl, TempLeftOutLine."Source Line No.", TempLeftOutLine."Item No.", TempLeftOutLine.Quantity));
+                Warning.Add('parameter', 'sourceNo');
+                Warning.Add('nextStep', LeftOutNextStepLbl);
+            end;
+            Warnings.Add(Warning);
+        until TempLeftOutLine.Next() = 0;
+    end;
+
+    local procedure NothingRefusal(SourceDocument: Enum "Warehouse Request Source Document"; DocumentNo: Code[20]; var RefusalText: Text; var RefusalNextStep: Text)
+    var
+        TempLeftOutLine: Record "Warehouse Activity Line" temporary;
+        Items: TextBuilder;
+        Locations: List of [Code[10]];
+        LocationList: TextBuilder;
+        LocationCode: Code[10];
+        ItemLbl: Label 'item %1 at location %2 (line %3, quantity %4)', Comment = '%1 = item number, %2 = location, %3 = source line number, %4 = quantity, is-IS=vöru %1 á staðsetningu %2 (lína %3, magn %4)';
+        NoBinErr: Label 'No inventory put-away was created: there is no default bin for %1.', Comment = '%1 = the items and locations, is-IS=Enginn birgðafrágangur var stofnaður: sjálfgefið hólf vantar fyrir %1.';
+        NoBinNextStepLbl: Label 'Set a default bin with Warehouse.DefaultBin.Set, or turn on Always Create Put-away Line on location %1, then send the request again.', Comment = '%1 = location, is-IS=Stilltu sjálfgefið hólf með Warehouse.DefaultBin.Set, eða kveiktu á Always Create Put-away Line á staðsetningu %1, og sendu svo beiðnina aftur.';
+    begin
+        RefusalText := NothingToPutAwayText();
+        RefusalNextStep := NothingNextStep();
+        FindLeftOutLines(SourceDocument, DocumentNo, TempLeftOutLine);
+        if TempLeftOutLine.FindSet() then
+            repeat
+                if HasNoDefaultBin(TempLeftOutLine) then begin
+                    if Items.Length() > 0 then
+                        Items.Append(', ');
+                    Items.Append(StrSubstNo(ItemLbl, TempLeftOutLine."Item No.", TempLeftOutLine."Location Code", TempLeftOutLine."Source Line No.", TempLeftOutLine.Quantity));
+                    AddLocation(Locations, TempLeftOutLine."Location Code");
+                end;
+            until TempLeftOutLine.Next() = 0;
+        if Items.Length() = 0 then
+            exit;
+        foreach LocationCode in Locations do begin
+            if LocationList.Length() > 0 then
+                LocationList.Append(', ');
+            LocationList.Append(LocationCode);
+        end;
+        RefusalText := StrSubstNo(NoBinErr, Items.ToText());
+        RefusalNextStep := StrSubstNo(NoBinNextStepLbl, LocationList.ToText());
+    end;
+
+    local procedure FindLeftOutLines(SourceDocument: Enum "Warehouse Request Source Document"; DocumentNo: Code[20]; var TempLeftOutLine: Record "Warehouse Activity Line" temporary)
+    var
+        PurchaseLine: Record "Purchase Line";
+        SalesLine: Record "Sales Line";
+        TransferLine: Record "Transfer Line";
+        ProdOrderLine: Record "Prod. Order Line";
+    begin
+        // The same lines report 7323 reads; it skips some of them without a message (#184).
+        case SourceDocument of
+            SourceDocument::"Purchase Order":
+                begin
+                    PurchaseLine.SetRange("Document Type", PurchaseLine."Document Type"::Order);
+                    PurchaseLine.SetRange("Document No.", DocumentNo);
+                    PurchaseLine.SetRange(Type, PurchaseLine.Type::Item);
+                    PurchaseLine.SetRange("Drop Shipment", false);
+                    PurchaseLine.SetFilter("Qty. to Receive", '>0');
+                    if PurchaseLine.FindSet() then
+                        repeat
+                            if PurchaseLine.IsInventoriableItem() then
+                                AddIfLeftOut(SourceDocument, DocumentNo, PurchaseLine."Line No.", PurchaseLine."No.", PurchaseLine."Variant Code", PurchaseLine."Location Code", PurchaseLine."Bin Code", PurchaseLine."Qty. to Receive", TempLeftOutLine);
+                        until PurchaseLine.Next() = 0;
+                end;
+            SourceDocument::"Sales Return Order":
+                begin
+                    SalesLine.SetRange("Document Type", SalesLine."Document Type"::"Return Order");
+                    SalesLine.SetRange("Document No.", DocumentNo);
+                    SalesLine.SetRange(Type, SalesLine.Type::Item);
+                    SalesLine.SetRange("Drop Shipment", false);
+                    SalesLine.SetFilter("Return Qty. to Receive", '>0');
+                    if SalesLine.FindSet() then
+                        repeat
+                            if SalesLine.IsInventoriableItem() then
+                                AddIfLeftOut(SourceDocument, DocumentNo, SalesLine."Line No.", SalesLine."No.", SalesLine."Variant Code", SalesLine."Location Code", SalesLine."Bin Code", SalesLine."Return Qty. to Receive", TempLeftOutLine);
+                        until SalesLine.Next() = 0;
+                end;
+            SourceDocument::"Inbound Transfer":
+                begin
+                    TransferLine.SetRange("Document No.", DocumentNo);
+                    TransferLine.SetRange("Derived From Line No.", 0);
+                    TransferLine.SetFilter("Qty. to Receive", '>0');
+                    if TransferLine.FindSet() then
+                        repeat
+                            AddIfLeftOut(SourceDocument, DocumentNo, TransferLine."Line No.", TransferLine."Item No.", TransferLine."Variant Code", TransferLine."Transfer-to Code", TransferLine."Transfer-To Bin Code", TransferLine."Qty. to Receive", TempLeftOutLine);
+                        until TransferLine.Next() = 0;
+                end;
+            SourceDocument::"Prod. Output":
+                begin
+                    ProdOrderLine.SetRange(Status, ProdOrderLine.Status::Released);
+                    ProdOrderLine.SetRange("Prod. Order No.", DocumentNo);
+                    ProdOrderLine.SetFilter("Remaining Quantity", '>0');
+                    if ProdOrderLine.FindSet() then
+                        repeat
+                            AddIfLeftOut(SourceDocument, DocumentNo, ProdOrderLine."Line No.", ProdOrderLine."Item No.", ProdOrderLine."Variant Code", ProdOrderLine."Location Code", ProdOrderLine."Bin Code", ProdOrderLine."Remaining Quantity", TempLeftOutLine);
+                        until ProdOrderLine.Next() = 0;
+                end;
+        end;
+    end;
+
+    local procedure AddIfLeftOut(SourceDocument: Enum "Warehouse Request Source Document"; DocumentNo: Code[20]; SourceLineNo: Integer; ItemNo: Code[20]; VariantCode: Code[10]; LocationCode: Code[10]; BinCode: Code[20]; Quantity: Decimal; var TempLeftOutLine: Record "Warehouse Activity Line" temporary)
+    var
+        ActivityLine: Record "Warehouse Activity Line";
+    begin
+        ActivityLine.SetRange("Activity Type", ActivityLine."Activity Type"::"Invt. Put-away");
+        ActivityLine.SetRange("Source Document", ToActivitySource(SourceDocument));
+        ActivityLine.SetRange("Source No.", DocumentNo);
+        ActivityLine.SetRange("Source Line No.", SourceLineNo);
+        if not ActivityLine.IsEmpty() then
+            exit;
+        TempLeftOutLine.Init();
+        TempLeftOutLine."Line No." := SourceLineNo;
+        TempLeftOutLine."Source Line No." := SourceLineNo;
+        TempLeftOutLine."Item No." := ItemNo;
+        TempLeftOutLine."Variant Code" := VariantCode;
+        TempLeftOutLine."Location Code" := LocationCode;
+        TempLeftOutLine."Bin Code" := BinCode;
+        TempLeftOutLine.Quantity := Quantity;
+        TempLeftOutLine.Insert();
+    end;
+
+    local procedure HasNoDefaultBin(TempLeftOutLine: Record "Warehouse Activity Line" temporary): Boolean
+    var
+        Location: Record Location;
+        WMSManagement: Codeunit "WMS Management";
+        DefaultBinCode: Code[20];
+    begin
+        if (TempLeftOutLine."Bin Code" <> '') or not Location.Get(TempLeftOutLine."Location Code") then
+            exit(false);
+        if not Location."Bin Mandatory" or Location."Always Create Put-away Line" then
+            exit(false);
+        if Location."Put-away Bin Policy" <> Location."Put-away Bin Policy"::"Default Bin" then
+            exit(false);
+        exit(not WMSManagement.GetDefaultBin(TempLeftOutLine."Item No.", TempLeftOutLine."Variant Code", TempLeftOutLine."Location Code", DefaultBinCode));
     end;
 
     local procedure NothingToPutAwayText(): Text

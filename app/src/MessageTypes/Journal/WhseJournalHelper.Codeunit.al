@@ -131,7 +131,7 @@ codeunit 10078451 "Whse Journal Helper ori"
         OtherNoLbl: Label 'documentNo %1 cannot be registered. Batch %2 has a number series and its next number is %3.', Comment = '%1 = sent number, %2 = batch, %3 = next number, is-IS=Ekki er hægt að skrá documentNo %1. Keyrsla %2 hefur númeraröð og næsta númer hennar er %3.';
         OtherNoNextStepLbl: Label 'Leave documentNo out; the next number of the batch number series is used.', Comment = 'is-IS=Slepptu documentNo; næsta númer í númeraröð keyrslunnar er notað.';
         OtherLinesLbl: Label 'Batch %1 has lines with another document number than %2, the next number of its number series.', Comment = '%1 = batch, %2 = next number, is-IS=Keyrsla %1 hefur línur með öðru skjalsnúmeri en %2, næsta númeri í númeraröð hennar.';
-        OtherLinesNextStepLbl: Label 'Register or delete the lines in the batch first.', Comment = 'is-IS=Skráðu eða eyddu línunum í keyrslunni fyrst.';
+        OtherLinesNextStepLbl: Label 'Register or delete the lines in the batch first.', Comment = 'is-IS=Skráðu línurnar í keyrslunni eða eyddu þeim fyrst.';
         SeriesNextStepLbl: Label 'Correct the number series of the batch and send the request again.', Comment = 'is-IS=Lagfærðu númeraröð keyrslunnar og sendu beiðnina aftur.';
     begin
         JournalBatch.SetLoadFields("No. Series");

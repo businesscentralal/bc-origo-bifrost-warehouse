@@ -5195,8 +5195,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 2000268942 - Method 1372926092 - NamedType 1647436698" size-unit="char" translate="yes" xml:space="preserve">
           <source>Register or delete the lines in the batch first.</source>
-          <target>Skráðu eða eyddu línunum í keyrslunni fyrst.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Skráðu eða eyddu línunum í keyrslunni fyrst.</note>
+          <target>Skráðu línurnar í keyrslunni eða eyddu þeim fyrst.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Skráðu línurnar í keyrslunni eða eyddu þeim fyrst.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Journal Helper ori - Method CheckDocumentNo - NamedType OtherLinesNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2000268942 - Method 1372926092 - NamedType 4018809424" size-unit="char" translate="yes" xml:space="preserve">

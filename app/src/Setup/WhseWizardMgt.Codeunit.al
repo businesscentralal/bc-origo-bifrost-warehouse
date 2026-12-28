@@ -8,6 +8,14 @@ codeunit 10078386 "Whse Wizard Mgt ori"
     Access = Internal;
     Permissions = tabledata "NAV App Setting" = R;
 
+    /// <summary>Returns Warehouse documentation in Icelandic for an Icelandic session, otherwise in English.</summary>
+    internal procedure GetDocumentationUrl(): Text
+    begin
+        if GlobalLanguage() = 1039 then
+            exit('https://docs.bifrost.origo.is/is-is/warehouse/');
+        exit('https://docs.bifrost.origo.is/en-us/warehouse/');
+    end;
+
     /// <summary>Reads only this application's HTTP setting without creating or changing it.</summary>
     internal procedure IsHttpEnabled(): Boolean
     var

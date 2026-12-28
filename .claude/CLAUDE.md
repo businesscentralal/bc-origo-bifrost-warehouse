@@ -116,7 +116,8 @@ Test range: `97000–97099`.
 | 97011–97020 | Test codeunits of the ten moved `Warehouse.*` types |
 | 97021–97022 | `Whse Shipment Test Helper ori`, `Whse Receipt Test Helper ori` |
 | 97023–97024 | `Whse Posting Gate Tests ori`, `Whse Post Gate Grant Tests ori` |
-| 97025 | permission set `Whse Gate Test ori`; codeunit `Whse Confirm Target Tests ori` (#178, moved from 97097 on merge) |
+| 97025 | permission set `Whse Gate Test ori` |
+| 97025 | codeunit `Whse Confirm Target Tests ori` (#178, moved from 97097 on merge) |
 | 97026 | `Whse Write Restrict Tests ori` |
 | 97027 | `Whse Msg Contract Tests ori` (warehouse#10) |
 | 97028 | `Whse Omit Commit Tests ori` (#18) |

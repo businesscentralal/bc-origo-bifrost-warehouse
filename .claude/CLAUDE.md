@@ -162,6 +162,6 @@ Test range: `97000–97099`.
 | 97094 | `Whse Pick Source Tests ori` (#111) |
 | 97095 | `Whse Service Source Tests ori` (#112) |
 | 97096 | permission set `Whse HdrWr Tst ori` (#190) |
-| 97097 | Free |
+| 97097 | `Whse Confirm Target Tests ori` (#178) |
 | 97098 | `Whse IntPutAw Tests ori` (#106) |
 | 97099 | `Whse IntPick Tests ori` (#106) |

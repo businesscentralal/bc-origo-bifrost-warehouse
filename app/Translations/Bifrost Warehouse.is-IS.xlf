@@ -5487,6 +5487,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Ekkert var skrifað.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Movement Create Impl ori - Method ExecuteBifrostTask - NamedType ProblemsLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 296295310 - Method 3571782927 - NamedType 1317327503" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Business Central found nothing to move at location %1.</source>
+          <target>Business Central fann ekkert til að færa á staðsetningu %1.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = location, is-IS=Business Central fann ekkert til að færa á staðsetningu %1.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Movement Create Impl ori - Method ExecuteBifrostTask - NamedType NothingToMoveLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 296295310 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
           <source>Creates a warehouse movement from a movement worksheet or from inline lines.</source>
           <target>Stofnar vöruhúsafærslu úr færslublaði eða úr línum í beiðninni. Leitarorð: stofna færslu, vöruhúsafærsla, færa milli hólfa, hólfaflutningur, bein færsla, færslublað.</target>
@@ -5516,6 +5522,12 @@
           <target>Business Central staðfestir vöruhúsafærsluna sem það stofnar. Notaðu Warehouse.InventoryMovement.Create fyrir staðsetningu án beinnar innsetningar og tínslu.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Business Central staðfestir vöruhúsafærsluna sem það stofnar. Notaðu Warehouse.InventoryMovement.Create fyrir staðsetningu án beinnar innsetningar og tínslu.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Movement Create Impl ori - Method GetSelectionDescription - NamedType SelectionLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 296295310 - Method 2754787470 - NamedType 680257497" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Check the bin content with Warehouse.BinContent.Get (locationCode %1).</source>
+          <target>Athugaðu hólfainnihaldið með Warehouse.BinContent.Get (locationCode %1).</target>
+          <note from="Developer" annotates="general" priority="2">%1 = location, is-IS=Athugaðu hólfainnihaldið með Warehouse.BinContent.Get (locationCode %1).</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Movement Create Impl ori - Method NothingToMoveNextStep - NamedType NextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 296295310 - Method 1665861916 - NamedType 275001257" size-unit="char" translate="yes" xml:space="preserve">
           <source>The movement create payload was empty.</source>
@@ -6255,6 +6267,12 @@
           <note from="Developer" annotates="general" priority="2">%1 = option name, is-IS=%1 = true er ekki stutt í þessari útgáfu API. Aðeins sjálfgefin gildi BC (false) eru notuð.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Pick Create Impl ori - Method ExecuteBifrostTask - NamedType UnsupportedOptionErr</note>
         </trans-unit>
+        <trans-unit id="Codeunit 2230900036 - Method 3571782927 - NamedType 3005724882" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Business Central found nothing to pick for warehouse shipment %1.</source>
+          <target>Business Central fann ekkert til að tína fyrir vöruhúsaafhendingu %1.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = shipment no., is-IS=Business Central fann ekkert til að tína fyrir vöruhúsaafhendingu %1.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Pick Create Impl ori - Method ExecuteBifrostTask - NamedType NothingOnShipmentLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 2230900036 - Method 3571782927 - NamedType 286034047" size-unit="char" translate="yes" xml:space="preserve">
           <source>You do not have permission to create a warehouse pick.</source>
           <target>Þú hefur ekki heimild til að stofna vöruhúsatínslu.</target>
@@ -6266,6 +6284,12 @@
           <target>Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Pick Create Impl ori - Method ExecuteBifrostTask - NamedType DeniedNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2230900036 - Method 78037220 - NamedType 3113765364" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Business Central found nothing to pick for %1 %2.</source>
+          <target>Business Central fann ekkert til að tína fyrir %1 %2.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = source type, %2 = number, is-IS=Business Central fann ekkert til að tína fyrir %1 %2.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Pick Create Impl ori - Method ExecuteOrderPick - NamedType NothingOnOrderLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2230900036 - Method 78037220 - NamedType 2688787206" size-unit="char" translate="yes" xml:space="preserve">
           <source>Business Central created no warehouse pick for %1 %2.</source>
@@ -6303,6 +6327,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Athugaðu að afhendingin sé útgefin, að staðsetning hennar krefjist tínslu og að línur hennar séu ekki þegar á tínslu.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Pick Create Impl ori - Method NoPickCreatedNextStep - NamedType NextStepLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 2230900036 - Method 900462600 - NamedType 680257497" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Check the stock of the items with Warehouse.Availability.Get (locationCode, itemNo).</source>
+          <target>Athugaðu birgðir varanna með Warehouse.Availability.Get (locationCode, itemNo).</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Athugaðu birgðir varanna með Warehouse.Availability.Get (locationCode, itemNo).</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Pick Create Impl ori - Method NoStockNextStep - NamedType NextStepLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 2230900036 - Method 1665861916 - NamedType 275001257" size-unit="char" translate="yes" xml:space="preserve">
           <source>The pick create payload was empty.</source>
           <target>Gögnin til að stofna tínslu voru tóm.</target>
@@ -6320,6 +6350,12 @@
           <target>Athugaðu sourceType og sourceNo.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Athugaðu sourceType og sourceNo.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Pick Create Impl ori - Method OrderNotFoundNextStep - NamedType NextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2230900036 - Method 2908603864 - NamedType 680257497" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Read the open pick with Warehouse.Activity.Get (activityType Pick, whseDocumentNo %1).</source>
+          <target>Lestu opnu tínsluna með Warehouse.Activity.Get (activityType Pick, whseDocumentNo %1).</target>
+          <note from="Developer" annotates="general" priority="2">%1 = shipment or order no., is-IS=Lestu opnu tínsluna með Warehouse.Activity.Get (activityType Pick, whseDocumentNo %1).</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Pick Create Impl ori - Method PickExistsNextStep - NamedType NextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2230900036 - Method 3603384833 - NamedType 20391969" size-unit="char" translate="yes" xml:space="preserve">
           <source>sourceType %1 is not supported.</source>
@@ -6579,6 +6615,12 @@
           <note from="Developer" annotates="general" priority="2">%1 = option name, is-IS=%1 = true er ekki stutt í þessari útgáfu API. Aðeins sjálfgefin gildi BC (false) eru notuð.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Putaway Create Impl ori - Method ExecuteBifrostTask - NamedType UnsupportedOptionErr</note>
         </trans-unit>
+        <trans-unit id="Codeunit 344402154 - Method 3571782927 - NamedType 3654653033" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Everything on posted warehouse receipt %1 is already put away.</source>
+          <target>Öllu á bókaðri vöruhúsamóttöku %1 hefur þegar verið gengið frá.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = posted receipt no., is-IS=Öllu á bókaðri vöruhúsamóttöku %1 hefur þegar verið gengið frá.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Putaway Create Impl ori - Method ExecuteBifrostTask - NamedType FullyPutAwayLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 344402154 - Method 3571782927 - NamedType 286034047" size-unit="char" translate="yes" xml:space="preserve">
           <source>You do not have permission to create a warehouse put-away.</source>
           <target>Þú hefur ekki heimild til að stofna vöruhúsafrágang.</target>
@@ -6590,6 +6632,12 @@
           <target>Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Putaway Create Impl ori - Method ExecuteBifrostTask - NamedType DeniedNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 344402154 - Method 576162228 - NamedType 680257497" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Read the registered put-away with Warehouse.RegisteredActivity.Get (activityType PutAway, sourceNo %1).</source>
+          <target>Lestu skráða fráganginn með Warehouse.RegisteredActivity.Get (activityType PutAway, sourceNo %1).</target>
+          <note from="Developer" annotates="general" priority="2">%1 = source document no., is-IS=Lestu skráða fráganginn með Warehouse.RegisteredActivity.Get (activityType PutAway, sourceNo %1).</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Putaway Create Impl ori - Method FullyPutAwayNextStep - NamedType NextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 344402154 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
           <source>Creates a warehouse put-away from a posted warehouse receipt, or returns the open put-away that already exists for it.</source>

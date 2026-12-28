@@ -108,11 +108,13 @@ codeunit 10078415 "Whse Putaway Create Impl ori" implements "Msg Interface ori",
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
         Parts: Codeunit "Whse Contract Parts ori";
+        ParameterTok: Label '<parameter>', Locked = true;
     begin
         Parts.AddNextStepError(Errors, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot create a warehouse put-away: write permission on warehouse activity headers and lines is missing.', 'Ask an administrator to assign BIFROST Whse - Full ori.');
         Parts.AddLookupErrors(Errors, 'Posted Whse. Receipt Header', 'systemId, recordSystemId, id, postedWhseReceiptNo, receiptNo, no');
         Parts.AddActivityOptionErrors(Errors);
         Parts.AddNextStepError(Errors, "Bifrost Error Code ori"::PreconditionFailed, 'Business Central created no put-away for the posted receipt and none is open: there is nothing to put away, the location does not require put-away, or every line is already put away.', NoPutawayCreatedNextStep());
+        Parts.AddNextStepError(Errors, "Bifrost Error Code ori"::PreconditionFailed, 'Everything on the posted receipt is already put away.', FullyPutAwayNextStep(ParameterTok));
         Parts.AddBusinessCentralError(Errors, 'missing warehouse setup, no quantities to put away or a validation failure');
         exit(true);
     end;
@@ -178,6 +180,7 @@ codeunit 10078415 "Whse Putaway Create Impl ori" implements "Msg Interface ori",
             'The posted receipt is found from subject or from any of the identifier keys; identifiers that point at different receipts are refused. ' +
             'assignedUserId and sortingMethod are applied after the put-away is found or created, also when it already existed. assignedUserId is upper-cased and sortingMethod is matched without regard to case. An unknown sortingMethod is refused with its valid values in expected, and a field an administrator has closed to writes is refused with PermissionDenied; both are checked before anything is created. ' +
             'setBreakbulkFilter and doNotFillQtyToHandle can only be false or left out; true is refused. ' +
+            'If everything on the posted receipt is already put away and registered, the answer is PreconditionFailed and the nextStep names Warehouse.RegisteredActivity.Get. ' +
             'If no put-away exists and Business Central creates none, the answer is PreconditionFailed; check that the location requires put-away and that the receipt has quantity not yet put away. If the report itself fails and no put-away exists, the answer is BusinessCentralError with its text. ' +
             'Business Central commits each put-away it creates. Post the receipt first with Warehouse.Receipt.Post, and register the put-away with Warehouse.Putaway.Register once the goods are placed.';
         exit(true);
@@ -209,6 +212,8 @@ codeunit 10078415 "Whse Putaway Create Impl ori" implements "Msg Interface ori",
         ReportErrorText: Text;
         FieldWriteRestrictedErr: Label 'Field %1 is restricted for write on table %2.', Comment = '%1 = field caption, %2 = table caption, is-IS=Ekki er heimilt að skrifa í reitinn %1 í töflunni %2.';
         UnsupportedOptionErr: Label '%1 = true is not supported by this API version. Only the BC defaults (false) are honoured.', Comment = '%1 = option name, is-IS=%1 = true er ekki stutt í þessari útgáfu API. Aðeins sjálfgefin gildi BC (false) eru notuð.';
+        SourceNo: Code[20];
+        FullyPutAwayLbl: Label 'Everything on posted warehouse receipt %1 is already put away.', Comment = '%1 = posted receipt no., is-IS=Öllu á bókaðri vöruhúsamóttöku %1 hefur þegar verið gengið frá.';
         DeniedLbl: Label 'You do not have permission to create a warehouse put-away.', Comment = 'is-IS=Þú hefur ekki heimild til að stofna vöruhúsafrágang.';
         DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Whse - Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.';
     begin
@@ -259,6 +264,13 @@ codeunit 10078415 "Whse Putaway Create Impl ori" implements "Msg Interface ori",
             Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, StrSubstNo(UnsupportedOptionErr, 'doNotFillQtyToHandle'), 'doNotFillQtyToHandle', 'true', 'false', Parts.UnsupportedOptionNextStep());
             exit;
         end;
+
+        // Once everything is registered there is no open put-away left and report 7305 only raises an error.
+        if not FindCreatedPutaway(PostedWhseReceiptHeader."No.", WarehouseActivityHeader) then
+            if IsFullyPutAway(PostedWhseReceiptHeader."No.", SourceNo) then begin
+                Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(FullyPutAwayLbl, PostedWhseReceiptHeader."No."), '', '', '', FullyPutAwayNextStep(SourceNo));
+                exit;
+            end;
 
         // Delegate the report invocation to an isolated codeunit so report-time errors are
         // caught here without aborting the outer message-task transaction.
@@ -330,6 +342,29 @@ codeunit 10078415 "Whse Putaway Create Impl ori" implements "Msg Interface ori",
         WarehouseActivityHeader.SetRange(Type, WarehouseActivityHeader.Type::"Put-away");
         WarehouseActivityHeader.SetRange("No.", WarehouseActivityLine."No.");
         exit(WarehouseActivityHeader.FindFirst());
+    end;
+
+    local procedure IsFullyPutAway(PostedWhseReceiptNo: Code[20]; var SourceNo: Code[20]): Boolean
+    var
+        PostedWhseReceiptLine: Record "Posted Whse. Receipt Line";
+    begin
+        PostedWhseReceiptLine.SetLoadFields("Source No.", "Qty. (Base)", "Qty. Put Away (Base)");
+        PostedWhseReceiptLine.SetRange("No.", PostedWhseReceiptNo);
+        if not PostedWhseReceiptLine.FindSet() then
+            exit(false);
+        SourceNo := PostedWhseReceiptLine."Source No.";
+        repeat
+            if PostedWhseReceiptLine."Qty. Put Away (Base)" < PostedWhseReceiptLine."Qty. (Base)" then
+                exit(false);
+        until PostedWhseReceiptLine.Next() = 0;
+        exit(true);
+    end;
+
+    local procedure FullyPutAwayNextStep(SourceNo: Text): Text
+    var
+        NextStepLbl: Label 'Read the registered put-away with Warehouse.RegisteredActivity.Get (activityType PutAway, sourceNo %1).', Comment = '%1 = source document no., is-IS=Lestu skráða fráganginn með Warehouse.RegisteredActivity.Get (activityType PutAway, sourceNo %1).';
+    begin
+        exit(StrSubstNo(NextStepLbl, SourceNo));
     end;
 
     local procedure BuildResponse(PostedWhseReceiptHeader: Record "Posted Whse. Receipt Header"; WarehouseActivityHeader: Record "Warehouse Activity Header"; AlreadyExisted: Boolean; var ResponseJson: JsonObject)

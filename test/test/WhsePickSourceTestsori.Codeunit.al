@@ -167,6 +167,9 @@ codeunit 97094 "Whse Pick Source Tests ori"
 
         Assert.AreEqual('PreconditionFailed', TextValue(ResponseJson, 'code'), ResponseText(ResponseJson));
         Assert.AreEqual(1, CountPicks(ProductionOrder."No."), 'Only the first pick should exist.');
+        // #181: the answer names the open pick instead of an option on a Business Central page.
+        AssertOpenPickNamed(ResponseJson, ProductionOrder."No.", 'Business Central found nothing to pick for ', 'Read the open pick with Warehouse.Activity.Get (activityType Pick, whseDocumentNo ', 1033);
+        AssertOpenPickNamed(ResponseJson, ProductionOrder."No.", 'Business Central fann ekkert til að tína fyrir ', 'Lestu opnu tínsluna með Warehouse.Activity.Get (activityType Pick, whseDocumentNo ', 1039);
     end;
 
     /// <summary>A firm planned order is refused as not released and gets no pick.</summary>
@@ -250,6 +253,18 @@ codeunit 97094 "Whse Pick Source Tests ori"
     begin
         Run('{"sourceType":"shipment","sourceNo":"X"}', '', ResponseJson);
         Assert.AreEqual('ConflictingIdentifiers', TextValue(ResponseJson, 'code'), ResponseText(ResponseJson));
+    end;
+
+    local procedure AssertOpenPickNamed(var ResponseJson: JsonObject; OrderNo: Code[20]; ErrorStart: Text; NextStepStart: Text; LanguageId: Integer)
+    var
+        ReceiptHelper: Codeunit "Whse Receipt Test Helper ori";
+    begin
+        Clear(ResponseJson);
+        Assert.IsTrue(ReceiptHelper.RunMessageInLanguage(Enum::"Message Type ori"::"Warehouse.Pick.Create", '', SourceRequest('productionOrder', OrderNo), ResponseJson, LanguageId), 'The response should be JSON.');
+        Assert.AreEqual('PreconditionFailed', TextValue(ResponseJson, 'code'), ResponseText(ResponseJson));
+        Assert.AreEqual('sourceNo', TextValue(ResponseJson, 'parameter'), ResponseText(ResponseJson));
+        Assert.IsTrue(TextValue(ResponseJson, 'error').StartsWith(ErrorStart), ResponseText(ResponseJson));
+        Assert.AreEqual(NextStepStart + OrderNo + ').', TextValue(ResponseJson, 'nextStep'), ResponseText(ResponseJson));
     end;
 
     local procedure PrepareProductionOrder(var ProductionOrder: Record "Production Order"; var ComponentItem: Record Item; Release: Boolean)

@@ -135,7 +135,7 @@ codeunit 10078446 "Whse Journal Create Impl ori" implements "Msg Interface ori",
         Parameters.Add(ContractMgt.Parameter('journalBatchName', 'string', true, 'Warehouse journal batch name.'));
         Parameters.Add(ContractMgt.Parameter('locationCode', 'string', false, 'Directed put-away and pick location of the batch. Required when subject is empty.'));
         Parameters.Add(ContractMgt.Parameter('registeringDate', 'string', false, 'Registering date written as YYYY-MM-DD. Defaults to the work date.'));
-        Parameters.Add(ContractMgt.Parameter('documentNo', 'string', false, 'Warehouse document number. Defaults to the next number of the batch number series.'));
+        Parameters.Add(ContractMgt.Parameter('documentNo', 'string', false, 'Warehouse document number. When the batch has a number series, leave it out: the next number of the series is used and any other number is refused.'));
         LinesParameter := ContractMgt.Parameter('lines', 'array', true, 'Journal lines to insert, in order.');
         LineChildren.Add(ContractMgt.Parameter('itemNo', 'string', true, 'Item number on the line.'));
         LineChildren.Add(ContractMgt.Parameter('variantCode', 'string', false, 'Variant code on the line.'));
@@ -196,6 +196,8 @@ codeunit 10078446 "Whse Journal Create Impl ori" implements "Msg Interface ori",
         UnknownParameterNextStepLbl: Label 'Remove this key or consult Help.Implementation.Get for the declared parameters.', Comment = 'is-IS=Fjarlægðu þennan lykil eða skoðaðu Help.Implementation.Get til að sjá skilgreind viðföng.';
     begin
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::PreconditionFailed, 'The location does not use directed put-away and pick.', 'Use Inventory.ItemJournal.* or Inventory.Reclassification.* for basic locations.');
+        Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::PreconditionFailed, 'The batch has a number series and holds lines with another number than its next one.', 'Register or delete the lines in the batch first.');
+        Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::InvalidParameter, 'The batch has a number series and documentNo is not its next number.', 'Leave documentNo out; the next number of the batch number series is used.');
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::InvalidLine, 'A negative adjustment or a reclassification takes more than the bin content holds, or lot, serial or package numbers are sent for an item without warehouse item tracking, or a serial number is sent for more than one base unit.', 'Read Warehouse.BinContent.Get.');
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::RecordNotFound, 'The journal template or batch was not found at the location.', 'Create the batch first.');
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::RecordNotFound, 'The location, item, variant, unit of measure or bin was not found.', 'Check the value and send the request again.');
@@ -355,6 +357,8 @@ codeunit 10078446 "Whse Journal Create Impl ori" implements "Msg Interface ori",
         // type when the template was found, and against items, bins and bin content only when the batch can be used.
         if (TemplateName <> '') and (BatchName <> '') and (LocationCode <> '') then
             BatchUsable := Helper.CollectBatchProblems(Argument, TemplateName, BatchName, LocationCode, false, DirectedNextStepLbl, JournalTemplate, TemplateFound);
+        if BatchUsable then
+            Helper.CheckDocumentNo(Argument, TemplateName, BatchName, LocationCode, RegisteringDate, DocumentNoText, true);
         if LinesPresent then
             ReadLines(Lines, Argument, JournalTemplate, TemplateFound, BatchUsable, LocationCode, PlannedLines);
         if Argument.HasCollectedErrors() then begin

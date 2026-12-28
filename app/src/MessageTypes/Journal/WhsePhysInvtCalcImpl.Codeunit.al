@@ -133,7 +133,7 @@ codeunit 10078448 "Whse PhysInvt Calc Impl ori" implements "Msg Interface ori", 
         Parameters.Add(ContractMgt.Parameter('journalBatchName', 'string', true, 'Warehouse physical inventory journal batch name.'));
         Parameters.Add(ContractMgt.Parameter('locationCode', 'string', false, 'Directed location of the batch. Required when subject is empty.'));
         Parameters.Add(ContractMgt.Parameter('registeringDate', 'string', false, 'Registering date written as YYYY-MM-DD. Defaults to the work date.'));
-        Parameters.Add(ContractMgt.Parameter('documentNo', 'string', false, 'Warehouse document number of the lines. Required when the batch has no number series.'));
+        Parameters.Add(ContractMgt.Parameter('documentNo', 'string', false, 'Warehouse document number of the lines. Required when the batch has no number series. When the batch has a number series, leave it out: the next number of the series is used and any other number is refused.'));
         Parameters.Add(ContractMgt.Parameter('zoneCode', 'string', false, 'Limits the calculation to one zone.'));
         Parameters.Add(ContractMgt.Parameter('binCode', 'string', false, 'Limits the calculation to one bin.'));
         Parameters.Add(ContractMgt.Parameter('itemNo', 'string', false, 'Limits the calculation to one item.'));
@@ -185,6 +185,8 @@ codeunit 10078448 "Whse PhysInvt Calc Impl ori" implements "Msg Interface ori", 
         UnknownParameterNextStepLbl: Label 'Remove this key or consult Help.Implementation.Get for the declared parameters.', Comment = 'is-IS=Fjarlægðu þennan lykil eða skoðaðu Help.Implementation.Get til að sjá skilgreind viðföng.';
     begin
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::PreconditionFailed, 'The location does not use directed put-away and pick.', 'Use Inventory.PhysInventory.* for basic locations.');
+        Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::PreconditionFailed, 'The batch has a number series and holds lines with another number than its next one.', 'Register or delete the lines in the batch first.');
+        Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::InvalidParameter, 'The batch has a number series and documentNo is not its next number.', 'Leave documentNo out; the next number of the batch number series is used.');
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::RecordNotFound, 'The journal template or batch was not found at the location.', 'Create the batch first.');
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::RecordNotFound, 'The location, zone, bin or item was not found.', 'Check the value and send the request again.');
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::MissingParameter, 'journalTemplateName, journalBatchName or locationCode is missing, or documentNo is missing for a batch without a number series.', 'Send the batch keys, and documentNo when the batch has no number series.');
@@ -250,7 +252,7 @@ codeunit 10078448 "Whse PhysInvt Calc Impl ori" implements "Msg Interface ori", 
     begin
         Examples.Add(ContractMgt.Example(
             'Count one zone',
-            '{"journalTemplateName":"PHYS. INV.","journalBatchName":"DEFAULT","locationCode":"WHITE","zoneCode":"PICK","documentNo":"COUNT-01"}',
+            '{"journalTemplateName":"PHYS. INV.","journalBatchName":"DEFAULT","locationCode":"WHITE","zoneCode":"PICK"}',
             '{"status":"Success","journalTemplateName":"PHYS. INV.","journalBatchName":"DEFAULT","locationCode":"WHITE","lineCount":1,"lines":[{"lineNo":10000,"itemNo":"1896-S","zoneCode":"PICK","binCode":"W-01-0001","qtyCalculated":5,"qtyPhysInventory":5}]}'));
         exit(true);
     end;
@@ -275,7 +277,7 @@ codeunit 10078448 "Whse PhysInvt Calc Impl ori" implements "Msg Interface ori", 
         Notes := Notes + 'The lines come from bin content at the directed location, narrowed by zoneCode, binCode and itemNo. Bin content with zero quantity is skipped unless itemsNotOnInventory is true. A bin that is not in the named zone is refused. ';
         Notes := Notes + 'The empty line Business Central leaves after registering is deleted first, and the answer lists only the lines this call wrote. Existing lines in the batch are kept, so calling the type twice adds the lines twice. ';
         Notes := Notes + 'When there is nothing to count the call succeeds with lineCount 0 and an empty list. The template must be a physical inventory template and the location must use directed put-away and pick; basic locations are refused. ';
-        Notes := Notes + 'registeringDate defaults to the work date. documentNo is needed only when the batch has no number series. A refusal writes nothing.';
+        Notes := Notes + 'registeringDate defaults to the work date. documentNo is needed only when the batch has no number series. When the batch has one, leave documentNo out: the lines get the next number of the series, which is the only number Business Central registers, so a batch with lines can be calculated again. Lines in the batch with another number must be registered or deleted first. A refusal writes nothing.';
         exit(true);
     end;
 
@@ -346,6 +348,8 @@ codeunit 10078448 "Whse PhysInvt Calc Impl ori" implements "Msg Interface ori", 
         if not Helper.ResolveBatch(Argument, TemplateName, BatchName, LocationCode, true, DirectedNextStepLbl, JournalTemplate) then
             exit;
         if not CheckDocumentNo(Argument, TemplateName, BatchName, LocationCode, DocumentNoText) then
+            exit;
+        if not Helper.CheckDocumentNo(Argument, TemplateName, BatchName, LocationCode, RegisteringDate, DocumentNoText, false) then
             exit;
         if not CheckFilters(Argument, LocationCode, ZoneText, BinText, ItemText) then
             exit;

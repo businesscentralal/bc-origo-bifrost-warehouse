@@ -129,11 +129,14 @@ codeunit 10078412 "Whse Pick Create Impl ori" implements "Msg Interface ori", "M
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
         Parts: Codeunit "Whse Contract Parts ori";
+        ParameterTok: Label '<parameter>', Locked = true;
     begin
         Parts.AddNextStepError(Errors, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot create a warehouse pick: write permission on warehouse activity headers and lines is missing.', 'Ask an administrator to assign BIFROST Whse - Full ori.');
         Parts.AddLookupErrors(Errors, 'Warehouse Shipment Header', 'systemId, recordSystemId, id, whseShipmentNo, shipmentNo, no');
         Parts.AddActivityOptionErrors(Errors);
         Parts.AddNextStepError(Errors, "Bifrost Error Code ori"::PreconditionFailed, 'Business Central created no pick for the shipment: there is nothing to pick, the location does not require pick, or the lines are already on a pick.', NoPickCreatedNextStep());
+        Parts.AddNextStepError(Errors, "Bifrost Error Code ori"::PreconditionFailed, 'Business Central finds nothing to pick and a pick already exists for the shipment or order.', PickExistsNextStep(ParameterTok));
+        Parts.AddNextStepError(Errors, "Bifrost Error Code ori"::PreconditionFailed, 'Business Central finds nothing to pick and no pick exists for the shipment or order.', NoStockNextStep());
         Parts.AddNextStepError(Errors, "Bifrost Error Code ori"::PreconditionFailed, 'sourceType names an order or project and Business Central created no pick or refused it with its own text: the order is not released, the location does not set its consumption warehouse handling to Warehouse Pick, or nothing is left to pick.', OrderNoPickNextStep());
         Parts.AddNextStepError(Errors, "Bifrost Error Code ori"::InvalidParameter, 'sourceType is not shipment, productionOrder, assemblyOrder or project.', SourceTypeNextStep());
         Parts.AddNextStepError(Errors, "Bifrost Error Code ori"::MissingParameter, 'sourceType names an order or project and sourceNo is missing, or sourceNo was sent without sourceType.', SourceNoNextStep());
@@ -199,6 +202,7 @@ codeunit 10078412 "Whse Pick Create Impl ori" implements "Msg Interface ori", "M
         Notes := 'The call does the same as the Create Pick action on the warehouse shipment. A shipment without lines is refused with BusinessCentralError. ' +
             'The shipment is found from subject or from any of the identifier keys; identifiers that point at different shipments are refused. ' +
             'The pick returned is the latest pick that has lines for this shipment. If Business Central creates nothing and the shipment has no pick at all, the answer is PreconditionFailed; check that the shipment is released, that its location requires pick and that there is quantity left to pick. ' +
+            'If Business Central finds nothing to pick, the answer is PreconditionFailed for a shipment and for an order or project: the nextStep names Warehouse.Activity.Get when a pick already exists and Warehouse.Availability.Get when none does. ' +
             'assignedUserId and sortingMethod are applied to the pick after it is created. assignedUserId is upper-cased and sortingMethod is matched without regard to case. An unknown sortingMethod is refused with its valid values in expected, and a field an administrator has closed to writes is refused with PermissionDenied; both are checked before the pick is created. ' +
             'setBreakbulkFilter and doNotFillQtyToHandle can only be false or left out; true is refused. ' +
             'Outside Omit Commit the pick is created and committed in its own transaction, so a later problem does not remove it. ' +
@@ -218,6 +222,7 @@ codeunit 10078412 "Whse Pick Create Impl ori" implements "Msg Interface ori", "M
     var
         WhseShipmentHeader: Record "Warehouse Shipment Header";
         WarehouseActivityHeader: Record "Warehouse Activity Header";
+        NothingHandled: Codeunit "Whse Nothing Handled ori";
         WhseRecordLookup: Codeunit "Whse Record Lookup ori";
         RequestValueReader: Codeunit "Request Value Reader ori";
         Parts: Codeunit "Whse Contract Parts ori";
@@ -235,8 +240,10 @@ codeunit 10078412 "Whse Pick Create Impl ori" implements "Msg Interface ori", "M
         SourceNo: Code[20];
         FieldWriteRestrictedErr: Label 'Field %1 is restricted for write on table %2.', Comment = '%1 = field caption, %2 = table caption, is-IS=Ekki er heimilt að skrifa í reitinn %1 í töflunni %2.';
         UnsupportedOptionErr: Label '%1 = true is not supported by this API version. Only the BC defaults (false) are honoured.', Comment = '%1 = option name, is-IS=%1 = true er ekki stutt í þessari útgáfu API. Aðeins sjálfgefin gildi BC (false) eru notuð.';
+        NothingOnShipmentLbl: Label 'Business Central found nothing to pick for warehouse shipment %1.', Comment = '%1 = shipment no., is-IS=Business Central fann ekkert til að tína fyrir vöruhúsaafhendingu %1.';
         DeniedLbl: Label 'You do not have permission to create a warehouse pick.', Comment = 'is-IS=Þú hefur ekki heimild til að stofna vöruhúsatínslu.';
         DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Whse - Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.';
+        RunSucceeded: Boolean;
     begin
         if not IsEnabled() then begin
             Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, DeniedLbl, '', '', '', DeniedNextStepLbl);
@@ -299,11 +306,18 @@ codeunit 10078412 "Whse Pick Create Impl ori" implements "Msg Interface ori", "M
         // caught here without aborting the outer message-task transaction.
         if Argument."Omit Commit" then
             Codeunit.Run(Codeunit::"Whse Pick Create Process ori", WhseShipmentHeader)
-        else
-            if not Codeunit.Run(Codeunit::"Whse Pick Create Process ori", WhseShipmentHeader) then begin
-                Argument.RespondWithError("Bifrost Error Code ori"::BusinessCentralError, GetLastErrorText(), '', '', '', '');
+        else begin
+            BindSubscription(NothingHandled);
+            RunSucceeded := Codeunit.Run(Codeunit::"Whse Pick Create Process ori", WhseShipmentHeader);
+            UnbindSubscription(NothingHandled);
+            if not RunSucceeded then begin
+                if NothingHandled.WasNothingHandled() then
+                    RespondNothingToPick(Argument, "Warehouse Activity Document Type"::Shipment, WhseShipmentHeader."No.", StrSubstNo(NothingOnShipmentLbl, WhseShipmentHeader."No."), '')
+                else
+                    Argument.RespondWithError("Bifrost Error Code ori"::BusinessCentralError, GetLastErrorText(), '', '', '', '');
                 exit;
             end;
+        end;
 
         // Locate the activity header that was created. Match the latest pick whose source line
         // points at this Warehouse Shipment.
@@ -430,10 +444,13 @@ codeunit 10078412 "Whse Pick Create Impl ori" implements "Msg Interface ori", "M
     var
         WarehouseActivityHeader: Record "Warehouse Activity Header";
         Context: Codeunit "Whse Write Context ori";
+        NothingHandled: Codeunit "Whse Nothing Handled ori";
         Payload: JsonObject;
         Result: JsonObject;
         ResponseJson: JsonObject;
         PickNo: Code[20];
+        RunSucceeded: Boolean;
+        NothingOnOrderLbl: Label 'Business Central found nothing to pick for %1 %2.', Comment = '%1 = source type, %2 = number, is-IS=Business Central fann ekkert til að tína fyrir %1 %2.';
         NoPickLbl: Label 'Business Central created no warehouse pick for %1 %2.', Comment = '%1 = source type, %2 = number, is-IS=Business Central stofnaði enga vöruhúsatínslu fyrir %1 %2.';
     begin
         if not CheckOrderSource(Argument, SourceType, SourceNo) then
@@ -445,13 +462,20 @@ codeunit 10078412 "Whse Pick Create Impl ori" implements "Msg Interface ori", "M
         // Codeunit.Run with a return value is illegal inside the Omit Commit write transaction (#18).
         if Argument."Omit Commit" then
             Codeunit.Run(Codeunit::"Whse Pick Create Impl ori")
-        else
-            if not Codeunit.Run(Codeunit::"Whse Pick Create Impl ori") then begin
+        else begin
+            BindSubscription(NothingHandled);
+            RunSucceeded := Codeunit.Run(Codeunit::"Whse Pick Create Impl ori");
+            UnbindSubscription(NothingHandled);
+            if not RunSucceeded then begin
                 Context.Reset();
-                // Business Central refuses an order with nothing left to pick ("Nothing to handle"); its text is the answer.
-                Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, GetLastErrorText(), 'sourceNo', SourceNo, '', OrderNoPickNextStep());
+                // "Nothing to handle" gets an own text; any other refusal of the order keeps the text of Business Central.
+                if NothingHandled.WasNothingHandled() then
+                    RespondNothingToPick(Argument, ActivityDocumentType(SourceType), SourceNo, StrSubstNo(NothingOnOrderLbl, SourceTypeName(SourceType), SourceNo), 'sourceNo')
+                else
+                    Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, GetLastErrorText(), 'sourceNo', SourceNo, '', OrderNoPickNextStep());
                 exit;
             end;
+        end;
         if Context.TryGetResult(Result) then
             PickNo := CopyStr(TextValue(Result, 'pickNo'), 1, MaxStrLen(PickNo));
         Context.Reset();
@@ -506,6 +530,36 @@ codeunit 10078412 "Whse Pick Create Impl ori" implements "Msg Interface ori", "M
         end;
         Argument.RespondWithError("Bifrost Error Code ori"::RecordNotFound, StrSubstNo(NotFoundLbl, SourceTypeName(SourceType), SourceNo), 'sourceNo', SourceNo, '', OrderNotFoundNextStep());
         exit(false);
+    end;
+
+    local procedure RespondNothingToPick(var Argument: Record "Message Argument ori"; DocumentType: Enum "Warehouse Activity Document Type"; DocumentNo: Code[20]; ErrorText: Text; ParameterName: Text)
+    var
+        Picks: List of [Code[20]];
+        NextStep: Text;
+        ParameterValue: Text;
+    begin
+        CollectPicks(DocumentType, DocumentNo, Picks);
+        if Picks.Count() > 0 then
+            NextStep := PickExistsNextStep(DocumentNo)
+        else
+            NextStep := NoStockNextStep();
+        if ParameterName <> '' then
+            ParameterValue := DocumentNo;
+        Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, ErrorText, CopyStr(ParameterName, 1, 80), CopyStr(ParameterValue, 1, 80), '', NextStep);
+    end;
+
+    local procedure PickExistsNextStep(DocumentNo: Text): Text
+    var
+        NextStepLbl: Label 'Read the open pick with Warehouse.Activity.Get (activityType Pick, whseDocumentNo %1).', Comment = '%1 = shipment or order no., is-IS=Lestu opnu tínsluna með Warehouse.Activity.Get (activityType Pick, whseDocumentNo %1).';
+    begin
+        exit(StrSubstNo(NextStepLbl, DocumentNo));
+    end;
+
+    local procedure NoStockNextStep(): Text
+    var
+        NextStepLbl: Label 'Check the stock of the items with Warehouse.Availability.Get (locationCode, itemNo).', Comment = 'is-IS=Athugaðu birgðir varanna með Warehouse.Availability.Get (locationCode, itemNo).';
+    begin
+        exit(NextStepLbl);
     end;
 
     local procedure CreateOrderPick(Payload: JsonObject; var Result: JsonObject)

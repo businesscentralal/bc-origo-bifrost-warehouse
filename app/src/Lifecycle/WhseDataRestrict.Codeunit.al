@@ -11,6 +11,8 @@ using Origo.Bifrost;
 /// <summary>
 /// Refuses generic Data.Records.Set against warehouse tables that have a dedicated message type.
 /// Reads via Data.Records.Get stay allowed. Force does not reopen these blocks.
+/// While Foundation setup mode is active for the calling, approved session source, Bin and Bin Content Default are open,
+/// because they are master data of a take-over (#196). Documents, journals, worksheet lines and quantities stay closed.
 /// </summary>
 codeunit 10078458 "Whse Data Restrict ori"
 {
@@ -22,7 +24,8 @@ codeunit 10078458 "Whse Data Restrict ori"
     local procedure RestrictWarehouseDocumentTablesFromWrite(TableNo: Integer; var IsRestricted: Boolean)
     begin
         if IsWarehouseDocumentTable(TableNo) then
-            IsRestricted := true;
+            if not IsOpenedBySetupMode(TableNo) then
+                IsRestricted := true;
     end;
 
     [EventSubscriber(ObjectType::Table, Database::"Message Argument ori", 'OnAfterIsFieldWriteRestrictedForDataRecords', '', false, false)]
@@ -31,7 +34,8 @@ codeunit 10078458 "Whse Data Restrict ori"
         BinContent: Record "Bin Content";
     begin
         if (TableNo = Database::"Bin Content") and (FieldNo = BinContent.FieldNo(Default)) then
-            IsRestricted := true;
+            if not IsOpenedBySetupMode(TableNo) then
+                IsRestricted := true;
         if IsMovementCreateField(TableNo, FieldNo) or IsWorksheetQtyToHandleField(TableNo, FieldNo) or IsActivityQuantityField(TableNo, FieldNo) or IsActivityBinField(TableNo, FieldNo) or IsActivityZoneField(TableNo, FieldNo) or IsInventoryPickTrackingField(TableNo, FieldNo) or IsInventoryPutAwayExpirationField(TableNo, FieldNo) or IsActivityPackageField(TableNo, FieldNo) or IsPhysInventoryField(TableNo, FieldNo) then
             IsRestricted := true;
     end;
@@ -121,6 +125,24 @@ codeunit 10078458 "Whse Data Restrict ori"
             Hint := 'Warehouse.Receipt.Post';
         if IsShipmentQuantityField(TableNo, FieldNo) then
             Hint := 'Warehouse.Shipment.Post';
+    end;
+
+    [EventSubscriber(ObjectType::Codeunit, Codeunit::"Bifrost Setup Mode ori", OnCollectSetupModeScope, '', false, false)]
+    local procedure AppendSetupModeScope(var ScopeText: TextBuilder)
+    var
+        ScopeTxt: Label 'Bifrost Warehouse: setup mode also opens Data.Records.Set writes for bins and for the Default field of bin content. At a location with directed put-away and pick, create new bins with Warehouse.Bin.Create; new bin content cannot be added there with Data.Records.Set. Warehouse documents, warehouse journals, warehouse worksheet lines and quantity fields stay closed. Explicit Field Access rows and Business Central permissions still apply.', Comment = 'is-IS=Bifrost Warehouse: uppsetningarhamur opnar einnig skrif með Data.Records.Set fyrir hólf og reitinn Sjálfgefið í innihaldi hólfs. Á staðsetningu með beinum frágangi og tínslu eru ný hólf stofnuð með Warehouse.Bin.Create; þar er ekki hægt að bæta við nýju innihaldi hólfs með Data.Records.Set. Vöruhúsaskjöl, vöruhúsabækur, línur í vöruhúsavinnublaði og magnreitir eru áfram lokuð. Skráðar línur reitaaðgangs og heimildir Business Central gilda áfram.';
+    begin
+        ScopeText.AppendLine(ScopeTxt);
+    end;
+
+    // Only the public facade decides: the approved source of the running message inside the active setup window.
+    local procedure IsOpenedBySetupMode(TableNo: Integer): Boolean
+    var
+        SetupMode: Codeunit "Bifrost Setup Mode ori";
+    begin
+        if not (TableNo in [Database::Bin, Database::"Bin Content"]) then
+            exit(false);
+        exit(SetupMode.IsActive());
     end;
 
     local procedure IsShipmentStatusField(TableNo: Integer; FieldNo: Integer): Boolean

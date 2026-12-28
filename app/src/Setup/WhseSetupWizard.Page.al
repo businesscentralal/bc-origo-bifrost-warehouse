@@ -140,7 +140,7 @@ page 10078385 "Whse Setup Wizard ori"
 
                 trigger OnAction()
                 begin
-                    Hyperlink('https://docs.bifrost.origo.is/en-us/warehouse/');
+                    Hyperlink(WizardMgt.GetDocumentationUrl());
                 end;
             }
             action(OpenUsers)

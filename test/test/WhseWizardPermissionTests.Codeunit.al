@@ -10,6 +10,46 @@ codeunit 97004 "Whse Wizard Permission Tests"
     Subtype = Test;
     TestPermissions = Restrictive;
 
+    /// <summary>#191 AC1: an Icelandic session receives the Icelandic documentation under restricted permissions.</summary>
+    [Test]
+    procedure Documentation_IcelandicSession()
+    begin
+        AssertDocumentationUrl(1039, 'https://docs.bifrost.origo.is/is-is/warehouse/');
+    end;
+
+    /// <summary>#191 AC1: an English session receives the English documentation under restricted permissions.</summary>
+    [Test]
+    procedure Documentation_EnglishSession()
+    begin
+        AssertDocumentationUrl(1033, 'https://docs.bifrost.origo.is/en-us/warehouse/');
+    end;
+
+    /// <summary>#191 AC1: another session language falls back to English under restricted permissions.</summary>
+    [Test]
+    procedure Documentation_OtherLanguageUsesEnglish()
+    begin
+        AssertDocumentationUrl(1031, 'https://docs.bifrost.origo.is/en-us/warehouse/');
+    end;
+
+    local procedure AssertDocumentationUrl(LanguageId: Integer; ExpectedUrl: Text)
+    var
+        Assert: Codeunit "Library Assert";
+        LibraryLowerPermissions: Codeunit "Library - Lower Permissions";
+        WizardMgt: Codeunit "Whse Wizard Mgt ori";
+        OriginalLanguage: Integer;
+        ActualUrl: Text;
+    begin
+        // [GIVEN] A wizard-only caller; documentation needs no setup or settings write access.
+        LibraryLowerPermissions.PushPermissionSetWithoutDefaults('Whse Wizard Test ori');
+        OriginalLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        // [WHEN] The wizard resolves its documentation for the current session.
+        ActualUrl := WizardMgt.GetDocumentationUrl();
+        GlobalLanguage(OriginalLanguage);
+        // [THEN] Only Icelandic selects is-is; every other language selects en-us.
+        Assert.AreEqual(ExpectedUrl, ActualUrl, 'Documentation must follow the session language with English fallback.');
+    end;
+
     /// <summary>AC03: an indirect-read user sees the real HTTP state without receiving write access.</summary>
     [Test]
     procedure AC03_IndirectReadReportsActualHttpState()

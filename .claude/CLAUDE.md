@@ -139,6 +139,10 @@ Test range: `97000–97099`.
 | 97045 | `Whse RegActivity Get Tests ori` (#58) |
 | 97046 | `Whse Partial Post Tests ori` (#54, and the #53/#54 write blocks) |
 | 97047 | `Whse DocFlow Help Tests ori` (contracts and en-US/is-IS help of #51-#54, #58) |
+| 97048 | Reserved for the document flow PR; free |
+| 97049 | codeunit `Whse Create Rollback Tests ori` (#186) |
+| 97010 | codeunit `Whse Create Fault ori` (#186; separate from permission set 97010) |
+| 97050 | permission set `Whse RollbackTst ori` (#186; separate from codeunit 97050) |
 | 97048–97049 | Reserved for the document flow PR; free |
 | 97070 | `Whse Nothing Handled Tests ori` (#181) |
 | 97050 | `Whse Jnl Test Helper ori` (fixtures of the #48-#57 tests) |

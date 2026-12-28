@@ -692,7 +692,7 @@ codeunit 10078419 "Whse Bin Create Impl ori" implements "Msg Interface ori", "Ms
         ValueText: Text;
         FormatLbl: Label 'Parameter %1 must be text.', Comment = '%1 = parameter, is-IS=Viðfangið %1 verður að vera texti.';
         FormatNextStepLbl: Label 'Send text for codes, an integer for ranking, and true or false for dedicated and empty.', Comment = 'is-IS=Sendu texta fyrir kóða, heiltölu fyrir ranking og true eða false fyrir dedicated og empty.';
-        TooLongLbl: Label 'Parameter %1 is longer than %2 characters.', Comment = '%1 = parameter, %2 = maximum, is-IS=Viðfangið %1 er lengri en %2 stafir.';
+        TooLongLbl: Label 'Parameter %1 is longer than %2 characters.', Comment = '%1 = parameter, %2 = maximum, is-IS=Viðfangið %1 er lengra en %2 stafir.';
         TooLongNextStepLbl: Label 'Send a shorter value.', Comment = 'is-IS=Sendu styttra gildi.';
     begin
         Clear(Value);

@@ -1463,8 +1463,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 293481984 - Method 11078697 - NamedType 1030526512" size-unit="char" translate="yes" xml:space="preserve">
           <source>Parameter %1 is longer than %2 characters.</source>
-          <target>Viðfangið %1 er lengri en %2 stafir.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = parameter, %2 = maximum, is-IS=Viðfangið %1 er lengri en %2 stafir.</note>
+          <target>Viðfangið %1 er lengra en %2 stafir.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter, %2 = maximum, is-IS=Viðfangið %1 er lengra en %2 stafir.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Bin Create Impl ori - Method ReadText - NamedType TooLongLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 293481984 - Method 11078697 - NamedType 637595219" size-unit="char" translate="yes" xml:space="preserve">
@@ -1751,8 +1751,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 406652802 - Method 11078697 - NamedType 1030526512" size-unit="char" translate="yes" xml:space="preserve">
           <source>Parameter %1 is longer than %2 characters.</source>
-          <target>Viðfangið %1 er lengri en %2 stafir.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = parameter, %2 = maximum, is-IS=Viðfangið %1 er lengri en %2 stafir.</note>
+          <target>Viðfangið %1 er lengra en %2 stafir.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter, %2 = maximum, is-IS=Viðfangið %1 er lengra en %2 stafir.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Bin Get Impl ori - Method ReadText - NamedType TooLongLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 406652802 - Method 11078697 - NamedType 637595219" size-unit="char" translate="yes" xml:space="preserve">
@@ -2405,8 +2405,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 2355567171 - Method 11078697 - NamedType 1030526512" size-unit="char" translate="yes" xml:space="preserve">
           <source>Parameter %1 is longer than %2 characters.</source>
-          <target>Viðfangið %1 er lengri en %2 stafir.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = parameter, %2 = maximum, is-IS=Viðfangið %1 er lengri en %2 stafir.</note>
+          <target>Viðfangið %1 er lengra en %2 stafir.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter, %2 = maximum, is-IS=Viðfangið %1 er lengra en %2 stafir.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse DefaultBin Set Impl ori - Method ReadText - NamedType TooLongLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2355567171 - Method 11078697 - NamedType 637595219" size-unit="char" translate="yes" xml:space="preserve">
@@ -8609,8 +8609,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 4206461129 - Method 1019868656 - NamedType 3126481395" size-unit="char" translate="yes" xml:space="preserve">
           <source>Parameter %1 must be zero or greater.</source>
-          <target>Viðfangið %1 verður að vera núll eða stærri.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = parameter, is-IS=Viðfangið %1 verður að vera núll eða stærri.</note>
+          <target>Viðfangið %1 verður að vera núll eða stærra.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter, is-IS=Viðfangið %1 verður að vera núll eða stærra.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Write Context ori - Method AddPagingProblem - NamedType NegativeLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 4206461129 - Method 1019868656 - NamedType 228850617" size-unit="char" translate="yes" xml:space="preserve">
@@ -8669,8 +8669,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 4206461129 - Method 3856133767 - NamedType 1030526512" size-unit="char" translate="yes" xml:space="preserve">
           <source>Parameter %1 is longer than %2 characters.</source>
-          <target>Viðfangið %1 er lengri en %2 stafir.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = parameter, %2 = maximum, is-IS=Viðfangið %1 er lengri en %2 stafir.</note>
+          <target>Viðfangið %1 er lengra en %2 stafir.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter, %2 = maximum, is-IS=Viðfangið %1 er lengra en %2 stafir.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Write Context ori - Method ReadCodeList - NamedType TooLongLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 4206461129 - Method 3856133767 - NamedType 637595219" size-unit="char" translate="yes" xml:space="preserve">
@@ -8705,8 +8705,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 4206461129 - Method 11078697 - NamedType 1030526512" size-unit="char" translate="yes" xml:space="preserve">
           <source>Parameter %1 is longer than %2 characters.</source>
-          <target>Viðfangið %1 er lengri en %2 stafir.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = parameter, %2 = maximum, is-IS=Viðfangið %1 er lengri en %2 stafir.</note>
+          <target>Viðfangið %1 er lengra en %2 stafir.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter, %2 = maximum, is-IS=Viðfangið %1 er lengra en %2 stafir.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Write Context ori - Method ReadText - NamedType TooLongLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 4206461129 - Method 11078697 - NamedType 637595219" size-unit="char" translate="yes" xml:space="preserve">

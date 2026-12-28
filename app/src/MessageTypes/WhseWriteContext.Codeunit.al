@@ -145,7 +145,7 @@ codeunit 10078430 "Whse Write Context ori"
         Token: JsonToken;
         ValueText: Text;
         FormatLbl: Label 'Parameter %1 must be text.', Comment = '%1 = parameter, is-IS=Viðfangið %1 verður að vera texti.';
-        TooLongLbl: Label 'Parameter %1 is longer than %2 characters.', Comment = '%1 = parameter, %2 = maximum, is-IS=Viðfangið %1 er lengri en %2 stafir.';
+        TooLongLbl: Label 'Parameter %1 is longer than %2 characters.', Comment = '%1 = parameter, %2 = maximum, is-IS=Viðfangið %1 er lengra en %2 stafir.';
         TooLongNextStepLbl: Label 'Send a shorter value.', Comment = 'is-IS=Sendu styttra gildi.';
     begin
         Clear(Value);
@@ -324,7 +324,7 @@ codeunit 10078430 "Whse Write Context ori"
         Index: Integer;
         FormatLbl: Label 'Parameter %1 must be an array of text values.', Comment = '%1 = parameter, is-IS=Viðfangið %1 verður að vera fylki textagilda.';
         FormatNextStepLbl: Label 'Send the values as a JSON array of strings, for example ["PO-1001","PO-1002"].', Comment = 'is-IS=Sendu gildin sem JSON-fylki strengja, til dæmis ["PO-1001","PO-1002"].';
-        TooLongLbl: Label 'Parameter %1 is longer than %2 characters.', Comment = '%1 = parameter, %2 = maximum, is-IS=Viðfangið %1 er lengri en %2 stafir.';
+        TooLongLbl: Label 'Parameter %1 is longer than %2 characters.', Comment = '%1 = parameter, %2 = maximum, is-IS=Viðfangið %1 er lengra en %2 stafir.';
         TooLongNextStepLbl: Label 'Send a shorter value.', Comment = 'is-IS=Sendu styttra gildi.';
         ParameterLbl: Label '%1[%2]', Locked = true;
     begin
@@ -458,7 +458,7 @@ codeunit 10078430 "Whse Write Context ori"
         Written: Text;
         Number: Integer;
         FormatLbl: Label 'Parameter %1 must be an integer.', Comment = '%1 = parameter, is-IS=Viðfangið %1 verður að vera heiltala.';
-        NegativeLbl: Label 'Parameter %1 must be zero or greater.', Comment = '%1 = parameter, is-IS=Viðfangið %1 verður að vera núll eða stærri.';
+        NegativeLbl: Label 'Parameter %1 must be zero or greater.', Comment = '%1 = parameter, is-IS=Viðfangið %1 verður að vera núll eða stærra.';
         ZeroOrGreaterLbl: Label 'zero or greater', Comment = 'is-IS=núll eða stærra';
     begin
         if not RequestJson.Get(KeyName, Token) then

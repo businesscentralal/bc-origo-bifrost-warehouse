@@ -10,7 +10,7 @@ using System.TestLibraries.Utilities;
 
 /// <summary>
 /// Tests the refusals of #185 in English and Icelandic: the next step of an unknown zone or bin type, the value checks of
-/// Warehouse.Activity.Get and Warehouse.BinContent.Get, status on a receipt, and a request left out by the date filter.
+/// Warehouse.Activity.Get and Warehouse.BinContent.Get, values that are too long or negative, status on a receipt, and a request left out by the date filter.
 /// </summary>
 codeunit 97096 "Whse Refusal Text Tests ori"
 {
@@ -22,6 +22,8 @@ codeunit 97096 "Whse Refusal Text Tests ori"
         LibraryWarehouse: Codeunit "Library - Warehouse";
         ReceiptHelper: Codeunit "Whse Receipt Test Helper ori";
         ShipmentHelper: Codeunit "Whse Shipment Test Helper ori";
+        TooLongEnglishTxt: Label 'Parameter %1 is longer than %2 characters.', Comment = '%1 = parameter, %2 = maximum', Locked = true;
+        TooLongIcelandicTxt: Label 'Viðfangið %1 er lengra en %2 stafir.', Comment = '%1 = parameter, %2 = maximum', Locked = true;
         ActivityTypesTxt: Label 'Put-away, Pick, Movement, Invt. Put-away, Invt. Pick, Invt. Movement', Locked = true;
 
     /// <summary>An unknown zone or bin type on a directed location is told to use one that exists.</summary>
@@ -70,6 +72,21 @@ codeunit 97096 "Whse Refusal Text Tests ori"
         Assert.AreEqual('MultipleErrors', TextValue(ResponseJson, 'code'), ResponseText(ResponseJson));
         Run(MessageType, '{"activityType":null,"locationCode":"","includeLines":null}', 1033, ResponseJson);
         Assert.AreEqual('Success', TextValue(ResponseJson, 'status'), ResponseText(ResponseJson));
+    end;
+
+    /// <summary>A value that is too long or negative is refused; the Icelandic adjective agrees with the neuter word for parameter.</summary>
+    [Test]
+    procedure TooLongAndNegativeValues_AgreeInIcelandic()
+    var
+        MessageType: Enum "Message Type ori";
+    begin
+        AssertTooLong(MessageType::"Warehouse.Activity.Get", '{"locationCode":"ABCDEFGHIJK"}', 'locationCode', 10);
+        AssertTooLong(MessageType::"Warehouse.Bin.Get", '{"locationCode":"ABCDEFGHIJK"}', 'locationCode', 10);
+        AssertTooLong(MessageType::"Warehouse.Bin.Create", '{"locationCode":"ABCDEFGHIJK","bins":[{"code":"A-01"}]}', 'locationCode', 10);
+        AssertTooLong(MessageType::"Warehouse.DefaultBin.Set", '{"locationCode":"ABCDEFGHIJK","itemNo":"ITEM","binCode":"A-01"}', 'locationCode', 10);
+
+        AssertCodeAndError(MessageType::"Warehouse.Activity.Get", '{"skip":-1}', 1033, 'InvalidParameter', 'Parameter skip must be zero or greater.');
+        AssertCodeAndError(MessageType::"Warehouse.Activity.Get", '{"skip":-1}', 1039, 'InvalidParameter', 'Viðfangið skip verður að vera núll eða stærra.');
     end;
 
     /// <summary>BinContent.Get refuses data that is not an object and values that are not text, with a translated next step.</summary>
@@ -198,6 +215,21 @@ codeunit 97096 "Whse Refusal Text Tests ori"
         Assert.AreEqual(ExpectedCode, TextValue(ResponseJson, 'code'), ResponseText(ResponseJson));
         Assert.AreEqual(ExpectedError, TextValue(ResponseJson, 'error'), ResponseText(ResponseJson));
         Assert.AreEqual(ExpectedNextStep, TextValue(ResponseJson, 'nextStep'), ResponseText(ResponseJson));
+    end;
+
+    local procedure AssertTooLong(MessageType: Enum "Message Type ori"; RequestText: Text; ParameterName: Text; MaxLength: Integer)
+    begin
+        AssertRefusal(MessageType, RequestText, 1033, 'InvalidParameterFormat', StrSubstNo(TooLongEnglishTxt, ParameterName, MaxLength), 'Send a shorter value.');
+        AssertRefusal(MessageType, RequestText, 1039, 'InvalidParameterFormat', StrSubstNo(TooLongIcelandicTxt, ParameterName, MaxLength), 'Sendu styttra gildi.');
+    end;
+
+    local procedure AssertCodeAndError(MessageType: Enum "Message Type ori"; RequestText: Text; LanguageId: Integer; ExpectedCode: Text; ExpectedError: Text)
+    var
+        ResponseJson: JsonObject;
+    begin
+        Run(MessageType, RequestText, LanguageId, ResponseJson);
+        Assert.AreEqual(ExpectedCode, TextValue(ResponseJson, 'code'), ResponseText(ResponseJson));
+        Assert.AreEqual(ExpectedError, TextValue(ResponseJson, 'error'), ResponseText(ResponseJson));
     end;
 
     local procedure AssertCode(MessageType: Enum "Message Type ori"; RequestText: Text; ExpectedCode: Text; ExpectedParameter: Text)

@@ -1,5 +1,6 @@
 namespace Origo.Bifrost.Warehouse;
 
+using Microsoft.Foundation.NoSeries;
 using Microsoft.Inventory.Location;
 using Microsoft.Warehouse.Journal;
 using Microsoft.Warehouse.Ledger;
@@ -105,6 +106,69 @@ codeunit 10078451 "Whse Journal Helper ori"
     internal procedure CollectBatchProblems(var Argument: Record "Message Argument ori"; TemplateName: Code[10]; BatchName: Code[10]; LocationCode: Code[10]; PhysInventory: Boolean; DirectedNextStep: Text; var JournalTemplate: Record "Warehouse Journal Template"; var TemplateFound: Boolean): Boolean
     begin
         exit(CheckBatch(Argument, TemplateName, BatchName, LocationCode, PhysInventory, DirectedNextStep, true, JournalTemplate, TemplateFound));
+    end;
+
+    /// <summary>
+    /// Checks the warehouse document number before lines are written (#183). Business Central registers a batch with a number
+    /// series only under the next number of that series, so another number, and lines in the batch that carry another number,
+    /// are refused. A batch without a number series is left to the caller.
+    /// </summary>
+    /// <param name="Argument">Receives the refusal.</param>
+    /// <param name="TemplateName">Journal template name.</param>
+    /// <param name="BatchName">Journal batch name.</param>
+    /// <param name="LocationCode">Location code.</param>
+    /// <param name="RegisteringDate">Registering date of the lines. The work date when empty.</param>
+    /// <param name="DocumentNoText">The number sent by the caller. Receives the next number of the batch number series.</param>
+    /// <param name="Collect">True to add every problem to the collected errors, false to answer the first one.</param>
+    /// <returns>True when lines can be written with DocumentNoText.</returns>
+    internal procedure CheckDocumentNo(var Argument: Record "Message Argument ori"; TemplateName: Code[10]; BatchName: Code[10]; LocationCode: Code[10]; RegisteringDate: Date; var DocumentNoText: Text; Collect: Boolean): Boolean
+    var
+        JournalBatch: Record "Warehouse Journal Batch";
+        JournalLine: Record "Warehouse Journal Line";
+        NextNo: Code[20];
+        SentNo: Code[20];
+        Usable: Boolean;
+        OtherNoLbl: Label 'documentNo %1 cannot be registered. Batch %2 has a number series and its next number is %3.', Comment = '%1 = sent number, %2 = batch, %3 = next number, is-IS=Ekki er hægt að skrá documentNo %1. Keyrsla %2 hefur númeraröð og næsta númer hennar er %3.';
+        OtherNoNextStepLbl: Label 'Leave documentNo out; the next number of the batch number series is used.', Comment = 'is-IS=Slepptu documentNo; næsta númer í númeraröð keyrslunnar er notað.';
+        OtherLinesLbl: Label 'Batch %1 has lines with another document number than %2, the next number of its number series.', Comment = '%1 = batch, %2 = next number, is-IS=Keyrsla %1 hefur línur með öðru skjalsnúmeri en %2, næsta númeri í númeraröð hennar.';
+        OtherLinesNextStepLbl: Label 'Register or delete the lines in the batch first.', Comment = 'is-IS=Skráðu eða eyddu línunum í keyrslunni fyrst.';
+        SeriesNextStepLbl: Label 'Correct the number series of the batch and send the request again.', Comment = 'is-IS=Lagfærðu númeraröð keyrslunnar og sendu beiðnina aftur.';
+    begin
+        JournalBatch.SetLoadFields("No. Series");
+        JournalBatch.Get(TemplateName, BatchName, LocationCode);
+        if JournalBatch."No. Series" = '' then
+            exit(true);
+        if RegisteringDate = 0D then
+            RegisteringDate := WorkDate();
+        if not TryPeekNextNo(JournalBatch."No. Series", RegisteringDate, NextNo) then begin
+            Refuse(Argument, Collect, "Bifrost Error Code ori"::BusinessCentralError, GetLastErrorText(), 'journalBatchName', BatchName, '', SeriesNextStepLbl);
+            exit(false);
+        end;
+        Usable := true;
+        SentNo := CopyStr(DocumentNoText, 1, MaxStrLen(SentNo));
+        if (SentNo <> '') and (SentNo <> NextNo) then begin
+            Refuse(Argument, Collect, "Bifrost Error Code ori"::InvalidParameter, StrSubstNo(OtherNoLbl, SentNo, BatchName, NextNo), 'documentNo', DocumentNoText, NextNo, OtherNoNextStepLbl);
+            if not Collect then
+                exit(false);
+            Usable := false;
+        end;
+        FilterBatch(JournalLine, TemplateName, BatchName, LocationCode);
+        JournalLine.SetFilter("Item No.", '<>%1', '');
+        JournalLine.SetFilter("Whse. Document No.", '<>%1', NextNo);
+        if not JournalLine.IsEmpty() then begin
+            Refuse(Argument, Collect, "Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(OtherLinesLbl, BatchName, NextNo), 'journalBatchName', BatchName, NextNo, OtherLinesNextStepLbl);
+            Usable := false;
+        end;
+        DocumentNoText := NextNo;
+        exit(Usable);
+    end;
+
+    [TryFunction]
+    local procedure TryPeekNextNo(SeriesCode: Code[20]; RegisteringDate: Date; var NextNo: Code[20])
+    var
+        NoSeries: Codeunit "No. Series";
+    begin
+        NextNo := NoSeries.PeekNextNo(SeriesCode, RegisteringDate);
     end;
 
     local procedure CheckBatch(var Argument: Record "Message Argument ori"; TemplateName: Code[10]; BatchName: Code[10]; LocationCode: Code[10]; PhysInventory: Boolean; DirectedNextStep: Text; Collect: Boolean; var JournalTemplate: Record "Warehouse Journal Template"; var TemplateFound: Boolean): Boolean

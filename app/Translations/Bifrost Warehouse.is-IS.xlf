@@ -5175,6 +5175,36 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Notaðu talningarsniðmát, eða Warehouse.Journal.Create fyrir birgða- og endurflokkunarbækur.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Journal Helper ori - Method CheckBatch - NamedType NotPhysTemplateNextStepLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 2000268942 - Method 1372926092 - NamedType 1531656281" size-unit="char" translate="yes" xml:space="preserve">
+          <source>documentNo %1 cannot be registered. Batch %2 has a number series and its next number is %3.</source>
+          <target>Ekki er hægt að skrá documentNo %1. Keyrsla %2 hefur númeraröð og næsta númer hennar er %3.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = sent number, %2 = batch, %3 = next number, is-IS=Ekki er hægt að skrá documentNo %1. Keyrsla %2 hefur númeraröð og næsta númer hennar er %3.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Journal Helper ori - Method CheckDocumentNo - NamedType OtherNoLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2000268942 - Method 1372926092 - NamedType 3500153086" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Leave documentNo out; the next number of the batch number series is used.</source>
+          <target>Slepptu documentNo; næsta númer í númeraröð keyrslunnar er notað.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Slepptu documentNo; næsta númer í númeraröð keyrslunnar er notað.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Journal Helper ori - Method CheckDocumentNo - NamedType OtherNoNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2000268942 - Method 1372926092 - NamedType 3515249789" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Batch %1 has lines with another document number than %2, the next number of its number series.</source>
+          <target>Keyrsla %1 hefur línur með öðru skjalsnúmeri en %2, næsta númeri í númeraröð hennar.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = batch, %2 = next number, is-IS=Keyrsla %1 hefur línur með öðru skjalsnúmeri en %2, næsta númeri í númeraröð hennar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Journal Helper ori - Method CheckDocumentNo - NamedType OtherLinesLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2000268942 - Method 1372926092 - NamedType 1647436698" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Register or delete the lines in the batch first.</source>
+          <target>Skráðu eða eyddu línunum í keyrslunni fyrst.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Skráðu eða eyddu línunum í keyrslunni fyrst.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Journal Helper ori - Method CheckDocumentNo - NamedType OtherLinesNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2000268942 - Method 1372926092 - NamedType 4018809424" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Correct the number series of the batch and send the request again.</source>
+          <target>Lagfærðu númeraröð keyrslunnar og sendu beiðnina aftur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Lagfærðu númeraröð keyrslunnar og sendu beiðnina aftur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Journal Helper ori - Method CheckDocumentNo - NamedType SeriesNextStepLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 2000268942 - Method 1274536446 - NamedType 1128910002" size-unit="char" translate="yes" xml:space="preserve">
           <source>%1 is required.</source>
           <target>%1 er nauðsynlegt.</target>

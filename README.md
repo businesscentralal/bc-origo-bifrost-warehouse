@@ -231,6 +231,7 @@ None. The app has no pages or page extensions.
 | 10078440 | Availability | `Whse Availability Get Impl ori` |
 | 10078435–10078437 | Requests and history | `Whse Request Get Impl ori`, `Whse PostedDoc Get Impl ori`, `Whse RegActivity Get Impl ori` |
 | 10078392, 10078393, 10078458 | Lifecycle | `Warehouse Install ori`, `Warehouse Upgrade ori`, `Whse Data Restrict ori` |
+| 97048 (codeunit and permission set), 97049 (permission set) | Tests | Guard rights tests (#193). A codeunit that subscribes to events on `Message Argument ori` needs `InherentPermissions = X` and `InherentEntitlements = X` |
 | 10078453, 10078455, 10078459 | Shared | `Whse Posting Gate ori`, `Whse Record Lookup ori`, `Whse Contract Parts ori` |
 
 ### Permission sets

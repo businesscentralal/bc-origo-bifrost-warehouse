@@ -13,7 +13,7 @@ using Origo.Bifrost;
 
 /// <summary>
 /// Implements Warehouse.InventoryPutAway.Create.
-/// Report 7323 creates the inventory put-away and commits it.
+/// Report 7323 creates the inventory put-away with intermediate commits ignored.
 /// A location that uses receipts is refused so this type does not create a warehouse put-away.
 /// </summary>
 codeunit 10078425 "Whse InvtPut Create Impl ori" implements "Msg Interface ori", "Msg Contract ori", "Msg Discovery ori"
@@ -74,7 +74,7 @@ codeunit 10078425 "Whse InvtPut Create Impl ori" implements "Msg Interface ori",
     /// <returns>Selection description.</returns>
     procedure GetSelectionDescription(): Text
     var
-        SelectionLbl: Label 'Business Central commits the inventory put-away it creates. Use Warehouse.Receipt.Create and Warehouse.Putaway.Create when the location uses warehouse receipts.', Comment = 'is-IS=Business Central staðfestir birgðafráganginn sem það stofnar. Notaðu Warehouse.Receipt.Create og Warehouse.Putaway.Create þegar staðsetningin notar vöruhúsamóttökur.';
+        SelectionLbl: Label 'A failed creation leaves no inventory put-away. Use Warehouse.Receipt.Create and Warehouse.Putaway.Create when the location uses warehouse receipts.', Comment = 'is-IS=Enginn birgðafrágangur verður eftir ef stofnun mistekst. Notaðu Warehouse.Receipt.Create og Warehouse.Putaway.Create þegar staðsetningin notar vöruhúsamóttökur.';
     begin
         exit(SelectionLbl);
     end;
@@ -204,7 +204,7 @@ codeunit 10078425 "Whse InvtPut Create Impl ori" implements "Msg Interface ori",
     var
         Parts: Codeunit "Whse Contract Parts ori";
     begin
-        Parts.WriteEffect(Effect, 'Creates an inventory put-away. Business Central commits the put-away when it is created, so a later failure does not roll it back. An existing open put-away is returned and nothing new is written.', 'BIFROST Whse - Full ori', false);
+        Parts.WriteEffect(Effect, 'Creates an inventory put-away. If creation fails, the header and lines are rolled back. An existing open put-away is returned and nothing new is written.', 'BIFROST Whse - Full ori', false);
         exit(true);
     end;
 
@@ -265,7 +265,7 @@ codeunit 10078425 "Whse InvtPut Create Impl ori" implements "Msg Interface ori",
     /// <returns>True when an overview is declared.</returns>
     procedure GetOverview(var Overview: Text): Boolean
     var
-        OverviewLbl: Label 'Creates an inventory put-away from a released purchase order, sales return order, inbound transfer or the output of a released production order at a location that requires put-away but not a warehouse receipt. Business Central commits the put-away. An open inventory put-away for the same document is returned with a warning.', Comment = 'is-IS=Stofnar birgðafrágang úr staðfestri innkaupapöntun, söluskilapöntun, innleiðsflutningi eða frálagi útgefinnar framleiðslupöntunar á staðsetningu sem krefst frágangs en ekki vöruhúsamóttöku. Business Central staðfestir fráganginn. Opinn birgðafrágangur fyrir sama skjal er skilaður með viðvörun.';
+        OverviewLbl: Label 'Creates an inventory put-away from a released purchase order, sales return order, inbound transfer or the output of a released production order at a location that requires put-away but not a warehouse receipt. If creation fails, the header and lines are rolled back. An open inventory put-away for the same document is returned with a warning.', Locked = true;
     begin
         Overview := OverviewLbl;
         exit(true);
@@ -281,7 +281,7 @@ codeunit 10078425 "Whse InvtPut Create Impl ori" implements "Msg Interface ori",
             'Prod. Output puts away the output of a released production order, found by its number. Its location must set Prod. Output Whse. Handling to Inventory Put-away; posting that put-away with Warehouse.InventoryPutAway.Post posts the output and the put-away together, as Business Central does. ' +
             'If an open inventory put-away already exists for the document, nothing is created: that put-away is returned with a warning, also when the document has lines that put-away does not cover. ' +
             'Business Central leaves a line out without a message when the location requires a bin, the line has none, the item has no default bin and Always Create Put-away Line is off. Each source line with a quantity to receive that is not on the put-away is listed in warnings; when no line can be put away the call is refused and names the missing default bin. ' +
-            'When Business Central creates no put-away, the call is refused with the error No inventory put-away was created. A created put-away is committed, so a later failure does not roll it back. ' +
+            'When Business Central creates no put-away, the call is refused with the error No inventory put-away was created. If creation fails, the header and lines are rolled back. ' +
             'Quantity to handle is set to the outstanding quantity on every line, so the put-away can be posted straight away with Warehouse.InventoryPutAway.Post. The bin on each line is the one Business Central suggests; it is empty at a location without bins. ' +
             'Nothing is received or posted by this call.';
         exit(true);
@@ -979,6 +979,7 @@ codeunit 10078425 "Whse InvtPut Create Impl ori" implements "Msg Interface ori",
         Errors.Add(Entry);
     end;
 
+    [CommitBehavior(CommitBehavior::Ignore)]
     local procedure CreatePutaways(Payload: JsonObject; var Result: JsonObject)
     var
         WarehouseRequest: Record "Warehouse Request";

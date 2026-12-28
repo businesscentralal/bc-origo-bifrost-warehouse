@@ -12,7 +12,7 @@ using System.TestLibraries.Utilities;
 /// Tests the refusals of #185 in English and Icelandic: the next step of an unknown zone or bin type, the value checks of
 /// Warehouse.Activity.Get and Warehouse.BinContent.Get, status on a receipt, and a request left out by the date filter.
 /// </summary>
-codeunit 97097 "Whse Refusal Text Tests ori"
+codeunit 97096 "Whse Refusal Text Tests ori"
 {
     Subtype = Test;
     TestPermissions = Disabled;

@@ -376,19 +376,32 @@ codeunit 97026 "Whse Write Restrict Tests ori"
         LibraryWarehouse: Codeunit "Library - Warehouse";
         LibraryLowerPermissions: Codeunit "Library - Lower Permissions";
         ResponseJson: JsonObject;
-        ResponseText: Text;
+        ErrorsToken: JsonToken;
+        ErrorToken: JsonToken;
+        ExpectedParameters: List of [Text];
     begin
         Initialize();
         LibraryWarehouse.CreateLocationWMS(Location, true, false, false, false, false);
         StartApprovedWindow();
         LibraryLowerPermissions.PushPermissionSetWithoutDefaults('BIFROST Full ori');
 
+        Assert.IsFalse(Bin.WritePermission(), 'The caller has no Bin write right.');
         RunSetAsCaller('Bin', BinRequest(Location.Code, 'S-01', 'No right'), ResponseJson);
 
         LibraryLowerPermissions.SetOutsideO365Scope();
         Assert.AreEqual('Error', TextValue(ResponseJson, 'status'), 'The write must be refused.');
-        ResponseJson.WriteTo(ResponseText);
-        Assert.IsTrue(ResponseText.Contains('7354'), 'Business Central refuses the Bin insert: ' + ResponseText);
+        // Without the Bin right, field discovery hides its fields before an insert is attempted.
+        Assert.AreEqual('MultipleErrors', TextValue(ResponseJson, 'code'), 'The inaccessible fields must be refused.');
+        Assert.IsTrue(ResponseJson.Get('errors', ErrorsToken), 'The refusal lists the inaccessible fields.');
+        ExpectedParameters.Add('data[0].primaryKey.LocationCode');
+        ExpectedParameters.Add('data[0].primaryKey.Code');
+        ExpectedParameters.Add('data[0].fields.Description');
+        Assert.AreEqual(ExpectedParameters.Count(), ErrorsToken.AsArray().Count(), 'Every requested field is refused.');
+        foreach ErrorToken in ErrorsToken.AsArray() do begin
+            Assert.AreEqual('InvalidParameter', TextValue(ErrorToken.AsObject(), 'code'), 'Field discovery refuses an inaccessible field.');
+            Assert.IsTrue(ExpectedParameters.Remove(TextValue(ErrorToken.AsObject(), 'parameter')), 'The refusal names a distinct requested field.');
+        end;
+        Assert.AreEqual(0, ExpectedParameters.Count(), 'All requested fields were refused.');
         Assert.IsFalse(Bin.Get(Location.Code, 'S-01'), 'Nothing is written.');
         EndWindow();
     end;
@@ -408,7 +421,7 @@ codeunit 97026 "Whse Write Restrict Tests ori"
         ScopeText := Wizard.SetupWritableTables.Value();
         Wizard.Close();
         Assert.IsTrue(ScopeText.Contains('Bifrost Warehouse: setup mode also opens Data.Records.Set writes for bins and for the Default field of bin content.'), ScopeText);
-        Assert.IsTrue(ScopeText.Contains('new bin content cannot be added there with Data.Records.Set.'), ScopeText);
+        Assert.IsTrue(ScopeText.Contains('At a location with directed put-away and pick, create new bins with Warehouse.Bin.Create; new bin content cannot be added there with Data.Records.Set.'), ScopeText);
 
         GlobalLanguage(1039);
         Wizard.OpenEdit();
@@ -416,6 +429,7 @@ codeunit 97026 "Whse Write Restrict Tests ori"
         Wizard.Close();
         GlobalLanguage(SavedLanguage);
         Assert.IsTrue(ScopeText.Contains('Bifrost Warehouse: uppsetningarhamur opnar einnig skrif með Data.Records.Set fyrir hólf'), ScopeText);
+        Assert.IsTrue(ScopeText.Contains('Á staðsetningu með beinum frágangi og tínslu eru ný hólf stofnuð með Warehouse.Bin.Create; þar er ekki hægt að bæta við nýju innihaldi hólfs með Data.Records.Set.'), ScopeText);
     end;
 
     // Each test starts without a window, approval or Field Access row; a test that failed half way leaves them behind.

@@ -211,11 +211,11 @@ codeunit 10078467 "Whse Msg Values ori"
     /// Answers the first problem found.
     /// </summary>
     /// <param name="RequestJson">Request object.</param>
-    /// <param name="ValidTypes">The accepted sourceType values, separated by a comma and a space.</param>
     /// <param name="Argument">Receives the refusal.</param>
+    /// <param name="ValidTypes">The accepted sourceType values, separated by a comma and a space.</param>
     /// <param name="Sources">Receives the entries.</param>
     /// <returns>False when the request was refused.</returns>
-    internal procedure ReadSourceDocuments(RequestJson: JsonObject; ValidTypes: Text; var Argument: Record "Message Argument ori"; var Sources: JsonArray): Boolean
+    internal procedure ReadSourceDocuments(RequestJson: JsonObject; var Argument: Record "Message Argument ori"; ValidTypes: Text; var Sources: JsonArray): Boolean
     var
         Parts: Codeunit "Whse Contract Parts ori";
         Token: JsonToken;

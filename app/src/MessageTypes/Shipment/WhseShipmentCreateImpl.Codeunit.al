@@ -220,7 +220,7 @@ codeunit 10078406 "Whse Shipment Create Impl ori" implements "Msg Interface ori"
         Argument.AssertVersion1();
         RequestJson := Argument.GetRequestJson();
 
-        if not Values.ReadSourceDocuments(RequestJson, 'SalesOrder, TransferOrder, ServiceOrder', Argument, SourcesArray) then
+        if not Values.ReadSourceDocuments(RequestJson, Argument, 'SalesOrder, TransferOrder, ServiceOrder', SourcesArray) then
             exit;
 
         // Optional locationCode — used only to validate sources match (no override on the header).

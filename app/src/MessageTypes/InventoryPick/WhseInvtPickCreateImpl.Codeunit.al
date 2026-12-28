@@ -12,7 +12,7 @@ using Origo.Bifrost;
 
 /// <summary>
 /// Implements Warehouse.InventoryPick.Create.
-/// Report 7323 creates the inventory pick and commits it.
+/// Report 7323 creates the inventory pick with intermediate commits ignored.
 /// A location that uses shipments is refused so this type does not create a warehouse pick.
 /// </summary>
 codeunit 10078423 "Whse InvtPick Create Impl ori" implements "Msg Interface ori", "Msg Contract ori", "Msg Discovery ori"
@@ -73,7 +73,7 @@ codeunit 10078423 "Whse InvtPick Create Impl ori" implements "Msg Interface ori"
     /// <returns>Selection description.</returns>
     procedure GetSelectionDescription(): Text
     var
-        SelectionLbl: Label 'Business Central commits the inventory pick it creates. Use Warehouse.Shipment.Create and Warehouse.Pick.Create when the location uses warehouse shipments. Service orders use warehouse shipment and warehouse pick instead.', Comment = 'is-IS=Business Central staðfestir birgðatínsluna sem það stofnar. Notaðu Warehouse.Shipment.Create og Warehouse.Pick.Create þegar staðsetningin notar vöruhúsaafhendingar. Þjónustupantanir nota vöruhúsaafhendingu og vöruhúsatínslu í staðinn.';
+        SelectionLbl: Label 'A failed creation leaves no inventory pick. Use Warehouse.Shipment.Create and Warehouse.Pick.Create when the location uses warehouse shipments. Service orders use warehouse shipment and warehouse pick instead.', Comment = 'is-IS=Engin birgðatínsla verður eftir ef stofnun mistekst. Notaðu Warehouse.Shipment.Create og Warehouse.Pick.Create þegar staðsetningin notar vöruhúsaafhendingar. Þjónustupantanir nota vöruhúsaafhendingu og vöruhúsatínslu í staðinn.';
     begin
         exit(SelectionLbl);
     end;
@@ -202,7 +202,7 @@ codeunit 10078423 "Whse InvtPick Create Impl ori" implements "Msg Interface ori"
     var
         Parts: Codeunit "Whse Contract Parts ori";
     begin
-        Parts.WriteEffect(Effect, 'Creates an inventory pick. Business Central commits the pick when it is created, so a later failure does not roll it back. An existing open pick is returned and nothing new is written.', 'BIFROST Whse - Full ori', false);
+        Parts.WriteEffect(Effect, 'Creates an inventory pick. If creation fails, the header and lines are rolled back. An existing open pick is returned and nothing new is written.', 'BIFROST Whse - Full ori', false);
         exit(true);
     end;
 
@@ -262,7 +262,7 @@ codeunit 10078423 "Whse InvtPick Create Impl ori" implements "Msg Interface ori"
     /// <returns>True when an overview is declared.</returns>
     procedure GetOverview(var Overview: Text): Boolean
     var
-        OverviewLbl: Label 'Creates an inventory pick from a released sales order, purchase return order, outbound transfer, assembly consumption or production consumption at a location that requires pick but not a warehouse shipment. Business Central commits the pick. An open inventory pick for the same document is returned with a warning.', Comment = 'is-IS=Stofnar birgðatínslu úr staðfestri sölupöntun, innkaupaskilapöntun, útleiðarflutningi, samsetningarnotkun eða framleiðslunotkun á staðsetningu sem krefst tínslu en ekki vöruhúsaafhendingar. Business Central staðfestir tínsluna. Opin birgðatínsla fyrir sama skjal er skilað með viðvörun.';
+        OverviewLbl: Label 'Creates an inventory pick from a released sales order, purchase return order, outbound transfer, assembly consumption or production consumption at a location that requires pick but not a warehouse shipment. If creation fails, the header and lines are rolled back. An open inventory pick for the same document is returned with a warning.', Locked = true;
     begin
         Overview := OverviewLbl;
         exit(true);
@@ -276,7 +276,7 @@ codeunit 10078423 "Whse InvtPick Create Impl ori" implements "Msg Interface ori"
         Notes := 'The source document must be released, and every item line must sit at a location that requires pick. A location that uses warehouse shipments or directed put-away and pick is refused: use Warehouse.Shipment.Create and Warehouse.Pick.Create there. A document with no item line at such a location is refused as not released or not requiring pick. ' +
             'sourceDocument takes Sales Order, Purchase Return Order, Outbound Transfer, Assembly Consumption or Prod. Consumption. A production order is found by its number, released orders first, and must be released. ' +
             'If an open inventory pick already exists for the document, nothing is created: that pick is returned with a warning, also when the document has lines that pick does not cover. ' +
-            'Business Central creates the pick only for stock that is available. When no stock can be picked, no pick is created and the call is refused with the error No inventory pick was created. A created pick is committed, so a later failure does not roll it back. ' +
+            'Business Central creates the pick only for stock that is available. When no stock can be picked, no pick is created and the call is refused with the error No inventory pick was created. If creation fails, the header and lines are rolled back. ' +
             'Quantity to handle is set to the outstanding quantity on every line, so the pick can be posted straight away with Warehouse.InventoryPick.Post. ' +
             'Nothing is shipped or posted by this call.';
         exit(true);
@@ -960,6 +960,7 @@ codeunit 10078423 "Whse InvtPick Create Impl ori" implements "Msg Interface ori"
         Errors.Add(Entry);
     end;
 
+    [CommitBehavior(CommitBehavior::Ignore)]
     local procedure CreatePicks(Payload: JsonObject; var Result: JsonObject)
     var
         WarehouseRequest: Record "Warehouse Request";

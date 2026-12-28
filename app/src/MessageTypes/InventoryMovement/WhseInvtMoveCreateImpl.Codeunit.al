@@ -80,7 +80,7 @@ codeunit 10078427 "Whse InvtMove Create Impl ori" implements "Msg Interface ori"
     /// <returns>Selection description.</returns>
     procedure GetSelectionDescription(): Text
     var
-        SelectionLbl: Label 'Creates an inventory movement at a location with bins and without directed put-away and pick. Assembly consumption is committed by Business Central. Use Warehouse.Movement.Create for a directed location.', Comment = 'is-IS=Stofnar birgðafærslu á staðsetningu með hólfum þar sem ekki er kveikt á Beinn frágangur og tínsla. Business Central staðfestir samsetningarnotkun. Notaðu Warehouse.Movement.Create fyrir beina staðsetningu.';
+        SelectionLbl: Label 'Creates an inventory movement at a location with bins and without directed put-away and pick. A failed creation leaves no inventory movement. Use Warehouse.Movement.Create for a directed location.', Comment = 'is-IS=Stofnar birgðafærslu á staðsetningu með hólfum þar sem ekki er kveikt á Beinn frágangur og tínsla. Engin birgðafærsla verður eftir ef stofnun mistekst. Notaðu Warehouse.Movement.Create fyrir beina staðsetningu.';
     begin
         exit(SelectionLbl);
     end;
@@ -205,7 +205,7 @@ codeunit 10078427 "Whse InvtMove Create Impl ori" implements "Msg Interface ori"
     var
         Parts: Codeunit "Whse Contract Parts ori";
     begin
-        Parts.WriteEffect(Effect, 'Creates an inventory movement. Business Central commits a movement created from assembly consumption, so a later failure does not roll that movement back.', 'BIFROST Whse - Full ori', false);
+        Parts.WriteEffect(Effect, 'Creates an inventory movement. If creation fails, the header and lines are rolled back.', 'BIFROST Whse - Full ori', false);
         exit(true);
     end;
 
@@ -266,7 +266,7 @@ codeunit 10078427 "Whse InvtMove Create Impl ori" implements "Msg Interface ori"
     /// <returns>True when an overview is declared.</returns>
     procedure GetOverview(var Overview: Text): Boolean
     var
-        OverviewLbl: Label 'Creates an inventory movement at a basic location with bins. One failed line writes nothing on the inline path. Assembly consumption is committed when Business Central creates the movement.', Comment = 'is-IS=Stofnar birgðafærslu á einfaldri staðsetningu með hólfum. Ein lína sem mistekst skrifar ekkert á línuleiðinni. Samsetningarnotkun er staðfest þegar Business Central stofnar færsluna.';
+        OverviewLbl: Label 'Creates an inventory movement at a basic location with bins. If creation fails, the header and lines are rolled back for both inline lines and assembly consumption.', Locked = true;
     begin
         Overview := OverviewLbl;
         exit(true);
@@ -280,7 +280,7 @@ codeunit 10078427 "Whse InvtMove Create Impl ori" implements "Msg Interface ori"
         Notes := 'Send inline lines or sourceDocument Assembly Consumption, never both. The type works at a location with bins and without directed put-away and pick; a directed location is refused, use Warehouse.Movement.Create there. ' +
             'Inline lines are checked together: the item, variant, unit of measure and both bins must exist at the location, quantity must be greater than zero, fromBin and toBin must differ, and the from-bin must hold at least the quantity in the item base unit. ' +
             'If any line fails, every problem is listed and nothing is written. Business Central then creates the movement from the lines. ' +
-            'With an assembly order, the order must be released and the location must have assembly consumption warehouse handling set to inventory movement. If locationCode is sent it must be the location of the order. Business Central creates the movement and commits it, so a later failure does not roll it back. ' +
+            'With an assembly order, the order must be released and the location must have assembly consumption warehouse handling set to inventory movement. If locationCode is sent it must be the location of the order. If creation fails, the header and lines are rolled back. ' +
             'The movement is created, not registered: no stock moves until Warehouse.InventoryMovement.Register. Quantity to handle is set to the outstanding quantity on every line that has none, so the movement can be registered straight away. ' +
             'The call is not idempotent: sending it twice creates two movements.';
         exit(true);
@@ -858,6 +858,7 @@ codeunit 10078427 "Whse InvtMove Create Impl ori" implements "Msg Interface ori"
         Errors.Add(Entry);
     end;
 
+    [CommitBehavior(CommitBehavior::Ignore)]
     local procedure CreateFromLines(Payload: JsonObject): Code[20]
     var
         InternalHeader: Record "Internal Movement Header";
@@ -884,6 +885,7 @@ codeunit 10078427 "Whse InvtMove Create Impl ori" implements "Msg Interface ori"
         exit(MovementNo);
     end;
 
+    [CommitBehavior(CommitBehavior::Ignore)]
     local procedure CreateFromSource(Payload: JsonObject): Code[20]
     var
         WarehouseRequest: Record "Warehouse Request";

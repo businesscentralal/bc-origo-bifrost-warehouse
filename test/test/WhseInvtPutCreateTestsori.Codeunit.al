@@ -324,10 +324,8 @@ codeunit 97087 "Whse InvtPut Create Tests ori"
         BinContent.Validate(Default, true);
         BinContent.Modify(true);
 
-        Run(PurchaseRequest(PurchaseHeader."No."), '', ResponseJson);
-        Warning := WarningAt(ResponseJson, 1);
-        Assert.IsTrue(TextValue(Warning, 'message').Contains(Item."No."), ResponseText(ResponseJson));
-        Assert.IsFalse(TextValue(Warning, 'nextStep').Contains('Warehouse.DefaultBin.Set'), 'A line that has a default bin must not name it as the cause.');
+        VerifyLeftOutWithoutCause(1033, PurchaseHeader."No.", Item."No.");
+        VerifyLeftOutWithoutCause(1039, PurchaseHeader."No.", Item."No.");
     end;
 
     /// <summary>A sales return order line without a default bin is named in a warning (#184).</summary>
@@ -409,6 +407,31 @@ codeunit 97087 "Whse InvtPut Create Tests ori"
         Assert.IsTrue(TextValue(FirstWarning(ResponseJson), 'nextStep').Contains('Warehouse.DefaultBin.Set'), ResponseText(ResponseJson));
     end;
 
+    local procedure VerifyLeftOutWithoutCause(LanguageId: Integer; SourceNo: Code[20]; ItemNo: Code[20])
+    var
+        Helper: Codeunit "Whse Receipt Test Helper ori";
+        ResponseJson: JsonObject;
+        Warning: JsonObject;
+        LeftOutTxt: Label 'Line %1 is not on the inventory put-away: item %2, quantity %3.', Comment = '%1 = source line number, %2 = item number, %3 = quantity', Locked = true;
+        LeftOutIsTxt: Label 'Lína %1 er ekki á birgðafráganginum: vara %2, magn %3.', Comment = '%1 = source line number, %2 = item number, %3 = quantity', Locked = true;
+        LeftOutNextStepTxt: Label 'Check the line on the source document. Then post this put-away and send Warehouse.InventoryPutAway.Create again for the rest.', Locked = true;
+        LeftOutNextStepIsTxt: Label 'Athugaðu línuna á upprunaskjalinu. Bókaðu svo þennan frágang og sendu Warehouse.InventoryPutAway.Create aftur fyrir það sem eftir er.', Locked = true;
+    begin
+        Assert.IsTrue(Helper.RunMessageInLanguage(Enum::"Message Type ori"::"Warehouse.InventoryPutAway.Create", '', PurchaseRequest(SourceNo), ResponseJson, LanguageId), 'The response should be JSON.');
+
+        Assert.AreEqual(2, WarningCount(ResponseJson), ResponseText(ResponseJson));
+        Warning := WarningAt(ResponseJson, 1);
+        Assert.AreEqual(StrSubstNo(InLanguage(LanguageId, LeftOutTxt, LeftOutIsTxt), 20000, ItemNo, 7), TextValue(Warning, 'message'), 'The warning names the line, item and quantity, and no cause.');
+        Assert.AreEqual(InLanguage(LanguageId, LeftOutNextStepTxt, LeftOutNextStepIsTxt), TextValue(Warning, 'nextStep'), 'A line that has a default bin must not name it as the cause.');
+    end;
+
+    local procedure InLanguage(LanguageId: Integer; EnglishText: Text; IcelandicText: Text): Text
+    begin
+        if LanguageId = 1039 then
+            exit(IcelandicText);
+        exit(EnglishText);
+    end;
+
     local procedure VerifyLeftOutWarning(LanguageId: Integer)
     var
         Location: Record Location;
@@ -417,6 +440,10 @@ codeunit 97087 "Whse InvtPut Create Tests ori"
         Helper: Codeunit "Whse Receipt Test Helper ori";
         ResponseJson: JsonObject;
         Warning: JsonObject;
+        NoBinTxt: Label 'Line %1 was left out of the inventory put-away: item %2, quantity %3, has no default bin at location %4.', Comment = '%1 = source line number, %2 = item number, %3 = quantity, %4 = location', Locked = true;
+        NoBinIsTxt: Label 'Línu %1 var sleppt úr birgðafráganginum: vara %2, magn %3, er ekki með sjálfgefið hólf á staðsetningu %4.', Comment = '%1 = source line number, %2 = item number, %3 = quantity, %4 = location', Locked = true;
+        NoBinNextStepTxt: Label 'Set a default bin with Warehouse.DefaultBin.Set, or turn on Always Create Put-away Line on location %1. Then post this put-away and send Warehouse.InventoryPutAway.Create again for the rest.', Comment = '%1 = location', Locked = true;
+        NoBinNextStepIsTxt: Label 'Stilltu sjálfgefið hólf með Warehouse.DefaultBin.Set, eða kveiktu á Always Create Put-away Line á staðsetningu %1. Bókaðu svo þennan frágang og sendu Warehouse.InventoryPutAway.Create aftur fyrir það sem eftir er.', Comment = '%1 = location', Locked = true;
     begin
         PrepareBinPurchase(Location, Item, PurchaseHeader, true, false);
 
@@ -428,11 +455,8 @@ codeunit 97087 "Whse InvtPut Create Tests ori"
         Warning := FirstWarning(ResponseJson);
         Assert.AreEqual('PreconditionFailed', TextValue(Warning, 'code'), ResponseText(ResponseJson));
         Assert.AreEqual('sourceNo', TextValue(Warning, 'parameter'), ResponseText(ResponseJson));
-        Assert.IsTrue(TextValue(Warning, 'message').Contains(Item."No."), ResponseText(ResponseJson));
-        Assert.IsTrue(TextValue(Warning, 'message').Contains('20000'), 'The warning names the source line number.');
-        Assert.IsTrue(TextValue(Warning, 'message').Contains('7'), 'The warning names the quantity.');
-        Assert.IsTrue(TextValue(Warning, 'nextStep').Contains('Warehouse.DefaultBin.Set'), ResponseText(ResponseJson));
-        Assert.IsTrue(TextValue(Warning, 'nextStep').Contains(Location.Code), ResponseText(ResponseJson));
+        Assert.AreEqual(StrSubstNo(InLanguage(LanguageId, NoBinTxt, NoBinIsTxt), 20000, Item."No.", 7, Location.Code), TextValue(Warning, 'message'), 'The warning names the line, item, quantity and location in the language of the call.');
+        Assert.AreEqual(StrSubstNo(InLanguage(LanguageId, NoBinNextStepTxt, NoBinNextStepIsTxt), Location.Code), TextValue(Warning, 'nextStep'), 'The next step names the default bin and the location in the language of the call.');
     end;
 
     local procedure VerifyNoBinRefusal(LanguageId: Integer)
@@ -442,15 +466,18 @@ codeunit 97087 "Whse InvtPut Create Tests ori"
         PurchaseHeader: Record "Purchase Header";
         Helper: Codeunit "Whse Receipt Test Helper ori";
         ResponseJson: JsonObject;
+        RefusalTxt: Label 'No inventory put-away was created: there is no default bin for item %1 at location %2 (line %3, quantity %4).', Comment = '%1 = item number, %2 = location, %3 = source line number, %4 = quantity', Locked = true;
+        RefusalIsTxt: Label 'Enginn birgðafrágangur var stofnaður: sjálfgefið hólf vantar fyrir vöru %1 á staðsetningu %2 (lína %3, magn %4).', Comment = '%1 = item number, %2 = location, %3 = source line number, %4 = quantity', Locked = true;
+        RefusalNextStepTxt: Label 'Set a default bin with Warehouse.DefaultBin.Set, or turn on Always Create Put-away Line on location %1, then send the request again.', Comment = '%1 = location', Locked = true;
+        RefusalNextStepIsTxt: Label 'Stilltu sjálfgefið hólf með Warehouse.DefaultBin.Set, eða kveiktu á Always Create Put-away Line á staðsetningu %1, og sendu svo beiðnina aftur.', Comment = '%1 = location', Locked = true;
     begin
         PrepareBinPurchase(Location, Item, PurchaseHeader, false, false);
 
         Assert.IsTrue(Helper.RunMessageInLanguage(Enum::"Message Type ori"::"Warehouse.InventoryPutAway.Create", '', PurchaseRequest(PurchaseHeader."No."), ResponseJson, LanguageId), 'The response should be JSON.');
 
         Assert.AreEqual('PreconditionFailed', TextValue(ResponseJson, 'code'), ResponseText(ResponseJson));
-        Assert.IsTrue(ResponseText(ResponseJson).Contains(Item."No."), ResponseText(ResponseJson));
-        Assert.IsTrue(TextValue(ResponseJson, 'nextStep').Contains('Warehouse.DefaultBin.Set'), ResponseText(ResponseJson));
-        Assert.IsTrue(TextValue(ResponseJson, 'nextStep').Contains(Location.Code), ResponseText(ResponseJson));
+        Assert.AreEqual(StrSubstNo(InLanguage(LanguageId, RefusalTxt, RefusalIsTxt), Item."No.", Location.Code, 10000, 7), TextValue(ResponseJson, 'error'), 'The refusal names the item, location, line and quantity in the language of the call.');
+        Assert.AreEqual(StrSubstNo(InLanguage(LanguageId, RefusalNextStepTxt, RefusalNextStepIsTxt), Location.Code), TextValue(ResponseJson, 'nextStep'), 'The next step names the default bin and the location in the language of the call.');
         Assert.AreEqual(0, CountPutaways(PurchaseHeader."No."), 'A refused call creates no put-away.');
     end;
 

@@ -2085,17 +2085,83 @@
           <note from="Developer" annotates="general" priority="2">is-IS=expectedCount telur eitt kall (1), ekki færslurnar sem kallið stofnar eða breytir.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Contract Parts ori - Method CountDefinition - NamedType OneCallTxt</note>
         </trans-unit>
+        <trans-unit id="Codeunit 3968908717 - Method 2990524120 - NamedType 680257497" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send sourceDocuments with at least one entry, each with sourceType and documentNo.</source>
+          <target>Sendu sourceDocuments með að minnsta kosti einni færslu, hverja með sourceType og documentNo.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu sourceDocuments með að minnsta kosti einni færslu, hverja með sourceType og documentNo.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Contract Parts ori - Method MissingSourceNextStep - NamedType NextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3968908717 - Method 3500632276 - NamedType 680257497" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Check on the source document that the location requires receipt, that quantity remains to receive and that put-away has not started.</source>
+          <target>Athugaðu á upprunaskjalinu að birgðageymslan krefjist móttöku, að magn sé eftir til móttöku og að frágangur sé ekki hafinn.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Athugaðu á upprunaskjalinu að birgðageymslan krefjist móttöku, að magn sé eftir til móttöku og að frágangur sé ekki hafinn.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Contract Parts ori - Method NothingToReceiveNextStep - NamedType NextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3968908717 - Method 1159355579 - NamedType 680257497" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Check on the source document that the location requires shipment, that quantity remains to ship and that picking has not started.</source>
+          <target>Athugaðu á upprunaskjalinu að birgðageymslan krefjist afhendingar, að magn sé eftir til afhendingar og að tínsla sé ekki hafin.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Athugaðu á upprunaskjalinu að birgðageymslan krefjist afhendingar, að magn sé eftir til afhendingar og að tínsla sé ekki hafin.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Contract Parts ori - Method NothingToShipNextStep - NamedType NextStepLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 3968908717 - Method 1197010441 - NamedType 715742884" size-unit="char" translate="yes" xml:space="preserve">
           <source>Always checked when sent. Required only when Require Confirmation for Irreversible Messages is enabled in Bifrost Setup (on by default; an administrator can turn it off per company). When enabled, call without expectedCount and read expected; nothing is changed.</source>
           <target>Alltaf athugað við sendingu. Aðeins krafist þegar kveikt er á Krefjast staðfestingar fyrir óafturkræf skilaboð í Bifröst uppsetningu (kveikt sjálfgefið; stjórnandi getur slökkt á því fyrir hvert fyrirtæki). Þegar kveikt er á því skal senda beiðnina án expectedCount og lesa expected; engu er breytt.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Alltaf athugað við sendingu. Aðeins krafist þegar kveikt er á Krefjast staðfestingar fyrir óafturkræf skilaboð í Bifröst uppsetningu (kveikt sjálfgefið; stjórnandi getur slökkt á því fyrir hvert fyrirtæki). Þegar kveikt er á því skal senda beiðnina án expectedCount og lesa expected; engu er breytt.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Contract Parts ori - Method PreviewHowText - NamedType HowTxt</note>
         </trans-unit>
+        <trans-unit id="Codeunit 3968908717 - Method 77922563 - NamedType 680257497" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Release the source document in Business Central and send the request again.</source>
+          <target>Gefðu upprunaskjalið út í Business Central og sendu beiðnina aftur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Gefðu upprunaskjalið út í Business Central og sendu beiðnina aftur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Contract Parts ori - Method ReleaseSourceNextStep - NamedType NextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3968908717 - Method 3799755333 - NamedType 680257497" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Turn on Require Receive on the Location card and send the request again.</source>
+          <target>Kveiktu á Krefjast móttöku á birgðageymsluspjaldinu og sendu beiðnina aftur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Kveiktu á Krefjast móttöku á birgðageymsluspjaldinu og sendu beiðnina aftur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Contract Parts ori - Method RequireReceiveNextStep - NamedType NextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3968908717 - Method 3869165388 - NamedType 680257497" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Turn on Require Shipment on the Location card and send the request again.</source>
+          <target>Kveiktu á Krefjast afhendingar á birgðageymsluspjaldinu og sendu beiðnina aftur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Kveiktu á Krefjast afhendingar á birgðageymsluspjaldinu og sendu beiðnina aftur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Contract Parts ori - Method RequireShipmentNextStep - NamedType NextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3968908717 - Method 282214799 - NamedType 680257497" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Use the service order location and enable Require Shipment on its Location card.</source>
+          <target>Notaðu staðsetningu þjónustupöntunarinnar og virkjaðu Krefjast afhendingar á birgðageymsluspjaldinu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Notaðu staðsetningu þjónustupöntunarinnar og virkjaðu Krefjast afhendingar á birgðageymsluspjaldinu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Contract Parts ori - Method ServiceLocationNextStep - NamedType NextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3968908717 - Method 2954620315 - NamedType 680257497" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Release the service order to ship in Business Central and send the request again.</source>
+          <target>Gefðu þjónustupöntunina út til afhendingar í Business Central og sendu beiðnina aftur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Gefðu þjónustupöntunina út til afhendingar í Business Central og sendu beiðnina aftur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Contract Parts ori - Method ServiceReleaseNextStep - NamedType NextStepLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 3968908717 - Method 4057274724 - NamedType 680257497" size-unit="char" translate="yes" xml:space="preserve">
           <source>Send one of the sorting methods listed in expected.</source>
           <target>Sendu eina af röðunaraðferðunum sem taldar eru upp í expected.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Sendu eina af röðunaraðferðunum sem taldar eru upp í expected.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Contract Parts ori - Method SortingMethodNextStep - NamedType NextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3968908717 - Method 3759307477 - NamedType 680257497" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send sourceDocuments as an array of objects with sourceType and documentNo as text.</source>
+          <target>Sendu sourceDocuments sem fylki hluta með sourceType og documentNo sem texta.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu sourceDocuments sem fylki hluta með sourceType og documentNo sem texta.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Contract Parts ori - Method SourceFormatNextStep - NamedType NextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3968908717 - Method 4038621679 - NamedType 680257497" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send the location of the source document in locationCode, or leave locationCode out.</source>
+          <target>Sendu birgðageymslu upprunaskjalsins í locationCode eða slepptu locationCode.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu birgðageymslu upprunaskjalsins í locationCode eða slepptu locationCode.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Contract Parts ori - Method SourceLocationNextStep - NamedType NextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3968908717 - Method 3749153309 - NamedType 680257497" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send one of the sourceType values listed in expected.</source>
+          <target>Sendu eitt af sourceType-gildunum sem talin eru upp í expected.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu eitt af sourceType-gildunum sem talin eru upp í expected.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Contract Parts ori - Method SourceTypeValueNextStep - NamedType NextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3968908717 - Method 1097033269 - NamedType 680257497" size-unit="char" translate="yes" xml:space="preserve">
           <source>Leave the option out or send false.</source>
@@ -5157,6 +5223,36 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Notaðu talningarsniðmát, eða Warehouse.Journal.Create fyrir birgða- og endurflokkunarbækur.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Journal Helper ori - Method CheckBatch - NamedType NotPhysTemplateNextStepLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 2000268942 - Method 1372926092 - NamedType 1531656281" size-unit="char" translate="yes" xml:space="preserve">
+          <source>documentNo %1 cannot be registered. Batch %2 has a number series and its next number is %3.</source>
+          <target>Ekki er hægt að skrá documentNo %1. Keyrsla %2 hefur númeraröð og næsta númer hennar er %3.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = sent number, %2 = batch, %3 = next number, is-IS=Ekki er hægt að skrá documentNo %1. Keyrsla %2 hefur númeraröð og næsta númer hennar er %3.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Journal Helper ori - Method CheckDocumentNo - NamedType OtherNoLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2000268942 - Method 1372926092 - NamedType 3500153086" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Leave documentNo out; the next number of the batch number series is used.</source>
+          <target>Slepptu documentNo; næsta númer í númeraröð keyrslunnar er notað.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Slepptu documentNo; næsta númer í númeraröð keyrslunnar er notað.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Journal Helper ori - Method CheckDocumentNo - NamedType OtherNoNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2000268942 - Method 1372926092 - NamedType 3515249789" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Batch %1 has lines with another document number than %2, the next number of its number series.</source>
+          <target>Keyrsla %1 hefur línur með öðru skjalsnúmeri en %2, næsta númeri í númeraröð hennar.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = batch, %2 = next number, is-IS=Keyrsla %1 hefur línur með öðru skjalsnúmeri en %2, næsta númeri í númeraröð hennar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Journal Helper ori - Method CheckDocumentNo - NamedType OtherLinesLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2000268942 - Method 1372926092 - NamedType 1647436698" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Register or delete the lines in the batch first.</source>
+          <target>Skráðu línurnar í keyrslunni eða eyddu þeim fyrst.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Skráðu línurnar í keyrslunni eða eyddu þeim fyrst.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Journal Helper ori - Method CheckDocumentNo - NamedType OtherLinesNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2000268942 - Method 1372926092 - NamedType 4018809424" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Correct the number series of the batch and send the request again.</source>
+          <target>Lagfærðu númeraröð keyrslunnar og sendu beiðnina aftur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Lagfærðu númeraröð keyrslunnar og sendu beiðnina aftur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Journal Helper ori - Method CheckDocumentNo - NamedType SeriesNextStepLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 2000268942 - Method 1274536446 - NamedType 1128910002" size-unit="char" translate="yes" xml:space="preserve">
           <source>%1 is required.</source>
           <target>%1 er nauðsynlegt.</target>
@@ -5829,6 +5925,18 @@
           <note from="Developer" annotates="general" priority="2">%1 = activity no., is-IS=Vöruhúsavirkni %1 er ekki færsla.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Movement Reg Impl ori - Method TryResolveMovement - NamedType WrongTypeLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 3990130608 - Method 1252113466 - NamedType 2541541399" size-unit="char" translate="yes" xml:space="preserve">
+          <source>%1 must be a text value.</source>
+          <target>%1 verður að vera textagildi.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter, is-IS=%1 verður að vera textagildi.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Msg Values ori - Method CheckSourceText - NamedType NotTextErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3990130608 - Method 1252113466 - NamedType 1575191754" size-unit="char" translate="yes" xml:space="preserve">
+          <source>%1 is required.</source>
+          <target>%1 er nauðsynlegt.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter, is-IS=%1 er nauðsynlegt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Msg Values ori - Method CheckSourceText - NamedType MissingKeyErr</note>
+        </trans-unit>
         <trans-unit id="Codeunit 3990130608 - Method 3082343885 - NamedType 2588563411" size-unit="char" translate="yes" xml:space="preserve">
           <source>Parameter %1 must be an array of objects.</source>
           <target>Færibreytan %1 verður að vera fylki hluta.</target>
@@ -5846,6 +5954,30 @@
           <target>Færibreytan %1 verður að vera dagsetning á sniðinu YYYY-MM-DD.</target>
           <note from="Developer" annotates="general" priority="2">%1 = parameter, is-IS=Færibreytan %1 verður að vera dagsetning á sniðinu YYYY-MM-DD.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Msg Values ori - Method ReadDate - NamedType FormatLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3990130608 - Method 1115861781 - NamedType 1713541465" size-unit="char" translate="yes" xml:space="preserve">
+          <source>sourceDocuments is required and must contain at least one entry.</source>
+          <target>sourceDocuments er nauðsynlegt og verður að innihalda að minnsta kosti eina færslu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=sourceDocuments er nauðsynlegt og verður að innihalda að minnsta kosti eina færslu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Msg Values ori - Method ReadSourceDocuments - NamedType MissingSourcesErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3990130608 - Method 1115861781 - NamedType 515982003" size-unit="char" translate="yes" xml:space="preserve">
+          <source>sourceDocuments must be an array of objects.</source>
+          <target>sourceDocuments verður að vera fylki hluta.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=sourceDocuments verður að vera fylki hluta.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Msg Values ori - Method ReadSourceDocuments - NamedType NotArrayErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3990130608 - Method 1115861781 - NamedType 1264649167" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Each entry of sourceDocuments must be an object.</source>
+          <target>Hver færsla í sourceDocuments verður að vera hlutur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Hver færsla í sourceDocuments verður að vera hlutur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Msg Values ori - Method ReadSourceDocuments - NamedType NotObjectErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3990130608 - Method 1115861781 - NamedType 1105599607" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Unsupported sourceType '%1'. Expected: %2.</source>
+          <target>sourceType '%1' er ekki stutt. Væntanlegt er: %2.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = sourceType value, %2 = valid values, is-IS=sourceType '%1' er ekki stutt. Væntanlegt er: %2.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Msg Values ori - Method ReadSourceDocuments - NamedType UnsupportedSourceErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 3990130608 - Method 2054439282 - NamedType 1773691126" size-unit="char" translate="yes" xml:space="preserve">
           <source>The key %1 is not a parameter of this message type.</source>
@@ -6933,12 +7065,6 @@
           <note from="Developer" annotates="general" priority="2">%1 = location code, %2 = transfer order no., is-IS=Birgðageymsla '%1' (flutt til á flutningspöntun '%2') krefst ekki móttöku — veldu 'Krefjast móttöku' á birgðageymsluspjaldinu til að virkja vöruhúsamóttökur.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Receipt Create Impl ori - Method CreateFromTransferOrder - NamedType LocationNotRequireReceiveErr</note>
         </trans-unit>
-        <trans-unit id="Codeunit 2572656007 - Method 3571782927 - NamedType 1713541465" size-unit="char" translate="yes" xml:space="preserve">
-          <source>sourceDocuments is required and must contain at least one entry.</source>
-          <target>sourceDocuments er nauðsynlegt og verður að innihalda að minnsta kosti eina færslu.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=sourceDocuments er nauðsynlegt og verður að innihalda að minnsta kosti eina færslu.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Receipt Create Impl ori - Method ExecuteBifrostTask - NamedType MissingSourcesErr</note>
-        </trans-unit>
         <trans-unit id="Codeunit 2572656007 - Method 3571782927 - NamedType 3782878593" size-unit="char" translate="yes" xml:space="preserve">
           <source>Field %1 is restricted for write on table %2.</source>
           <target>Ekki er heimilt að skrifa í reitinn %1 í töflunni %2.</target>
@@ -6986,18 +7112,6 @@
           <target>Stofnar innleiðarmóttökur úr útgefnum söluskila-, innkaupa- eða millifærslupöntunum; notaðu Warehouse.Receipt.Post til að móttaka.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Stofnar innleiðarmóttökur úr útgefnum söluskila-, innkaupa- eða millifærslupöntunum; notaðu Warehouse.Receipt.Post til að móttaka.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Receipt Create Impl ori - Method GetSelectionDescription - NamedType SelectionLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2572656007 - Method 3648765730 - NamedType 1465600059" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Source #%1 is missing sourceType or documentNo (both required).</source>
-          <target>Í uppruna nr. %1 vantar sourceType eða documentNo (hvort tveggja er nauðsynlegt).</target>
-          <note from="Developer" annotates="general" priority="2">%1 = source index, is-IS=Í uppruna nr. %1 vantar sourceType eða documentNo (hvort tveggja er nauðsynlegt).</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Receipt Create Impl ori - Method ProcessSource - NamedType InvalidSourceErr</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2572656007 - Method 3648765730 - NamedType 1105599607" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Unsupported sourceType '%1'. Expected: SalesReturnOrder, PurchaseOrder, TransferOrder.</source>
-          <target>sourceType '%1' er ekki stutt. Væntanlegt er: SalesReturnOrder, PurchaseOrder, TransferOrder.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = sourceType value, is-IS=sourceType '%1' er ekki stutt. Væntanlegt er: SalesReturnOrder, PurchaseOrder, TransferOrder.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Receipt Create Impl ori - Method ProcessSource - NamedType UnsupportedSourceErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 2572656007 - Method 3648765730 - NamedType 3327558748" size-unit="char" translate="yes" xml:space="preserve">
           <source>No Warehouse Receipt was created for %1 '%2' — already on an open receipt, no lines remain to receive, or put-away already started.</source>
@@ -7749,23 +7863,11 @@
           <note from="Developer" annotates="general" priority="2">%1 = service order no., is-IS=Þjónustupöntun %1 er ekki útgefin til afhendingar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Shipment Create Impl ori - Method CreateFromServiceOrder - NamedType NotReleasedLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 2578593995 - Method 224338899 - NamedType 1303476226" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Release the service order to ship in Business Central and send the request again.</source>
-          <target>Gefðu þjónustupöntunina út til afhendingar í Business Central og sendu beiðnina aftur.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Gefðu þjónustupöntunina út til afhendingar í Business Central og sendu beiðnina aftur.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Shipment Create Impl ori - Method CreateFromServiceOrder - NamedType ReleaseNextStepLbl</note>
-        </trans-unit>
         <trans-unit id="Codeunit 2578593995 - Method 224338899 - NamedType 3629245473" size-unit="char" translate="yes" xml:space="preserve">
           <source>Service Order %1 does not use the requested shipment location.</source>
           <target>Þjónustupöntun %1 notar ekki umbeðna afhendingarstaðsetningu.</target>
           <note from="Developer" annotates="general" priority="2">%1 = service order no., is-IS=Þjónustupöntun %1 notar ekki umbeðna afhendingarstaðsetningu.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Shipment Create Impl ori - Method CreateFromServiceOrder - NamedType LocationLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2578593995 - Method 224338899 - NamedType 1017105382" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Use the service order location and enable Require Shipment on its Location card.</source>
-          <target>Notaðu staðsetningu þjónustupöntunarinnar og virkjaðu Krefjast afhendingar á birgðageymsluspjaldinu.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Notaðu staðsetningu þjónustupöntunarinnar og virkjaðu Krefjast afhendingar á birgðageymsluspjaldinu.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Shipment Create Impl ori - Method CreateFromServiceOrder - NamedType LocationNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2578593995 - Method 2472984817 - NamedType 1189497330" size-unit="char" translate="yes" xml:space="preserve">
           <source>Transfer Order '%1' is not Released. Release it before creating a Warehouse Shipment.</source>
@@ -7784,12 +7886,6 @@
           <target>Birgðageymsla '%1' (flutt frá á flutningspöntun '%2') krefst ekki afhendingar — veldu 'Krefjast afhendingar' á birgðageymsluspjaldinu til að virkja vöruhúsaafhendingar.</target>
           <note from="Developer" annotates="general" priority="2">%1 = location code, %2 = transfer order no., is-IS=Birgðageymsla '%1' (flutt frá á flutningspöntun '%2') krefst ekki afhendingar — veldu 'Krefjast afhendingar' á birgðageymsluspjaldinu til að virkja vöruhúsaafhendingar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Shipment Create Impl ori - Method CreateFromTransferOrder - NamedType LocationNotRequireShipmentErr</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2578593995 - Method 3571782927 - NamedType 1713541465" size-unit="char" translate="yes" xml:space="preserve">
-          <source>sourceDocuments is required and must contain at least one entry.</source>
-          <target>sourceDocuments er nauðsynlegt og verður að innihalda að minnsta kosti eina færslu.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=sourceDocuments er nauðsynlegt og verður að innihalda að minnsta kosti eina færslu.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Shipment Create Impl ori - Method ExecuteBifrostTask - NamedType MissingSourcesErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 2578593995 - Method 3571782927 - NamedType 3782878593" size-unit="char" translate="yes" xml:space="preserve">
           <source>Field %1 is restricted for write on table %2.</source>
@@ -7838,18 +7934,6 @@
           <target>Stofnar útleiðarafhendingar úr útgefnum sölu-, millifærslu- eða þjónustupöntunum; notaðu Warehouse.Shipment.Post til að bóka afhendingu.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Stofnar útleiðarafhendingar úr útgefnum sölu-, millifærslu- eða þjónustupöntunum; notaðu Warehouse.Shipment.Post til að bóka afhendingu.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Shipment Create Impl ori - Method GetSelectionDescription - NamedType SelectionLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2578593995 - Method 3648765730 - NamedType 1465600059" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Source #%1 is missing sourceType or documentNo (both required).</source>
-          <target>Í uppruna nr. %1 vantar sourceType eða documentNo (hvort tveggja er nauðsynlegt).</target>
-          <note from="Developer" annotates="general" priority="2">%1 = source index, is-IS=Í uppruna nr. %1 vantar sourceType eða documentNo (hvort tveggja er nauðsynlegt).</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Shipment Create Impl ori - Method ProcessSource - NamedType InvalidSourceErr</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2578593995 - Method 3648765730 - NamedType 1105599607" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Unsupported sourceType '%1'. Expected: SalesOrder, TransferOrder, ServiceOrder.</source>
-          <target>sourceType '%1' er ekki stutt. Væntanlegt er: SalesOrder, TransferOrder, ServiceOrder.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = sourceType value, is-IS=sourceType '%1' er ekki stutt. Væntanlegt er: SalesOrder, TransferOrder, ServiceOrder.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Shipment Create Impl ori - Method ProcessSource - NamedType UnsupportedSourceErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 2578593995 - Method 3648765730 - NamedType 4173875336" size-unit="char" translate="yes" xml:space="preserve">
           <source>No Warehouse Shipment was created for %1 '%2' — already on an open shipment, no lines remain to ship, or pick already started.</source>

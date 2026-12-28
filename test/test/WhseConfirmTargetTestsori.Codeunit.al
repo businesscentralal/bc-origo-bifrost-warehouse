@@ -12,7 +12,7 @@ using System.TestLibraries.Utilities;
 /// #178: the warehouse journal registrations ask for expectedCount when the location is sent in data,
 /// and every irreversible warehouse type declares a target Foundation can read.
 /// </summary>
-codeunit 97097 "Whse Confirm Target Tests ori"
+codeunit 97025 "Whse Confirm Target Tests ori"
 {
     Subtype = Test;
     TestPermissions = Disabled;

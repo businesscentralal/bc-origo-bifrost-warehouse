@@ -329,15 +329,132 @@ codeunit 10078459 "Whse Contract Parts ori"
         Errors.Add(NextStepEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller lacks ' + PermissionSetName + '.', 'Ask an administrator to assign the ' + PermissionSetName + ' permission set.'));
     end;
 
-    internal procedure AddSourceDocumentErrors(var Errors: JsonArray; SourceKinds: Text)
+    /// <summary>Lists the refusals of Warehouse.Receipt.Create and Warehouse.Shipment.Create with the nextSteps the runtime answers (#179).</summary>
+    /// <param name="Errors">Receives the entries.</param>
+    /// <param name="SourceKinds">The accepted sourceType values.</param>
+    /// <param name="IsShipment">True for Warehouse.Shipment.Create.</param>
+    internal procedure AddSourceDocumentErrors(var Errors: JsonArray; SourceKinds: Text; IsShipment: Boolean)
     var
         ContractMgt: Codeunit "Msg Contract Mgt ori";
+        NothingCreatedNextStep: Text;
+        RoutingNextStep: Text;
     begin
-        Errors.Add(ContractMgt.TextErrorEntry('sourceDocuments is required and must contain at least one entry.', 'The request has no source documents.', 'Send at least one source document.'));
+        if IsShipment then begin
+            NothingCreatedNextStep := NothingToShipNextStep();
+            RoutingNextStep := RequireShipmentNextStep();
+        end else begin
+            NothingCreatedNextStep := NothingToReceiveNextStep();
+            RoutingNextStep := RequireReceiveNextStep();
+        end;
+        Errors.Add(NextStepEntry("Bifrost Error Code ori"::MissingParameter, 'sourceDocuments is missing or empty, or an entry has no sourceType or documentNo. parameter names the value, e.g. sourceDocuments[0].sourceType.', MissingSourceNextStep()));
+        Errors.Add(NextStepEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'sourceDocuments is not an array, an entry is not an object, or sourceType or documentNo is an object or an array.', SourceFormatNextStep()));
+        Errors.Add(NextStepEntry("Bifrost Error Code ori"::InvalidParameter, 'sourceType is not one of: ' + SourceKinds + '. expected lists the valid values.', SourceTypeValueNextStep()));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'A source document does not exist.', 'Check each sourceType and documentNo.'));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'A source document is not Released or cannot be routed to a warehouse document.', 'Release the source and enable the required location routing.'));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'sourceType is not one of: ' + SourceKinds + '.', 'Use one of the documented sourceType values.'));
+        Errors.Add(NextStepEntry("Bifrost Error Code ori"::PreconditionFailed, 'A source document is not Released.', ReleaseSourceNextStep()));
+        Errors.Add(NextStepEntry("Bifrost Error Code ori"::PreconditionFailed, 'locationCode is not the location of the source document. expected holds that location.', SourceLocationNextStep()));
+        Errors.Add(NextStepEntry("Bifrost Error Code ori"::PreconditionFailed, 'The location of a transfer order does not require warehouse handling.', RoutingNextStep));
+        Errors.Add(NextStepEntry("Bifrost Error Code ori"::PreconditionFailed, 'No warehouse document holds lines for the source and none was created.', NothingCreatedNextStep));
+        Errors.Add(NextStepEntry("Bifrost Error Code ori"::PermissionDenied, 'locationCode was sent and that field is closed to writes in this company.', ClosedFieldNextStep()));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, 'Business Central rejected source document creation.', 'Read the returned error text and correct the source document or setup.'));
+    end;
+
+    /// <summary>The nextStep of a missing source document value.</summary>
+    /// <returns>The nextStep text in the session language.</returns>
+    internal procedure MissingSourceNextStep(): Text
+    var
+        NextStepLbl: Label 'Send sourceDocuments with at least one entry, each with sourceType and documentNo.', Comment = 'is-IS=Sendu sourceDocuments með að minnsta kosti einni færslu, hverja með sourceType og documentNo.';
+    begin
+        exit(NextStepLbl);
+    end;
+
+    /// <summary>The nextStep of a source document value of the wrong JSON type.</summary>
+    /// <returns>The nextStep text in the session language.</returns>
+    internal procedure SourceFormatNextStep(): Text
+    var
+        NextStepLbl: Label 'Send sourceDocuments as an array of objects with sourceType and documentNo as text.', Comment = 'is-IS=Sendu sourceDocuments sem fylki hluta með sourceType og documentNo sem texta.';
+    begin
+        exit(NextStepLbl);
+    end;
+
+    /// <summary>The nextStep of an unknown sourceType.</summary>
+    /// <returns>The nextStep text in the session language.</returns>
+    internal procedure SourceTypeValueNextStep(): Text
+    var
+        NextStepLbl: Label 'Send one of the sourceType values listed in expected.', Comment = 'is-IS=Sendu eitt af sourceType-gildunum sem talin eru upp í expected.';
+    begin
+        exit(NextStepLbl);
+    end;
+
+    /// <summary>The nextStep of a source document that is not released.</summary>
+    /// <returns>The nextStep text in the session language.</returns>
+    internal procedure ReleaseSourceNextStep(): Text
+    var
+        NextStepLbl: Label 'Release the source document in Business Central and send the request again.', Comment = 'is-IS=Gefðu upprunaskjalið út í Business Central og sendu beiðnina aftur.';
+    begin
+        exit(NextStepLbl);
+    end;
+
+    /// <summary>The nextStep of a locationCode that is not the location of the source document.</summary>
+    /// <returns>The nextStep text in the session language.</returns>
+    internal procedure SourceLocationNextStep(): Text
+    var
+        NextStepLbl: Label 'Send the location of the source document in locationCode, or leave locationCode out.', Comment = 'is-IS=Sendu birgðageymslu upprunaskjalsins í locationCode eða slepptu locationCode.';
+    begin
+        exit(NextStepLbl);
+    end;
+
+    /// <summary>The nextStep of a location without Require Receive.</summary>
+    /// <returns>The nextStep text in the session language.</returns>
+    internal procedure RequireReceiveNextStep(): Text
+    var
+        NextStepLbl: Label 'Turn on Require Receive on the Location card and send the request again.', Comment = 'is-IS=Kveiktu á Krefjast móttöku á birgðageymsluspjaldinu og sendu beiðnina aftur.';
+    begin
+        exit(NextStepLbl);
+    end;
+
+    /// <summary>The nextStep of a location without Require Shipment.</summary>
+    /// <returns>The nextStep text in the session language.</returns>
+    internal procedure RequireShipmentNextStep(): Text
+    var
+        NextStepLbl: Label 'Turn on Require Shipment on the Location card and send the request again.', Comment = 'is-IS=Kveiktu á Krefjast afhendingar á birgðageymsluspjaldinu og sendu beiðnina aftur.';
+    begin
+        exit(NextStepLbl);
+    end;
+
+    /// <summary>The nextStep when no warehouse receipt was created.</summary>
+    /// <returns>The nextStep text in the session language.</returns>
+    internal procedure NothingToReceiveNextStep(): Text
+    var
+        NextStepLbl: Label 'Check on the source document that the location requires receipt, that quantity remains to receive and that put-away has not started.', Comment = 'is-IS=Athugaðu á upprunaskjalinu að birgðageymslan krefjist móttöku, að magn sé eftir til móttöku og að frágangur sé ekki hafinn.';
+    begin
+        exit(NextStepLbl);
+    end;
+
+    /// <summary>The nextStep when no warehouse shipment was created.</summary>
+    /// <returns>The nextStep text in the session language.</returns>
+    internal procedure NothingToShipNextStep(): Text
+    var
+        NextStepLbl: Label 'Check on the source document that the location requires shipment, that quantity remains to ship and that picking has not started.', Comment = 'is-IS=Athugaðu á upprunaskjalinu að birgðageymslan krefjist afhendingar, að magn sé eftir til afhendingar og að tínsla sé ekki hafin.';
+    begin
+        exit(NextStepLbl);
+    end;
+
+    /// <summary>The nextStep of a service order that is not released to ship.</summary>
+    /// <returns>The nextStep text in the session language.</returns>
+    internal procedure ServiceReleaseNextStep(): Text
+    var
+        NextStepLbl: Label 'Release the service order to ship in Business Central and send the request again.', Comment = 'is-IS=Gefðu þjónustupöntunina út til afhendingar í Business Central og sendu beiðnina aftur.';
+    begin
+        exit(NextStepLbl);
+    end;
+
+    /// <summary>The nextStep of a service order location that cannot be used.</summary>
+    /// <returns>The nextStep text in the session language.</returns>
+    internal procedure ServiceLocationNextStep(): Text
+    var
+        NextStepLbl: Label 'Use the service order location and enable Require Shipment on its Location card.', Comment = 'is-IS=Notaðu staðsetningu þjónustupöntunarinnar og virkjaðu Krefjast afhendingar á birgðageymsluspjaldinu.';
+    begin
+        exit(NextStepLbl);
     end;
 
     internal procedure AddActivityParameters(var Parameters: JsonArray; IncludeOptions: Boolean)

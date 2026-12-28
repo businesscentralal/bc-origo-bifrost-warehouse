@@ -207,6 +207,99 @@ codeunit 10078467 "Whse Msg Values ori"
     end;
 
     /// <summary>
+    /// Reads sourceDocuments and checks the shape of every entry before the caller creates anything (#179).
+    /// Answers the first problem found.
+    /// </summary>
+    /// <param name="RequestJson">Request object.</param>
+    /// <param name="ValidTypes">The accepted sourceType values, separated by a comma and a space.</param>
+    /// <param name="Argument">Receives the refusal.</param>
+    /// <param name="Sources">Receives the entries.</param>
+    /// <returns>False when the request was refused.</returns>
+    internal procedure ReadSourceDocuments(RequestJson: JsonObject; ValidTypes: Text; var Argument: Record "Message Argument ori"; var Sources: JsonArray): Boolean
+    var
+        Parts: Codeunit "Whse Contract Parts ori";
+        Token: JsonToken;
+        Entry: JsonToken;
+        SourceObject: JsonObject;
+        SourceType: Text;
+        ValidType: Text;
+        Index: Integer;
+        IsValid: Boolean;
+        MissingSourcesErr: Label 'sourceDocuments is required and must contain at least one entry.', Comment = 'is-IS=sourceDocuments er nauðsynlegt og verður að innihalda að minnsta kosti eina færslu.';
+        NotArrayErr: Label 'sourceDocuments must be an array of objects.', Comment = 'is-IS=sourceDocuments verður að vera fylki hluta.';
+        NotObjectErr: Label 'Each entry of sourceDocuments must be an object.', Comment = 'is-IS=Hver færsla í sourceDocuments verður að vera hlutur.';
+        UnsupportedSourceErr: Label 'Unsupported sourceType ''%1''. Expected: %2.', Comment = '%1 = sourceType value, %2 = valid values, is-IS=sourceType ''%1'' er ekki stutt. Væntanlegt er: %2.';
+    begin
+        Clear(Sources);
+        if RequestJson.Get('sourceDocuments', Token) then
+            if Token.IsValue() then
+                if Token.AsValue().IsNull() then
+                    Clear(Token);
+        if not RequestJson.Contains('sourceDocuments') or IsNullToken(Token) then begin
+            Argument.RespondWithError("Bifrost Error Code ori"::MissingParameter, MissingSourcesErr, 'sourceDocuments', '', 'array', Parts.MissingSourceNextStep());
+            exit(false);
+        end;
+        if not Token.IsArray() then begin
+            Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameterFormat, NotArrayErr, 'sourceDocuments', '', 'array', Parts.SourceFormatNextStep());
+            exit(false);
+        end;
+        Sources := Token.AsArray();
+        if Sources.Count() = 0 then begin
+            Argument.RespondWithError("Bifrost Error Code ori"::MissingParameter, MissingSourcesErr, 'sourceDocuments', '', 'array', Parts.MissingSourceNextStep());
+            exit(false);
+        end;
+
+        for Index := 0 to Sources.Count() - 1 do begin
+            Sources.Get(Index, Entry);
+            if not Entry.IsObject() then begin
+                Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameterFormat, NotObjectErr, LineParameter('sourceDocuments', Index, ''), '', 'object', Parts.SourceFormatNextStep());
+                exit(false);
+            end;
+            SourceObject := Entry.AsObject();
+            if not CheckSourceText(SourceObject, 'sourceType', Index, Argument) then
+                exit(false);
+            if not CheckSourceText(SourceObject, 'documentNo', Index, Argument) then
+                exit(false);
+            SourceType := TextValue(SourceObject, 'sourceType');
+            IsValid := false;
+            foreach ValidType in ValidTypes.Split(', ') do
+                if UpperCase(ValidType) = UpperCase(SourceType) then
+                    IsValid := true;
+            if not IsValid then begin
+                Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, StrSubstNo(UnsupportedSourceErr, CopyStr(SourceType, 1, 80), ValidTypes), LineParameter('sourceDocuments', Index, 'sourceType'), CopyStr(SourceType, 1, 80), ValidTypes, Parts.SourceTypeValueNextStep());
+                exit(false);
+            end;
+        end;
+        exit(true);
+    end;
+
+    local procedure IsNullToken(Token: JsonToken): Boolean
+    begin
+        if not Token.IsValue() then
+            exit(false);
+        exit(Token.AsValue().IsNull());
+    end;
+
+    local procedure CheckSourceText(SourceObject: JsonObject; KeyName: Text; Index: Integer; var Argument: Record "Message Argument ori"): Boolean
+    var
+        Parts: Codeunit "Whse Contract Parts ori";
+        Token: JsonToken;
+        NotTextErr: Label '%1 must be a text value.', Comment = '%1 = parameter, is-IS=%1 verður að vera textagildi.';
+        MissingKeyErr: Label '%1 is required.', Comment = '%1 = parameter, is-IS=%1 er nauðsynlegt.';
+    begin
+        if SourceObject.Get(KeyName, Token) then
+            if not Token.IsValue() then begin
+                Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameterFormat, StrSubstNo(NotTextErr, LineParameter('sourceDocuments', Index, KeyName)), LineParameter('sourceDocuments', Index, KeyName), '', 'string', Parts.SourceFormatNextStep());
+                exit(false);
+            end;
+        if TextValue(SourceObject, KeyName) = '' then begin
+            Argument.RespondWithError("Bifrost Error Code ori"::MissingParameter, StrSubstNo(MissingKeyErr, LineParameter('sourceDocuments', Index, KeyName)), LineParameter('sourceDocuments', Index, KeyName), '', 'string', Parts.MissingSourceNextStep());
+            exit(false);
+        end;
+        exit(true);
+    end;
+
+    /// <summary>
     /// Returns whether a message type is in the caller's roster: an installed app declares it and it is enabled.
     /// Used before a next step names a type of an app Warehouse does not depend on (#68).
     /// </summary>

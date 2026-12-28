@@ -96,8 +96,8 @@ codeunit 10078409 "Whse Receipt Create Impl ori" implements "Msg Interface ori",
         Fields: JsonArray;
     begin
         Parts.AddStatusField(Fields);
-        Fields.Add(ContractMgt.ResponseField('noOfReceipts', 'integer', 'Number of Warehouse Receipts created.'));
-        Fields.Add(ContractMgt.ResponseField('receipts', 'array', 'Created Warehouse Receipt summaries with recordSystemId, no, locationCode, assignedUserId, sourceType, sourceDocumentNo and linesCreated.'));
+        Fields.Add(ContractMgt.ResponseField('noOfReceipts', 'integer', 'Number of entries in receipts. An entry with alreadyExisted true was not created by this call.'));
+        Fields.Add(ContractMgt.ResponseField('receipts', 'array', 'One Warehouse Receipt summary per source with recordSystemId, no, locationCode, assignedUserId, sourceType, sourceDocumentNo, linesCreated and alreadyExisted (boolean, always present: true when the receipt held lines for the source before this call and nothing was created).'));
         Parts.Response(Response, Fields);
         exit(true);
     end;
@@ -108,7 +108,7 @@ codeunit 10078409 "Whse Receipt Create Impl ori" implements "Msg Interface ori",
         Parts: Codeunit "Whse Contract Parts ori";
     begin
         Parts.AddNextStepError(Errors, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot create a warehouse receipt: write permission on warehouse receipt headers and lines is missing.', 'Ask an administrator to assign BIFROST Whse - Full ori.');
-        Parts.AddSourceDocumentErrors(Errors, 'SalesReturnOrder, PurchaseOrder, TransferOrder');
+        Parts.AddSourceDocumentErrors(Errors, 'SalesReturnOrder, PurchaseOrder, TransferOrder', false);
         Parts.AddDateErrors(Errors, 'postingDate', Context.IsoDateNextStep());
         exit(true);
     end;
@@ -150,11 +150,11 @@ codeunit 10078409 "Whse Receipt Create Impl ori" implements "Msg Interface ori",
         Examples.Add(ContractMgt.Example(
             'Create a receipt from released purchase order 106001',
             '{"sourceDocuments":[{"sourceType":"PurchaseOrder","documentNo":"106001"}]}',
-            '{"status":"Success","noOfReceipts":1,"receipts":[{"recordSystemId":"6f1c1d2e-0000-0000-0000-000000000011","no":"RE000001","locationCode":"WHITE","assignedUserId":"","sourceType":"PurchaseOrder","sourceDocumentNo":"106001","linesCreated":2}]}'));
+            '{"status":"Success","noOfReceipts":1,"receipts":[{"recordSystemId":"6f1c1d2e-0000-0000-0000-000000000011","no":"RE000001","locationCode":"WHITE","assignedUserId":"","sourceType":"PurchaseOrder","sourceDocumentNo":"106001","linesCreated":2,"alreadyExisted":false}]}'));
         Examples.Add(ContractMgt.Example(
             'Create a receipt for a transfer order and assign it to a user',
             '{"sourceDocuments":[{"sourceType":"TransferOrder","documentNo":"TO000001"}],"assignedUserId":"JSMITH","postingDate":"2026-10-21"}',
-            '{"status":"Success","noOfReceipts":1,"receipts":[{"recordSystemId":"6f1c1d2e-0000-0000-0000-000000000012","no":"RE000002","locationCode":"WHITE","assignedUserId":"JSMITH","sourceType":"TransferOrder","sourceDocumentNo":"TO000001","linesCreated":1}]}'));
+            '{"status":"Success","noOfReceipts":1,"receipts":[{"recordSystemId":"6f1c1d2e-0000-0000-0000-000000000012","no":"RE000002","locationCode":"WHITE","assignedUserId":"JSMITH","sourceType":"TransferOrder","sourceDocumentNo":"TO000001","linesCreated":1,"alreadyExisted":false}]}'));
         exit(true);
     end;
 
@@ -169,11 +169,14 @@ codeunit 10078409 "Whse Receipt Create Impl ori" implements "Msg Interface ori",
         LocationNoteLbl: Label 'For sales and purchase documents, locationCode checks all pending routed warehouse requests, not the header location; mixed locations are refused before creation. It never moves or filters source lines. Transfer orders use their source header location. ', Comment = 'is-IS=Fyrir sölu- og innkaupaskjöl athugar locationCode allar óafgreiddar vöruhúsabeiðnir sem krefjast vöruhúsameðhöndlunar, ekki birgðageymslu haussins; mismunandi birgðageymslum er hafnað áður en skjal er stofnað. Upprunalínum er hvorki breytt né síað. Millifærslupantanir nota birgðageymslu haussins. ';
     begin
         Notes := 'One Warehouse Receipt is created per source document, in the order listed, and Business Central commits as it goes: if a later source is refused, the receipts already created for earlier sources stay. ' +
+            'Every entry of sourceDocuments is checked for its values and sourceType before the first document is created. ' +
             'Each source must exist and be Released, and its warehouse request locations (the Transfer-to location for a transfer order) must have Require Receive set. ' +
             LocationNoteLbl +
             'sourceType accepts SalesReturnOrder, PurchaseOrder and TransferOrder only, not case sensitive; a sales order or purchase return order is refused. ' +
             'assignedUserId and postingDate are applied to each header after it is created, so a user that does not exist or a date Business Central refuses leaves the receipt created without that value. postingDate must be an ISO date (YYYY-MM-DD). ' +
             'If no receipt lines exist for a source afterwards (no lines left to receive, or put-away already started) the call is refused. linesCreated counts every line on the receipt that is reported for the source. ' +
+            'Repeating the call creates nothing for a source that is already on an open receipt: the entry answers that receipt with alreadyExisted true and status Success, and assignedUserId and postingDate are still written to it. ' +
+            'When Business Central creates another receipt for the remaining lines, the entry answers the new one with alreadyExisted false. The flag is set per entry. ' +
             'The receipt is only created here: use Warehouse.Receipt.Post to receive it and Warehouse.Putaway.Create for the put-away.';
         exit(true);
     end;
@@ -187,9 +190,10 @@ codeunit 10078409 "Whse Receipt Create Impl ori" implements "Msg Interface ori",
     var
         WhseReceiptHeader: Record "Warehouse Receipt Header";
         RequestValueReader: Codeunit "Request Value Reader ori";
+        Parts: Codeunit "Whse Contract Parts ori";
+        Values: Codeunit "Whse Msg Values ori";
         RequestJson: JsonObject;
         ResponseJson: JsonObject;
-        SourceToken: JsonToken;
         SourcesArray: JsonArray;
         ResultArray: JsonArray;
         LocationFilter: Code[10];
@@ -198,7 +202,6 @@ codeunit 10078409 "Whse Receipt Create Impl ori" implements "Msg Interface ori",
         HasAssignedUserId: Boolean;
         HasPostingDate: Boolean;
         I: Integer;
-        MissingSourcesErr: Label 'sourceDocuments is required and must contain at least one entry.', Comment = 'is-IS=sourceDocuments er nauðsynlegt og verður að innihalda að minnsta kosti eina færslu.';
         FieldWriteRestrictedErr: Label 'Field %1 is restricted for write on table %2.', Comment = '%1 = field caption, %2 = table caption, is-IS=Ekki er heimilt að skrifa í reitinn %1 í töflunni %2.';
         DeniedLbl: Label 'You do not have permission to create a warehouse receipt.', Comment = 'is-IS=Þú hefur ekki heimild til að stofna vöruhúsamóttöku.';
         DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Whse - Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.';
@@ -211,21 +214,14 @@ codeunit 10078409 "Whse Receipt Create Impl ori" implements "Msg Interface ori",
         Argument.AssertVersion1();
         RequestJson := Argument.GetRequestJson();
 
-        if not RequestJson.Get('sourceDocuments', SourceToken) then begin
-            Argument.RespondWithError(MissingSourcesErr);
+        if not Values.ReadSourceDocuments(RequestJson, 'SalesReturnOrder, PurchaseOrder, TransferOrder', Argument, SourcesArray) then
             exit;
-        end;
-        SourcesArray := SourceToken.AsArray();
-        if SourcesArray.Count() = 0 then begin
-            Argument.RespondWithError(MissingSourcesErr);
-            exit;
-        end;
 
         // Optional locationCode — used only to validate sources match (no override on the header).
         LocationFilter := ReadCode10(RequestJson, 'locationCode');
         if LocationFilter <> '' then
             if RequestValueReader.IsFieldWriteRestricted(Database::"Warehouse Receipt Header", WhseReceiptHeader.FieldNo("Location Code")) then begin
-                Argument.RespondWithError(StrSubstNo(FieldWriteRestrictedErr, WhseReceiptHeader.FieldCaption("Location Code"), WhseReceiptHeader.TableCaption()));
+                Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, StrSubstNo(FieldWriteRestrictedErr, WhseReceiptHeader.FieldCaption("Location Code"), WhseReceiptHeader.TableCaption()), 'locationCode', '', '', Parts.ClosedFieldNextStep());
                 exit;
             end;
 
@@ -252,43 +248,38 @@ codeunit 10078409 "Whse Receipt Create Impl ori" implements "Msg Interface ori",
     local procedure ProcessSource(var Argument: Record "Message Argument ori"; SourcesArray: JsonArray; Index: Integer; LocationFilter: Code[10]; AssignedUserIdValue: Code[50]; HasAssignedUserId: Boolean; PostingDateValue: Date; HasPostingDate: Boolean; var ResultArray: JsonArray): Boolean
     var
         WhseReceiptHeader: Record "Warehouse Receipt Header";
+        Parts: Codeunit "Whse Contract Parts ori";
+        Values: Codeunit "Whse Msg Values ori";
         SourceToken: JsonToken;
         SourceObject: JsonObject;
         SourceType: Text;
         DocumentNo: Code[20];
         CreatedHeaderNo: Code[20];
         ReceiptJson: JsonObject;
-        InvalidSourceErr: Label 'Source #%1 is missing sourceType or documentNo (both required).', Comment = '%1 = source index, is-IS=Í uppruna nr. %1 vantar sourceType eða documentNo (hvort tveggja er nauðsynlegt).';
-        UnsupportedSourceErr: Label 'Unsupported sourceType ''%1''. Expected: SalesReturnOrder, PurchaseOrder, TransferOrder.', Comment = '%1 = sourceType value, is-IS=sourceType ''%1'' er ekki stutt. Væntanlegt er: SalesReturnOrder, PurchaseOrder, TransferOrder.';
+        DocumentParameter: Text;
+        AlreadyExisted: Boolean;
         NoReceiptCreatedErr: Label 'No Warehouse Receipt was created for %1 ''%2'' — already on an open receipt, no lines remain to receive, or put-away already started.', Comment = '%1 = sourceType, %2 = documentNo, is-IS=Engin vöruhúsamóttaka var stofnuð fyrir %1 ''%2'' — skjalið er þegar í opinni móttöku, engar línur eru eftir til móttöku eða frágangur er þegar hafinn.';
     begin
         SourcesArray.Get(Index, SourceToken);
         SourceObject := SourceToken.AsObject();
         SourceType := ReadString(SourceObject, 'sourceType');
         DocumentNo := ReadCode20Direct(SourceObject, 'documentNo');
-        if (SourceType = '') or (DocumentNo = '') then begin
-            Argument.RespondWithError(StrSubstNo(InvalidSourceErr, Index + 1));
-            exit(false);
-        end;
+        DocumentParameter := Values.LineParameter('sourceDocuments', Index, 'documentNo');
 
         case UpperCase(SourceType) of
             'SALESRETURNORDER':
-                if not CreateFromSalesReturnOrder(Argument, DocumentNo, LocationFilter, CreatedHeaderNo) then
+                if not CreateFromSalesReturnOrder(Argument, DocumentNo, DocumentParameter, LocationFilter, CreatedHeaderNo, AlreadyExisted) then
                     exit(false);
             'PURCHASEORDER':
-                if not CreateFromPurchaseOrder(Argument, DocumentNo, LocationFilter, CreatedHeaderNo) then
+                if not CreateFromPurchaseOrder(Argument, DocumentNo, DocumentParameter, LocationFilter, CreatedHeaderNo, AlreadyExisted) then
                     exit(false);
             'TRANSFERORDER':
-                if not CreateFromTransferOrder(Argument, DocumentNo, LocationFilter, CreatedHeaderNo) then
+                if not CreateFromTransferOrder(Argument, DocumentNo, DocumentParameter, LocationFilter, CreatedHeaderNo, AlreadyExisted) then
                     exit(false);
-            else begin
-                Argument.RespondWithError(StrSubstNo(UnsupportedSourceErr, SourceType));
-                exit(false);
-            end;
         end;
 
         if CreatedHeaderNo = '' then begin
-            Argument.RespondWithError(StrSubstNo(NoReceiptCreatedErr, SourceType, DocumentNo));
+            Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(NoReceiptCreatedErr, SourceType, DocumentNo), DocumentParameter, DocumentNo, '', Parts.NothingToReceiveNextStep());
             exit(false);
         end;
 
@@ -309,95 +300,103 @@ codeunit 10078409 "Whse Receipt Create Impl ori" implements "Msg Interface ori",
         ReceiptJson.Add('sourceType', SourceType);
         ReceiptJson.Add('sourceDocumentNo', DocumentNo);
         ReceiptJson.Add('linesCreated', CountLines(WhseReceiptHeader."No."));
+        ReceiptJson.Add('alreadyExisted', AlreadyExisted);
         ResultArray.Add(ReceiptJson);
         exit(true);
     end;
 
-    local procedure CreateFromSalesReturnOrder(var Argument: Record "Message Argument ori"; DocumentNo: Code[20]; LocationFilter: Code[10]; var CreatedHeaderNo: Code[20]): Boolean
+    local procedure CreateFromSalesReturnOrder(var Argument: Record "Message Argument ori"; DocumentNo: Code[20]; DocumentParameter: Text; LocationFilter: Code[10]; var CreatedHeaderNo: Code[20]; var AlreadyExisted: Boolean): Boolean
     var
         SalesHeader: Record "Sales Header";
         GetSourceDocInbound: Codeunit "Get Source Doc. Inbound";
+        Parts: Codeunit "Whse Contract Parts ori";
         SalesNotReleasedErr: Label 'Sales Return Order ''%1'' is not Released. Release it before creating a Warehouse Receipt.', Comment = '%1 = sales return order no., is-IS=Söluskilapöntun ''%1'' er ekki útgefin. Gefðu hana út áður en þú stofnar vöruhúsamóttöku.';
+        ExistingNos: List of [Code[20]];
     begin
         if not SalesHeader.Get(SalesHeader."Document Type"::"Return Order", DocumentNo) then begin
-            Argument.RespondWithRecordNotFound(Database::"Sales Header", DocumentNo, 'sourceDocuments.documentNo');
+            Argument.RespondWithRecordNotFound(Database::"Sales Header", DocumentNo, DocumentParameter);
             exit(false);
         end;
         if SalesHeader.Status <> SalesHeader.Status::Released then begin
-            Argument.RespondWithError(StrSubstNo(SalesNotReleasedErr, DocumentNo));
+            Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(SalesNotReleasedErr, DocumentNo), DocumentParameter, DocumentNo, '', Parts.ReleaseSourceNextStep());
             exit(false);
         end;
         if not CheckSourceLocation(Argument, Database::"Sales Line", SalesHeader."Document Type".AsInteger(), DocumentNo, LocationFilter) then
             exit(false);
 
+        ExistingNos := FindHeadersForSource(Database::"Sales Line", SalesHeader."Document Type".AsInteger(), DocumentNo);
         GetSourceDocInbound.CreateFromSalesReturnOrderHideDialog(SalesHeader);
-        CreatedHeaderNo := FindHeaderForSource(Database::"Sales Line", SalesHeader."Document Type".AsInteger(), DocumentNo);
+        CreatedHeaderNo := SelectHeader(ExistingNos, FindHeadersForSource(Database::"Sales Line", SalesHeader."Document Type".AsInteger(), DocumentNo), AlreadyExisted);
         exit(true);
     end;
 
-    local procedure CreateFromPurchaseOrder(var Argument: Record "Message Argument ori"; DocumentNo: Code[20]; LocationFilter: Code[10]; var CreatedHeaderNo: Code[20]): Boolean
+    local procedure CreateFromPurchaseOrder(var Argument: Record "Message Argument ori"; DocumentNo: Code[20]; DocumentParameter: Text; LocationFilter: Code[10]; var CreatedHeaderNo: Code[20]; var AlreadyExisted: Boolean): Boolean
     var
         PurchaseHeader: Record "Purchase Header";
         GetSourceDocInbound: Codeunit "Get Source Doc. Inbound";
+        Parts: Codeunit "Whse Contract Parts ori";
         PurchNotReleasedErr: Label 'Purchase Order ''%1'' is not Released. Release it before creating a Warehouse Receipt.', Comment = '%1 = purchase order no., is-IS=Innkaupapöntun ''%1'' er ekki útgefin. Gefðu hana út áður en þú stofnar vöruhúsamóttöku.';
+        ExistingNos: List of [Code[20]];
     begin
         if not PurchaseHeader.Get(PurchaseHeader."Document Type"::Order, DocumentNo) then begin
-            Argument.RespondWithRecordNotFound(Database::"Purchase Header", DocumentNo, 'sourceDocuments.documentNo');
+            Argument.RespondWithRecordNotFound(Database::"Purchase Header", DocumentNo, DocumentParameter);
             exit(false);
         end;
         if PurchaseHeader.Status <> PurchaseHeader.Status::Released then begin
-            Argument.RespondWithError(StrSubstNo(PurchNotReleasedErr, DocumentNo));
+            Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(PurchNotReleasedErr, DocumentNo), DocumentParameter, DocumentNo, '', Parts.ReleaseSourceNextStep());
             exit(false);
         end;
         if not CheckSourceLocation(Argument, Database::"Purchase Line", PurchaseHeader."Document Type".AsInteger(), DocumentNo, LocationFilter) then
             exit(false);
 
+        ExistingNos := FindHeadersForSource(Database::"Purchase Line", PurchaseHeader."Document Type".AsInteger(), DocumentNo);
         GetSourceDocInbound.CreateFromPurchOrderHideDialog(PurchaseHeader);
-        CreatedHeaderNo := FindHeaderForSource(Database::"Purchase Line", PurchaseHeader."Document Type".AsInteger(), DocumentNo);
+        CreatedHeaderNo := SelectHeader(ExistingNos, FindHeadersForSource(Database::"Purchase Line", PurchaseHeader."Document Type".AsInteger(), DocumentNo), AlreadyExisted);
         exit(true);
     end;
 
-    local procedure CreateFromTransferOrder(var Argument: Record "Message Argument ori"; DocumentNo: Code[20]; LocationFilter: Code[10]; var CreatedHeaderNo: Code[20]): Boolean
+    local procedure CreateFromTransferOrder(var Argument: Record "Message Argument ori"; DocumentNo: Code[20]; DocumentParameter: Text; LocationFilter: Code[10]; var CreatedHeaderNo: Code[20]; var AlreadyExisted: Boolean): Boolean
     var
         TransferHeader: Record "Transfer Header";
         Location: Record Location;
         GetSourceDocInbound: Codeunit "Get Source Doc. Inbound";
+        Parts: Codeunit "Whse Contract Parts ori";
         TransferNotReleasedErr: Label 'Transfer Order ''%1'' is not Released. Release it before creating a Warehouse Receipt.', Comment = '%1 = transfer order no., is-IS=Flutningspöntun ''%1'' er ekki útgefin. Gefðu hana út áður en þú stofnar vöruhúsamóttöku.';
         LocationMismatchErr: Label 'Transfer Order ''%1'' receives at ''%2'' which does not match the requested locationCode ''%3''.', Comment = '%1 = transfer order no., %2 = transfer-to location, %3 = requested location, is-IS=Flutningspöntun ''%1'' er móttekin í ''%2'' sem samsvarar ekki umbeðnu locationCode ''%3''.';
         LocationNotRequireReceiveErr: Label 'Location ''%1'' (Transfer-to on Transfer Order ''%2'') does not require receipt routing — set ''Require Receive'' on the Location card to enable warehouse receipts.', Comment = '%1 = location code, %2 = transfer order no., is-IS=Birgðageymsla ''%1'' (flutt til á flutningspöntun ''%2'') krefst ekki móttöku — veldu ''Krefjast móttöku'' á birgðageymsluspjaldinu til að virkja vöruhúsamóttökur.';
+        ExistingNos: List of [Code[20]];
     begin
         if not TransferHeader.Get(DocumentNo) then begin
-            Argument.RespondWithRecordNotFound(Database::"Transfer Header", DocumentNo, 'sourceDocuments.documentNo');
+            Argument.RespondWithRecordNotFound(Database::"Transfer Header", DocumentNo, DocumentParameter);
             exit(false);
         end;
         if TransferHeader.Status <> TransferHeader.Status::Released then begin
-            Argument.RespondWithError(StrSubstNo(TransferNotReleasedErr, DocumentNo));
+            Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(TransferNotReleasedErr, DocumentNo), DocumentParameter, DocumentNo, '', Parts.ReleaseSourceNextStep());
             exit(false);
         end;
         if (LocationFilter <> '') and (LocationFilter <> TransferHeader."Transfer-to Code") then begin
-            Argument.RespondWithError(StrSubstNo(LocationMismatchErr, DocumentNo, TransferHeader."Transfer-to Code", LocationFilter));
+            Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(LocationMismatchErr, DocumentNo, TransferHeader."Transfer-to Code", LocationFilter), 'locationCode', LocationFilter, TransferHeader."Transfer-to Code", Parts.SourceLocationNextStep());
             exit(false);
         end;
         if TransferHeader."Transfer-to Code" <> '' then begin
             Location.Get(TransferHeader."Transfer-to Code");
             if not Location."Require Receive" then begin
-                Argument.RespondWithError(StrSubstNo(LocationNotRequireReceiveErr, Location.Code, DocumentNo));
+                Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(LocationNotRequireReceiveErr, Location.Code, DocumentNo), DocumentParameter, DocumentNo, '', Parts.RequireReceiveNextStep());
                 exit(false);
             end;
         end;
 
+        ExistingNos := FindHeadersForSource(Database::"Transfer Line", 1, DocumentNo);
         GetSourceDocInbound.CreateFromInbndTransferOrderHideDialog(TransferHeader);
-        CreatedHeaderNo := FindHeaderForSource(Database::"Transfer Line", 1, DocumentNo);
+        CreatedHeaderNo := SelectHeader(ExistingNos, FindHeadersForSource(Database::"Transfer Line", 1, DocumentNo), AlreadyExisted);
         exit(true);
     end;
 
     /// <summary>
-    /// Locates the Warehouse Receipt Header by inspecting Warehouse Receipt Line rows for the
-    /// supplied source. For Sales / Purchase lines the subtype filter pins to the right document
-    /// type (Sales Return Order vs Sales Order, Purchase Order vs Purchase Return Order).
-    /// For Transfer Line, subtype 1 (Inbound) is used to disambiguate from outbound transfers.
+    /// Returns the numbers of the Warehouse Receipts that hold lines for the source document, in line order.
+    /// The subtype filter pins sales and service (or transfer) lines to the right document type.
     /// </summary>
-    local procedure FindHeaderForSource(SourceTableNo: Integer; SourceSubtype: Integer; SourceDocumentNo: Code[20]): Code[20]
+    local procedure FindHeadersForSource(SourceTableNo: Integer; SourceSubtype: Integer; SourceDocumentNo: Code[20]) HeaderNos: List of [Code[20]]
     var
         WhseReceiptLine: Record "Warehouse Receipt Line";
     begin
@@ -405,15 +404,38 @@ codeunit 10078409 "Whse Receipt Create Impl ori" implements "Msg Interface ori",
         if SourceTableNo in [Database::"Sales Line", Database::"Purchase Line", Database::"Transfer Line"] then
             WhseReceiptLine.SetRange("Source Subtype", SourceSubtype);
         WhseReceiptLine.SetRange("Source No.", SourceDocumentNo);
-        if not WhseReceiptLine.FindLast() then
-            exit('');
-        exit(WhseReceiptLine."No.");
+        if WhseReceiptLine.FindSet() then
+            repeat
+                if not HeaderNos.Contains(WhseReceiptLine."No.") then
+                    HeaderNos.Add(WhseReceiptLine."No.");
+            until WhseReceiptLine.Next() = 0;
+    end;
+
+    /// <summary>
+    /// Picks the document to answer with: one that was not there before the call, or else the last existing one (#180).
+    /// Returns an empty number when no document holds lines for the source.
+    /// </summary>
+    local procedure SelectHeader(ExistingNos: List of [Code[20]]; CurrentNos: List of [Code[20]]; var AlreadyExisted: Boolean) HeaderNo: Code[20]
+    var
+        CurrentNo: Code[20];
+    begin
+        AlreadyExisted := false;
+        foreach CurrentNo in CurrentNos do
+            if not ExistingNos.Contains(CurrentNo) then
+                HeaderNo := CurrentNo;
+        if HeaderNo <> '' then
+            exit;
+        if CurrentNos.Count() = 0 then
+            exit;
+        AlreadyExisted := true;
+        CurrentNos.Get(CurrentNos.Count(), HeaderNo);
     end;
 
     local procedure CheckSourceLocation(var Argument: Record "Message Argument ori"; SourceTableNo: Integer; SourceSubtype: Integer; DocumentNo: Code[20]; LocationFilter: Code[10]): Boolean
     var
         WarehouseRequest: Record "Warehouse Request";
         GetSourceDocuments: Codeunit "Get Source Doc. Inbound";
+        Parts: Codeunit "Whse Contract Parts ori";
         LocationMismatchErr: Label 'Source document ''%1'' has warehouse requests at location ''%2'' which does not match the requested locationCode ''%3''.', Comment = '%1 = source document no., %2 = warehouse request location, %3 = requested location, is-IS=Upprunaskjal ''%1'' er með vöruhúsabeiðnir í birgðageymslu ''%2'' sem samsvarar ekki umbeðnu locationCode ''%3''.';
     begin
         if LocationFilter = '' then
@@ -427,7 +449,7 @@ codeunit 10078409 "Whse Receipt Create Impl ori" implements "Msg Interface ori",
         if WarehouseRequest.FindSet() then
             repeat
                 if WarehouseRequest."Location Code" <> LocationFilter then begin
-                    Argument.RespondWithError(StrSubstNo(LocationMismatchErr, DocumentNo, WarehouseRequest."Location Code", LocationFilter));
+                    Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(LocationMismatchErr, DocumentNo, WarehouseRequest."Location Code", LocationFilter), 'locationCode', LocationFilter, WarehouseRequest."Location Code", Parts.SourceLocationNextStep());
                     exit(false);
                 end;
             until WarehouseRequest.Next() = 0;

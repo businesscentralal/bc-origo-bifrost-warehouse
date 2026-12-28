@@ -2103,6 +2103,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Slepptu valkostinum eða sendu false.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Contract Parts ori - Method UnsupportedOptionNextStep - NamedType NextStepLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 1693624027 - Method 1935351212 - NamedType 3812260238" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Bifrost Warehouse: setup mode also opens Data.Records.Set writes for bins and for the Default field of bin content. At a location with directed put-away and pick, create new bins with Warehouse.Bin.Create; new bin content cannot be added there with Data.Records.Set. Warehouse documents, warehouse journals, warehouse worksheet lines and quantity fields stay closed. Explicit Field Access rows and Business Central permissions still apply.</source>
+          <target>Bifrost Warehouse: uppsetningarhamur opnar einnig skrif með Data.Records.Set fyrir hólf og reitinn Sjálfgefið í innihaldi hólfs. Á staðsetningu með beinum frágangi og tínslu eru ný hólf stofnuð með Warehouse.Bin.Create; þar er ekki hægt að bæta við nýju innihaldi hólfs með Data.Records.Set. Vöruhúsaskjöl, vöruhúsabækur, línur í vöruhúsavinnublaði og magnreitir eru áfram lokuð. Skráðar línur reitaaðgangs og heimildir Business Central gilda áfram.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Bifrost Warehouse: uppsetningarhamur opnar einnig skrif með Data.Records.Set fyrir hólf og reitinn Sjálfgefið í innihaldi hólfs. Á staðsetningu með beinum frágangi og tínslu eru ný hólf stofnuð með Warehouse.Bin.Create; þar er ekki hægt að bæta við nýju innihaldi hólfs með Data.Records.Set. Vöruhúsaskjöl, vöruhúsabækur, línur í vöruhúsavinnublaði og magnreitir eru áfram lokuð. Skráðar línur reitaaðgangs og heimildir Business Central gilda áfram.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Data Restrict ori - Method AppendSetupModeScope - NamedType ScopeTxt</note>
+        </trans-unit>
         <trans-unit id="Codeunit 2355567171 - Method 3571782927 - NamedType 286034047" size-unit="char" translate="yes" xml:space="preserve">
           <source>You do not have permission to set the default bin.</source>
           <target>Þú hefur ekki heimild til að setja sjálfgefið hólf.</target>

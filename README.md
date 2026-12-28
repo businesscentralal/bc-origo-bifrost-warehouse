@@ -124,7 +124,8 @@ Update this table in the same change as any new or renamed message type.
 - **Preview before posting.** Shipment and receipt previews show the entries that posting would
   create and roll everything back.
 - **Safe generic writes.** Warehouse shipment, receipt, activity and journal line tables are closed to
-  `Data.Records.Set`, so callers use the typed message types that keep Microsoft's validation.
+  `Data.Records.Set`, so callers use the typed message types that keep Microsoft's validation. Bins and
+  the default bin are closed too, except in Foundation setup mode (see Write restriction below).
 - **Self-describing.** Every type publishes its parameters, response, errors, effect and related
   types at runtime, in English and Icelandic.
 
@@ -143,7 +144,7 @@ Update this table in the same change as any new or renamed message type.
 | Worksheets | `Whse Worksheet Helper ori` (10078468) | Reads and checks a pick or put-away worksheet for the two worksheet types. |
 | Activity lines | `Whse ActLine Helper ori` (10078466) | Resolves the activity and its lines (a line of another activity is `ConflictingIdentifiers`) for the four activity line types. |
 | Readers | `Whse Msg Values ori` (10078467) | Shared JSON readers, date and array readers, unknown-key refusal and declared-error entries of the #48-#57 types. |
-| Write restriction | `Whse Data Restrict ori` (10078458) | Subscribes to Foundation's `OnAfterIsTableWriteRestrictedForDataRecords` and closes the Warehouse Shipment, Receipt, Activity and Journal header and line tables and the Bin table to `Data.Records.Set`; field blocks cover Bin Content Default, the worksheet quantity and bins, the warehouse shipment status, the receipt and shipment quantities to handle, the counted quantity and the activity line quantity, bin, zone and tracking fields. |
+| Write restriction | `Whse Data Restrict ori` (10078458) | Subscribes to Foundation's `OnAfterIsTableWriteRestrictedForDataRecords` and closes the Warehouse Shipment, Receipt, Activity and Journal header and line tables and the Bin table to `Data.Records.Set`; field blocks cover Bin Content Default, the worksheet quantity and bins, the warehouse shipment status, the receipt and shipment quantities to handle, the counted quantity and the activity line quantity, bin, zone and tracking fields. While Foundation setup mode is active for the calling, approved session source, the Bin table and Bin Content Default open (#196); everything else stays closed, and explicit Field Access rows and Business Central permissions still apply. At a directed put-away and pick location new bins are created with `Warehouse.Bin.Create`, and new bin content cannot be added with `Data.Records.Set`. |
 | Per-line quantities | `Whse Doc Line Qty ori` (10078438) | Reads and checks `lines[]` for receipt and shipment posting and previews, validates Qty. to Receive or Qty. to Ship, and summarises posted and remaining quantity per line. The previews bind it so the quantities are set inside Business Central's preview run and rolled back with it. |
 
 Types that need the posting permission: `Warehouse.Shipment.Post`, `Warehouse.Receipt.Post`,

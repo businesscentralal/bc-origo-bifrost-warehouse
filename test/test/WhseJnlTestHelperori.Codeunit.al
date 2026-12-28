@@ -270,6 +270,26 @@ codeunit 97050 "Whse Jnl Test Helper ori"
         FieldAccessRef.DeleteAll(false);
     end;
 
+    /// <summary>Gives the batch its own number series, so the next number is the starting number.</summary>
+    /// <param name="JournalBatch">The batch that gets the series.</param>
+    /// <returns>The next number of the series.</returns>
+    internal procedure AddBatchNoSeries(var JournalBatch: Record "Warehouse Journal Batch"): Code[20]
+    var
+        NoSeries: Record "No. Series";
+        NoSeriesLine: Record "No. Series Line";
+    begin
+        NoSeries.Code := NewCode();
+        NoSeries."Default Nos." := true;
+        NoSeries.Insert(true);
+        NoSeriesLine."Series Code" := NoSeries.Code;
+        NoSeriesLine."Line No." := 10000;
+        NoSeriesLine.Validate("Starting No.", 'W183-001');
+        NoSeriesLine.Insert(true);
+        JournalBatch."No. Series" := NoSeries.Code;
+        JournalBatch.Modify(false);
+        exit(NoSeriesLine."Starting No.");
+    end;
+
     /// <summary>Returns a new unique code.</summary>
     /// <returns>A code of up to 10 characters.</returns>
     internal procedure NewCode(): Code[10]

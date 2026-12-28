@@ -147,6 +147,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Fyrirspurn vöruhúss inniheldur ógild síðuskiptingargildi.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Activity Get Impl ori - Method ExecuteBifrostTask - NamedType PagingProblemsLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 3969354362 - Method 3571782927 - NamedType 3042290476" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send activityType as one of: %1.</source>
+          <target>Sendu activityType sem eitt af: %1.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = list of activity types, is-IS=Sendu activityType sem eitt af: %1.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Activity Get Impl ori - Method ExecuteBifrostTask - NamedType ActivityTypeNextStepTxt</note>
+        </trans-unit>
         <trans-unit id="Codeunit 3969354362 - Method 3571782927 - NamedType 286034047" size-unit="char" translate="yes" xml:space="preserve">
           <source>You do not have permission to read warehouse activities.</source>
           <target>Þú hefur ekki heimild til að lesa vöruhúsaaðgerðir.</target>
@@ -200,6 +206,18 @@
           <target>númer vöruhúsavirkni</target>
           <note from="Developer" annotates="general" priority="2">is-IS=númer vöruhúsavirkni</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Activity Get Impl ori - Method ResolveActivityIdentifiers - NamedType ActivityNumberTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3969354362 - Method 1985424210 - NamedType 995177650" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Parameter activityType must be text.</source>
+          <target>Viðfangið activityType verður að vera texti.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Viðfangið activityType verður að vera texti.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Activity Get Impl ori - Method ValidateValues - NamedType TypeFormatErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3969354362 - Method 1985424210 - NamedType 3970758791" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send activityType as one of: %1.</source>
+          <target>Sendu activityType sem eitt af: %1.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = list of activity types, is-IS=Sendu activityType sem eitt af: %1.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Activity Get Impl ori - Method ValidateValues - NamedType TypeNextStepTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 3189497968 - Method 2128073413 - NamedType 2160166432" size-unit="char" translate="yes" xml:space="preserve">
           <source>Check the bin with Warehouse.Bin.Get.</source>
@@ -833,8 +851,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 4252178793 - Method 1673206391 - NamedType 2252517138" size-unit="char" translate="yes" xml:space="preserve">
           <source>Location %1 does not use directed put-away and pick, so it has no warehouse adjustment.</source>
-          <target>Staðsetning %1 notar ekki beina frágangs- og tínsluvinnslu, svo hún hefur enga leiðréttingu vöruhúss.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = location, is-IS=Staðsetning %1 notar ekki beina frágangs- og tínsluvinnslu, svo hún hefur enga leiðréttingu vöruhúss.</note>
+          <target>Staðsetning %1 er ekki með kveikt á Beinn frágangur og tínsla, svo hún hefur enga leiðréttingu vöruhúss.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = location, is-IS=Staðsetning %1 er ekki með kveikt á Beinn frágangur og tínsla, svo hún hefur enga leiðréttingu vöruhúss.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Adjustment Calc Impl ori - Method CheckFilters - NamedType DirectedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 4252178793 - Method 1673206391 - NamedType 3313326517" size-unit="char" translate="yes" xml:space="preserve">
@@ -1198,9 +1216,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Bin Create Impl ori - Method GetErrors - NamedType ZoneWhenLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 293481984 - Method 1158096087 - NamedType 120693827" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Leave them blank for basic warehouse locations.</source>
-          <target>Skildu þau eftir tóm fyrir einfaldar vöruhúsastaðsetningar.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Skildu þau eftir tóm fyrir einfaldar vöruhúsastaðsetningar.</note>
+          <source>Leave them blank for basic warehouse locations. On a directed location, use a zone that exists at the location and a bin type that exists.</source>
+          <target>Skildu þau eftir tóm fyrir einfaldar vöruhúsastaðsetningar. Á beinu vöruhúsi skaltu nota svæði sem er til á staðsetningunni og hólfategund sem er til.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Skildu þau eftir tóm fyrir einfaldar vöruhúsastaðsetningar. Á beinu vöruhúsi skaltu nota svæði sem er til á staðsetningunni og hólfategund sem er til.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Bin Create Impl ori - Method GetErrors - NamedType ZoneNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 293481984 - Method 1158096087 - NamedType 3414553558" size-unit="char" translate="yes" xml:space="preserve">
@@ -1385,8 +1403,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 293481984 - Method 1618419858 - NamedType 2588563411" size-unit="char" translate="yes" xml:space="preserve">
           <source>Parameter %1 must be true or false.</source>
-          <target>Færibreytan %1 verður að vera true eða false.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = parameter, is-IS=Færibreytan %1 verður að vera true eða false.</note>
+          <target>Viðfangið %1 verður að vera true eða false.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter, is-IS=Viðfangið %1 verður að vera true eða false.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Bin Create Impl ori - Method ReadBoolean - NamedType FormatLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 293481984 - Method 1618419858 - NamedType 26043952" size-unit="char" translate="yes" xml:space="preserve">
@@ -1397,8 +1415,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 293481984 - Method 1481450256 - NamedType 2588563411" size-unit="char" translate="yes" xml:space="preserve">
           <source>Parameter %1 must be an integer.</source>
-          <target>Færibreytan %1 verður að vera heiltala.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = parameter, is-IS=Færibreytan %1 verður að vera heiltala.</note>
+          <target>Viðfangið %1 verður að vera heiltala.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter, is-IS=Viðfangið %1 verður að vera heiltala.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Bin Create Impl ori - Method ReadInteger - NamedType FormatLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 293481984 - Method 1481450256 - NamedType 26043952" size-unit="char" translate="yes" xml:space="preserve">
@@ -1433,8 +1451,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 293481984 - Method 11078697 - NamedType 2588563411" size-unit="char" translate="yes" xml:space="preserve">
           <source>Parameter %1 must be text.</source>
-          <target>Færibreytan %1 verður að vera texti.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = parameter, is-IS=Færibreytan %1 verður að vera texti.</note>
+          <target>Viðfangið %1 verður að vera texti.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter, is-IS=Viðfangið %1 verður að vera texti.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Bin Create Impl ori - Method ReadText - NamedType FormatLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 293481984 - Method 11078697 - NamedType 26043952" size-unit="char" translate="yes" xml:space="preserve">
@@ -1445,8 +1463,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 293481984 - Method 11078697 - NamedType 1030526512" size-unit="char" translate="yes" xml:space="preserve">
           <source>Parameter %1 is longer than %2 characters.</source>
-          <target>Færibreytan %1 er lengri en %2 stafir.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = parameter, %2 = maximum, is-IS=Færibreytan %1 er lengri en %2 stafir.</note>
+          <target>Viðfangið %1 er lengri en %2 stafir.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter, %2 = maximum, is-IS=Viðfangið %1 er lengri en %2 stafir.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Bin Create Impl ori - Method ReadText - NamedType TooLongLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 293481984 - Method 11078697 - NamedType 637595219" size-unit="char" translate="yes" xml:space="preserve">
@@ -1457,8 +1475,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 293481984 - Method 1591952781 - NamedType 1773691126" size-unit="char" translate="yes" xml:space="preserve">
           <source>The key %1 is not a parameter of this message type.</source>
-          <target>Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</note>
+          <target>Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Bin Create Impl ori - Method RefuseUnknownBinKeys - NamedType UnknownLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 293481984 - Method 1591952781 - NamedType 2270216465" size-unit="char" translate="yes" xml:space="preserve">
@@ -1469,8 +1487,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 293481984 - Method 2054439282 - NamedType 1773691126" size-unit="char" translate="yes" xml:space="preserve">
           <source>The key %1 is not a parameter of this message type.</source>
-          <target>Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</note>
+          <target>Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Bin Create Impl ori - Method RefuseUnknownKeys - NamedType UnknownLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 293481984 - Method 2054439282 - NamedType 2270216465" size-unit="char" translate="yes" xml:space="preserve">
@@ -1539,11 +1557,17 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Lestu Warehouse.Bin.Get eða veldu annan kóða.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Bin Create Impl ori - Method ValidateBinAgainstLocation - NamedType DuplicateNextStepLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 293481984 - Method 2876904065 - NamedType 3680719623" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Leave them blank for basic warehouse locations.</source>
-          <target>Skildu þau eftir tóm fyrir einfaldar vöruhúsastaðsetningar.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Skildu þau eftir tóm fyrir einfaldar vöruhúsastaðsetningar.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Bin Create Impl ori - Method ValidateDirectedZoneAndType - NamedType BasicNextStepLbl</note>
+        <trans-unit id="Codeunit 293481984 - Method 2876904065 - NamedType 572420171" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Use a zone that exists at the location.</source>
+          <target>Notaðu svæði sem er til á staðsetningunni.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Notaðu svæði sem er til á staðsetningunni.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Bin Create Impl ori - Method ValidateDirectedZoneAndType - NamedType UnknownZoneNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 293481984 - Method 2876904065 - NamedType 858136814" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Use a bin type that exists.</source>
+          <target>Notaðu hólfategund sem er til.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Notaðu hólfategund sem er til.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Bin Create Impl ori - Method ValidateDirectedZoneAndType - NamedType UnknownBinTypeNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 293481984 - Method 2876904065 - NamedType 1773691126" size-unit="char" translate="yes" xml:space="preserve">
           <source>Zone or bin type %1 was not found.</source>
@@ -1703,8 +1727,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 406652802 - Method 1618419858 - NamedType 2588563411" size-unit="char" translate="yes" xml:space="preserve">
           <source>Parameter %1 must be true or false.</source>
-          <target>Færibreytan %1 verður að vera true eða false.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = parameter, is-IS=Færibreytan %1 verður að vera true eða false.</note>
+          <target>Viðfangið %1 verður að vera true eða false.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter, is-IS=Viðfangið %1 verður að vera true eða false.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Bin Get Impl ori - Method ReadBoolean - NamedType FormatLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 406652802 - Method 1618419858 - NamedType 26043952" size-unit="char" translate="yes" xml:space="preserve">
@@ -1715,8 +1739,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 406652802 - Method 11078697 - NamedType 2588563411" size-unit="char" translate="yes" xml:space="preserve">
           <source>Parameter %1 must be text.</source>
-          <target>Færibreytan %1 verður að vera texti.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = parameter, is-IS=Færibreytan %1 verður að vera texti.</note>
+          <target>Viðfangið %1 verður að vera texti.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter, is-IS=Viðfangið %1 verður að vera texti.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Bin Get Impl ori - Method ReadText - NamedType FormatLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 406652802 - Method 11078697 - NamedType 26043952" size-unit="char" translate="yes" xml:space="preserve">
@@ -1727,8 +1751,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 406652802 - Method 11078697 - NamedType 1030526512" size-unit="char" translate="yes" xml:space="preserve">
           <source>Parameter %1 is longer than %2 characters.</source>
-          <target>Færibreytan %1 er lengri en %2 stafir.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = parameter, %2 = maximum, is-IS=Færibreytan %1 er lengri en %2 stafir.</note>
+          <target>Viðfangið %1 er lengri en %2 stafir.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter, %2 = maximum, is-IS=Viðfangið %1 er lengri en %2 stafir.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Bin Get Impl ori - Method ReadText - NamedType TooLongLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 406652802 - Method 11078697 - NamedType 637595219" size-unit="char" translate="yes" xml:space="preserve">
@@ -1739,8 +1763,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 406652802 - Method 2054439282 - NamedType 1773691126" size-unit="char" translate="yes" xml:space="preserve">
           <source>The key %1 is not a parameter of this message type.</source>
-          <target>Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</note>
+          <target>Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Bin Get Impl ori - Method RefuseUnknownKeys - NamedType UnknownLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 406652802 - Method 2054439282 - NamedType 2270216465" size-unit="char" translate="yes" xml:space="preserve">
@@ -1775,8 +1799,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 219040042 - Method 130387138 - NamedType 2252517138" size-unit="char" translate="yes" xml:space="preserve">
           <source>Location %1 does not use directed put-away and pick.</source>
-          <target>Staðsetning %1 notar ekki beina innsetningu og tínslu.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = location, is-IS=Staðsetning %1 notar ekki beina innsetningu og tínslu.</note>
+          <target>Staðsetning %1 er ekki með kveikt á Beinn frágangur og tínsla.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = location, is-IS=Staðsetning %1 er ekki með kveikt á Beinn frágangur og tínsla.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Bin Repl Calc Impl ori - Method EnsureDirected - NamedType DirectedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 219040042 - Method 130387138 - NamedType 3313326517" size-unit="char" translate="yes" xml:space="preserve">
@@ -1853,8 +1877,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 219040042 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
           <source>Calculates bin replenishment into a movement worksheet.</source>
-          <target>Reiknar endurnýjun hólfa inn á færsluvinnublað. Leitarorð: endurnýjun hólfa, færsluvinnublað, bein innsetning og tínsla, lágmarksmagn, tínsluhólf.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Reiknar endurnýjun hólfa inn á færsluvinnublað. Leitarorð: endurnýjun hólfa, færsluvinnublað, bein innsetning og tínsla, lágmarksmagn, tínsluhólf.</note>
+          <target>Reiknar endurnýjun hólfa inn á færsluvinnublað. Leitarorð: endurnýjun hólfa, færsluvinnublað, beinn frágangur og tínsla, lágmarksmagn, tínsluhólf.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Reiknar endurnýjun hólfa inn á færsluvinnublað. Leitarorð: endurnýjun hólfa, færsluvinnublað, beinn frágangur og tínsla, lágmarksmagn, tínsluhólf.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Bin Repl Calc Impl ori - Method GetDescription - NamedType DescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 219040042 - Method 1158096087 - NamedType 2931850354" size-unit="char" translate="yes" xml:space="preserve">
@@ -1865,8 +1889,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 219040042 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
           <source>bin replenishment, movement worksheet, directed put-away and pick, minimum quantity, pick bin</source>
-          <target>endurnýjun hólfa, færsluvinnublað, bein innsetning og tínsla, lágmarksmagn, tínsluhólf</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=endurnýjun hólfa, færsluvinnublað, bein innsetning og tínsla, lágmarksmagn, tínsluhólf</note>
+          <target>endurnýjun hólfa, færsluvinnublað, beinn frágangur og tínsla, lágmarksmagn, tínsluhólf</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=endurnýjun hólfa, færsluvinnublað, beinn frágangur og tínsla, lágmarksmagn, tínsluhólf</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Bin Repl Calc Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 219040042 - Method 2340569551 - NamedType 3593894611" size-unit="char" translate="yes" xml:space="preserve">
@@ -1913,8 +1937,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 219040042 - Method 2054439282 - NamedType 1773691126" size-unit="char" translate="yes" xml:space="preserve">
           <source>The key %1 is not a parameter of this message type.</source>
-          <target>Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</note>
+          <target>Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Bin Repl Calc Impl ori - Method RefuseUnknownKeys - NamedType UnknownLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 219040042 - Method 2054439282 - NamedType 2270216465" size-unit="char" translate="yes" xml:space="preserve">
@@ -2141,8 +2165,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 2355567171 - Method 1158096087 - NamedType 2744857051" size-unit="char" translate="yes" xml:space="preserve">
           <source>The location has no bins. The parameter is locationCode.</source>
-          <target>Staðsetningin hefur engin hólf. Færibreytan er locationCode.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Staðsetningin hefur engin hólf. Færibreytan er locationCode.</note>
+          <target>Staðsetningin hefur engin hólf. Viðfangið er locationCode.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Staðsetningin hefur engin hólf. Viðfangið er locationCode.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse DefaultBin Set Impl ori - Method GetErrors - NamedType NoBinsWhenLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2355567171 - Method 1158096087 - NamedType 1219828246" size-unit="char" translate="yes" xml:space="preserve">
@@ -2297,8 +2321,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 2355567171 - Method 11078697 - NamedType 2588563411" size-unit="char" translate="yes" xml:space="preserve">
           <source>Parameter %1 must be text.</source>
-          <target>Færibreytan %1 verður að vera texti.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = parameter, is-IS=Færibreytan %1 verður að vera texti.</note>
+          <target>Viðfangið %1 verður að vera texti.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter, is-IS=Viðfangið %1 verður að vera texti.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse DefaultBin Set Impl ori - Method ReadText - NamedType FormatLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2355567171 - Method 11078697 - NamedType 26043952" size-unit="char" translate="yes" xml:space="preserve">
@@ -2309,8 +2333,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 2355567171 - Method 11078697 - NamedType 1030526512" size-unit="char" translate="yes" xml:space="preserve">
           <source>Parameter %1 is longer than %2 characters.</source>
-          <target>Færibreytan %1 er lengri en %2 stafir.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = parameter, %2 = maximum, is-IS=Færibreytan %1 er lengri en %2 stafir.</note>
+          <target>Viðfangið %1 er lengri en %2 stafir.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter, %2 = maximum, is-IS=Viðfangið %1 er lengri en %2 stafir.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse DefaultBin Set Impl ori - Method ReadText - NamedType TooLongLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2355567171 - Method 11078697 - NamedType 637595219" size-unit="char" translate="yes" xml:space="preserve">
@@ -2321,8 +2345,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 2355567171 - Method 2054439282 - NamedType 1773691126" size-unit="char" translate="yes" xml:space="preserve">
           <source>The key %1 is not a parameter of this message type.</source>
-          <target>Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</note>
+          <target>Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse DefaultBin Set Impl ori - Method RefuseUnknownKeys - NamedType UnknownLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2355567171 - Method 2054439282 - NamedType 2270216465" size-unit="char" translate="yes" xml:space="preserve">
@@ -2495,8 +2519,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 2079263393 - Method 2415149068 - NamedType 1773691126" size-unit="char" translate="yes" xml:space="preserve">
           <source>The key %1 is not a parameter of this message type.</source>
-          <target>Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</note>
+          <target>Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Doc Line Qty ori - Method RefuseUnknownLineKeys - NamedType UnknownLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2079263393 - Method 2415149068 - NamedType 2270216465" size-unit="char" translate="yes" xml:space="preserve">
@@ -2537,8 +2561,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 1975501152 - Method 3571782927 - NamedType 2442600875" size-unit="char" translate="yes" xml:space="preserve">
           <source>Parameter %1 has the value %2, which is not one of the values listed in the help.</source>
-          <target>Færibreytan %1 hefur gildið %2 sem er ekki eitt af gildunum sem talin eru upp í hjálpinni.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = parameter, %2 = value, is-IS=Færibreytan %1 hefur gildið %2 sem er ekki eitt af gildunum sem talin eru upp í hjálpinni.</note>
+          <target>Viðfangið %1 hefur gildið %2 sem er ekki eitt af gildunum sem talin eru upp í hjálpinni.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter, %2 = value, is-IS=Viðfangið %1 hefur gildið %2 sem er ekki eitt af gildunum sem talin eru upp í hjálpinni.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Document Get Impl ori - Method ExecuteBifrostTask - NamedType ValueLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1975501152 - Method 3571782927 - NamedType 3082154152" size-unit="char" translate="yes" xml:space="preserve">
@@ -2546,6 +2570,18 @@
           <target>Notaðu eitt af gildunum sem talin eru upp í hjálpinni.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Notaðu eitt af gildunum sem talin eru upp í hjálpinni.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Document Get Impl ori - Method ExecuteBifrostTask - NamedType ValueNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1975501152 - Method 3571782927 - NamedType 1261192326" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Parameter status is for shipments only.</source>
+          <target>Viðfangið status á aðeins við um afhendingar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Viðfangið status á aðeins við um afhendingar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Document Get Impl ori - Method ExecuteBifrostTask - NamedType ShipmentStatusOnlyLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1975501152 - Method 3571782927 - NamedType 3056204289" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Leave status out for receipts.</source>
+          <target>Slepptu status fyrir móttökur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Slepptu status fyrir móttökur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Document Get Impl ori - Method ExecuteBifrostTask - NamedType ShipmentStatusOnlyNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1975501152 - Method 3571782927 - NamedType 2666638023" size-unit="char" translate="yes" xml:space="preserve">
           <source>The date range %1 ends before it starts.</source>
@@ -2579,8 +2615,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 1975501152 - Method 2054439282 - NamedType 1773691126" size-unit="char" translate="yes" xml:space="preserve">
           <source>The key %1 is not a parameter of this message type.</source>
-          <target>Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</note>
+          <target>Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Document Get Impl ori - Method RefuseUnknownKeys - NamedType UnknownLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1975501152 - Method 2054439282 - NamedType 2270216465" size-unit="char" translate="yes" xml:space="preserve">
@@ -2603,14 +2639,14 @@
         </trans-unit>
         <trans-unit id="Codeunit 1458422141 - Method 3571782927 - NamedType 365030004" size-unit="char" translate="yes" xml:space="preserve">
           <source>Business Central's pick, put-away and movement reports (also the inventory ones) count each print on the activity, and your user has no write access (insert, modify and delete) on Warehouse Activity Header.</source>
-          <target>Skýrslur Business Central fyrir tínslu, uppröðun og tilfærslu telja hverja prentun á aðgerðinni og notandinn þinn hefur ekki skrifheimild (færa inn, breyta og eyða) á Warehouse Activity Header.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Skýrslur Business Central fyrir tínslu, uppröðun og tilfærslu telja hverja prentun á aðgerðinni og notandinn þinn hefur ekki skrifheimild (færa inn, breyta og eyða) á Warehouse Activity Header.</note>
+          <target>Skýrslur Business Central fyrir tínslu, frágang og tilfærslu telja hverja prentun á aðgerðinni og notandinn þinn hefur ekki skrifheimild (færa inn, breyta og eyða) á Warehouse Activity Header.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Skýrslur Business Central fyrir tínslu, frágang og tilfærslu telja hverja prentun á aðgerðinni og notandinn þinn hefur ekki skrifheimild (færa inn, breyta og eyða) á Warehouse Activity Header.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Document Print Impl ori - Method ExecuteBifrostTask - NamedType CountsPrintsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1458422141 - Method 3571782927 - NamedType 4276028559" size-unit="char" translate="yes" xml:space="preserve">
           <source>Printing a pick, put-away or movement (also inventory) needs write access (insert, modify and delete) on Warehouse Activity Header from your own Business Central warehouse role. The print count is rolled back.</source>
-          <target>Til að prenta tínslu, uppröðun eða tilfærslu þarf skrifheimild (færa inn, breyta og eyða) á Warehouse Activity Header úr þínu eigin vöruhúsahlutverki í Business Central. Prentfjöldinn er færður til baka.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Til að prenta tínslu, uppröðun eða tilfærslu þarf skrifheimild (færa inn, breyta og eyða) á Warehouse Activity Header úr þínu eigin vöruhúsahlutverki í Business Central. Prentfjöldinn er færður til baka.</note>
+          <target>Til að prenta tínslu, frágang eða tilfærslu þarf skrifheimild (færa inn, breyta og eyða) á Warehouse Activity Header úr þínu eigin vöruhúsahlutverki í Business Central. Prentfjöldinn er færður til baka.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Til að prenta tínslu, frágang eða tilfærslu þarf skrifheimild (færa inn, breyta og eyða) á Warehouse Activity Header úr þínu eigin vöruhúsahlutverki í Business Central. Prentfjöldinn er færður til baka.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Document Print Impl ori - Method ExecuteBifrostTask - NamedType CountsPrintsNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1458422141 - Method 3571782927 - NamedType 286034047" size-unit="char" translate="yes" xml:space="preserve">
@@ -2645,8 +2681,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 1458422141 - Method 3571782927 - NamedType 2442600875" size-unit="char" translate="yes" xml:space="preserve">
           <source>Parameter %1 has the value %2, which is not one of the values listed in the help.</source>
-          <target>Færibreytan %1 hefur gildið %2 sem er ekki eitt af gildunum sem talin eru upp í hjálpinni.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = parameter, %2 = value, is-IS=Færibreytan %1 hefur gildið %2 sem er ekki eitt af gildunum sem talin eru upp í hjálpinni.</note>
+          <target>Viðfangið %1 hefur gildið %2 sem er ekki eitt af gildunum sem talin eru upp í hjálpinni.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter, %2 = value, is-IS=Viðfangið %1 hefur gildið %2 sem er ekki eitt af gildunum sem talin eru upp í hjálpinni.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Document Print Impl ori - Method ExecuteBifrostTask - NamedType ValueLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1458422141 - Method 3571782927 - NamedType 3082154152" size-unit="char" translate="yes" xml:space="preserve">
@@ -2705,8 +2741,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 1458422141 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
           <source>Prints a warehouse pick, put-away, movement, receipt or shipment as a PDF, like the paper list Business Central prints.</source>
-          <target>Prentar tínslulista, uppröðunarlista, tilfærslulista, móttöku eða afhendingu í vöruhúsi sem PDF, eins og pappírslistann sem Business Central prentar. Leitarorð: prenta vöruhúsaskjal, PDF tínslulisti, PDF móttaka, PDF afhending.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Prentar tínslulista, uppröðunarlista, tilfærslulista, móttöku eða afhendingu í vöruhúsi sem PDF, eins og pappírslistann sem Business Central prentar. Leitarorð: prenta vöruhúsaskjal, PDF tínslulisti, PDF móttaka, PDF afhending.</note>
+          <target>Prentar tínslulista, frágangslista, tilfærslulista, móttöku eða afhendingu í vöruhúsi sem PDF, eins og pappírslistann sem Business Central prentar. Leitarorð: prenta vöruhúsaskjal, PDF tínslulisti, PDF móttaka, PDF afhending.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Prentar tínslulista, frágangslista, tilfærslulista, móttöku eða afhendingu í vöruhúsi sem PDF, eins og pappírslistann sem Business Central prentar. Leitarorð: prenta vöruhúsaskjal, PDF tínslulisti, PDF móttaka, PDF afhending.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Document Print Impl ori - Method GetDescription - NamedType DescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1458422141 - Method 1158096087 - NamedType 2931850354" size-unit="char" translate="yes" xml:space="preserve">
@@ -2717,8 +2753,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 1458422141 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
           <source>print warehouse document, pdf, picking list, put-away list, movement list, warehouse receipt, warehouse shipment, posted receipt, posted shipment</source>
-          <target>prenta vöruhúsaskjal, pdf, tínslulisti, uppröðunarlisti, tilfærslulisti, vöruhúsamóttaka, vöruhúsaafhending, bókuð móttaka, bókuð afhending</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=prenta vöruhúsaskjal, pdf, tínslulisti, uppröðunarlisti, tilfærslulisti, vöruhúsamóttaka, vöruhúsaafhending, bókuð móttaka, bókuð afhending</note>
+          <target>prenta vöruhúsaskjal, pdf, tínslulisti, frágangslisti, tilfærslulisti, vöruhúsamóttaka, vöruhúsaafhending, bókuð móttaka, bókuð afhending</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=prenta vöruhúsaskjal, pdf, tínslulisti, frágangslisti, tilfærslulisti, vöruhúsamóttaka, vöruhúsaafhending, bókuð móttaka, bókuð afhending</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Document Print Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1458422141 - Method 79446908 - NamedType 895773054" size-unit="char" translate="yes" xml:space="preserve">
@@ -2729,8 +2765,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 1458422141 - Method 2162536935 - NamedType 2588563411" size-unit="char" translate="yes" xml:space="preserve">
           <source>Parameter output must be text.</source>
-          <target>Færibreytan output verður að vera texti.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Færibreytan output verður að vera texti.</note>
+          <target>Viðfangið output verður að vera texti.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Viðfangið output verður að vera texti.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Document Print Impl ori - Method ReadOutput - NamedType FormatLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1458422141 - Method 2162536935 - NamedType 26043952" size-unit="char" translate="yes" xml:space="preserve">
@@ -2741,8 +2777,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 1458422141 - Method 2162536935 - NamedType 2442600875" size-unit="char" translate="yes" xml:space="preserve">
           <source>Parameter %1 has the value %2, which is not one of the values listed in the help.</source>
-          <target>Færibreytan %1 hefur gildið %2 sem er ekki eitt af gildunum sem talin eru upp í hjálpinni.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = parameter, %2 = value, is-IS=Færibreytan %1 hefur gildið %2 sem er ekki eitt af gildunum sem talin eru upp í hjálpinni.</note>
+          <target>Viðfangið %1 hefur gildið %2 sem er ekki eitt af gildunum sem talin eru upp í hjálpinni.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter, %2 = value, is-IS=Viðfangið %1 hefur gildið %2 sem er ekki eitt af gildunum sem talin eru upp í hjálpinni.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Document Print Impl ori - Method ReadOutput - NamedType ValueLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1458422141 - Method 2162536935 - NamedType 3082154152" size-unit="char" translate="yes" xml:space="preserve">
@@ -2753,8 +2789,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 1458422141 - Method 2054439282 - NamedType 1773691126" size-unit="char" translate="yes" xml:space="preserve">
           <source>The key %1 is not a parameter of this message type.</source>
-          <target>Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</note>
+          <target>Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Document Print Impl ori - Method RefuseUnknownKeys - NamedType UnknownLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1458422141 - Method 2054439282 - NamedType 2270216465" size-unit="char" translate="yes" xml:space="preserve">
@@ -3107,8 +3143,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 4059217944 - Method 2735994069 - NamedType 2252517138" size-unit="char" translate="yes" xml:space="preserve">
           <source>Location %1 does not use directed put-away and pick.</source>
-          <target>Staðsetning %1 notar ekki beina innsetningu og tínslu.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = location, is-IS=Staðsetning %1 notar ekki beina innsetningu og tínslu.</note>
+          <target>Staðsetning %1 er ekki með kveikt á Beinn frágangur og tínsla.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = location, is-IS=Staðsetning %1 er ekki með kveikt á Beinn frágangur og tínsla.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Internal Doc Helper ori - Method ReadRequest - NamedType DirectedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 4059217944 - Method 2735994069 - NamedType 3313326517" size-unit="char" translate="yes" xml:space="preserve">
@@ -3155,8 +3191,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 4059217944 - Method 2735994069 - NamedType 967667090" size-unit="char" translate="yes" xml:space="preserve">
           <source>Send createActivity true, or leave the parameter out.</source>
-          <target>Sendu createActivity true eða slepptu færibreytunni.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Sendu createActivity true eða slepptu færibreytunni.</note>
+          <target>Sendu createActivity true eða slepptu viðfanginu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu createActivity true eða slepptu viðfanginu.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Internal Doc Helper ori - Method ReadRequest - NamedType ActivityOnlyNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 4059217944 - Method 1406400110 - NamedType 704880291" size-unit="char" translate="yes" xml:space="preserve">
@@ -3185,8 +3221,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 4059217944 - Method 2251054666 - NamedType 2259951957" size-unit="char" translate="yes" xml:space="preserve">
           <source>Send locationCode of a location with directed put-away and pick.</source>
-          <target>Sendu locationCode staðsetningar með beinni innsetningu og tínslu.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Sendu locationCode staðsetningar með beinni innsetningu og tínslu.</note>
+          <target>Sendu locationCode staðsetningar með kveikt á Beinn frágangur og tínsla.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu locationCode staðsetningar með kveikt á Beinn frágangur og tínsla.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Internal Doc Helper ori - Method TryResolveLocation - NamedType MissingNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 4059217944 - Method 2251054666 - NamedType 650235816" size-unit="char" translate="yes" xml:space="preserve">
@@ -3257,8 +3293,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 4088920829 - Method 79446908 - NamedType 895773054" size-unit="char" translate="yes" xml:space="preserve">
           <source>Creates and releases an internal pick at a directed location. Use Warehouse.InventoryMovement.Create for a location without directed put-away and pick.</source>
-          <target>Stofnar og gefur út innri tínslu á beinni staðsetningu. Notaðu Warehouse.InventoryMovement.Create fyrir staðsetningu án beinnar innsetningar og tínslu.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Stofnar og gefur út innri tínslu á beinni staðsetningu. Notaðu Warehouse.InventoryMovement.Create fyrir staðsetningu án beinnar innsetningar og tínslu.</note>
+          <target>Stofnar og gefur út innri tínslu á beinni staðsetningu. Notaðu Warehouse.InventoryMovement.Create fyrir staðsetningu þar sem ekki er kveikt á Beinn frágangur og tínsla.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Stofnar og gefur út innri tínslu á beinni staðsetningu. Notaðu Warehouse.InventoryMovement.Create fyrir staðsetningu þar sem ekki er kveikt á Beinn frágangur og tínsla.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse IntPick Create Impl ori - Method GetSelectionDescription - NamedType SelectionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 4088920829 - Method 1665861916 - NamedType 275001257" size-unit="char" translate="yes" xml:space="preserve">
@@ -3287,8 +3323,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 768031591 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
           <source>Creates an internal put-away for stock in a bin at a directed location, and optionally the put-away.</source>
-          <target>Stofnar innri frágang fyrir birgðir í hólfi á beinni staðsetningu og valfrjálst frágang. Leitarorð: innri frágangur, ganga frá úr hólfi, skila á lager, tæma móttökuhólf, leiðréttingarhólf, bein innsetning.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Stofnar innri frágang fyrir birgðir í hólfi á beinni staðsetningu og valfrjálst frágang. Leitarorð: innri frágangur, ganga frá úr hólfi, skila á lager, tæma móttökuhólf, leiðréttingarhólf, bein innsetning.</note>
+          <target>Stofnar innri frágang fyrir birgðir í hólfi á beinni staðsetningu og valfrjálst frágang. Leitarorð: innri frágangur, ganga frá úr hólfi, skila á lager, tæma móttökuhólf, leiðréttingarhólf, beinn frágangur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Stofnar innri frágang fyrir birgðir í hólfi á beinni staðsetningu og valfrjálst frágang. Leitarorð: innri frágangur, ganga frá úr hólfi, skila á lager, tæma móttökuhólf, leiðréttingarhólf, beinn frágangur.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse IntPutAw Create Impl ori - Method GetDescription - NamedType DescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 768031591 - Method 1158096087 - NamedType 2931850354" size-unit="char" translate="yes" xml:space="preserve">
@@ -3299,8 +3335,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 768031591 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
           <source>internal put-away, put away from bin, return to stock, empty receive bin, adjustment bin, directed put-away</source>
-          <target>innri frágangur, ganga frá úr hólfi, skila á lager, tæma móttökuhólf, leiðréttingarhólf, bein innsetning</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=innri frágangur, ganga frá úr hólfi, skila á lager, tæma móttökuhólf, leiðréttingarhólf, bein innsetning</note>
+          <target>innri frágangur, ganga frá úr hólfi, skila á lager, tæma móttökuhólf, leiðréttingarhólf, beinn frágangur</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=innri frágangur, ganga frá úr hólfi, skila á lager, tæma móttökuhólf, leiðréttingarhólf, beinn frágangur</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse IntPutAw Create Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 768031591 - Method 2340569551 - NamedType 3593894611" size-unit="char" translate="yes" xml:space="preserve">
@@ -3311,8 +3347,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 768031591 - Method 79446908 - NamedType 895773054" size-unit="char" translate="yes" xml:space="preserve">
           <source>Creates and releases an internal put-away at a directed location. Use Warehouse.InventoryMovement.Create for a location without directed put-away and pick.</source>
-          <target>Stofnar og gefur út innri frágang á beinni staðsetningu. Notaðu Warehouse.InventoryMovement.Create fyrir staðsetningu án beinnar innsetningar og tínslu.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Stofnar og gefur út innri frágang á beinni staðsetningu. Notaðu Warehouse.InventoryMovement.Create fyrir staðsetningu án beinnar innsetningar og tínslu.</note>
+          <target>Stofnar og gefur út innri frágang á beinni staðsetningu. Notaðu Warehouse.InventoryMovement.Create fyrir staðsetningu þar sem ekki er kveikt á Beinn frágangur og tínsla.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Stofnar og gefur út innri frágang á beinni staðsetningu. Notaðu Warehouse.InventoryMovement.Create fyrir staðsetningu þar sem ekki er kveikt á Beinn frágangur og tínsla.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse IntPutAw Create Impl ori - Method GetSelectionDescription - NamedType SelectionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 768031591 - Method 1665861916 - NamedType 275001257" size-unit="char" translate="yes" xml:space="preserve">
@@ -3347,8 +3383,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 301136191 - Method 2282630890 - NamedType 2252517138" size-unit="char" translate="yes" xml:space="preserve">
           <source>Location %1 uses directed put-away and pick.</source>
-          <target>Staðsetning %1 notar beina innsetningu og tínslu.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = location, is-IS=Staðsetning %1 notar beina innsetningu og tínslu.</note>
+          <target>Staðsetning %1 er með kveikt á Beinn frágangur og tínsla.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = location, is-IS=Staðsetning %1 er með kveikt á Beinn frágangur og tínsla.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse InvtMove Create Impl ori - Method EnsureBasicBins - NamedType DirectedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 301136191 - Method 2282630890 - NamedType 3313326517" size-unit="char" translate="yes" xml:space="preserve">
@@ -3413,8 +3449,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 301136191 - Method 79446908 - NamedType 895773054" size-unit="char" translate="yes" xml:space="preserve">
           <source>Creates an inventory movement at a location with bins and without directed put-away and pick. Assembly consumption is committed by Business Central. Use Warehouse.Movement.Create for a directed location.</source>
-          <target>Stofnar birgðafærslu á staðsetningu með hólfum og án beinnar innsetningar og tínslu. Business Central staðfestir samsetningarnotkun. Notaðu Warehouse.Movement.Create fyrir beina staðsetningu.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Stofnar birgðafærslu á staðsetningu með hólfum og án beinnar innsetningar og tínslu. Business Central staðfestir samsetningarnotkun. Notaðu Warehouse.Movement.Create fyrir beina staðsetningu.</note>
+          <target>Stofnar birgðafærslu á staðsetningu með hólfum þar sem ekki er kveikt á Beinn frágangur og tínsla. Business Central staðfestir samsetningarnotkun. Notaðu Warehouse.Movement.Create fyrir beina staðsetningu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Stofnar birgðafærslu á staðsetningu með hólfum þar sem ekki er kveikt á Beinn frágangur og tínsla. Business Central staðfestir samsetningarnotkun. Notaðu Warehouse.Movement.Create fyrir beina staðsetningu.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse InvtMove Create Impl ori - Method GetSelectionDescription - NamedType SelectionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 301136191 - Method 1665861916 - NamedType 275001257" size-unit="char" translate="yes" xml:space="preserve">
@@ -3485,8 +3521,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 301136191 - Method 2054439282 - NamedType 1773691126" size-unit="char" translate="yes" xml:space="preserve">
           <source>The key %1 is not a parameter of this message type.</source>
-          <target>Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</note>
+          <target>Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse InvtMove Create Impl ori - Method RefuseUnknownKeys - NamedType UnknownLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 301136191 - Method 2054439282 - NamedType 2270216465" size-unit="char" translate="yes" xml:space="preserve">
@@ -3497,8 +3533,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 301136191 - Method 2415149068 - NamedType 1773691126" size-unit="char" translate="yes" xml:space="preserve">
           <source>The key %1 is not a parameter of this message type.</source>
-          <target>Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</note>
+          <target>Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse InvtMove Create Impl ori - Method RefuseUnknownLineKeys - NamedType UnknownLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 301136191 - Method 2415149068 - NamedType 2270216465" size-unit="char" translate="yes" xml:space="preserve">
@@ -3815,8 +3851,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 3229165659 - Method 2054439282 - NamedType 1773691126" size-unit="char" translate="yes" xml:space="preserve">
           <source>The key %1 is not a parameter of this message type.</source>
-          <target>Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</note>
+          <target>Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse InvtMove Reg Impl ori - Method RefuseUnknownKeys - NamedType UnknownLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3229165659 - Method 2054439282 - NamedType 2270216465" size-unit="char" translate="yes" xml:space="preserve">
@@ -3827,8 +3863,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 3229165659 - Method 2415149068 - NamedType 1773691126" size-unit="char" translate="yes" xml:space="preserve">
           <source>The key %1 is not a parameter of this message type.</source>
-          <target>Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</note>
+          <target>Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse InvtMove Reg Impl ori - Method RefuseUnknownLineKeys - NamedType UnknownLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3229165659 - Method 2415149068 - NamedType 2270216465" size-unit="char" translate="yes" xml:space="preserve">
@@ -4037,8 +4073,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 656571471 - Method 2054439282 - NamedType 1773691126" size-unit="char" translate="yes" xml:space="preserve">
           <source>The key %1 is not a parameter of this message type.</source>
-          <target>Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</note>
+          <target>Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse InvtPick Create Impl ori - Method RefuseUnknownKeys - NamedType UnknownLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 656571471 - Method 2054439282 - NamedType 2270216465" size-unit="char" translate="yes" xml:space="preserve">
@@ -4337,8 +4373,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 3579358707 - Method 2054439282 - NamedType 1773691126" size-unit="char" translate="yes" xml:space="preserve">
           <source>The key %1 is not a parameter of this message type.</source>
-          <target>Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</note>
+          <target>Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse InvtPick Post Impl ori - Method RefuseUnknownKeys - NamedType UnknownLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3579358707 - Method 2054439282 - NamedType 2270216465" size-unit="char" translate="yes" xml:space="preserve">
@@ -4349,8 +4385,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 3579358707 - Method 2415149068 - NamedType 1773691126" size-unit="char" translate="yes" xml:space="preserve">
           <source>The key %1 is not a parameter of this message type.</source>
-          <target>Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</note>
+          <target>Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse InvtPick Post Impl ori - Method RefuseUnknownLineKeys - NamedType UnknownLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3579358707 - Method 2415149068 - NamedType 2270216465" size-unit="char" translate="yes" xml:space="preserve">
@@ -4547,8 +4583,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 3890069751 - Method 2054439282 - NamedType 1773691126" size-unit="char" translate="yes" xml:space="preserve">
           <source>The key %1 is not a parameter of this message type.</source>
-          <target>Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</note>
+          <target>Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse InvtPut Create Impl ori - Method RefuseUnknownKeys - NamedType UnknownLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3890069751 - Method 2054439282 - NamedType 2270216465" size-unit="char" translate="yes" xml:space="preserve">
@@ -4871,8 +4907,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 1222428267 - Method 2054439282 - NamedType 1773691126" size-unit="char" translate="yes" xml:space="preserve">
           <source>The key %1 is not a parameter of this message type.</source>
-          <target>Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</note>
+          <target>Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse InvtPut Post Impl ori - Method RefuseUnknownKeys - NamedType UnknownLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1222428267 - Method 2054439282 - NamedType 2270216465" size-unit="char" translate="yes" xml:space="preserve">
@@ -4883,8 +4919,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 1222428267 - Method 2415149068 - NamedType 1773691126" size-unit="char" translate="yes" xml:space="preserve">
           <source>The key %1 is not a parameter of this message type.</source>
-          <target>Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</note>
+          <target>Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse InvtPut Post Impl ori - Method RefuseUnknownLineKeys - NamedType UnknownLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1222428267 - Method 2415149068 - NamedType 2270216465" size-unit="char" translate="yes" xml:space="preserve">
@@ -5021,14 +5057,14 @@
         </trans-unit>
         <trans-unit id="Codeunit 693199292 - Method 2340569551 - NamedType 3593894611" size-unit="char" translate="yes" xml:space="preserve">
           <source>Inserts warehouse item journal lines (bin adjustments) or warehouse reclassification journal lines (moves between bins, with lot, serial or package numbers) at a directed put-away and pick location. Every line is validated as on the journal page; one failing line writes nothing.</source>
-          <target>Setur inn línur í birgðabók vöruhúss (leiðréttingar hólfa) eða endurflokkunarbók vöruhúss (færslur milli hólfa, með lotu-, rað- eða pakkanúmerum) á staðsetningu með beina frágangs- og tínsluvinnslu. Hver lína er staðfest eins og á bókarsíðunni; ein röng lína skrifar ekkert.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Setur inn línur í birgðabók vöruhúss (leiðréttingar hólfa) eða endurflokkunarbók vöruhúss (færslur milli hólfa, með lotu-, rað- eða pakkanúmerum) á staðsetningu með beina frágangs- og tínsluvinnslu. Hver lína er staðfest eins og á bókarsíðunni; ein röng lína skrifar ekkert.</note>
+          <target>Setur inn línur í birgðabók vöruhúss (leiðréttingar hólfa) eða endurflokkunarbók vöruhúss (færslur milli hólfa, með lotu-, rað- eða pakkanúmerum) á staðsetningu með kveikt á Beinn frágangur og tínsla. Hver lína er staðfest eins og á bókarsíðunni; ein röng lína skrifar ekkert.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Setur inn línur í birgðabók vöruhúss (leiðréttingar hólfa) eða endurflokkunarbók vöruhúss (færslur milli hólfa, með lotu-, rað- eða pakkanúmerum) á staðsetningu með kveikt á Beinn frágangur og tínsla. Hver lína er staðfest eins og á bókarsíðunni; ein röng lína skrifar ekkert.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Journal Create Impl ori - Method GetOverview - NamedType OverviewLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 693199292 - Method 79446908 - NamedType 895773054" size-unit="char" translate="yes" xml:space="preserve">
           <source>Writes warehouse journal lines at a directed put-away and pick location and registers nothing. Register the batch with Warehouse.Journal.Register. Use Inventory.ItemJournal.* or Inventory.Reclassification.* at a basic location.</source>
-          <target>Skrifar línur í birgðabók vöruhúss á staðsetningu með beina frágangs- og tínsluvinnslu og skráir ekkert. Skráðu keyrsluna með Warehouse.Journal.Register. Notaðu Inventory.ItemJournal.* eða Inventory.Reclassification.* á einfaldri staðsetningu.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Skrifar línur í birgðabók vöruhúss á staðsetningu með beina frágangs- og tínsluvinnslu og skráir ekkert. Skráðu keyrsluna með Warehouse.Journal.Register. Notaðu Inventory.ItemJournal.* eða Inventory.Reclassification.* á einfaldri staðsetningu.</note>
+          <target>Skrifar línur í birgðabók vöruhúss á staðsetningu með kveikt á Beinn frágangur og tínsla og skráir ekkert. Skráðu keyrsluna með Warehouse.Journal.Register. Notaðu Inventory.ItemJournal.* eða Inventory.Reclassification.* á einfaldri staðsetningu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Skrifar línur í birgðabók vöruhúss á staðsetningu með kveikt á Beinn frágangur og tínsla og skráir ekkert. Skráðu keyrsluna með Warehouse.Journal.Register. Notaðu Inventory.ItemJournal.* eða Inventory.Reclassification.* á einfaldri staðsetningu.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Journal Create Impl ori - Method GetSelectionDescription - NamedType SelectionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 693199292 - Method 1665861916 - NamedType 275001257" size-unit="char" translate="yes" xml:space="preserve">
@@ -5129,8 +5165,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 2000268942 - Method 2666466422 - NamedType 2252517138" size-unit="char" translate="yes" xml:space="preserve">
           <source>Location %1 does not use directed put-away and pick.</source>
-          <target>Staðsetning %1 notar ekki beina frágangs- og tínsluvinnslu.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = location, is-IS=Staðsetning %1 notar ekki beina frágangs- og tínsluvinnslu.</note>
+          <target>Staðsetning %1 er ekki með kveikt á Beinn frágangur og tínsla.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = location, is-IS=Staðsetning %1 er ekki með kveikt á Beinn frágangur og tínsla.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Journal Helper ori - Method CheckBatch - NamedType DirectedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2000268942 - Method 2666466422 - NamedType 2763212475" size-unit="char" translate="yes" xml:space="preserve">
@@ -5291,14 +5327,14 @@
         </trans-unit>
         <trans-unit id="Codeunit 909635202 - Method 3571782927 - NamedType 1531890835" size-unit="char" translate="yes" xml:space="preserve">
           <source>Parameter %1 cannot be null.</source>
-          <target>Færibreytan %1 má ekki vera null.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = parameter, is-IS=Færibreytan %1 má ekki vera null.</note>
+          <target>Viðfangið %1 má ekki vera null.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter, is-IS=Viðfangið %1 má ekki vera null.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Location Get Impl ori - Method ExecuteBifrostTask - NamedType NullLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 909635202 - Method 3571782927 - NamedType 3719123184" size-unit="char" translate="yes" xml:space="preserve">
           <source>Omit optional parameters or send a value of the declared type.</source>
-          <target>Slepptu valfrjálsum færibreytum eða sendu gildi af skilgreindri gerð.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Slepptu valfrjálsum færibreytum eða sendu gildi af skilgreindri gerð.</note>
+          <target>Slepptu valfrjálsum viðföngum eða sendu gildi af skilgreindri gerð.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Slepptu valfrjálsum viðföngum eða sendu gildi af skilgreindri gerð.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Location Get Impl ori - Method ExecuteBifrostTask - NamedType NullNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 909635202 - Method 3571782927 - NamedType 1300278838" size-unit="char" translate="yes" xml:space="preserve">
@@ -5333,8 +5369,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 909635202 - Method 3571782927 - NamedType 1773691126" size-unit="char" translate="yes" xml:space="preserve">
           <source>The key %1 is not a declared parameter.</source>
-          <target>Lykillinn %1 er ekki skilgreind færibreyta.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki skilgreind færibreyta.</note>
+          <target>Lykillinn %1 er ekki skilgreint viðfang.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki skilgreint viðfang.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Location Get Impl ori - Method ExecuteBifrostTask - NamedType UnknownLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 909635202 - Method 3571782927 - NamedType 2270216465" size-unit="char" translate="yes" xml:space="preserve">
@@ -5357,14 +5393,14 @@
         </trans-unit>
         <trans-unit id="Codeunit 909635202 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
           <source>location, warehouse setup, warehouse flow, directed put-away and pick, warehouse employee</source>
-          <target>birgðastaður, vöruhúsauppsetning, vöruhúsaferli, stýrður frágangur og tínsla, vöruhúsastarfsmaður</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=birgðastaður, vöruhúsauppsetning, vöruhúsaferli, stýrður frágangur og tínsla, vöruhúsastarfsmaður</note>
+          <target>birgðastaður, vöruhúsauppsetning, vöruhúsaferli, beinn frágangur og tínsla, vöruhúsastarfsmaður</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=birgðastaður, vöruhúsauppsetning, vöruhúsaferli, beinn frágangur og tínsla, vöruhúsastarfsmaður</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Location Get Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 909635202 - Method 79446908 - NamedType 895773054" size-unit="char" translate="yes" xml:space="preserve">
           <source>Read-only. Select a location code or filter by directed handling and mandatory bins. Without filters, reads all locations, paged.</source>
-          <target>Lesaðgangur. Veldu kóða birgðastaðar eða síaðu eftir stýrðri meðhöndlun og skylduhólfum. Án sía eru allir birgðastaðir lesnir, blaðsíðuskipt.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Lesaðgangur. Veldu kóða birgðastaðar eða síaðu eftir stýrðri meðhöndlun og skylduhólfum. Án sía eru allir birgðastaðir lesnir, blaðsíðuskipt.</note>
+          <target>Lesaðgangur. Veldu kóða birgðastaðar eða síaðu eftir Beinn frágangur og tínsla og skylduhólfum. Án sía eru allir birgðastaðir lesnir, blaðsíðuskipt.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Lesaðgangur. Veldu kóða birgðastaðar eða síaðu eftir Beinn frágangur og tínsla og skylduhólfum. Án sía eru allir birgðastaðir lesnir, blaðsíðuskipt.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Location Get Impl ori - Method GetSelectionDescription - NamedType SelectionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 296295310 - Method 1726822361 - NamedType 3917977900" size-unit="char" translate="yes" xml:space="preserve">
@@ -5375,8 +5411,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 296295310 - Method 130387138 - NamedType 2252517138" size-unit="char" translate="yes" xml:space="preserve">
           <source>Location %1 does not use directed put-away and pick.</source>
-          <target>Staðsetning %1 notar ekki beina innsetningu og tínslu.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = location, is-IS=Staðsetning %1 notar ekki beina innsetningu og tínslu.</note>
+          <target>Staðsetning %1 er ekki með kveikt á Beinn frágangur og tínsla.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = location, is-IS=Staðsetning %1 er ekki með kveikt á Beinn frágangur og tínsla.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Movement Create Impl ori - Method EnsureDirected - NamedType DirectedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 296295310 - Method 130387138 - NamedType 3313326517" size-unit="char" translate="yes" xml:space="preserve">
@@ -5429,8 +5465,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 296295310 - Method 79446908 - NamedType 895773054" size-unit="char" translate="yes" xml:space="preserve">
           <source>Business Central commits the warehouse movement it creates. Use Warehouse.InventoryMovement.Create for a location without directed put-away and pick.</source>
-          <target>Business Central staðfestir vöruhúsafærsluna sem það stofnar. Notaðu Warehouse.InventoryMovement.Create fyrir staðsetningu án beinnar innsetningar og tínslu.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Business Central staðfestir vöruhúsafærsluna sem það stofnar. Notaðu Warehouse.InventoryMovement.Create fyrir staðsetningu án beinnar innsetningar og tínslu.</note>
+          <target>Business Central staðfestir vöruhúsafærsluna sem það stofnar. Notaðu Warehouse.InventoryMovement.Create fyrir staðsetningu þar sem ekki er kveikt á Beinn frágangur og tínsla.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Business Central staðfestir vöruhúsafærsluna sem það stofnar. Notaðu Warehouse.InventoryMovement.Create fyrir staðsetningu þar sem ekki er kveikt á Beinn frágangur og tínsla.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Movement Create Impl ori - Method GetSelectionDescription - NamedType SelectionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 296295310 - Method 1665861916 - NamedType 275001257" size-unit="char" translate="yes" xml:space="preserve">
@@ -5489,8 +5525,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 296295310 - Method 2054439282 - NamedType 1773691126" size-unit="char" translate="yes" xml:space="preserve">
           <source>The key %1 is not a parameter of this message type.</source>
-          <target>Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</note>
+          <target>Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Movement Create Impl ori - Method RefuseUnknownKeys - NamedType UnknownLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 296295310 - Method 2054439282 - NamedType 2270216465" size-unit="char" translate="yes" xml:space="preserve">
@@ -5501,8 +5537,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 296295310 - Method 2415149068 - NamedType 1773691126" size-unit="char" translate="yes" xml:space="preserve">
           <source>The key %1 is not a parameter of this message type.</source>
-          <target>Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</note>
+          <target>Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Movement Create Impl ori - Method RefuseUnknownLineKeys - NamedType UnknownLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 296295310 - Method 2415149068 - NamedType 2270216465" size-unit="char" translate="yes" xml:space="preserve">
@@ -5771,8 +5807,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 3363668634 - Method 2054439282 - NamedType 1773691126" size-unit="char" translate="yes" xml:space="preserve">
           <source>The key %1 is not a parameter of this message type.</source>
-          <target>Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</note>
+          <target>Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Movement Reg Impl ori - Method RefuseUnknownKeys - NamedType UnknownLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3363668634 - Method 2054439282 - NamedType 2270216465" size-unit="char" translate="yes" xml:space="preserve">
@@ -5783,8 +5819,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 3363668634 - Method 2415149068 - NamedType 1773691126" size-unit="char" translate="yes" xml:space="preserve">
           <source>The key %1 is not a parameter of this message type.</source>
-          <target>Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</note>
+          <target>Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Movement Reg Impl ori - Method RefuseUnknownLineKeys - NamedType UnknownLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3363668634 - Method 2415149068 - NamedType 2270216465" size-unit="char" translate="yes" xml:space="preserve">
@@ -5849,8 +5885,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 3990130608 - Method 3082343885 - NamedType 2588563411" size-unit="char" translate="yes" xml:space="preserve">
           <source>Parameter %1 must be an array of objects.</source>
-          <target>Færibreytan %1 verður að vera fylki hluta.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = parameter, is-IS=Færibreytan %1 verður að vera fylki hluta.</note>
+          <target>Viðfangið %1 verður að vera fylki hluta.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter, is-IS=Viðfangið %1 verður að vera fylki hluta.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Msg Values ori - Method ReadArray - NamedType FormatLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3990130608 - Method 3082343885 - NamedType 26043952" size-unit="char" translate="yes" xml:space="preserve">
@@ -5861,14 +5897,14 @@
         </trans-unit>
         <trans-unit id="Codeunit 3990130608 - Method 1335579242 - NamedType 2588563411" size-unit="char" translate="yes" xml:space="preserve">
           <source>Parameter %1 must be a date written as YYYY-MM-DD.</source>
-          <target>Færibreytan %1 verður að vera dagsetning á sniðinu YYYY-MM-DD.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = parameter, is-IS=Færibreytan %1 verður að vera dagsetning á sniðinu YYYY-MM-DD.</note>
+          <target>Viðfangið %1 verður að vera dagsetning á sniðinu YYYY-MM-DD.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter, is-IS=Viðfangið %1 verður að vera dagsetning á sniðinu YYYY-MM-DD.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Msg Values ori - Method ReadDate - NamedType FormatLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3990130608 - Method 2054439282 - NamedType 1773691126" size-unit="char" translate="yes" xml:space="preserve">
           <source>The key %1 is not a parameter of this message type.</source>
-          <target>Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</note>
+          <target>Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Msg Values ori - Method RefuseUnknownKeys - NamedType UnknownLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3990130608 - Method 2054439282 - NamedType 2270216465" size-unit="char" translate="yes" xml:space="preserve">
@@ -5975,8 +6011,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 35908569 - Method 79446908 - NamedType 895773054" size-unit="char" translate="yes" xml:space="preserve">
           <source>Writes warehouse physical inventory journal lines with the calculated quantity per bin at a directed put-away and pick location. Nothing is registered; send the counted quantities to Warehouse.PhysInventory.Register. Use Inventory.PhysInventory.* at a basic location.</source>
-          <target>Skrifar línur í talningarbók vöruhúss með reiknuðu magni fyrir hvert hólf á staðsetningu með beina frágangs- og tínsluvinnslu. Ekkert er skráð; sendu talið magn í Warehouse.PhysInventory.Register. Notaðu Inventory.PhysInventory.* á einfaldri staðsetningu.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Skrifar línur í talningarbók vöruhúss með reiknuðu magni fyrir hvert hólf á staðsetningu með beina frágangs- og tínsluvinnslu. Ekkert er skráð; sendu talið magn í Warehouse.PhysInventory.Register. Notaðu Inventory.PhysInventory.* á einfaldri staðsetningu.</note>
+          <target>Skrifar línur í talningarbók vöruhúss með reiknuðu magni fyrir hvert hólf á staðsetningu með kveikt á Beinn frágangur og tínsla. Ekkert er skráð; sendu talið magn í Warehouse.PhysInventory.Register. Notaðu Inventory.PhysInventory.* á einfaldri staðsetningu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Skrifar línur í talningarbók vöruhúss með reiknuðu magni fyrir hvert hólf á staðsetningu með kveikt á Beinn frágangur og tínsla. Ekkert er skráð; sendu talið magn í Warehouse.PhysInventory.Register. Notaðu Inventory.PhysInventory.* á einfaldri staðsetningu.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse PhysInvt Calc Impl ori - Method GetSelectionDescription - NamedType SelectionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 35908569 - Method 1665861916 - NamedType 275001257" size-unit="char" translate="yes" xml:space="preserve">
@@ -6227,8 +6263,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 2230900036 - Method 3603384833 - NamedType 2588563411" size-unit="char" translate="yes" xml:space="preserve">
           <source>Parameter "%1" must be a JSON string.</source>
-          <target>Færibreytan "%1" verður að vera JSON-strengur.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Færibreytan "%1" verður að vera JSON-strengur.</note>
+          <target>Viðfangið "%1" verður að vera JSON-strengur.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Viðfangið "%1" verður að vera JSON-strengur.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Pick Create Impl ori - Method ReadSource - NamedType FormatLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2230900036 - Method 3603384833 - NamedType 26043952" size-unit="char" translate="yes" xml:space="preserve">
@@ -6329,8 +6365,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 3794917806 - Method 3571782927 - NamedType 2442600875" size-unit="char" translate="yes" xml:space="preserve">
           <source>Parameter %1 has the value %2, which is not one of the values listed in the help.</source>
-          <target>Færibreytan %1 hefur gildið %2 sem er ekki eitt af gildunum sem talin eru upp í hjálpinni.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = parameter, %2 = value, is-IS=Færibreytan %1 hefur gildið %2 sem er ekki eitt af gildunum sem talin eru upp í hjálpinni.</note>
+          <target>Viðfangið %1 hefur gildið %2 sem er ekki eitt af gildunum sem talin eru upp í hjálpinni.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter, %2 = value, is-IS=Viðfangið %1 hefur gildið %2 sem er ekki eitt af gildunum sem talin eru upp í hjálpinni.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse PostedDoc Get Impl ori - Method ExecuteBifrostTask - NamedType ValueLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3794917806 - Method 3571782927 - NamedType 3082154152" size-unit="char" translate="yes" xml:space="preserve">
@@ -6377,8 +6413,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 3794917806 - Method 2054439282 - NamedType 1773691126" size-unit="char" translate="yes" xml:space="preserve">
           <source>The key %1 is not a parameter of this message type.</source>
-          <target>Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</note>
+          <target>Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse PostedDoc Get Impl ori - Method RefuseUnknownKeys - NamedType UnknownLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3794917806 - Method 2054439282 - NamedType 2270216465" size-unit="char" translate="yes" xml:space="preserve">
@@ -6551,8 +6587,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 1365322439 - Method 3571782927 - NamedType 1773691126" size-unit="char" translate="yes" xml:space="preserve">
           <source>Unknown parameter %1.</source>
-          <target>Óþekkt færibreyta %1.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = parameter, is-IS=Óþekkt færibreyta %1.</note>
+          <target>Óþekkt viðfang %1.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter, is-IS=Óþekkt viðfang %1.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Rcpt CrossDock Impl ori - Method ExecuteBifrostTask - NamedType UnknownLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1365322439 - Method 3571782927 - NamedType 286034047" size-unit="char" translate="yes" xml:space="preserve">
@@ -6635,8 +6671,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 3318992449 - Method 3522500136 - NamedType 2442600875" size-unit="char" translate="yes" xml:space="preserve">
           <source>Parameter %1 has the value %2, which is not one of the values listed in the help.</source>
-          <target>Færibreytan %1 hefur gildið %2 sem er ekki eitt af gildunum sem talin eru upp í hjálpinni.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = parameter, %2 = value, is-IS=Færibreytan %1 hefur gildið %2 sem er ekki eitt af gildunum sem talin eru upp í hjálpinni.</note>
+          <target>Viðfangið %1 hefur gildið %2 sem er ekki eitt af gildunum sem talin eru upp í hjálpinni.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter, %2 = value, is-IS=Viðfangið %1 hefur gildið %2 sem er ekki eitt af gildunum sem talin eru upp í hjálpinni.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Rcpt GetSrcDocs Impl ori - Method BuildRequestFilters - NamedType ValueLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3318992449 - Method 3522500136 - NamedType 3082154152" size-unit="char" translate="yes" xml:space="preserve">
@@ -6656,6 +6692,18 @@
           <target>Engin útgefin vöruhúsabeiðni á staðsetningu %1 passar við síurnar.</target>
           <note from="Developer" annotates="general" priority="2">%1 = location code, is-IS=Engin útgefin vöruhúsabeiðni á staðsetningu %1 passar við síurnar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Rcpt GetSrcDocs Impl ori - Method CheckRequests - NamedType NoneLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3318992449 - Method 143590048 - NamedType 104105801" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Source document %1 has a released warehouse request at location %2, but the expected receipt date filter leaves it out.</source>
+          <target>Upprunaskjal %1 er með útgefna vöruhúsabeiðni á staðsetningu %2, en sían á áætlaða móttökudagsetningu útilokar það.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = source no., %2 = location code, is-IS=Upprunaskjal %1 er með útgefna vöruhúsabeiðni á staðsetningu %2, en sían á áætlaða móttökudagsetningu útilokar það.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Rcpt GetSrcDocs Impl ori - Method CheckRequests - NamedType DateFilteredLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3318992449 - Method 143590048 - NamedType 931418318" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Leave expectedReceiptDateFrom and expectedReceiptDateTo out, or set the expected receipt date on the source document.</source>
+          <target>Slepptu expectedReceiptDateFrom og expectedReceiptDateTo eða skráðu áætlaða móttökudagsetningu á upprunaskjalið.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Slepptu expectedReceiptDateFrom og expectedReceiptDateTo eða skráðu áætlaða móttökudagsetningu á upprunaskjalið.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Rcpt GetSrcDocs Impl ori - Method CheckRequests - NamedType DateFilteredNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3318992449 - Method 143590048 - NamedType 3879076534" size-unit="char" translate="yes" xml:space="preserve">
           <source>Source document %1 has no released warehouse request at location %2.</source>
@@ -6737,8 +6785,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 3318992449 - Method 2054439282 - NamedType 1773691126" size-unit="char" translate="yes" xml:space="preserve">
           <source>The key %1 is not a parameter of this message type.</source>
-          <target>Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</note>
+          <target>Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Rcpt GetSrcDocs Impl ori - Method RefuseUnknownKeys - NamedType UnknownLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3318992449 - Method 2054439282 - NamedType 2270216465" size-unit="char" translate="yes" xml:space="preserve">
@@ -6905,8 +6953,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 3353061649 - Method 2054439282 - NamedType 1773691126" size-unit="char" translate="yes" xml:space="preserve">
           <source>The key %1 is not a parameter of this message type.</source>
-          <target>Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</note>
+          <target>Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Rcpt Post Prev. Impl ori - Method RefuseUnknownKeys - NamedType UnknownLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3353061649 - Method 2054439282 - NamedType 2270216465" size-unit="char" translate="yes" xml:space="preserve">
@@ -7079,8 +7127,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 3670300571 - Method 2054439282 - NamedType 1773691126" size-unit="char" translate="yes" xml:space="preserve">
           <source>The key %1 is not a parameter of this message type.</source>
-          <target>Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</note>
+          <target>Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Receipt Post Impl ori - Method RefuseUnknownKeys - NamedType UnknownLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3670300571 - Method 2054439282 - NamedType 2270216465" size-unit="char" translate="yes" xml:space="preserve">
@@ -7169,8 +7217,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 1135528022 - Method 102045151 - NamedType 2034178160" size-unit="char" translate="yes" xml:space="preserve">
           <source>Parameter "%1" must be %2.</source>
-          <target>Færibreytan "%1" verður að vera %2.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = parameter name, %2 = expected JSON type, is-IS=Færibreytan "%1" verður að vera %2.</note>
+          <target>Viðfangið "%1" verður að vera %2.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter name, %2 = expected JSON type, is-IS=Viðfangið "%1" verður að vera %2.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Record Lookup ori - Method TryReadIdentifiers - NamedType InvalidTypeErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 1135528022 - Method 102045151 - NamedType 546994903" size-unit="char" translate="yes" xml:space="preserve">
@@ -7235,8 +7283,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 2572066034 - Method 3571782927 - NamedType 2442600875" size-unit="char" translate="yes" xml:space="preserve">
           <source>Parameter %1 has the value %2, which is not one of the values listed in the help.</source>
-          <target>Færibreytan %1 hefur gildið %2 sem er ekki eitt af gildunum sem talin eru upp í hjálpinni.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = parameter, %2 = value, is-IS=Færibreytan %1 hefur gildið %2 sem er ekki eitt af gildunum sem talin eru upp í hjálpinni.</note>
+          <target>Viðfangið %1 hefur gildið %2 sem er ekki eitt af gildunum sem talin eru upp í hjálpinni.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter, %2 = value, is-IS=Viðfangið %1 hefur gildið %2 sem er ekki eitt af gildunum sem talin eru upp í hjálpinni.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse RegActivity Get Impl ori - Method ExecuteBifrostTask - NamedType ValueLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2572066034 - Method 3571782927 - NamedType 3082154152" size-unit="char" translate="yes" xml:space="preserve">
@@ -7283,8 +7331,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 2572066034 - Method 2054439282 - NamedType 1773691126" size-unit="char" translate="yes" xml:space="preserve">
           <source>The key %1 is not a parameter of this message type.</source>
-          <target>Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</note>
+          <target>Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse RegActivity Get Impl ori - Method RefuseUnknownKeys - NamedType UnknownLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2572066034 - Method 2054439282 - NamedType 2270216465" size-unit="char" translate="yes" xml:space="preserve">
@@ -7319,8 +7367,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 916876614 - Method 1966358177 - NamedType 2442600875" size-unit="char" translate="yes" xml:space="preserve">
           <source>Parameter %1 has the value %2, which is not one of the values listed in the help.</source>
-          <target>Færibreytan %1 hefur gildið %2 sem er ekki eitt af gildunum sem talin eru upp í hjálpinni.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = parameter, %2 = value, is-IS=Færibreytan %1 hefur gildið %2 sem er ekki eitt af gildunum sem talin eru upp í hjálpinni.</note>
+          <target>Viðfangið %1 hefur gildið %2 sem er ekki eitt af gildunum sem talin eru upp í hjálpinni.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter, %2 = value, is-IS=Viðfangið %1 hefur gildið %2 sem er ekki eitt af gildunum sem talin eru upp í hjálpinni.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Request Get Impl ori - Method ApplyFilters - NamedType ValueLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 916876614 - Method 1966358177 - NamedType 3082154152" size-unit="char" translate="yes" xml:space="preserve">
@@ -7397,8 +7445,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 916876614 - Method 2054439282 - NamedType 1773691126" size-unit="char" translate="yes" xml:space="preserve">
           <source>The key %1 is not a parameter of this message type.</source>
-          <target>Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</note>
+          <target>Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Request Get Impl ori - Method RefuseUnknownKeys - NamedType UnknownLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 916876614 - Method 2054439282 - NamedType 2270216465" size-unit="char" translate="yes" xml:space="preserve">
@@ -7457,8 +7505,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 2400538300 - Method 3522500136 - NamedType 2442600875" size-unit="char" translate="yes" xml:space="preserve">
           <source>Parameter %1 has the value %2, which is not one of the values listed in the help.</source>
-          <target>Færibreytan %1 hefur gildið %2 sem er ekki eitt af gildunum sem talin eru upp í hjálpinni.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = parameter, %2 = value, is-IS=Færibreytan %1 hefur gildið %2 sem er ekki eitt af gildunum sem talin eru upp í hjálpinni.</note>
+          <target>Viðfangið %1 hefur gildið %2 sem er ekki eitt af gildunum sem talin eru upp í hjálpinni.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter, %2 = value, is-IS=Viðfangið %1 hefur gildið %2 sem er ekki eitt af gildunum sem talin eru upp í hjálpinni.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Ship GetSrcDocs Impl ori - Method BuildRequestFilters - NamedType ValueLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2400538300 - Method 3522500136 - NamedType 3082154152" size-unit="char" translate="yes" xml:space="preserve">
@@ -7478,6 +7526,18 @@
           <target>Engin útgefin vöruhúsabeiðni á staðsetningu %1 passar við síurnar.</target>
           <note from="Developer" annotates="general" priority="2">%1 = location code, is-IS=Engin útgefin vöruhúsabeiðni á staðsetningu %1 passar við síurnar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Ship GetSrcDocs Impl ori - Method CheckRequests - NamedType NoneLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2400538300 - Method 143590048 - NamedType 104105801" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Source document %1 has a released warehouse request at location %2, but the shipment date filter leaves it out.</source>
+          <target>Upprunaskjal %1 er með útgefna vöruhúsabeiðni á staðsetningu %2, en sían á afhendingardagsetningu útilokar það.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = source no., %2 = location code, is-IS=Upprunaskjal %1 er með útgefna vöruhúsabeiðni á staðsetningu %2, en sían á afhendingardagsetningu útilokar það.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Ship GetSrcDocs Impl ori - Method CheckRequests - NamedType DateFilteredLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2400538300 - Method 143590048 - NamedType 931418318" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Leave shipmentDateFrom and shipmentDateTo out, or set the shipment date on the source document.</source>
+          <target>Slepptu shipmentDateFrom og shipmentDateTo eða skráðu afhendingardagsetningu á upprunaskjalið.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Slepptu shipmentDateFrom og shipmentDateTo eða skráðu afhendingardagsetningu á upprunaskjalið.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Ship GetSrcDocs Impl ori - Method CheckRequests - NamedType DateFilteredNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2400538300 - Method 143590048 - NamedType 3879076534" size-unit="char" translate="yes" xml:space="preserve">
           <source>Source document %1 has no released warehouse request at location %2.</source>
@@ -7559,8 +7619,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 2400538300 - Method 2054439282 - NamedType 1773691126" size-unit="char" translate="yes" xml:space="preserve">
           <source>The key %1 is not a parameter of this message type.</source>
-          <target>Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</note>
+          <target>Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Ship GetSrcDocs Impl ori - Method RefuseUnknownKeys - NamedType UnknownLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2400538300 - Method 2054439282 - NamedType 2270216465" size-unit="char" translate="yes" xml:space="preserve">
@@ -7739,8 +7799,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 3796601114 - Method 2054439282 - NamedType 1773691126" size-unit="char" translate="yes" xml:space="preserve">
           <source>The key %1 is not a parameter of this message type.</source>
-          <target>Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</note>
+          <target>Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Ship. Prev. Post Impl ori - Method RefuseUnknownKeys - NamedType UnknownLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3796601114 - Method 2054439282 - NamedType 2270216465" size-unit="char" translate="yes" xml:space="preserve">
@@ -7931,8 +7991,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 2463241303 - Method 2054439282 - NamedType 1773691126" size-unit="char" translate="yes" xml:space="preserve">
           <source>The key %1 is not a parameter of this message type.</source>
-          <target>Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</note>
+          <target>Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Shipment Post Impl ori - Method RefuseUnknownKeys - NamedType UnknownLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2463241303 - Method 2054439282 - NamedType 2270216465" size-unit="char" translate="yes" xml:space="preserve">
@@ -8009,8 +8069,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 3470883688 - Method 2054439282 - NamedType 1773691126" size-unit="char" translate="yes" xml:space="preserve">
           <source>The key %1 is not a parameter of this message type.</source>
-          <target>Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</note>
+          <target>Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Shipment Release Impl ori - Method RefuseUnknownKeys - NamedType UnknownLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3470883688 - Method 2054439282 - NamedType 2270216465" size-unit="char" translate="yes" xml:space="preserve">
@@ -8087,8 +8147,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 4174471194 - Method 2054439282 - NamedType 1773691126" size-unit="char" translate="yes" xml:space="preserve">
           <source>The key %1 is not a parameter of this message type.</source>
-          <target>Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.</note>
+          <target>Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = key, is-IS=Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Shipment Reopen Impl ori - Method RefuseUnknownKeys - NamedType UnknownLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 4174471194 - Method 2054439282 - NamedType 2270216465" size-unit="char" translate="yes" xml:space="preserve">
@@ -8423,14 +8483,14 @@
         </trans-unit>
         <trans-unit id="Codeunit 4206461129 - Method 1019868656 - NamedType 2588563411" size-unit="char" translate="yes" xml:space="preserve">
           <source>Parameter %1 must be an integer.</source>
-          <target>Færibreytan %1 verður að vera heiltala.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = parameter, is-IS=Færibreytan %1 verður að vera heiltala.</note>
+          <target>Viðfangið %1 verður að vera heiltala.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter, is-IS=Viðfangið %1 verður að vera heiltala.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Write Context ori - Method AddPagingProblem - NamedType FormatLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 4206461129 - Method 1019868656 - NamedType 3126481395" size-unit="char" translate="yes" xml:space="preserve">
           <source>Parameter %1 must be zero or greater.</source>
-          <target>Færibreytan %1 verður að vera núll eða stærri.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = parameter, is-IS=Færibreytan %1 verður að vera núll eða stærri.</note>
+          <target>Viðfangið %1 verður að vera núll eða stærri.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter, is-IS=Viðfangið %1 verður að vera núll eða stærri.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Write Context ori - Method AddPagingProblem - NamedType NegativeLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 4206461129 - Method 1019868656 - NamedType 228850617" size-unit="char" translate="yes" xml:space="preserve">
@@ -8465,8 +8525,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 4206461129 - Method 1618419858 - NamedType 2588563411" size-unit="char" translate="yes" xml:space="preserve">
           <source>Parameter %1 must be true or false.</source>
-          <target>Færibreytan %1 verður að vera true eða false.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = parameter, is-IS=Færibreytan %1 verður að vera true eða false.</note>
+          <target>Viðfangið %1 verður að vera true eða false.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter, is-IS=Viðfangið %1 verður að vera true eða false.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Write Context ori - Method ReadBoolean - NamedType FormatLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 4206461129 - Method 1618419858 - NamedType 26043952" size-unit="char" translate="yes" xml:space="preserve">
@@ -8477,8 +8537,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 4206461129 - Method 3856133767 - NamedType 2588563411" size-unit="char" translate="yes" xml:space="preserve">
           <source>Parameter %1 must be an array of text values.</source>
-          <target>Færibreytan %1 verður að vera fylki textagilda.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = parameter, is-IS=Færibreytan %1 verður að vera fylki textagilda.</note>
+          <target>Viðfangið %1 verður að vera fylki textagilda.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter, is-IS=Viðfangið %1 verður að vera fylki textagilda.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Write Context ori - Method ReadCodeList - NamedType FormatLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 4206461129 - Method 3856133767 - NamedType 26043952" size-unit="char" translate="yes" xml:space="preserve">
@@ -8489,8 +8549,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 4206461129 - Method 3856133767 - NamedType 1030526512" size-unit="char" translate="yes" xml:space="preserve">
           <source>Parameter %1 is longer than %2 characters.</source>
-          <target>Færibreytan %1 er lengri en %2 stafir.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = parameter, %2 = maximum, is-IS=Færibreytan %1 er lengri en %2 stafir.</note>
+          <target>Viðfangið %1 er lengri en %2 stafir.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter, %2 = maximum, is-IS=Viðfangið %1 er lengri en %2 stafir.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Write Context ori - Method ReadCodeList - NamedType TooLongLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 4206461129 - Method 3856133767 - NamedType 637595219" size-unit="char" translate="yes" xml:space="preserve">
@@ -8501,32 +8561,32 @@
         </trans-unit>
         <trans-unit id="Codeunit 4206461129 - Method 1335579242 - NamedType 2588563411" size-unit="char" translate="yes" xml:space="preserve">
           <source>Parameter %1 must be a date in the form YYYY-MM-DD.</source>
-          <target>Færibreytan %1 verður að vera dagsetning á forminu YYYY-MM-DD.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = parameter, is-IS=Færibreytan %1 verður að vera dagsetning á forminu YYYY-MM-DD.</note>
+          <target>Viðfangið %1 verður að vera dagsetning á forminu YYYY-MM-DD.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter, is-IS=Viðfangið %1 verður að vera dagsetning á forminu YYYY-MM-DD.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Write Context ori - Method ReadDate - NamedType FormatLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 4206461129 - Method 3508867659 - NamedType 2588563411" size-unit="char" translate="yes" xml:space="preserve">
           <source>Parameter %1 must be a number.</source>
-          <target>Færibreytan %1 verður að vera tala.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = parameter, is-IS=Færibreytan %1 verður að vera tala.</note>
+          <target>Viðfangið %1 verður að vera tala.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter, is-IS=Viðfangið %1 verður að vera tala.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Write Context ori - Method ReadDecimal - NamedType FormatLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 4206461129 - Method 1481450256 - NamedType 2588563411" size-unit="char" translate="yes" xml:space="preserve">
           <source>Parameter %1 must be an integer.</source>
-          <target>Færibreytan %1 verður að vera heiltala.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = parameter, is-IS=Færibreytan %1 verður að vera heiltala.</note>
+          <target>Viðfangið %1 verður að vera heiltala.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter, is-IS=Viðfangið %1 verður að vera heiltala.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Write Context ori - Method ReadInteger - NamedType FormatLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 4206461129 - Method 11078697 - NamedType 2588563411" size-unit="char" translate="yes" xml:space="preserve">
           <source>Parameter %1 must be text.</source>
-          <target>Færibreytan %1 verður að vera texti.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = parameter, is-IS=Færibreytan %1 verður að vera texti.</note>
+          <target>Viðfangið %1 verður að vera texti.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter, is-IS=Viðfangið %1 verður að vera texti.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Write Context ori - Method ReadText - NamedType FormatLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 4206461129 - Method 11078697 - NamedType 1030526512" size-unit="char" translate="yes" xml:space="preserve">
           <source>Parameter %1 is longer than %2 characters.</source>
-          <target>Færibreytan %1 er lengri en %2 stafir.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = parameter, %2 = maximum, is-IS=Færibreytan %1 er lengri en %2 stafir.</note>
+          <target>Viðfangið %1 er lengri en %2 stafir.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter, %2 = maximum, is-IS=Viðfangið %1 er lengri en %2 stafir.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Write Context ori - Method ReadText - NamedType TooLongLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 4206461129 - Method 11078697 - NamedType 637595219" size-unit="char" translate="yes" xml:space="preserve">

@@ -131,7 +131,7 @@ codeunit 10078420 "Whse DefaultBin Set Impl ori" implements "Msg Interface ori",
         Entry: JsonObject;
         NotFoundWhenLbl: Label 'The item, location, bin or variant does not exist.', Comment = 'is-IS=Varan, staðsetningin, hólfið eða afbrigðið er ekki til.';
         NotFoundNextStepLbl: Label 'Check with Warehouse.Bin.Get.', Comment = 'is-IS=Athugaðu með Warehouse.Bin.Get.';
-        NoBinsWhenLbl: Label 'The location has no bins. The parameter is locationCode.', Comment = 'is-IS=Staðsetningin hefur engin hólf. Færibreytan er locationCode.';
+        NoBinsWhenLbl: Label 'The location has no bins. The parameter is locationCode.', Comment = 'is-IS=Staðsetningin hefur engin hólf. Viðfangið er locationCode.';
         PreconditionWhenLbl: Label 'The bin type on a directed location does not allow put-away and pick, or the bin has no zone.', Comment = 'is-IS=Hólfategundin á beinu vöruhúsi leyfir ekki frágang og tínslu, eða hólfið er ekki á svæði.';
         PreconditionNextStepLbl: Label 'Choose a bin whose bin type allows it.', Comment = 'is-IS=Veldu hólf þar sem hólfategundin leyfir það.';
         ManyWhenLbl: Label 'More than one value failed validation. errors[] lists each one with its own code.', Comment = 'is-IS=Fleiri en eitt gildi stóðst ekki prófun. errors telur hvert þeirra upp með eigin kóða.';
@@ -511,7 +511,7 @@ codeunit 10078420 "Whse DefaultBin Set Impl ori" implements "Msg Interface ori",
     local procedure RefuseUnknownKeys(RequestJson: JsonObject; var Argument: Record "Message Argument ori")
     var
         KeyName: Text;
-        UnknownLbl: Label 'The key %1 is not a parameter of this message type.', Comment = '%1 = key, is-IS=Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.';
+        UnknownLbl: Label 'The key %1 is not a parameter of this message type.', Comment = '%1 = key, is-IS=Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.';
         UnknownNextStepLbl: Label 'Remove this key or consult Help.Implementation.Get for the declared parameters.', Comment = 'is-IS=Fjarlægðu þennan lykil eða skoðaðu Help.Implementation.Get til að sjá skilgreind viðföng.';
     begin
         foreach KeyName in RequestJson.Keys() do
@@ -523,9 +523,9 @@ codeunit 10078420 "Whse DefaultBin Set Impl ori" implements "Msg Interface ori",
     var
         Token: JsonToken;
         ValueText: Text;
-        FormatLbl: Label 'Parameter %1 must be text.', Comment = '%1 = parameter, is-IS=Færibreytan %1 verður að vera texti.';
+        FormatLbl: Label 'Parameter %1 must be text.', Comment = '%1 = parameter, is-IS=Viðfangið %1 verður að vera texti.';
         FormatNextStepLbl: Label 'Send text for locationCode, itemNo, variantCode, unitOfMeasureCode and binCode.', Comment = 'is-IS=Sendu texta fyrir locationCode, itemNo, variantCode, unitOfMeasureCode og binCode.';
-        TooLongLbl: Label 'Parameter %1 is longer than %2 characters.', Comment = '%1 = parameter, %2 = maximum, is-IS=Færibreytan %1 er lengri en %2 stafir.';
+        TooLongLbl: Label 'Parameter %1 is longer than %2 characters.', Comment = '%1 = parameter, %2 = maximum, is-IS=Viðfangið %1 er lengri en %2 stafir.';
         TooLongNextStepLbl: Label 'Send a shorter value.', Comment = 'is-IS=Sendu styttra gildi.';
     begin
         Clear(Value);

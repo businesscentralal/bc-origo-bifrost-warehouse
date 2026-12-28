@@ -92,7 +92,7 @@ codeunit 10078446 "Whse Journal Create Impl ori" implements "Msg Interface ori",
     /// <returns>Selection description.</returns>
     procedure GetSelectionDescription(): Text
     var
-        SelectionLbl: Label 'Writes warehouse journal lines at a directed put-away and pick location and registers nothing. Register the batch with Warehouse.Journal.Register. Use Inventory.ItemJournal.* or Inventory.Reclassification.* at a basic location.', Comment = 'is-IS=Skrifar línur í birgðabók vöruhúss á staðsetningu með beina frágangs- og tínsluvinnslu og skráir ekkert. Skráðu keyrsluna með Warehouse.Journal.Register. Notaðu Inventory.ItemJournal.* eða Inventory.Reclassification.* á einfaldri staðsetningu.';
+        SelectionLbl: Label 'Writes warehouse journal lines at a directed put-away and pick location and registers nothing. Register the batch with Warehouse.Journal.Register. Use Inventory.ItemJournal.* or Inventory.Reclassification.* at a basic location.', Comment = 'is-IS=Skrifar línur í birgðabók vöruhúss á staðsetningu með kveikt á Beinn frágangur og tínsla og skráir ekkert. Skráðu keyrsluna með Warehouse.Journal.Register. Notaðu Inventory.ItemJournal.* eða Inventory.Reclassification.* á einfaldri staðsetningu.';
     begin
         exit(SelectionLbl);
     end;
@@ -273,7 +273,7 @@ codeunit 10078446 "Whse Journal Create Impl ori" implements "Msg Interface ori",
     /// <returns>True when an overview is declared.</returns>
     procedure GetOverview(var Overview: Text): Boolean
     var
-        OverviewLbl: Label 'Inserts warehouse item journal lines (bin adjustments) or warehouse reclassification journal lines (moves between bins, with lot, serial or package numbers) at a directed put-away and pick location. Every line is validated as on the journal page; one failing line writes nothing.', Comment = 'is-IS=Setur inn línur í birgðabók vöruhúss (leiðréttingar hólfa) eða endurflokkunarbók vöruhúss (færslur milli hólfa, með lotu-, rað- eða pakkanúmerum) á staðsetningu með beina frágangs- og tínsluvinnslu. Hver lína er staðfest eins og á bókarsíðunni; ein röng lína skrifar ekkert.';
+        OverviewLbl: Label 'Inserts warehouse item journal lines (bin adjustments) or warehouse reclassification journal lines (moves between bins, with lot, serial or package numbers) at a directed put-away and pick location. Every line is validated as on the journal page; one failing line writes nothing.', Comment = 'is-IS=Setur inn línur í birgðabók vöruhúss (leiðréttingar hólfa) eða endurflokkunarbók vöruhúss (færslur milli hólfa, með lotu-, rað- eða pakkanúmerum) á staðsetningu með kveikt á Beinn frágangur og tínsla. Hver lína er staðfest eins og á bókarsíðunni; ein röng lína skrifar ekkert.';
     begin
         Overview := OverviewLbl;
         exit(true);

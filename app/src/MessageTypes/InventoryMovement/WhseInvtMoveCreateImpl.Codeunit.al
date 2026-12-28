@@ -80,7 +80,7 @@ codeunit 10078427 "Whse InvtMove Create Impl ori" implements "Msg Interface ori"
     /// <returns>Selection description.</returns>
     procedure GetSelectionDescription(): Text
     var
-        SelectionLbl: Label 'Creates an inventory movement at a location with bins and without directed put-away and pick. Assembly consumption is committed by Business Central. Use Warehouse.Movement.Create for a directed location.', Comment = 'is-IS=Stofnar birgðafærslu á staðsetningu með hólfum og án beinnar innsetningar og tínslu. Business Central staðfestir samsetningarnotkun. Notaðu Warehouse.Movement.Create fyrir beina staðsetningu.';
+        SelectionLbl: Label 'Creates an inventory movement at a location with bins and without directed put-away and pick. Assembly consumption is committed by Business Central. Use Warehouse.Movement.Create for a directed location.', Comment = 'is-IS=Stofnar birgðafærslu á staðsetningu með hólfum þar sem ekki er kveikt á Beinn frágangur og tínsla. Business Central staðfestir samsetningarnotkun. Notaðu Warehouse.Movement.Create fyrir beina staðsetningu.';
     begin
         exit(SelectionLbl);
     end;
@@ -623,7 +623,7 @@ codeunit 10078427 "Whse InvtMove Create Impl ori" implements "Msg Interface ori"
     local procedure EnsureBasicBins(var Argument: Record "Message Argument ori"; LocationCode: Code[10]): Boolean
     var
         Location: Record Location;
-        DirectedLbl: Label 'Location %1 uses directed put-away and pick.', Comment = '%1 = location, is-IS=Staðsetning %1 notar beina innsetningu og tínslu.';
+        DirectedLbl: Label 'Location %1 uses directed put-away and pick.', Comment = '%1 = location, is-IS=Staðsetning %1 er með kveikt á Beinn frágangur og tínsla.';
         DirectedNextStepLbl: Label 'Use Warehouse.Movement.Create.', Comment = 'is-IS=Notaðu Warehouse.Movement.Create.';
         BinsLbl: Label 'Location %1 does not use bins.', Comment = '%1 = location, is-IS=Staðsetning %1 notar ekki hólf.';
         BinsNextStepLbl: Label 'Moves between bins need Bin Mandatory on the location.', Comment = 'is-IS=Færslur milli hólfa krefjast skyldunotkunar hólfa á staðsetningunni.';
@@ -808,7 +808,7 @@ codeunit 10078427 "Whse InvtMove Create Impl ori" implements "Msg Interface ori"
     local procedure RefuseUnknownKeys(RequestJson: JsonObject; var Argument: Record "Message Argument ori")
     var
         KeyName: Text;
-        UnknownLbl: Label 'The key %1 is not a parameter of this message type.', Comment = '%1 = key, is-IS=Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.';
+        UnknownLbl: Label 'The key %1 is not a parameter of this message type.', Comment = '%1 = key, is-IS=Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.';
         UnknownNextStepLbl: Label 'Remove this key or consult Help.Implementation.Get for the declared parameters.', Comment = 'is-IS=Fjarlægðu þennan lykil eða skoðaðu Help.Implementation.Get til að sjá skilgreind viðföng.';
     begin
         foreach KeyName in RequestJson.Keys() do
@@ -819,7 +819,7 @@ codeunit 10078427 "Whse InvtMove Create Impl ori" implements "Msg Interface ori"
     local procedure RefuseUnknownLineKeys(LineObject: JsonObject; Index: Integer; var Argument: Record "Message Argument ori")
     var
         KeyName: Text;
-        UnknownLbl: Label 'The key %1 is not a parameter of this message type.', Comment = '%1 = key, is-IS=Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.';
+        UnknownLbl: Label 'The key %1 is not a parameter of this message type.', Comment = '%1 = key, is-IS=Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.';
         UnknownNextStepLbl: Label 'Remove this key or consult Help.Implementation.Get for the declared parameters.', Comment = 'is-IS=Fjarlægðu þennan lykil eða skoðaðu Help.Implementation.Get til að sjá skilgreind viðföng.';
     begin
         foreach KeyName in LineObject.Keys() do

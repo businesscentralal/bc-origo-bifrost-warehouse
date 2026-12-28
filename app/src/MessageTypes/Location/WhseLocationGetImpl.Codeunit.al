@@ -34,7 +34,7 @@ codeunit 10078475 "Whse Location Get Impl ori" implements "Msg Interface ori", "
     /// <summary>Returns search phrases for warehouse setup.</summary>
     procedure GetKeywords(): Text
     var
-        KeywordsLbl: Label 'location, warehouse setup, warehouse flow, directed put-away and pick, warehouse employee', Comment = 'is-IS=birgðastaður, vöruhúsauppsetning, vöruhúsaferli, stýrður frágangur og tínsla, vöruhúsastarfsmaður';
+        KeywordsLbl: Label 'location, warehouse setup, warehouse flow, directed put-away and pick, warehouse employee', Comment = 'is-IS=birgðastaður, vöruhúsauppsetning, vöruhúsaferli, beinn frágangur og tínsla, vöruhúsastarfsmaður';
     begin
         exit(KeywordsLbl);
     end;
@@ -42,7 +42,7 @@ codeunit 10078475 "Whse Location Get Impl ori" implements "Msg Interface ori", "
     /// <summary>Explains selection and the read-only effect.</summary>
     procedure GetSelectionDescription(): Text
     var
-        SelectionLbl: Label 'Read-only. Select a location code or filter by directed handling and mandatory bins. Without filters, reads all locations, paged.', Comment = 'is-IS=Lesaðgangur. Veldu kóða birgðastaðar eða síaðu eftir stýrðri meðhöndlun og skylduhólfum. Án sía eru allir birgðastaðir lesnir, blaðsíðuskipt.';
+        SelectionLbl: Label 'Read-only. Select a location code or filter by directed handling and mandatory bins. Without filters, reads all locations, paged.', Comment = 'is-IS=Lesaðgangur. Veldu kóða birgðastaðar eða síaðu eftir Beinn frágangur og tínsla og skylduhólfum. Án sía eru allir birgðastaðir lesnir, blaðsíðuskipt.';
     begin
         exit(SelectionLbl);
     end;
@@ -255,14 +255,14 @@ codeunit 10078475 "Whse Location Get Impl ori" implements "Msg Interface ori", "
         NoOfRecords: Integer;
         DeniedLbl: Label 'You do not have permission to read locations.', Comment = 'is-IS=Þú hefur ekki heimild til að lesa birgðastaði.';
         DeniedNextStepLbl: Label 'Ask an administrator to assign location read permission and BIFROST Whse - Read ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta lesheimild á birgðastaði og BIFROST Whse - Read ori.';
-        NullLbl: Label 'Parameter %1 cannot be null.', Comment = '%1 = parameter, is-IS=Færibreytan %1 má ekki vera null.';
-        NullNextStepLbl: Label 'Omit optional parameters or send a value of the declared type.', Comment = 'is-IS=Slepptu valfrjálsum færibreytum eða sendu gildi af skilgreindri gerð.';
+        NullLbl: Label 'Parameter %1 cannot be null.', Comment = '%1 = parameter, is-IS=Viðfangið %1 má ekki vera null.';
+        NullNextStepLbl: Label 'Omit optional parameters or send a value of the declared type.', Comment = 'is-IS=Slepptu valfrjálsum viðföngum eða sendu gildi af skilgreindri gerð.';
         ProblemsLbl: Label 'The request has invalid values.', Comment = 'is-IS=Beiðnin hefur ógild gildi.';
         FiltersLbl: Label 'locationCode cannot be combined with directed or binMandatory.', Comment = 'is-IS=Ekki er hægt að nota locationCode með directed eða binMandatory.';
         FiltersNextStepLbl: Label 'Send locationCode alone or use directed and binMandatory filters without it.', Comment = 'is-IS=Sendu locationCode eitt og sér eða notaðu síurnar directed og binMandatory án þess.';
         MissingLbl: Label 'Location %1 was not found.', Comment = '%1 = location code, is-IS=Birgðastaður %1 fannst ekki.';
         MissingNextStepLbl: Label 'Use an existing locationCode or omit it to list locations.', Comment = 'is-IS=Notaðu gildan locationCode eða slepptu honum til að fá lista yfir birgðastaði.';
-        UnknownLbl: Label 'The key %1 is not a declared parameter.', Comment = '%1 = key, is-IS=Lykillinn %1 er ekki skilgreind færibreyta.';
+        UnknownLbl: Label 'The key %1 is not a declared parameter.', Comment = '%1 = key, is-IS=Lykillinn %1 er ekki skilgreint viðfang.';
         UnknownNextStepLbl: Label 'Remove this key or consult Help.Implementation.Get for the declared parameters.', Comment = 'is-IS=Fjarlægðu þennan lykil eða skoðaðu Help.Implementation.Get til að sjá skilgreind viðföng.';
     begin
         if not IsEnabled() then begin

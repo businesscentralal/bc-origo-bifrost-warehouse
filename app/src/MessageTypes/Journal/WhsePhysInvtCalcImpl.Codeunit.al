@@ -92,7 +92,7 @@ codeunit 10078448 "Whse PhysInvt Calc Impl ori" implements "Msg Interface ori", 
     /// <returns>Selection description.</returns>
     procedure GetSelectionDescription(): Text
     var
-        SelectionLbl: Label 'Writes warehouse physical inventory journal lines with the calculated quantity per bin at a directed put-away and pick location. Nothing is registered; send the counted quantities to Warehouse.PhysInventory.Register. Use Inventory.PhysInventory.* at a basic location.', Comment = 'is-IS=Skrifar línur í talningarbók vöruhúss með reiknuðu magni fyrir hvert hólf á staðsetningu með beina frágangs- og tínsluvinnslu. Ekkert er skráð; sendu talið magn í Warehouse.PhysInventory.Register. Notaðu Inventory.PhysInventory.* á einfaldri staðsetningu.';
+        SelectionLbl: Label 'Writes warehouse physical inventory journal lines with the calculated quantity per bin at a directed put-away and pick location. Nothing is registered; send the counted quantities to Warehouse.PhysInventory.Register. Use Inventory.PhysInventory.* at a basic location.', Comment = 'is-IS=Skrifar línur í talningarbók vöruhúss með reiknuðu magni fyrir hvert hólf á staðsetningu með kveikt á Beinn frágangur og tínsla. Ekkert er skráð; sendu talið magn í Warehouse.PhysInventory.Register. Notaðu Inventory.PhysInventory.* á einfaldri staðsetningu.';
     begin
         exit(SelectionLbl);
     end;

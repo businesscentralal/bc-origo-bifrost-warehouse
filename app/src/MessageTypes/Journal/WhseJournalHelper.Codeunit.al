@@ -113,7 +113,7 @@ codeunit 10078451 "Whse Journal Helper ori"
         JournalBatch: Record "Warehouse Journal Batch";
         LocationNotFoundLbl: Label 'Location %1 was not found.', Comment = '%1 = location code, is-IS=Staðsetning %1 fannst ekki.';
         LocationNextStepLbl: Label 'Check the location code and send the request again.', Comment = 'is-IS=Athugaðu staðsetningarkóðann og sendu beiðnina aftur.';
-        DirectedLbl: Label 'Location %1 does not use directed put-away and pick.', Comment = '%1 = location, is-IS=Staðsetning %1 notar ekki beina frágangs- og tínsluvinnslu.';
+        DirectedLbl: Label 'Location %1 does not use directed put-away and pick.', Comment = '%1 = location, is-IS=Staðsetning %1 er ekki með kveikt á Beinn frágangur og tínsla.';
         TemplateNotFoundLbl: Label 'Warehouse journal template %1 was not found.', Comment = '%1 = template, is-IS=Birgðabókarsniðmát vöruhúss %1 fannst ekki.';
         BatchNotFoundLbl: Label 'Warehouse journal batch %1 %2 was not found at location %3.', Comment = '%1 = template, %2 = batch, %3 = location, is-IS=Bókarkeyrsla vöruhúss %1 %2 fannst ekki á staðsetningu %3.';
         CreateBatchNextStepLbl: Label 'Create the batch first.', Comment = 'is-IS=Stofnaðu keyrsluna fyrst.';

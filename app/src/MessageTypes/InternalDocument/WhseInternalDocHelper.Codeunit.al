@@ -47,7 +47,7 @@ codeunit 10078405 "Whse Internal Doc Helper ori"
         Lines: JsonArray;
         Token: JsonToken;
         HasLines: Boolean;
-        DirectedLbl: Label 'Location %1 does not use directed put-away and pick.', Comment = '%1 = location, is-IS=Staðsetning %1 notar ekki beina innsetningu og tínslu.';
+        DirectedLbl: Label 'Location %1 does not use directed put-away and pick.', Comment = '%1 = location, is-IS=Staðsetning %1 er ekki með kveikt á Beinn frágangur og tínsla.';
         DirectedNextStepLbl: Label 'Use Warehouse.InventoryMovement.Create for basic warehouse locations.', Comment = 'is-IS=Notaðu Warehouse.InventoryMovement.Create fyrir einfaldar vöruhúsastaðsetningar.';
         LinesMissingLbl: Label 'Send lines or getBinContent.', Comment = 'is-IS=Sendu lines eða getBinContent.';
         LinesMissingPickLbl: Label 'Send at least one line.', Comment = 'is-IS=Sendu að minnsta kosti eina línu.';
@@ -55,7 +55,7 @@ codeunit 10078405 "Whse Internal Doc Helper ori"
         ActivityNeedsReleaseLbl: Label 'createActivity needs a released document. Do not send release false together with createActivity true.', Comment = 'is-IS=createActivity þarf útgefið skjal. Ekki senda release false ásamt createActivity true.';
         ActivityNeedsReleaseNextStepLbl: Label 'Send release true, or leave createActivity out.', Comment = 'is-IS=Sendu release true eða slepptu createActivity.';
         ActivityOnlyLbl: Label '%1 is only used with createActivity true.', Comment = '%1 = parameter, is-IS=%1 er aðeins notað með createActivity true.';
-        ActivityOnlyNextStepLbl: Label 'Send createActivity true, or leave the parameter out.', Comment = 'is-IS=Sendu createActivity true eða slepptu færibreytunni.';
+        ActivityOnlyNextStepLbl: Label 'Send createActivity true, or leave the parameter out.', Comment = 'is-IS=Sendu createActivity true eða slepptu viðfanginu.';
     begin
         Clear(Payload);
         RefuseUnknownKeys(RequestJson, Argument, IsPick);
@@ -161,7 +161,7 @@ codeunit 10078405 "Whse Internal Doc Helper ori"
         SubjectText: Text;
         Present: Boolean;
         MissingLbl: Label 'locationCode is required.', Comment = 'is-IS=locationCode er nauðsynlegt.';
-        MissingNextStepLbl: Label 'Send locationCode of a location with directed put-away and pick.', Comment = 'is-IS=Sendu locationCode staðsetningar með beinni innsetningu og tínslu.';
+        MissingNextStepLbl: Label 'Send locationCode of a location with directed put-away and pick.', Comment = 'is-IS=Sendu locationCode staðsetningar með kveikt á Beinn frágangur og tínsla.';
         ConflictLbl: Label 'subject and locationCode name different locations.', Comment = 'is-IS=subject og locationCode nefna mismunandi staðsetningar.';
         ConflictNextStepLbl: Label 'Send one location: subject or locationCode.', Comment = 'is-IS=Sendu eina staðsetningu: subject eða locationCode.';
         NotFoundLbl: Label 'Location %1 was not found.', Comment = '%1 = location code, is-IS=Staðsetning %1 fannst ekki.';

@@ -146,7 +146,7 @@ codeunit 10078419 "Whse Bin Create Impl ori" implements "Msg Interface ori", "Ms
         DuplicateWhenLbl: Label 'The bin code already exists at the location.', Comment = 'is-IS=Hólfakóðinn er þegar til á staðsetningunni.';
         DuplicateNextStepLbl: Label 'Read Warehouse.Bin.Get or choose another code.', Comment = 'is-IS=Lestu Warehouse.Bin.Get eða veldu annan kóða.';
         ZoneWhenLbl: Label 'zoneCode or binTypeCode was sent for a basic location, or the code is unknown.', Comment = 'is-IS=zoneCode eða binTypeCode var sent fyrir einfalda staðsetningu, eða kóðinn er óþekktur.';
-        ZoneNextStepLbl: Label 'Leave them blank for basic warehouse locations.', Comment = 'is-IS=Skildu þau eftir tóm fyrir einfaldar vöruhúsastaðsetningar.';
+        ZoneNextStepLbl: Label 'Leave them blank for basic warehouse locations. On a directed location, use a zone that exists at the location and a bin type that exists.', Comment = 'is-IS=Skildu þau eftir tóm fyrir einfaldar vöruhúsastaðsetningar. Á beinu vöruhúsi skaltu nota svæði sem er til á staðsetningunni og hólfategund sem er til.';
         DirectedWhenLbl: Label 'A directed location needs both zoneCode and binTypeCode.', Comment = 'is-IS=Beint vöruhús þarf bæði zoneCode og binTypeCode.';
         DirectedNextStepLbl: Label 'Send zoneCode and binTypeCode for a directed location.', Comment = 'is-IS=Sendu zoneCode og binTypeCode fyrir beint vöruhús.';
         BlockWhenLbl: Label 'blockMovement is not blank, Inbound, Outbound or All.', Comment = 'is-IS=blockMovement er ekki autt, Inbound, Outbound eða All.';
@@ -641,7 +641,8 @@ codeunit 10078419 "Whse Bin Create Impl ori" implements "Msg Interface ori", "Ms
     var
         Zone: Record Zone;
         BinType: Record "Bin Type";
-        BasicNextStepLbl: Label 'Leave them blank for basic warehouse locations.', Comment = 'is-IS=Skildu þau eftir tóm fyrir einfaldar vöruhúsastaðsetningar.';
+        UnknownZoneNextStepLbl: Label 'Use a zone that exists at the location.', Comment = 'is-IS=Notaðu svæði sem er til á staðsetningunni.';
+        UnknownBinTypeNextStepLbl: Label 'Use a bin type that exists.', Comment = 'is-IS=Notaðu hólfategund sem er til.';
         UnknownLbl: Label 'Zone or bin type %1 was not found.', Comment = '%1 = code, is-IS=Svæði eða hólfategund %1 fannst ekki.';
         DirectedLbl: Label 'A directed location needs zoneCode and binTypeCode.', Comment = 'is-IS=Beint vöruhús þarf zoneCode og binTypeCode.';
         DirectedNextStepLbl: Label 'Send zoneCode and binTypeCode for a directed location.', Comment = 'is-IS=Sendu zoneCode og binTypeCode fyrir beint vöruhús.';
@@ -652,16 +653,16 @@ codeunit 10078419 "Whse Bin Create Impl ori" implements "Msg Interface ori", "Ms
         end;
         Zone.SetLoadFields(Code);
         if not Zone.Get(LocationCode, CopyStr(ZoneCode, 1, MaxStrLen(Zone.Code))) then
-            Argument.AddError("Bifrost Error Code ori"::InvalidParameter, StrSubstNo(UnknownLbl, ZoneCode), BinParameter(Index, 'zoneCode'), ZoneCode, '', BasicNextStepLbl);
+            Argument.AddError("Bifrost Error Code ori"::InvalidParameter, StrSubstNo(UnknownLbl, ZoneCode), BinParameter(Index, 'zoneCode'), ZoneCode, '', UnknownZoneNextStepLbl);
         BinType.SetLoadFields(Code);
         if not BinType.Get(CopyStr(BinTypeCode, 1, MaxStrLen(BinType.Code))) then
-            Argument.AddError("Bifrost Error Code ori"::InvalidParameter, StrSubstNo(UnknownLbl, BinTypeCode), BinParameter(Index, 'binTypeCode'), BinTypeCode, '', BasicNextStepLbl);
+            Argument.AddError("Bifrost Error Code ori"::InvalidParameter, StrSubstNo(UnknownLbl, BinTypeCode), BinParameter(Index, 'binTypeCode'), BinTypeCode, '', UnknownBinTypeNextStepLbl);
     end;
 
     local procedure RefuseUnknownKeys(RequestJson: JsonObject; var Argument: Record "Message Argument ori")
     var
         KeyName: Text;
-        UnknownLbl: Label 'The key %1 is not a parameter of this message type.', Comment = '%1 = key, is-IS=Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.';
+        UnknownLbl: Label 'The key %1 is not a parameter of this message type.', Comment = '%1 = key, is-IS=Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.';
         UnknownNextStepLbl: Label 'Remove this key or consult Help.Implementation.Get for the declared parameters.', Comment = 'is-IS=Fjarlægðu þennan lykil eða skoðaðu Help.Implementation.Get til að sjá skilgreind viðföng.';
     begin
         foreach KeyName in RequestJson.Keys() do
@@ -672,7 +673,7 @@ codeunit 10078419 "Whse Bin Create Impl ori" implements "Msg Interface ori", "Ms
     local procedure RefuseUnknownBinKeys(BinObject: JsonObject; Index: Integer; var Argument: Record "Message Argument ori")
     var
         KeyName: Text;
-        UnknownLbl: Label 'The key %1 is not a parameter of this message type.', Comment = '%1 = key, is-IS=Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.';
+        UnknownLbl: Label 'The key %1 is not a parameter of this message type.', Comment = '%1 = key, is-IS=Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.';
         UnknownNextStepLbl: Label 'Remove this key or consult Help.Implementation.Get for the declared parameters.', Comment = 'is-IS=Fjarlægðu þennan lykil eða skoðaðu Help.Implementation.Get til að sjá skilgreind viðföng.';
     begin
         foreach KeyName in BinObject.Keys() do
@@ -689,9 +690,9 @@ codeunit 10078419 "Whse Bin Create Impl ori" implements "Msg Interface ori", "Ms
     var
         Token: JsonToken;
         ValueText: Text;
-        FormatLbl: Label 'Parameter %1 must be text.', Comment = '%1 = parameter, is-IS=Færibreytan %1 verður að vera texti.';
+        FormatLbl: Label 'Parameter %1 must be text.', Comment = '%1 = parameter, is-IS=Viðfangið %1 verður að vera texti.';
         FormatNextStepLbl: Label 'Send text for codes, an integer for ranking, and true or false for dedicated and empty.', Comment = 'is-IS=Sendu texta fyrir kóða, heiltölu fyrir ranking og true eða false fyrir dedicated og empty.';
-        TooLongLbl: Label 'Parameter %1 is longer than %2 characters.', Comment = '%1 = parameter, %2 = maximum, is-IS=Færibreytan %1 er lengri en %2 stafir.';
+        TooLongLbl: Label 'Parameter %1 is longer than %2 characters.', Comment = '%1 = parameter, %2 = maximum, is-IS=Viðfangið %1 er lengri en %2 stafir.';
         TooLongNextStepLbl: Label 'Send a shorter value.', Comment = 'is-IS=Sendu styttra gildi.';
     begin
         Clear(Value);
@@ -723,7 +724,7 @@ codeunit 10078419 "Whse Bin Create Impl ori" implements "Msg Interface ori", "Ms
     local procedure ReadBoolean(SourceJson: JsonObject; KeyName: Text; var Argument: Record "Message Argument ori"; var Value: Boolean; var Present: Boolean; Index: Integer): Boolean
     var
         Token: JsonToken;
-        FormatLbl: Label 'Parameter %1 must be true or false.', Comment = '%1 = parameter, is-IS=Færibreytan %1 verður að vera true eða false.';
+        FormatLbl: Label 'Parameter %1 must be true or false.', Comment = '%1 = parameter, is-IS=Viðfangið %1 verður að vera true eða false.';
         FormatNextStepLbl: Label 'Send text for codes, an integer for ranking, and true or false for dedicated and empty.', Comment = 'is-IS=Sendu texta fyrir kóða, heiltölu fyrir ranking og true eða false fyrir dedicated og empty.';
     begin
         Clear(Value);
@@ -745,7 +746,7 @@ codeunit 10078419 "Whse Bin Create Impl ori" implements "Msg Interface ori", "Ms
     var
         Token: JsonToken;
         Number: Decimal;
-        FormatLbl: Label 'Parameter %1 must be an integer.', Comment = '%1 = parameter, is-IS=Færibreytan %1 verður að vera heiltala.';
+        FormatLbl: Label 'Parameter %1 must be an integer.', Comment = '%1 = parameter, is-IS=Viðfangið %1 verður að vera heiltala.';
         FormatNextStepLbl: Label 'Send text for codes, an integer for ranking, and true or false for dedicated and empty.', Comment = 'is-IS=Sendu texta fyrir kóða, heiltölu fyrir ranking og true eða false fyrir dedicated og empty.';
     begin
         Clear(Value);

@@ -96,8 +96,8 @@ codeunit 10078406 "Whse Shipment Create Impl ori" implements "Msg Interface ori"
         Fields: JsonArray;
     begin
         Parts.AddStatusField(Fields);
-        Fields.Add(ContractMgt.ResponseField('noOfShipments', 'integer', 'Number of Warehouse Shipments created.'));
-        Fields.Add(ContractMgt.ResponseField('shipments', 'array', 'Created Warehouse Shipment summaries with recordSystemId, no, locationCode, assignedUserId, sourceType, sourceDocumentNo and linesCreated.'));
+        Fields.Add(ContractMgt.ResponseField('noOfShipments', 'integer', 'Number of entries in shipments. An entry with alreadyExisted true was not created by this call.'));
+        Fields.Add(ContractMgt.ResponseField('shipments', 'array', 'One Warehouse Shipment summary per source with recordSystemId, no, locationCode, assignedUserId, sourceType, sourceDocumentNo, linesCreated and alreadyExisted (boolean, always present: true when the shipment held lines for the source before this call and nothing was created).'));
         Parts.Response(Response, Fields);
         exit(true);
     end;
@@ -105,14 +105,16 @@ codeunit 10078406 "Whse Shipment Create Impl ori" implements "Msg Interface ori"
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
         Context: Codeunit "Whse Write Context ori";
-        Parts: Codeunit "Whse Contract Parts ori";
         ServiceSource: Codeunit "Whse Service Source ori";
         ContractMgt: Codeunit "Msg Contract Mgt ori";
+        Parts: Codeunit "Whse Contract Parts ori";
     begin
         Parts.AddNextStepError(Errors, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot create a warehouse shipment: write permission on warehouse shipment headers and lines is missing.', 'Ask an administrator to assign BIFROST Whse - Full ori.');
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, ServiceSource.UnavailableText(), ServiceSource.NextStepText()));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::ConflictingIdentifiers, 'The service order location does not match locationCode.', 'Use the service order location.'));
-        Parts.AddSourceDocumentErrors(Errors, 'SalesOrder, TransferOrder, ServiceOrder');
+        Parts.AddSourceDocumentErrors(Errors, 'SalesOrder, TransferOrder, ServiceOrder', true);
+        Parts.AddNextStepError(Errors, "Bifrost Error Code ori"::PreconditionFailed, 'A service order is not Released to Ship.', Parts.ServiceReleaseNextStep());
+        Parts.AddNextStepError(Errors, "Bifrost Error Code ori"::PreconditionFailed, 'The location of a service order does not require shipment.', Parts.ServiceLocationNextStep());
         Parts.AddDateErrors(Errors, 'postingDate', Context.IsoDateNextStep());
         exit(true);
     end;
@@ -154,11 +156,11 @@ codeunit 10078406 "Whse Shipment Create Impl ori" implements "Msg Interface ori"
         Examples.Add(ContractMgt.Example(
             'Create a shipment from released sales order 101005',
             '{"sourceDocuments":[{"sourceType":"SalesOrder","documentNo":"101005"}]}',
-            '{"status":"Success","noOfShipments":1,"shipments":[{"recordSystemId":"6f1c1d2e-0000-0000-0000-000000000021","no":"SH000001","locationCode":"WHITE","assignedUserId":"","sourceType":"SalesOrder","sourceDocumentNo":"101005","linesCreated":2}]}'));
+            '{"status":"Success","noOfShipments":1,"shipments":[{"recordSystemId":"6f1c1d2e-0000-0000-0000-000000000021","no":"SH000001","locationCode":"WHITE","assignedUserId":"","sourceType":"SalesOrder","sourceDocumentNo":"101005","linesCreated":2,"alreadyExisted":false}]}'));
         Examples.Add(ContractMgt.Example(
             'Create shipments for a sales order and a transfer order and assign them to a user',
             '{"sourceDocuments":[{"sourceType":"SalesOrder","documentNo":"101006"},{"sourceType":"TransferOrder","documentNo":"TO000002"}],"assignedUserId":"JSMITH"}',
-            '{"status":"Success","noOfShipments":2,"shipments":[{"recordSystemId":"6f1c1d2e-0000-0000-0000-000000000022","no":"SH000002","locationCode":"WHITE","assignedUserId":"JSMITH","sourceType":"SalesOrder","sourceDocumentNo":"101006","linesCreated":1},{"recordSystemId":"6f1c1d2e-0000-0000-0000-000000000023","no":"SH000003","locationCode":"WHITE","assignedUserId":"JSMITH","sourceType":"TransferOrder","sourceDocumentNo":"TO000002","linesCreated":3}]}'));
+            '{"status":"Success","noOfShipments":2,"shipments":[{"recordSystemId":"6f1c1d2e-0000-0000-0000-000000000022","no":"SH000002","locationCode":"WHITE","assignedUserId":"JSMITH","sourceType":"SalesOrder","sourceDocumentNo":"101006","linesCreated":1,"alreadyExisted":false},{"recordSystemId":"6f1c1d2e-0000-0000-0000-000000000023","no":"SH000003","locationCode":"WHITE","assignedUserId":"JSMITH","sourceType":"TransferOrder","sourceDocumentNo":"TO000002","linesCreated":3,"alreadyExisted":false}]}'));
         exit(true);
     end;
 
@@ -173,11 +175,14 @@ codeunit 10078406 "Whse Shipment Create Impl ori" implements "Msg Interface ori"
         LocationNoteLbl: Label 'For sales documents, locationCode checks all pending routed warehouse requests, not the header location; mixed locations are refused before creation. It never moves or filters source lines. Transfer and service orders use their source header location. ', Comment = 'is-IS=Fyrir söluskjöl athugar locationCode allar óafgreiddar vöruhúsabeiðnir sem krefjast vöruhúsameðhöndlunar, ekki birgðageymslu haussins; mismunandi birgðageymslum er hafnað áður en skjal er stofnað. Upprunalínum er hvorki breytt né síað. Millifærslu- og þjónustupantanir nota birgðageymslu haussins. ';
     begin
         Notes := 'One Warehouse Shipment is created per source document, in the order listed. If a later source is refused, the shipments already created for earlier sources are not rolled back by this type. ' +
+            'Every entry of sourceDocuments is checked for its values and sourceType before the first document is created. ' +
             'Each source must exist and be Released, and its warehouse request locations (the Transfer-from location for a transfer order) must have Require Shipment set. ' +
             LocationNoteLbl +
             'ServiceOrder requires Premium and Release Status Released to Ship. sourceType accepts SalesOrder, TransferOrder and ServiceOrder, not case sensitive; other kinds such as a purchase return order are refused. ' +
             'assignedUserId and postingDate are applied to each header after it is created, so a user that does not exist or a date Business Central refuses leaves the shipment created without that value. postingDate must be an ISO date (YYYY-MM-DD). ' +
             'If no shipment lines exist for a source afterwards (no lines left to ship, or pick already started) the call is refused. linesCreated counts every line on the shipment that is reported for the source. ' +
+            'Repeating the call creates nothing for a source that is already on an open shipment: the entry answers that shipment with alreadyExisted true and status Success, and assignedUserId and postingDate are still written to it. ' +
+            'When Business Central creates another shipment for the remaining lines, the entry answers the new one with alreadyExisted false. The flag is set per entry. ' +
             'The shipment is only created here: nothing is picked or posted. Use Warehouse.Pick.Create when the location requires pick, and Warehouse.Shipment.Post to ship.';
         exit(true);
     end;
@@ -191,9 +196,10 @@ codeunit 10078406 "Whse Shipment Create Impl ori" implements "Msg Interface ori"
     var
         WhseShipmentHeader: Record "Warehouse Shipment Header";
         RequestValueReader: Codeunit "Request Value Reader ori";
+        Parts: Codeunit "Whse Contract Parts ori";
+        Values: Codeunit "Whse Msg Values ori";
         RequestJson: JsonObject;
         ResponseJson: JsonObject;
-        SourceToken: JsonToken;
         SourcesArray: JsonArray;
         ResultArray: JsonArray;
         LocationFilter: Code[10];
@@ -202,7 +208,6 @@ codeunit 10078406 "Whse Shipment Create Impl ori" implements "Msg Interface ori"
         HasAssignedUserId: Boolean;
         HasPostingDate: Boolean;
         I: Integer;
-        MissingSourcesErr: Label 'sourceDocuments is required and must contain at least one entry.', Comment = 'is-IS=sourceDocuments er nauðsynlegt og verður að innihalda að minnsta kosti eina færslu.';
         FieldWriteRestrictedErr: Label 'Field %1 is restricted for write on table %2.', Comment = '%1 = field caption, %2 = table caption, is-IS=Ekki er heimilt að skrifa í reitinn %1 í töflunni %2.';
         DeniedLbl: Label 'You do not have permission to create a warehouse shipment.', Comment = 'is-IS=Þú hefur ekki heimild til að stofna vöruhúsaafhendingu.';
         DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Whse - Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.';
@@ -215,21 +220,14 @@ codeunit 10078406 "Whse Shipment Create Impl ori" implements "Msg Interface ori"
         Argument.AssertVersion1();
         RequestJson := Argument.GetRequestJson();
 
-        if not RequestJson.Get('sourceDocuments', SourceToken) then begin
-            Argument.RespondWithError(MissingSourcesErr);
+        if not Values.ReadSourceDocuments(RequestJson, Argument, 'SalesOrder, TransferOrder, ServiceOrder', SourcesArray) then
             exit;
-        end;
-        SourcesArray := SourceToken.AsArray();
-        if SourcesArray.Count() = 0 then begin
-            Argument.RespondWithError(MissingSourcesErr);
-            exit;
-        end;
 
         // Optional locationCode — used only to validate sources match (no override on the header).
         LocationFilter := ReadCode10(RequestJson, 'locationCode');
         if LocationFilter <> '' then
             if RequestValueReader.IsFieldWriteRestricted(Database::"Warehouse Shipment Header", WhseShipmentHeader.FieldNo("Location Code")) then begin
-                Argument.RespondWithError(StrSubstNo(FieldWriteRestrictedErr, WhseShipmentHeader.FieldCaption("Location Code"), WhseShipmentHeader.TableCaption()));
+                Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, StrSubstNo(FieldWriteRestrictedErr, WhseShipmentHeader.FieldCaption("Location Code"), WhseShipmentHeader.TableCaption()), 'locationCode', '', '', Parts.ClosedFieldNextStep());
                 exit;
             end;
 
@@ -256,43 +254,38 @@ codeunit 10078406 "Whse Shipment Create Impl ori" implements "Msg Interface ori"
     local procedure ProcessSource(var Argument: Record "Message Argument ori"; SourcesArray: JsonArray; Index: Integer; LocationFilter: Code[10]; AssignedUserIdValue: Code[50]; HasAssignedUserId: Boolean; PostingDateValue: Date; HasPostingDate: Boolean; var ResultArray: JsonArray): Boolean
     var
         WhseShipmentHeader: Record "Warehouse Shipment Header";
+        Parts: Codeunit "Whse Contract Parts ori";
+        Values: Codeunit "Whse Msg Values ori";
         SourceToken: JsonToken;
         SourceObject: JsonObject;
         SourceType: Text;
         DocumentNo: Code[20];
         CreatedHeaderNo: Code[20];
         ShipmentJson: JsonObject;
-        InvalidSourceErr: Label 'Source #%1 is missing sourceType or documentNo (both required).', Comment = '%1 = source index, is-IS=Í uppruna nr. %1 vantar sourceType eða documentNo (hvort tveggja er nauðsynlegt).';
-        UnsupportedSourceErr: Label 'Unsupported sourceType ''%1''. Expected: SalesOrder, TransferOrder, ServiceOrder.', Comment = '%1 = sourceType value, is-IS=sourceType ''%1'' er ekki stutt. Væntanlegt er: SalesOrder, TransferOrder, ServiceOrder.';
+        DocumentParameter: Text;
+        AlreadyExisted: Boolean;
         NoShipmentCreatedErr: Label 'No Warehouse Shipment was created for %1 ''%2'' — already on an open shipment, no lines remain to ship, or pick already started.', Comment = '%1 = sourceType, %2 = documentNo, is-IS=Engin vöruhúsaafhending var stofnuð fyrir %1 ''%2'' — skjalið er þegar í opinni afhendingu, engar línur eru eftir til afhendingar eða tínsla er þegar hafin.';
     begin
         SourcesArray.Get(Index, SourceToken);
         SourceObject := SourceToken.AsObject();
         SourceType := ReadString(SourceObject, 'sourceType');
         DocumentNo := ReadCode20Direct(SourceObject, 'documentNo');
-        if (SourceType = '') or (DocumentNo = '') then begin
-            Argument.RespondWithError(StrSubstNo(InvalidSourceErr, Index + 1));
-            exit(false);
-        end;
+        DocumentParameter := Values.LineParameter('sourceDocuments', Index, 'documentNo');
 
         case UpperCase(SourceType) of
             'SALESORDER':
-                if not CreateFromSalesOrder(Argument, DocumentNo, LocationFilter, CreatedHeaderNo) then
+                if not CreateFromSalesOrder(Argument, DocumentNo, DocumentParameter, LocationFilter, CreatedHeaderNo, AlreadyExisted) then
                     exit(false);
             'SERVICEORDER':
-                if not CreateFromServiceOrder(Argument, DocumentNo, LocationFilter, CreatedHeaderNo) then
+                if not CreateFromServiceOrder(Argument, DocumentNo, DocumentParameter, LocationFilter, CreatedHeaderNo, AlreadyExisted) then
                     exit(false);
             'TRANSFERORDER':
-                if not CreateFromTransferOrder(Argument, DocumentNo, LocationFilter, CreatedHeaderNo) then
+                if not CreateFromTransferOrder(Argument, DocumentNo, DocumentParameter, LocationFilter, CreatedHeaderNo, AlreadyExisted) then
                     exit(false);
-            else begin
-                Argument.RespondWithError(StrSubstNo(UnsupportedSourceErr, SourceType));
-                exit(false);
-            end;
         end;
 
         if CreatedHeaderNo = '' then begin
-            Argument.RespondWithError(StrSubstNo(NoShipmentCreatedErr, SourceType, DocumentNo));
+            Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(NoShipmentCreatedErr, SourceType, DocumentNo), DocumentParameter, DocumentNo, '', Parts.NothingToShipNextStep());
             exit(false);
         end;
 
@@ -313,106 +306,118 @@ codeunit 10078406 "Whse Shipment Create Impl ori" implements "Msg Interface ori"
         ShipmentJson.Add('sourceType', SourceType);
         ShipmentJson.Add('sourceDocumentNo', DocumentNo);
         ShipmentJson.Add('linesCreated', CountLines(WhseShipmentHeader."No."));
+        ShipmentJson.Add('alreadyExisted', AlreadyExisted);
         ResultArray.Add(ShipmentJson);
         exit(true);
     end;
 
-    local procedure CreateFromSalesOrder(var Argument: Record "Message Argument ori"; DocumentNo: Code[20]; LocationFilter: Code[10]; var CreatedHeaderNo: Code[20]): Boolean
+    local procedure CreateFromSalesOrder(var Argument: Record "Message Argument ori"; DocumentNo: Code[20]; DocumentParameter: Text; LocationFilter: Code[10]; var CreatedHeaderNo: Code[20]; var AlreadyExisted: Boolean): Boolean
     var
         SalesHeader: Record "Sales Header";
         GetSourceDocOutbound: Codeunit "Get Source Doc. Outbound";
+        Parts: Codeunit "Whse Contract Parts ori";
         SalesNotReleasedErr: Label 'Sales Order ''%1'' is not Released. Release it before creating a Warehouse Shipment.', Comment = '%1 = sales order no., is-IS=Sölupöntun ''%1'' er ekki útgefin. Gefðu hana út áður en þú stofnar vöruhúsaafhendingu.';
+        ExistingNos: List of [Code[20]];
     begin
         if not SalesHeader.Get(SalesHeader."Document Type"::Order, DocumentNo) then begin
-            Argument.RespondWithRecordNotFound(Database::"Sales Header", DocumentNo, 'sourceDocuments.documentNo');
+            Argument.RespondWithRecordNotFound(Database::"Sales Header", DocumentNo, DocumentParameter);
             exit(false);
         end;
         if SalesHeader.Status <> SalesHeader.Status::Released then begin
-            Argument.RespondWithError(StrSubstNo(SalesNotReleasedErr, DocumentNo));
+            Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(SalesNotReleasedErr, DocumentNo), DocumentParameter, DocumentNo, '', Parts.ReleaseSourceNextStep());
             exit(false);
         end;
         if not CheckSourceLocation(Argument, Database::"Sales Line", SalesHeader."Document Type".AsInteger(), DocumentNo, LocationFilter) then
             exit(false);
 
+        ExistingNos := FindHeadersForSource(Database::"Sales Line", SalesHeader."Document Type".AsInteger(), DocumentNo);
         GetSourceDocOutbound.CreateFromSalesOrderHideDialog(SalesHeader);
-        CreatedHeaderNo := FindHeaderForSource(Database::"Sales Line", SalesHeader."Document Type".AsInteger(), DocumentNo);
+        CreatedHeaderNo := SelectHeader(ExistingNos, FindHeadersForSource(Database::"Sales Line", SalesHeader."Document Type".AsInteger(), DocumentNo), AlreadyExisted);
         exit(true);
     end;
 
-    local procedure CreateFromTransferOrder(var Argument: Record "Message Argument ori"; DocumentNo: Code[20]; LocationFilter: Code[10]; var CreatedHeaderNo: Code[20]): Boolean
+    local procedure CreateFromTransferOrder(var Argument: Record "Message Argument ori"; DocumentNo: Code[20]; DocumentParameter: Text; LocationFilter: Code[10]; var CreatedHeaderNo: Code[20]; var AlreadyExisted: Boolean): Boolean
     var
         TransferHeader: Record "Transfer Header";
         Location: Record Location;
         GetSourceDocOutbound: Codeunit "Get Source Doc. Outbound";
+        Parts: Codeunit "Whse Contract Parts ori";
         TransferNotReleasedErr: Label 'Transfer Order ''%1'' is not Released. Release it before creating a Warehouse Shipment.', Comment = '%1 = transfer order no., is-IS=Flutningspöntun ''%1'' er ekki útgefin. Gefðu hana út áður en þú stofnar vöruhúsaafhendingu.';
         LocationMismatchErr: Label 'Transfer Order ''%1'' ships from ''%2'' which does not match the requested locationCode ''%3''.', Comment = '%1 = transfer order no., %2 = source location, %3 = requested location, is-IS=Flutningspöntun ''%1'' er afhent úr ''%2'' sem samsvarar ekki umbeðnu locationCode ''%3''.';
         LocationNotRequireShipmentErr: Label 'Location ''%1'' (Transfer-from on Transfer Order ''%2'') does not require shipment routing — set ''Require Shipment'' on the Location card to enable warehouse shipments.', Comment = '%1 = location code, %2 = transfer order no., is-IS=Birgðageymsla ''%1'' (flutt frá á flutningspöntun ''%2'') krefst ekki afhendingar — veldu ''Krefjast afhendingar'' á birgðageymsluspjaldinu til að virkja vöruhúsaafhendingar.';
+        ExistingNos: List of [Code[20]];
     begin
         if not TransferHeader.Get(DocumentNo) then begin
-            Argument.RespondWithRecordNotFound(Database::"Transfer Header", DocumentNo, 'sourceDocuments.documentNo');
+            Argument.RespondWithRecordNotFound(Database::"Transfer Header", DocumentNo, DocumentParameter);
             exit(false);
         end;
         if TransferHeader.Status <> TransferHeader.Status::Released then begin
-            Argument.RespondWithError(StrSubstNo(TransferNotReleasedErr, DocumentNo));
+            Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(TransferNotReleasedErr, DocumentNo), DocumentParameter, DocumentNo, '', Parts.ReleaseSourceNextStep());
             exit(false);
         end;
         if (LocationFilter <> '') and (LocationFilter <> TransferHeader."Transfer-from Code") then begin
-            Argument.RespondWithError(StrSubstNo(LocationMismatchErr, DocumentNo, TransferHeader."Transfer-from Code", LocationFilter));
+            Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(LocationMismatchErr, DocumentNo, TransferHeader."Transfer-from Code", LocationFilter), 'locationCode', LocationFilter, TransferHeader."Transfer-from Code", Parts.SourceLocationNextStep());
             exit(false);
         end;
         if TransferHeader."Transfer-from Code" <> '' then begin
             Location.Get(TransferHeader."Transfer-from Code");
             if not Location."Require Shipment" then begin
-                Argument.RespondWithError(StrSubstNo(LocationNotRequireShipmentErr, Location.Code, DocumentNo));
+                Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(LocationNotRequireShipmentErr, Location.Code, DocumentNo), DocumentParameter, DocumentNo, '', Parts.RequireShipmentNextStep());
                 exit(false);
             end;
         end;
 
+        ExistingNos := FindHeadersForSource(Database::"Transfer Line", 0, DocumentNo);
         GetSourceDocOutbound.CreateFromOutbndTransferOrderHideDialog(TransferHeader);
-        CreatedHeaderNo := FindHeaderForSource(Database::"Transfer Line", 0, DocumentNo);
+        CreatedHeaderNo := SelectHeader(ExistingNos, FindHeadersForSource(Database::"Transfer Line", 0, DocumentNo), AlreadyExisted);
         exit(true);
     end;
 
-    local procedure CreateFromServiceOrder(var Argument: Record "Message Argument ori"; DocumentNo: Code[20]; LocationFilter: Code[10]; var CreatedHeaderNo: Code[20]): Boolean
+    local procedure CreateFromServiceOrder(var Argument: Record "Message Argument ori"; DocumentNo: Code[20]; DocumentParameter: Text; LocationFilter: Code[10]; var CreatedHeaderNo: Code[20]; var AlreadyExisted: Boolean): Boolean
     var
         ServiceHeader: Record "Service Header";
         Location: Record Location;
         ServiceSource: Codeunit "Whse Service Source ori";
         GetServiceSource: Codeunit "Serv. Get Source Doc. Outbound";
+        Parts: Codeunit "Whse Contract Parts ori";
         NotReleasedLbl: Label 'Service Order %1 is not Released to Ship.', Comment = '%1 = service order no., is-IS=Þjónustupöntun %1 er ekki útgefin til afhendingar.';
-        ReleaseNextStepLbl: Label 'Release the service order to ship in Business Central and send the request again.', Comment = 'is-IS=Gefðu þjónustupöntunina út til afhendingar í Business Central og sendu beiðnina aftur.';
         LocationLbl: Label 'Service Order %1 does not use the requested shipment location.', Comment = '%1 = service order no., is-IS=Þjónustupöntun %1 notar ekki umbeðna afhendingarstaðsetningu.';
-        LocationNextStepLbl: Label 'Use the service order location and enable Require Shipment on its Location card.', Comment = 'is-IS=Notaðu staðsetningu þjónustupöntunarinnar og virkjaðu Krefjast afhendingar á birgðageymsluspjaldinu.';
+        ExistingNos: List of [Code[20]];
     begin
-        if not ServiceSource.CheckAvailable(Argument, 'sourceDocuments.sourceType', 'ServiceOrder') then begin
+        if not ServiceSource.CheckAvailable(Argument, DocumentParameter.Replace('.documentNo', '.sourceType'), 'ServiceOrder') then begin
             Argument.RespondWithCollectedErrors("Bifrost Error Code ori"::PreconditionFailed, ServiceSource.UnavailableText());
             exit(false);
         end;
         if not ServiceHeader.Get(ServiceHeader."Document Type"::Order, DocumentNo) then begin
-            Argument.RespondWithRecordNotFound(Database::"Service Header", DocumentNo, 'sourceDocuments.documentNo');
+            Argument.RespondWithRecordNotFound(Database::"Service Header", DocumentNo, DocumentParameter);
             exit(false);
         end;
         if ServiceHeader."Release Status" <> ServiceHeader."Release Status"::"Released to Ship" then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(NotReleasedLbl, DocumentNo), 'sourceDocuments.documentNo', DocumentNo, '', ReleaseNextStepLbl);
+            Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(NotReleasedLbl, DocumentNo), DocumentParameter, DocumentNo, '', Parts.ServiceReleaseNextStep());
             exit(false);
         end;
         if (LocationFilter <> '') and (LocationFilter <> ServiceHeader."Location Code") then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::ConflictingIdentifiers, StrSubstNo(LocationLbl, DocumentNo), 'locationCode', LocationFilter, ServiceHeader."Location Code", LocationNextStepLbl);
+            Argument.RespondWithError("Bifrost Error Code ori"::ConflictingIdentifiers, StrSubstNo(LocationLbl, DocumentNo), 'locationCode', LocationFilter, ServiceHeader."Location Code", Parts.ServiceLocationNextStep());
             exit(false);
         end;
         if ServiceHeader."Location Code" <> '' then begin
             Location.Get(ServiceHeader."Location Code");
             if not Location."Require Shipment" then begin
-                Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(LocationLbl, DocumentNo), 'locationCode', Location.Code, '', LocationNextStepLbl);
+                Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(LocationLbl, DocumentNo), 'locationCode', Location.Code, '', Parts.ServiceLocationNextStep());
                 exit(false);
             end;
         end;
+        ExistingNos := FindHeadersForSource(Database::"Service Line", ServiceHeader."Document Type".AsInteger(), DocumentNo);
         GetServiceSource.CreateFromServiceOrderHideDialog(ServiceHeader);
-        CreatedHeaderNo := FindHeaderForSource(Database::"Service Line", ServiceHeader."Document Type".AsInteger(), DocumentNo);
+        CreatedHeaderNo := SelectHeader(ExistingNos, FindHeadersForSource(Database::"Service Line", ServiceHeader."Document Type".AsInteger(), DocumentNo), AlreadyExisted);
         exit(true);
     end;
 
-    local procedure FindHeaderForSource(SourceTableNo: Integer; SourceSubtype: Integer; SourceDocumentNo: Code[20]): Code[20]
+    /// <summary>
+    /// Returns the numbers of the Warehouse Shipments that hold lines for the source document, in line order.
+    /// The subtype filter pins sales and service (or transfer) lines to the right document type.
+    /// </summary>
+    local procedure FindHeadersForSource(SourceTableNo: Integer; SourceSubtype: Integer; SourceDocumentNo: Code[20]) HeaderNos: List of [Code[20]]
     var
         WhseShipmentLine: Record "Warehouse Shipment Line";
     begin
@@ -420,15 +425,38 @@ codeunit 10078406 "Whse Shipment Create Impl ori" implements "Msg Interface ori"
         if SourceTableNo in [Database::"Sales Line", Database::"Service Line"] then
             WhseShipmentLine.SetRange("Source Subtype", SourceSubtype);
         WhseShipmentLine.SetRange("Source No.", SourceDocumentNo);
-        if not WhseShipmentLine.FindLast() then
-            exit('');
-        exit(WhseShipmentLine."No.");
+        if WhseShipmentLine.FindSet() then
+            repeat
+                if not HeaderNos.Contains(WhseShipmentLine."No.") then
+                    HeaderNos.Add(WhseShipmentLine."No.");
+            until WhseShipmentLine.Next() = 0;
+    end;
+
+    /// <summary>
+    /// Picks the document to answer with: one that was not there before the call, or else the last existing one (#180).
+    /// Returns an empty number when no document holds lines for the source.
+    /// </summary>
+    local procedure SelectHeader(ExistingNos: List of [Code[20]]; CurrentNos: List of [Code[20]]; var AlreadyExisted: Boolean) HeaderNo: Code[20]
+    var
+        CurrentNo: Code[20];
+    begin
+        AlreadyExisted := false;
+        foreach CurrentNo in CurrentNos do
+            if not ExistingNos.Contains(CurrentNo) then
+                HeaderNo := CurrentNo;
+        if HeaderNo <> '' then
+            exit;
+        if CurrentNos.Count() = 0 then
+            exit;
+        AlreadyExisted := true;
+        CurrentNos.Get(CurrentNos.Count(), HeaderNo);
     end;
 
     local procedure CheckSourceLocation(var Argument: Record "Message Argument ori"; SourceTableNo: Integer; SourceSubtype: Integer; DocumentNo: Code[20]; LocationFilter: Code[10]): Boolean
     var
         WarehouseRequest: Record "Warehouse Request";
         GetSourceDocuments: Codeunit "Get Source Doc. Outbound";
+        Parts: Codeunit "Whse Contract Parts ori";
         LocationMismatchErr: Label 'Source document ''%1'' has warehouse requests at location ''%2'' which does not match the requested locationCode ''%3''.', Comment = '%1 = source document no., %2 = warehouse request location, %3 = requested location, is-IS=Upprunaskjal ''%1'' er með vöruhúsabeiðnir í birgðageymslu ''%2'' sem samsvarar ekki umbeðnu locationCode ''%3''.';
     begin
         if LocationFilter = '' then
@@ -442,7 +470,7 @@ codeunit 10078406 "Whse Shipment Create Impl ori" implements "Msg Interface ori"
         if WarehouseRequest.FindSet() then
             repeat
                 if WarehouseRequest."Location Code" <> LocationFilter then begin
-                    Argument.RespondWithError(StrSubstNo(LocationMismatchErr, DocumentNo, WarehouseRequest."Location Code", LocationFilter));
+                    Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(LocationMismatchErr, DocumentNo, WarehouseRequest."Location Code", LocationFilter), 'locationCode', LocationFilter, WarehouseRequest."Location Code", Parts.SourceLocationNextStep());
                     exit(false);
                 end;
             until WarehouseRequest.Next() = 0;

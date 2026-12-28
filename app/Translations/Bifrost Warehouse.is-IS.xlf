@@ -3471,16 +3471,10 @@
           <note from="Developer" annotates="general" priority="2">is-IS=birgðafærsla, færa milli hólfa, einfalt vöruhús, innri færsla, samsetningarnotkun</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse InvtMove Create Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 301136191 - Method 2340569551 - NamedType 3593894611" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Creates an inventory movement at a basic location with bins. One failed line writes nothing on the inline path. Assembly consumption is committed when Business Central creates the movement.</source>
-          <target>Stofnar birgðafærslu á einfaldri staðsetningu með hólfum. Ein lína sem mistekst skrifar ekkert á línuleiðinni. Samsetningarnotkun er staðfest þegar Business Central stofnar færsluna.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Stofnar birgðafærslu á einfaldri staðsetningu með hólfum. Ein lína sem mistekst skrifar ekkert á línuleiðinni. Samsetningarnotkun er staðfest þegar Business Central stofnar færsluna.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse InvtMove Create Impl ori - Method GetOverview - NamedType OverviewLbl</note>
-        </trans-unit>
         <trans-unit id="Codeunit 301136191 - Method 79446908 - NamedType 895773054" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Creates an inventory movement at a location with bins and without directed put-away and pick. Assembly consumption is committed by Business Central. Use Warehouse.Movement.Create for a directed location.</source>
-          <target>Stofnar birgðafærslu á staðsetningu með hólfum og án beinnar innsetningar og tínslu. Business Central staðfestir samsetningarnotkun. Notaðu Warehouse.Movement.Create fyrir beina staðsetningu.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Stofnar birgðafærslu á staðsetningu með hólfum og án beinnar innsetningar og tínslu. Business Central staðfestir samsetningarnotkun. Notaðu Warehouse.Movement.Create fyrir beina staðsetningu.</note>
+          <source>Creates an inventory movement at a location with bins and without directed put-away and pick. A failed creation leaves no inventory movement. Use Warehouse.Movement.Create for a directed location.</source>
+          <target>Stofnar birgðafærslu á staðsetningu með hólfum og án beinnar innsetningar og tínslu. Engin birgðafærsla verður eftir ef stofnun mistekst. Notaðu Warehouse.Movement.Create fyrir beina staðsetningu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Stofnar birgðafærslu á staðsetningu með hólfum og án beinnar innsetningar og tínslu. Engin birgðafærsla verður eftir ef stofnun mistekst. Notaðu Warehouse.Movement.Create fyrir beina staðsetningu.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse InvtMove Create Impl ori - Method GetSelectionDescription - NamedType SelectionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 301136191 - Method 1665861916 - NamedType 275001257" size-unit="char" translate="yes" xml:space="preserve">
@@ -4029,16 +4023,10 @@
           <note from="Developer" annotates="general" priority="2">is-IS=stofna birgðatínslu, birgðatínsla, tínsla úr sölupöntun, einföld vöruhúsatínsla, krefst tínslu, upprunaskjal</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse InvtPick Create Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 656571471 - Method 2340569551 - NamedType 3593894611" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Creates an inventory pick from a released sales order, purchase return order, outbound transfer, assembly consumption or production consumption at a location that requires pick but not a warehouse shipment. Business Central commits the pick. An open inventory pick for the same document is returned with a warning.</source>
-          <target>Stofnar birgðatínslu úr staðfestri sölupöntun, innkaupaskilapöntun, útleiðarflutningi, samsetningarnotkun eða framleiðslunotkun á staðsetningu sem krefst tínslu en ekki vöruhúsaafhendingar. Business Central staðfestir tínsluna. Opin birgðatínsla fyrir sama skjal er skilað með viðvörun.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Stofnar birgðatínslu úr staðfestri sölupöntun, innkaupaskilapöntun, útleiðarflutningi, samsetningarnotkun eða framleiðslunotkun á staðsetningu sem krefst tínslu en ekki vöruhúsaafhendingar. Business Central staðfestir tínsluna. Opin birgðatínsla fyrir sama skjal er skilað með viðvörun.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse InvtPick Create Impl ori - Method GetOverview - NamedType OverviewLbl</note>
-        </trans-unit>
         <trans-unit id="Codeunit 656571471 - Method 79446908 - NamedType 895773054" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Business Central commits the inventory pick it creates. Use Warehouse.Shipment.Create and Warehouse.Pick.Create when the location uses warehouse shipments. Service orders use warehouse shipment and warehouse pick instead.</source>
-          <target>Business Central staðfestir birgðatínsluna sem það stofnar. Notaðu Warehouse.Shipment.Create og Warehouse.Pick.Create þegar staðsetningin notar vöruhúsaafhendingar. Þjónustupantanir nota vöruhúsaafhendingu og vöruhúsatínslu í staðinn.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Business Central staðfestir birgðatínsluna sem það stofnar. Notaðu Warehouse.Shipment.Create og Warehouse.Pick.Create þegar staðsetningin notar vöruhúsaafhendingar. Þjónustupantanir nota vöruhúsaafhendingu og vöruhúsatínslu í staðinn.</note>
+          <source>A failed creation leaves no inventory pick. Use Warehouse.Shipment.Create and Warehouse.Pick.Create when the location uses warehouse shipments. Service orders use warehouse shipment and warehouse pick instead.</source>
+          <target>Engin birgðatínsla verður eftir ef stofnun mistekst. Notaðu Warehouse.Shipment.Create og Warehouse.Pick.Create þegar staðsetningin notar vöruhúsaafhendingar. Þjónustupantanir nota vöruhúsaafhendingu og vöruhúsatínslu í staðinn.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Engin birgðatínsla verður eftir ef stofnun mistekst. Notaðu Warehouse.Shipment.Create og Warehouse.Pick.Create þegar staðsetningin notar vöruhúsaafhendingar. Þjónustupantanir nota vöruhúsaafhendingu og vöruhúsatínslu í staðinn.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse InvtPick Create Impl ori - Method GetSelectionDescription - NamedType SelectionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 656571471 - Method 3133017589 - NamedType 704880291" size-unit="char" translate="yes" xml:space="preserve">
@@ -4515,16 +4503,10 @@
           <note from="Developer" annotates="general" priority="2">is-IS=stofna birgðafrágang, birgðafrágangur, frágangur úr innkaupapöntun, einfaldur vöruhúsafrágangur, krefst frágangs, upprunaskjal</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse InvtPut Create Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 3890069751 - Method 2340569551 - NamedType 3593894611" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Creates an inventory put-away from a released purchase order, sales return order, inbound transfer or the output of a released production order at a location that requires put-away but not a warehouse receipt. Business Central commits the put-away. An open inventory put-away for the same document is returned with a warning.</source>
-          <target>Stofnar birgðafrágang úr staðfestri innkaupapöntun, söluskilapöntun, innleiðsflutningi eða frálagi útgefinnar framleiðslupöntunar á staðsetningu sem krefst frágangs en ekki vöruhúsamóttöku. Business Central staðfestir fráganginn. Opinn birgðafrágangur fyrir sama skjal er skilaður með viðvörun.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Stofnar birgðafrágang úr staðfestri innkaupapöntun, söluskilapöntun, innleiðsflutningi eða frálagi útgefinnar framleiðslupöntunar á staðsetningu sem krefst frágangs en ekki vöruhúsamóttöku. Business Central staðfestir fráganginn. Opinn birgðafrágangur fyrir sama skjal er skilaður með viðvörun.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse InvtPut Create Impl ori - Method GetOverview - NamedType OverviewLbl</note>
-        </trans-unit>
         <trans-unit id="Codeunit 3890069751 - Method 79446908 - NamedType 895773054" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Business Central commits the inventory put-away it creates. Use Warehouse.Receipt.Create and Warehouse.Putaway.Create when the location uses warehouse receipts.</source>
-          <target>Business Central staðfestir birgðafráganginn sem það stofnar. Notaðu Warehouse.Receipt.Create og Warehouse.Putaway.Create þegar staðsetningin notar vöruhúsamóttökur.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Business Central staðfestir birgðafráganginn sem það stofnar. Notaðu Warehouse.Receipt.Create og Warehouse.Putaway.Create þegar staðsetningin notar vöruhúsamóttökur.</note>
+          <source>A failed creation leaves no inventory put-away. Use Warehouse.Receipt.Create and Warehouse.Putaway.Create when the location uses warehouse receipts.</source>
+          <target>Enginn birgðafrágangur verður eftir ef stofnun mistekst. Notaðu Warehouse.Receipt.Create og Warehouse.Putaway.Create þegar staðsetningin notar vöruhúsamóttökur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Enginn birgðafrágangur verður eftir ef stofnun mistekst. Notaðu Warehouse.Receipt.Create og Warehouse.Putaway.Create þegar staðsetningin notar vöruhúsamóttökur.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse InvtPut Create Impl ori - Method GetSelectionDescription - NamedType SelectionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3890069751 - Method 3133017589 - NamedType 704880291" size-unit="char" translate="yes" xml:space="preserve">

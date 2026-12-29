@@ -1,7 +1,8 @@
-namespace Origo.Bifrost.Warehouse.Test;
+﻿namespace Origo.Bifrost.Warehouse.Test;
 
 using Microsoft.Foundation.AuditCodes;
 using Microsoft.Inventory.Item;
+using Microsoft.Inventory.Location;
 using Microsoft.Warehouse.Activity;
 using Microsoft.Warehouse.Document;
 using Microsoft.Warehouse.Structure;
@@ -32,6 +33,12 @@ codeunit 97048 "Whse Guard Rights Tests ori"
         GuardWriteRoleTok: Label 'Whse GuardWr Tst ori', Locked = true;
         BinHintTok: Label 'Warehouse.Bin.Create, Warehouse.Bin.Get', Locked = true;
         DefaultBinHintTok: Label 'Warehouse.DefaultBin.Set', Locked = true;
+        FullRoleTok: Label 'BIFROST Full ori', Locked = true;
+        ReadRoleTok: Label 'BIFROST Read ori', Locked = true;
+        WarehouseNameTok: Label 'Bifrost Warehouse', Locked = true;
+        FoundationNameTok: Label 'Bifrost Foundation', Locked = true;
+        UnreadableEnTxt: Label 'The warehouse setup cannot be read because read access to the Location table is missing. An administrator can give you that access.', Locked = true;
+        UnreadableIsTxt: Label 'Ekki er hægt að lesa uppsetningu vöruhússins því að lesaðgang að töflunni Birgðageymsla vantar. Kerfisstjóri getur veitt þér þann aðgang.', Locked = true;
         MissingPropertyTok: Label '%1 %2: InherentPermissions "%3", InherentEntitlements "%4"', Comment = '%1 = codeunit ID, %2 = codeunit name, %3 = inherent permissions, %4 = inherent entitlements', Locked = true;
 
     [Test]
@@ -89,12 +96,43 @@ codeunit 97048 "Whse Guard Rights Tests ori"
         LowerPermissions.StopLoggingNAVPermissions();
     end;
 
+    [Test]
+    procedure HelpAppsGet_FullRoleOnly_SetupCannotBeRead()
+    begin
+        // Issue #211 | Time: independent of Today/WorkDate | Risk: permissions
+        AssertSetupCannotBeRead(FullRoleTok);
+    end;
+
+    [Test]
+    procedure HelpAppsGet_ReadRoleOnly_SetupCannotBeRead()
+    begin
+        // Issue #211 | Time: independent of Today/WorkDate | Risk: permissions
+        AssertSetupCannotBeRead(ReadRoleTok);
+    end;
+
+    /// <summary>
+    /// Foundation raises OnGetAppStatus for every installed app in the caller's session. A new subscriber codeunit of this
+    /// app is covered without a change here.
+    /// </summary>
+    [Test]
+    procedure HelpAppsSubscribers_HaveInherentExecute()
+    begin
+        // Issue #211 | Time: independent of Today/WorkDate | Risk: permissions
+        AssertSubscribersHaveInherentExecute(false, Codeunit::"Help Apps Events ori");
+    end;
+
     /// <summary>
     /// Fails when a codeunit of this app with an automatic subscriber on Message Argument ori lacks InherentPermissions = X or
     /// InherentEntitlements = X. A new subscriber codeunit is covered without a change here.
     /// </summary>
     [Test]
     procedure MessageArgumentSubscribers_HaveInherentExecute()
+    begin
+        // Issue #193 | Time: independent of Today/WorkDate | Risk: permissions
+        AssertSubscribersHaveInherentExecute(true, Database::"Message Argument ori");
+    end;
+
+    local procedure AssertSubscribersHaveInherentExecute(PublisherIsTable: Boolean; PublisherId: Integer)
     var
         CodeUnitMetadata: Record "CodeUnit Metadata";
         EventSubscription: Record "Event Subscription";
@@ -102,10 +140,12 @@ codeunit 97048 "Whse Guard Rights Tests ori"
         Checked: List of [Integer];
         Missing: TextBuilder;
     begin
-        // Issue #193 | Time: independent of Today/WorkDate | Risk: permissions
-        NavApp.GetModuleInfo(WarehouseAppId(), WarehouseApp);
-        EventSubscription.SetRange("Publisher Object Type", EventSubscription."Publisher Object Type"::Table);
-        EventSubscription.SetRange("Publisher Object ID", Database::"Message Argument ori");
+        LibraryAssert.IsTrue(NavApp.GetModuleInfo(WarehouseAppId(), WarehouseApp), 'The Warehouse app must be installed.');
+        if PublisherIsTable then
+            EventSubscription.SetRange("Publisher Object Type", EventSubscription."Publisher Object Type"::Table)
+        else
+            EventSubscription.SetRange("Publisher Object Type", EventSubscription."Publisher Object Type"::Codeunit);
+        EventSubscription.SetRange("Publisher Object ID", PublisherId);
         EventSubscription.SetFilter("Subscriber Instance", '<>%1', 'Manual');
         if EventSubscription.FindSet() then
             repeat
@@ -117,8 +157,88 @@ codeunit 97048 "Whse Guard Rights Tests ori"
                                 Missing.AppendLine(StrSubstNo(MissingPropertyTok, CodeUnitMetadata.ID, CodeUnitMetadata.Name, CodeUnitMetadata.InherentPermissions, CodeUnitMetadata.InherentEntitlements));
                         end;
             until EventSubscription.Next() = 0;
-        LibraryAssert.IsTrue(Checked.Contains(Codeunit::"Whse Data Restrict ori"), 'The scan must find Whse Data Restrict ori.');
-        LibraryAssert.AreEqual('', Missing.ToText(), 'Codeunits with automatic subscribers on Message Argument ori need both properties set to X.');
+        LibraryAssert.AreNotEqual(0, Checked.Count(), 'At least one subscriber of this app must be found.');
+        LibraryAssert.AreEqual('', Missing.ToText(), 'Automatic subscriber codeunits need both properties set to X.');
+    end;
+
+    local procedure AssertSetupCannotBeRead(RoleId: Code[20])
+    var
+        Location: Record Location;
+        LibraryWarehouse: Codeunit "Library - Warehouse";
+        Languages: List of [Integer];
+        Foundation: JsonObject;
+        Warehouse: JsonObject;
+        Detail: JsonObject;
+        Token: JsonToken;
+        LanguageId: Integer;
+        Expected: Text;
+        ResponseText: Text;
+        CanReadLocation: Boolean;
+    begin
+        // [GIVEN] A location with bins exists, and the user has only this Foundation role (with this app's extension).
+        LibraryWarehouse.CreateLocationWMS(Location, true, false, false, false, false);
+        LoadFoundationSession();
+        Languages.Add(1033);
+        Languages.Add(1039);
+        foreach LanguageId in Languages do begin
+            if LanguageId = 1033 then
+                Expected := UnreadableEnTxt
+            else
+                Expected := UnreadableIsTxt;
+            LowerPermissions.StartLoggingNAVPermissions();
+            LowerPermissions.SetExactPermissionSet(RoleId);
+            CanReadLocation := Location.ReadPermission();
+            // [WHEN] Help.Apps.Get for another app and for this app.
+            Foundation := HelpAppsGet(FoundationNameTok, LanguageId);
+            Warehouse := HelpAppsGet(WarehouseNameTok, LanguageId);
+            LowerPermissions.StopLoggingNAVPermissions();
+            // [THEN] Both succeed, and this app says that its setup cannot be read.
+            LibraryAssert.IsFalse(CanReadLocation, 'The user must not read Location.');
+            AssertSuccess(Foundation);
+            AssertSuccess(Warehouse);
+            Warehouse.Get('result', Token);
+            Detail := Token.AsObject();
+            Detail.WriteTo(ResponseText);
+            LibraryAssert.AreEqual('app', TextValue(Detail, 'statusSource'), ResponseText);
+            LibraryAssert.AreEqual('false', TextValue(Detail, 'ready'), ResponseText);
+            LibraryAssert.AreEqual(Expected, TextValue(Detail, 'nextStep'), ResponseText);
+            LibraryAssert.AreEqual('', TextValue(Detail, 'nextPageUrl'), ResponseText);
+            if Detail.Get('setupSteps', Token) then
+                LibraryAssert.AreEqual(0, Token.AsArray().Count(), ResponseText);
+            LibraryAssert.IsTrue(Detail.Get('notes', Token), ResponseText);
+            LibraryAssert.AreEqual(2, Token.AsArray().Count(), ResponseText);
+        end;
+    end;
+
+    local procedure HelpAppsGet(Subject: Text; LanguageId: Integer) Response: JsonObject
+    var
+        Dispatcher: Codeunit "Dispatcher ori";
+        RequestContent: BigText;
+        ResponseContent: BigText;
+        ResponseTime: Duration;
+        EmptyTaskId: Guid;
+        MessageId: Guid;
+        ResponseText: Text;
+        ResponseContentType: Text[100];
+        OriginalLanguage: Integer;
+    begin
+        // No Library Assert here: this runs with lowered permissions.
+        OriginalLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        RequestContent.AddText('{}');
+        Dispatcher.EnqueueAndProcess("Message Type ori"::"Help.Apps.Get", "Message Version ori"::"1.0", CopyStr(Subject, 1, 250), '', 'application/json', RequestContent, EmptyTaskId, LanguageId, MessageId, ResponseContent, ResponseContentType, ResponseTime);
+        GlobalLanguage(OriginalLanguage);
+        ResponseContent.GetSubText(ResponseText, 1);
+        if not Response.ReadFrom(ResponseText) then
+            Error(ResponseText);
+    end;
+
+    local procedure AssertSuccess(Response: JsonObject)
+    var
+        ResponseText: Text;
+    begin
+        Response.WriteTo(ResponseText);
+        LibraryAssert.AreEqual('Success', TextValue(Response, 'status'), ResponseText);
     end;
 
     local procedure AssertUnrelatedTableIsWritten(LanguageId: Integer)

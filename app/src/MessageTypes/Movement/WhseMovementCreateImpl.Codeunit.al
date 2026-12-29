@@ -164,8 +164,10 @@ codeunit 10078421 "Whse Movement Create Impl ori" implements "Msg Interface ori"
         ContractMgt: Codeunit "Msg Contract Mgt ori";
         Entry: JsonObject;
         UnknownParameterNextStepLbl: Label 'Remove this key or consult Help.Implementation.Get for the declared parameters.', Comment = 'is-IS=Fjarlægðu þennan lykil eða skoðaðu Help.Implementation.Get til að sjá skilgreind viðföng.';
+        ParameterTok: Label '<parameter>', Locked = true;
     begin
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PreconditionFailed, 'The location does not use directed put-away and pick.', 'Use Warehouse.InventoryMovement.Create for basic warehouse locations.');
+        AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PreconditionFailed, 'Business Central finds nothing to move.', NothingToMoveNextStep(ParameterTok));
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::InvalidLine, 'A line asks for more than the bin content in fromBin.', 'Read Warehouse.BinContent.Get for the bin and lower the quantity.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::RecordNotFound, 'The item, unit or variant was not found.', 'Check the identifier with Warehouse.Activity.Get (activityType Movement).');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::RecordNotFound, 'A fromBin or toBin was not found at the location.', 'Check the bin with Warehouse.Bin.Get (locationCode, binCode).');
@@ -265,7 +267,7 @@ codeunit 10078421 "Whse Movement Create Impl ori" implements "Msg Interface ori"
             'When a worksheet is named together with lines, the new lines are added after the lines already in that worksheet, and every worksheet line with a quantity above zero is used for the movement. ' +
             'Lines are checked before anything is written: item, variant, unit of measure, both bins and the quantity in the from-bin (counted in base units, across the bin content of that item and variant). Every failing line is reported together in one MultipleErrors answer and nothing is written. ' +
             'Existing worksheet lines are checked the same way. Item, variant, unit and bin codes are upper-cased. A line with a quantity of zero or less is refused. ' +
-            'The movement is committed when it is created, so a later failure does not roll it back. If no movement line comes out of the worksheet, the call answers BusinessCentralError. ' +
+            'The movement is committed when it is created, so a later failure does not roll it back. If Business Central finds nothing to move, the answer is PreconditionFailed and the nextStep names Warehouse.BinContent.Get. If the worksheet has no line with a quantity above zero, the call answers BusinessCentralError. ' +
             'The lines come back as take lines paired with their place bin. Register the movement with Warehouse.Movement.Register; the quantity to handle is read back in the answer.';
         exit(true);
     end;
@@ -283,6 +285,7 @@ codeunit 10078421 "Whse Movement Create Impl ori" implements "Msg Interface ori"
     var
         WhseRecordLookup: Codeunit "Whse Record Lookup ori";
         Context: Codeunit "Whse Write Context ori";
+        NothingHandled: Codeunit "Whse Nothing Handled ori";
         RequestJson: JsonObject;
         Payload: JsonObject;
         LocationCode: Code[10];
@@ -292,6 +295,8 @@ codeunit 10078421 "Whse Movement Create Impl ori" implements "Msg Interface ori"
         DeniedLbl: Label 'You do not have permission to create a warehouse movement.', Comment = 'is-IS=Þú hefur ekki heimild til að stofna vöruhúsafærslu.';
         DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Whse - Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.';
         ProblemsLbl: Label 'Nothing was written.', Comment = 'is-IS=Ekkert var skrifað.';
+        NothingToMoveLbl: Label 'Business Central found nothing to move at location %1.', Comment = '%1 = location, is-IS=Business Central fann ekkert til að færa á staðsetningu %1.';
+        RunSucceeded: Boolean;
     begin
         Context.Reset();
         if not IsEnabled() then begin
@@ -327,12 +332,19 @@ codeunit 10078421 "Whse Movement Create Impl ori" implements "Msg Interface ori"
         // Codeunit.Run with a return value is illegal inside the Omit Commit write transaction (#18).
         if Argument."Omit Commit" then
             Codeunit.Run(Codeunit::"Whse Movement Create Impl ori")
-        else
-            if not Codeunit.Run(Codeunit::"Whse Movement Create Impl ori") then begin
+        else begin
+            BindSubscription(NothingHandled);
+            RunSucceeded := Codeunit.Run(Codeunit::"Whse Movement Create Impl ori");
+            UnbindSubscription(NothingHandled);
+            if not RunSucceeded then begin
                 Context.Reset();
-                Argument.RespondWithLastError();
+                if NothingHandled.WasNothingHandled() then
+                    Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(NothingToMoveLbl, LocationCode), 'locationCode', LocationCode, '', NothingToMoveNextStep(LocationCode))
+                else
+                    Argument.RespondWithLastError();
                 exit;
             end;
+        end;
         WriteCreatedMovement(Argument);
         Context.Reset();
     end;
@@ -717,6 +729,13 @@ codeunit 10078421 "Whse Movement Create Impl ori" implements "Msg Interface ori"
         if Index < 0 then
             exit(KeyName);
         exit(StrSubstNo(LineParameterLbl, Index, KeyName));
+    end;
+
+    local procedure NothingToMoveNextStep(LocationCode: Text): Text
+    var
+        NextStepLbl: Label 'Check the bin content with Warehouse.BinContent.Get (locationCode %1).', Comment = '%1 = location, is-IS=Athugaðu hólfainnihaldið með Warehouse.BinContent.Get (locationCode %1).';
+    begin
+        exit(StrSubstNo(NextStepLbl, LocationCode));
     end;
 
     local procedure AddDeclaredError(var Errors: JsonArray; var Entry: JsonObject; ContractMgt: Codeunit "Msg Contract Mgt ori"; ErrorCode: Enum "Bifrost Error Code ori"; WhenText: Text; NextStep: Text)

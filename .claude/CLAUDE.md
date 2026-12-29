@@ -96,7 +96,8 @@ App range: `10078385–10078484` (private block, 100 IDs).
 | 10078471 | Free |
 | 10078472 | `Whse Document Print Impl ori` and enum value `Warehouse.Document.Print` (#110) |
 | 10078396 | codeunit `Whse Print Render ori` (render helper of Warehouse.Document.Print, #110) |
-| 10078473–10078474, 10078476–10078482 | Free (10078470 is the Bifröst page extension) |
+| 10078473 | `Whse Nothing Handled ori` (#181) |
+| 10078474, 10078476–10078482 | Free (10078470 is the Bifröst page extension) |
 | 10078475 | `Whse Location Get Impl ori` and enum value `Warehouse.Location.Get` (#109) |
 
 Test range: `97000–97099`.
@@ -143,6 +144,8 @@ Test range: `97000–97099`.
 | 97049 | codeunit `Whse Create Rollback Tests ori` (#186) |
 | 97010 | codeunit `Whse Create Fault ori` (#186; separate from permission set 97010) |
 | 97050 | permission set `Whse RollbackTst ori` (#186; separate from codeunit 97050) |
+| 97048–97049 | Reserved for the document flow PR; free |
+| 97070 | `Whse Nothing Handled Tests ori` (#181) |
 | 97050 | `Whse Jnl Test Helper ori` (fixtures of the #48-#57 tests) |
 | 97051–97061 | `Whse Journal Create Tests ori`, `Whse Journal Reg Tests ori`, `Whse PhysInvt Calc Tests ori`, `Whse PhysInvt Reg Tests ori`, `Whse Adjustment Calc Tests ori`, `Whse Wksh GetDocs Tests ori`, `Whse Wksh CreateAct Tests ori`, `Whse ActLine Split Tests ori`, `Whse ActLine ChgBin Tests ori`, `Whse ActLine SetQty Tests ori`, `Whse ActLine Track Tests ori` |
 | 97062 | `Whse Jnl Contract Tests ori` (contracts, bilingual help and write restrictions of #48-#57) |

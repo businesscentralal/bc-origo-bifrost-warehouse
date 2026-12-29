@@ -11,7 +11,7 @@ using System.Utilities;
 /// <summary>
 /// Tests the staged input and output of Warehouse.Bin.Create (#198) through the public dispatcher.
 /// </summary>
-codeunit 97025 "Whse Bin Staged Tests ori"
+codeunit 97068 "Whse Bin Staged Tests ori"
 {
     Subtype = Test;
     TestPermissions = Disabled;

@@ -156,6 +156,7 @@ Test range: `97000–97099`.
 | 97066 | permission set `Whse LocRead Tst ori` (#109) |
 | 97067 | `Whse Document Print Tests ori` (#110) |
 | 97068 | permission set `Whse PrtRead Tst ori` (#110) |
+| 97068 | codeunit `Whse Bin Staged Tests ori` (#198, moved from 97025 on merge) |
 | 97069–97072 | test reports `Whse Print Change Tst ori`, `Whse Print Fail Tst ori`, `Whse Print Commit Tst ori`, `Whse Print CommitFail Tst ori` (#110) |
 | 97073 | permission set `Whse PrtMod Tst ori` (#110, stands for the user's own BC warehouse role) |
 | 97074 | `Whse Setup Action Tests ori` and internal permission set `Whse Page Tst ori` (#165) |

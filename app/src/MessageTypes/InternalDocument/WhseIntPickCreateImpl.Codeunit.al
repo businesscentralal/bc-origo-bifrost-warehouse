@@ -103,6 +103,7 @@ codeunit 10078484 "Whse IntPick Create Impl ori" implements "Msg Interface ori",
     /// <returns>True when parameters are declared.</returns>
     procedure GetParameters(var Parameters: JsonArray): Boolean
     var
+        Parts: Codeunit "Whse Contract Parts ori";
         ContractMgt: Codeunit "Msg Contract Mgt ori";
         LineChildren: JsonArray;
         LinesParameter: JsonObject;
@@ -114,8 +115,8 @@ codeunit 10078484 "Whse IntPick Create Impl ori" implements "Msg Interface ori",
         Parameters.Add(ContractMgt.Parameter('release', 'boolean', false, 'Releases the internal pick after the lines are written. Default true.'));
         Parameters.Add(ContractMgt.Parameter('createActivity', 'boolean', false, 'Also creates the pick from the released internal pick. Default false. Needs release true.'));
         Parameters.Add(ContractMgt.Parameter('assignedUserId', 'string', false, 'Warehouse employee the pick is assigned to. Only with createActivity true.'));
-        Parameters.Add(ContractMgt.Parameter('sortingMethod', 'string', false, 'Sorting method of the pick, for example Item or Bin. Only with createActivity true.'));
-        LinesParameter := ContractMgt.Parameter('lines', 'array', false, 'Lines to pick. At least one line is required.');
+        Parameters.Add(ContractMgt.Parameter('sortingMethod', 'string', false, 'Sorting method of the pick. Only with createActivity true. ' + Parts.ActivitySortingMethods()));
+        LinesParameter := ContractMgt.Parameter('lines', 'array', true, 'Lines to pick. At least one line is required.');
         LineChildren.Add(ContractMgt.Parameter('itemNo', 'string', true, 'Item number.'));
         LineChildren.Add(ContractMgt.Parameter('variantCode', 'string', false, 'Item variant. Optional.'));
         LineChildren.Add(ContractMgt.Parameter('unitOfMeasureCode', 'string', false, 'Unit of measure. Defaults to the item base unit.'));

@@ -143,6 +143,7 @@ codeunit 10078447 "Whse Journal Reg Impl ori" implements "Msg Interface ori", "M
     /// <returns>True when errors are declared.</returns>
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
+        Parts: Codeunit "Whse Contract Parts ori";
         Values: Codeunit "Whse Msg Values ori";
         UnknownParameterNextStepLbl: Label 'Remove this key or consult Help.Implementation.Get for the declared parameters.', Comment = 'is-IS=Fjarlægðu þennan lykil eða skoðaðu Help.Implementation.Get til að sjá skilgreind viðföng.';
     begin
@@ -158,6 +159,7 @@ codeunit 10078447 "Whse Journal Reg Impl ori" implements "Msg Interface ori", "M
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot write the warehouse journal and register, or does not hold the warehouse posting gate.', 'Ask an administrator to assign BIFROST Whse - Full ori and BIFROST WhsePost ori.');
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::MultipleErrors, 'More than one value failed validation.', 'Correct every listed value and send the request again. Nothing was registered.');
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::BusinessCentralError, 'Business Central rejected the registration, for example a negative adjustment above the bin content or missing item tracking.', 'Read the returned text, correct the lines with Warehouse.Journal.Create or Data.Records.Get, and register again. Nothing was registered.');
+        Parts.AddConfirmationErrors(Errors);
         exit(true);
     end;
 
@@ -209,12 +211,14 @@ codeunit 10078447 "Whse Journal Reg Impl ori" implements "Msg Interface ori", "M
     /// <returns>True when an example is declared.</returns>
     procedure GetExamples(var Examples: JsonArray): Boolean
     var
+        Parts: Codeunit "Whse Contract Parts ori";
         ContractMgt: Codeunit "Msg Contract Mgt ori";
     begin
         Examples.Add(ContractMgt.Example(
             'Register a warehouse item journal batch',
-            '{"journalTemplateName":"ITEM","journalBatchName":"DEFAULT","locationCode":"WHITE"}',
+            '{"journalTemplateName":"ITEM","journalBatchName":"DEFAULT","locationCode":"WHITE","expectedCount":1}',
             '{"status":"Success","journalTemplateName":"ITEM","journalBatchName":"DEFAULT","locationCode":"WHITE","registeredLineCount":1,"registerNo":12,"fromEntryNo":301,"toEntryNo":302,"entryCount":2}'));
+        Parts.AddConfirmationExample(Examples, '{"journalTemplateName":"ITEM","journalBatchName":"DEFAULT","locationCode":"WHITE"}', 'WHITE');
         exit(true);
     end;
 

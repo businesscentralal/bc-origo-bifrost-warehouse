@@ -187,8 +187,6 @@ codeunit 10078461 "Whse Wksh CreateAct Impl ori" implements "Msg Interface ori",
         LineChildren.Add(ContractMgt.Parameter('qtyToHandle', 'number', true, 'Quantity to handle, from zero up to the outstanding quantity. Zero leaves the line in the worksheet.'));
         LinesParameter.Add('children', LineChildren);
         Parameters.Add(LinesParameter);
-        Parameters.Add(ContractMgt.Parameter('lineNo', 'integer', true, 'Worksheet line number answered by Warehouse.Worksheet.GetDocuments.'));
-        Parameters.Add(ContractMgt.Parameter('qtyToHandle', 'number', true, 'Quantity to handle, from zero up to the outstanding quantity. Zero leaves the line in the worksheet.'));
         Parameters.Add(ContractMgt.Parameter('assignedUserId', 'string', false, 'Warehouse employee of the location assigned to the created activities.'));
         Parameters.Add(ContractMgt.Parameter('sortingMethod', 'string', false, 'Sorting method of the created activities, one of "None", "Item", "Document", "Shelf or Bin", "Due Date", "Ship-To", "Bin Ranking" or "Action Type".'));
         Parameters.Add(ContractMgt.Parameter('perShipTo', 'boolean', false, 'pick only. One pick per ship-to address.'));

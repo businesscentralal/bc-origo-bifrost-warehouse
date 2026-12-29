@@ -151,18 +151,6 @@ codeunit 10078446 "Whse Journal Create Impl ori" implements "Msg Interface ori",
         LineChildren.Add(ContractMgt.Parameter('expirationDate', 'string', false, 'Expiration date of a new lot or serial number, written as YYYY-MM-DD.'));
         LinesParameter.Add('children', LineChildren);
         Parameters.Add(LinesParameter);
-        Parameters.Add(ContractMgt.Parameter('itemNo', 'string', true, 'Item number on a line.'));
-        Parameters.Add(ContractMgt.Parameter('variantCode', 'string', false, 'Variant code on a line.'));
-        Parameters.Add(ContractMgt.Parameter('unitOfMeasureCode', 'string', false, 'Unit of measure on a line. Defaults to the base unit of measure.'));
-        Parameters.Add(ContractMgt.Parameter('zoneCode', 'string', false, 'Item journal only. Zone of binCode; it must match the zone of the bin.'));
-        Parameters.Add(ContractMgt.Parameter('binCode', 'string', false, 'Item journal only, required there. The bin that is adjusted.'));
-        Parameters.Add(ContractMgt.Parameter('fromBin', 'string', false, 'Reclassification journal only, required there. The bin the quantity is taken from.'));
-        Parameters.Add(ContractMgt.Parameter('toBin', 'string', false, 'Reclassification journal only, required there. The bin the quantity is placed in.'));
-        Parameters.Add(ContractMgt.Parameter('quantity', 'number', true, 'Quantity in the line unit of measure. Item journal: positive adds to the bin, negative removes from it. Reclassification journal: positive only.'));
-        Parameters.Add(ContractMgt.Parameter('lotNo', 'string', false, 'Lot number for an item with warehouse lot tracking.'));
-        Parameters.Add(ContractMgt.Parameter('serialNo', 'string', false, 'Serial number for an item with warehouse serial tracking. The line quantity must then be one base unit.'));
-        Parameters.Add(ContractMgt.Parameter('packageNo', 'string', false, 'Package number for an item with warehouse package tracking.'));
-        Parameters.Add(ContractMgt.Parameter('expirationDate', 'string', false, 'Expiration date of a new lot or serial number, written as YYYY-MM-DD.'));
         exit(true);
     end;
 

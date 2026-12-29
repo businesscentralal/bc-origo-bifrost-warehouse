@@ -23,8 +23,9 @@
 - Do not grant or read Foundation's `Setup ori` table directly.
 - App ID range: `10078385–10078484` (100 IDs; the warehouse#4 move and P2 Warehouse Movement both fit); test ID range: `97000–97099`.
 
-- Help.Apps.Get: Bifrost Warehouse reports its own setup status (HTTP, a warehouse location) to `Help.Apps.Get`
-  through `Whse App Status ori` (10078387), the `OnGetAppStatus` subscriber (#149).
+- Help.Apps.Get: Bifrost Warehouse reports its own setup status (a warehouse location) to `Help.Apps.Get`
+  through `Whse App Status ori` (10078387), the `OnGetAppStatus` subscriber (#149). Without read access to the
+  Location table it answers that the setup cannot be read (#211).
 
 ## AppSource build gate
 

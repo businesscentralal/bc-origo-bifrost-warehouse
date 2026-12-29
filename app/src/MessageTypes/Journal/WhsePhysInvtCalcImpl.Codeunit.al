@@ -166,9 +166,9 @@ codeunit 10078448 "Whse PhysInvt Calc Impl ori" implements "Msg Interface ori", 
         LineFields.Add(ContractMgt.ResponseField('binCode', 'string', 'Bin.'));
         LineFields.Add(ContractMgt.ResponseField('fromBin', 'string', 'Bin the quantity is taken from.'));
         LineFields.Add(ContractMgt.ResponseField('toBin', 'string', 'Bin the quantity is placed in.'));
-        LineFields.Add(ContractMgt.ResponseField('quantity', 'number', 'Counted minus calculated quantity; zero until a count is entered.'));
+        LineFields.Add(ContractMgt.ResponseField('quantity', 'number', 'Counted quantity minus calculated quantity.'));
         LineFields.Add(ContractMgt.ResponseField('qtyCalculated', 'number', 'Quantity the warehouse entries hold in the bin.'));
-        LineFields.Add(ContractMgt.ResponseField('qtyPhysInventory', 'number', 'Counted quantity; Business Central fills it with the calculated quantity.'));
+        LineFields.Add(ContractMgt.ResponseField('qtyPhysInventory', 'number', 'Counted quantity. Until you count, Business Central fills it with the calculated quantity, or with 0 at a location that has Use ADCS turned on.'));
         LineFields.Add(ContractMgt.ResponseField('lotNo', 'string', 'Lot number of a tracked line.'));
         LineFields.Add(ContractMgt.ResponseField('serialNo', 'string', 'Serial number of a tracked line.'));
         LineFields.Add(ContractMgt.ResponseField('packageNo', 'string', 'Package number of a tracked line.'));

@@ -267,6 +267,40 @@ codeunit 97030 "Whse Contract Assert ori"
         exit('');
     end;
 
+    /// <summary>
+    /// Runs a permission refusal in English and in Icelandic, each on a new argument, and asserts the Error status, the code
+    /// and the exact nextStep, so the result does not depend on the session language. The session language is restored.
+    /// </summary>
+    /// <param name="MessageTypeInterface">The message type that refuses.</param>
+    /// <param name="EnglishNextStep">The expected nextStep in 1033.</param>
+    /// <param name="IcelandicNextStep">The expected nextStep in 1039.</param>
+    internal procedure AssertPermissionNextSteps(MessageTypeInterface: Interface "Msg Interface ori"; EnglishNextStep: Text; IcelandicNextStep: Text)
+    var
+        OriginalLanguage: Integer;
+    begin
+        OriginalLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        AssertPermissionNextStep(MessageTypeInterface, EnglishNextStep);
+        GlobalLanguage(1039);
+        AssertPermissionNextStep(MessageTypeInterface, IcelandicNextStep);
+        GlobalLanguage(OriginalLanguage);
+    end;
+
+    local procedure AssertPermissionNextStep(MessageTypeInterface: Interface "Msg Interface ori"; ExpectedNextStep: Text)
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        ResponseJson: JsonObject;
+    begin
+        TempArgument.Init();
+        TempArgument.Version := "Message Version ori"::"1.0";
+        TempArgument.Insert(true);
+        MessageTypeInterface.ExecuteBifrostTask(TempArgument);
+        ResponseJson := TempArgument.GetResponseJson();
+        Assert.AreEqual('Error', TextValue(ResponseJson, 'status'), ResponseText(ResponseJson));
+        Assert.AreEqual('PermissionDenied', TextValue(ResponseJson, 'code'), ResponseText(ResponseJson));
+        Assert.AreEqual(ExpectedNextStep, TextValue(ResponseJson, 'nextStep'), ResponseText(ResponseJson));
+    end;
+
     local procedure TextValue(Source: JsonObject; KeyName: Text): Text
     var
         Token: JsonToken;

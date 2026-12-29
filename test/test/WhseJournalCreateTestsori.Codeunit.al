@@ -251,19 +251,13 @@ codeunit 97051 "Whse Journal Create Tests ori"
     [TestPermissions(TestPermissions::Restrictive)]
     procedure Create_WithoutPermission_ReturnsPermissionDenied()
     var
-        TempArgument: Record "Message Argument ori" temporary;
-        CreateImpl: Codeunit "Whse Journal Create Impl ori";
         LibraryLowerPermissions: Codeunit "Library - Lower Permissions";
         MessageTypeInterface: Interface "Msg Interface ori";
     begin
         LibraryLowerPermissions.PushPermissionSetWithoutDefaults('Whse NoRead Test ori');
         MessageTypeInterface := Enum::"Message Type ori"::"Warehouse.Journal.Create";
         Assert.IsFalse(MessageTypeInterface.IsEnabled(), 'Create must be disabled without journal write permission.');
-        TempArgument.Init();
-        TempArgument.Version := "Message Version ori"::"1.0";
-        TempArgument.Insert(true);
-        CreateImpl.ExecuteBifrostTask(TempArgument);
-        Helper.ExpectError(TempArgument.GetResponseJson(), 'PermissionDenied', 'Ask an administrator to assign BIFROST Whse - Full ori.');
+        ContractAssert.AssertPermissionNextSteps(MessageTypeInterface, 'Ask an administrator to assign BIFROST Whse - Full ori.', 'Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.');
     end;
 
     /// <summary>#68 item 2: the answer echoes the lot that went on the warehouse item tracking line (1033).</summary>

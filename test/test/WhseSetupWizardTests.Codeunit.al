@@ -12,6 +12,9 @@ codeunit 97003 "Whse Setup Wizard Tests"
     Subtype = Test;
     TestPermissions = Disabled;
 
+    var
+        ExpectedTitle: Text;
+
     /// <summary>AC01: the real registration event creates an incomplete Warehouse assisted setup.</summary>
     [Test]
     procedure AC01_RegistrationCreatesIncompleteSetup()
@@ -173,9 +176,19 @@ codeunit 97003 "Whse Setup Wizard Tests"
     procedure AC01_RegistrationIsInExtensionsGroup()
     var
         GuidedExperience: Codeunit "Guided Experience";
+        OriginalLanguage: Integer;
     begin
+        // The platform stores the title in the language of the registration, so each language registers again.
+        OriginalLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        ExpectedTitle := 'Set up Bifrost Warehouse';
         RegisterWizard();
         GuidedExperience.OpenAssistedSetup(Enum::"Assisted Setup Group"::Extensions);
+        GlobalLanguage(1039);
+        ExpectedTitle := 'Setja upp Bifröst vöruhús';
+        RegisterWizard();
+        GuidedExperience.OpenAssistedSetup(Enum::"Assisted Setup Group"::Extensions);
+        GlobalLanguage(OriginalLanguage);
     end;
 
     /// <summary>Checks the actual platform page after it filters the Extensions group.</summary>
@@ -184,7 +197,7 @@ codeunit 97003 "Whse Setup Wizard Tests"
     var
         Assert: Codeunit "Library Assert";
     begin
-        AssistedSetup.Filter.SetFilter(Title, 'Set up Bifrost Warehouse');
+        AssistedSetup.Filter.SetFilter(Title, ExpectedTitle);
         Assert.IsTrue(AssistedSetup.First(), 'Warehouse must be listed in Extensions.');
         AssistedSetup.Completed.AssertEquals(false);
     end;

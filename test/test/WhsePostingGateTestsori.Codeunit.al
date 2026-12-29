@@ -226,13 +226,13 @@ codeunit 97023 "Whse Posting Gate Tests ori"
         ResponseJson: JsonObject;
         ErrorToken: JsonToken;
     begin
-        Assert.AreEqual(0, StrPos(GetLastErrorText(), 'Posting denied'), 'Preview must not be blocked by the posting gate.');
+        Assert.AreEqual(0, StrPos(GetLastErrorText(), 'BIFROST Whse'), 'Preview must not be blocked by the posting gate.');
         if TempArgument.GetResponseContentLength() = 0 then
             exit;
         ResponseJson := TempArgument.GetResponseJson();
         if not ResponseJson.Get('error', ErrorToken) then
             exit;
-        Assert.AreEqual(0, StrPos(ErrorToken.AsValue().AsText(), 'Posting denied'), 'Preview response must not be a posting denial.');
+        Assert.AreEqual(0, StrPos(ErrorToken.AsValue().AsText(), 'BIFROST Whse'), 'Preview response must not be a posting denial.');
         if ResponseJson.Get('code', ErrorToken) then
             Assert.AreNotEqual('PermissionDenied', ErrorToken.AsValue().AsText(), 'Preview must not return PermissionDenied.');
     end;

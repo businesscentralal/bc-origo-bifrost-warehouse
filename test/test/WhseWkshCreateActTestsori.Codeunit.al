@@ -185,19 +185,13 @@ codeunit 97057 "Whse Wksh CreateAct Tests ori"
     [TestPermissions(TestPermissions::Restrictive)]
     procedure CreateActivities_WithoutPermission_ReturnsPermissionDenied()
     var
-        TempArgument: Record "Message Argument ori" temporary;
-        CreateImpl: Codeunit "Whse Wksh CreateAct Impl ori";
         LibraryLowerPermissions: Codeunit "Library - Lower Permissions";
         MessageTypeInterface: Interface "Msg Interface ori";
     begin
         LibraryLowerPermissions.PushPermissionSetWithoutDefaults('Whse NoRead Test ori');
         MessageTypeInterface := Enum::"Message Type ori"::"Warehouse.Worksheet.CreateActivities";
         Assert.IsFalse(MessageTypeInterface.IsEnabled(), 'CreateActivities must be disabled without write permission.');
-        TempArgument.Init();
-        TempArgument.Version := "Message Version ori"::"1.0";
-        TempArgument.Insert(true);
-        CreateImpl.ExecuteBifrostTask(TempArgument);
-        Helper.ExpectError(TempArgument.GetResponseJson(), 'PermissionDenied', 'Ask an administrator to assign BIFROST Whse - Full ori.');
+        ContractAssert.AssertPermissionNextSteps(MessageTypeInterface, 'Ask an administrator to assign BIFROST Whse - Full ori.', 'Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.');
     end;
 
     local procedure GetDocuments(WorksheetType: Text; WorksheetName: Record "Whse. Worksheet Name")

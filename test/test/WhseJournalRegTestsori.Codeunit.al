@@ -135,17 +135,14 @@ codeunit 97052 "Whse Journal Reg Tests ori"
     [TestPermissions(TestPermissions::Restrictive)]
     procedure Register_WithoutPermission_ReturnsPermissionDenied()
     var
-        TempArgument: Record "Message Argument ori" temporary;
-        RegisterImpl: Codeunit "Whse Journal Reg Impl ori";
         LibraryLowerPermissions: Codeunit "Library - Lower Permissions";
+        ContractAssert: Codeunit "Whse Contract Assert ori";
         MessageTypeInterface: Interface "Msg Interface ori";
     begin
         LibraryLowerPermissions.PushPermissionSetWithoutDefaults('Whse NoRead Test ori');
         MessageTypeInterface := Enum::"Message Type ori"::"Warehouse.Journal.Register";
         Assert.IsFalse(MessageTypeInterface.IsEnabled(), 'Register must be disabled without journal write permission.');
-        PrepareArgument(TempArgument);
-        RegisterImpl.ExecuteBifrostTask(TempArgument);
-        Helper.ExpectError(TempArgument.GetResponseJson(), 'PermissionDenied', 'Ask an administrator to assign BIFROST Whse - Full ori.');
+        ContractAssert.AssertPermissionNextSteps(MessageTypeInterface, 'Ask an administrator to assign BIFROST Whse - Full ori.', 'Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.');
     end;
 
     /// <summary>AC08: with journal write permission but without the posting gate the answer names BIFROST WhsePost ori.</summary>
@@ -153,25 +150,15 @@ codeunit 97052 "Whse Journal Reg Tests ori"
     [TestPermissions(TestPermissions::Restrictive)]
     procedure Register_WithoutPostingGate_NamesWhsePost()
     var
-        TempArgument: Record "Message Argument ori" temporary;
-        RegisterImpl: Codeunit "Whse Journal Reg Impl ori";
         LibraryLowerPermissions: Codeunit "Library - Lower Permissions";
+        ContractAssert: Codeunit "Whse Contract Assert ori";
         MessageTypeInterface: Interface "Msg Interface ori";
     begin
         LibraryLowerPermissions.PushPermissionSetWithoutDefaults('BIFROST Full ori');
         LibraryLowerPermissions.AddPermissionSet('Whse JnlGate Tst ori');
         MessageTypeInterface := Enum::"Message Type ori"::"Warehouse.Journal.Register";
         Assert.IsFalse(MessageTypeInterface.IsEnabled(), 'Register must be disabled without BIFROST WhsePost ori.');
-        PrepareArgument(TempArgument);
-        RegisterImpl.ExecuteBifrostTask(TempArgument);
-        Helper.ExpectError(TempArgument.GetResponseJson(), 'PermissionDenied', 'Ask an administrator to assign the BIFROST WhsePost ori permission set.');
-    end;
-
-    local procedure PrepareArgument(var TempArgument: Record "Message Argument ori" temporary)
-    begin
-        TempArgument.Init();
-        TempArgument.Version := "Message Version ori"::"1.0";
-        TempArgument.Insert(true);
+        ContractAssert.AssertPermissionNextSteps(MessageTypeInterface, 'Ask an administrator to assign the BIFROST WhsePost ori permission set.', 'Biddu stjórnanda um að úthluta heimildasettinu BIFROST WhsePost ori.');
     end;
 
     local procedure Send(RequestText: Text): JsonObject

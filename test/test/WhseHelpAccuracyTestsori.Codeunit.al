@@ -439,7 +439,7 @@ codeunit 97066 "Whse Help Accuracy Tests ori"
         exit(false);
     end;
 
-    /// <summary>One request with every top-level key the help of the type lists.</summary>
+    /// <summary>One request with every top-level key the help of the type lists. Each value has the declared type, because a wrong type can be refused before the key names are checked.</summary>
     local procedure AllTopLevelKeys(MessageType: Enum "Message Type ori") Request: JsonObject
     var
         Parameter: JsonToken;
@@ -454,6 +454,12 @@ codeunit 97066 "Whse Help Accuracy Tests ori"
                     ;
                 KeyName = 'expectedCount':
                     Request.Add(KeyName, 1);
+                TextOf(Parameter.AsObject(), 'type') in ['integer', 'number']:
+                    Request.Add(KeyName, 1);
+                TextOf(Parameter.AsObject(), 'type') = 'boolean':
+                    Request.Add(KeyName, false);
+                TextOf(Parameter.AsObject(), 'type') = 'date':
+                    Request.Add(KeyName, '2026-01-15');
                 TextOf(Parameter.AsObject(), 'type') = 'array':
                     Request.Add(KeyName, EmptyArray);
                 TextOf(Parameter.AsObject(), 'type') = 'object':

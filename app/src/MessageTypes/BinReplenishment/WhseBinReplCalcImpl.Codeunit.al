@@ -81,7 +81,7 @@ codeunit 10078429 "Whse Bin Repl Calc Impl ori" implements "Msg Interface ori", 
     /// <returns>Description of this message type.</returns>
     procedure GetDescription(): Text[250]
     var
-        DescriptionLbl: Label 'Calculates bin replenishment into a movement worksheet.', Comment = 'is-IS=Reiknar endurnýjun hólfa inn á færsluvinnublað. Leitarorð: endurnýjun hólfa, færsluvinnublað, bein innsetning og tínsla, lágmarksmagn, tínsluhólf.';
+        DescriptionLbl: Label 'Calculates bin replenishment into a movement worksheet.', Comment = 'is-IS=Reiknar endurnýjun hólfa inn á færsluvinnublað. Leitarorð: endurnýjun hólfa, færsluvinnublað, beinn frágangur og tínsla, lágmarksmagn, tínsluhólf.';
     begin
         exit(DescriptionLbl);
     end;
@@ -90,7 +90,7 @@ codeunit 10078429 "Whse Bin Repl Calc Impl ori" implements "Msg Interface ori", 
     /// <returns>Comma-separated keywords.</returns>
     procedure GetKeywords(): Text
     var
-        KeywordsLbl: Label 'bin replenishment, movement worksheet, directed put-away and pick, minimum quantity, pick bin', Comment = 'is-IS=endurnýjun hólfa, færsluvinnublað, bein innsetning og tínsla, lágmarksmagn, tínsluhólf';
+        KeywordsLbl: Label 'bin replenishment, movement worksheet, directed put-away and pick, minimum quantity, pick bin', Comment = 'is-IS=endurnýjun hólfa, færsluvinnublað, beinn frágangur og tínsla, lágmarksmagn, tínsluhólf';
     begin
         exit(KeywordsLbl);
     end;
@@ -509,7 +509,7 @@ codeunit 10078429 "Whse Bin Repl Calc Impl ori" implements "Msg Interface ori", 
     local procedure EnsureDirected(var Argument: Record "Message Argument ori"; LocationCode: Code[10]): Boolean
     var
         Location: Record Location;
-        DirectedLbl: Label 'Location %1 does not use directed put-away and pick.', Comment = '%1 = location, is-IS=Staðsetning %1 notar ekki beina innsetningu og tínslu.';
+        DirectedLbl: Label 'Location %1 does not use directed put-away and pick.', Comment = '%1 = location, is-IS=Staðsetning %1 er ekki með kveikt á Beinn frágangur og tínsla.';
         DirectedNextStepLbl: Label 'Bin replenishment needs a directed location.', Comment = 'is-IS=Endurnýjun hólfa þarf beina staðsetningu.';
     begin
         Location.SetLoadFields("Directed Put-away and Pick");
@@ -595,7 +595,7 @@ codeunit 10078429 "Whse Bin Repl Calc Impl ori" implements "Msg Interface ori", 
     local procedure RefuseUnknownKeys(RequestJson: JsonObject; var Argument: Record "Message Argument ori")
     var
         KeyName: Text;
-        UnknownLbl: Label 'The key %1 is not a parameter of this message type.', Comment = '%1 = key, is-IS=Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.';
+        UnknownLbl: Label 'The key %1 is not a parameter of this message type.', Comment = '%1 = key, is-IS=Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.';
         UnknownNextStepLbl: Label 'Remove this key or consult Help.Implementation.Get for the declared parameters.', Comment = 'is-IS=Fjarlægðu þennan lykil eða skoðaðu Help.Implementation.Get til að sjá skilgreind viðföng.';
     begin
         foreach KeyName in RequestJson.Keys() do

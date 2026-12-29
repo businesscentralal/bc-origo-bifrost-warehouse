@@ -119,6 +119,7 @@ codeunit 10078388 "Whse BinContent Get Impl ori" implements "Msg Interface ori",
         ContractMgt: Codeunit "Msg Contract Mgt ori";
     begin
         Parts.AddNextStepError(Errors, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot read bin contents.', 'Ask an administrator to assign BIFROST Whse - Read ori.');
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'data is not a JSON object, or tableView, itemNo, locationCode, binCode or variantCode is not text or is too long.', 'Send data as a JSON object with text values.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidFilterField, 'A table-view filter names a field that cannot be filtered.', 'Use a valid Bin Content field name.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'A table-view filter value cannot be read. The paging values have their own entry below.', 'Send text filter values.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::MultipleErrors, 'Both skip and take failed validation.', 'Correct every listed value and send the request again.'));
@@ -199,6 +200,7 @@ codeunit 10078388 "Whse BinContent Get Impl ori" implements "Msg Interface ori",
     var
         BinContent: Record "Bin Content";
         Context: Codeunit "Whse Write Context ori";
+        WhseRecordLookup: Codeunit "Whse Record Lookup ori";
         RecRef: RecordRef;
         RequestJson: JsonObject;
         ResponseJson: JsonObject;
@@ -222,7 +224,10 @@ codeunit 10078388 "Whse BinContent Get Impl ori" implements "Msg Interface ori",
         Argument.AssertIsLicensed();
         Argument.AssertVersion1();
 
-        RequestJson := Argument.GetRequestJson();
+        if not WhseRecordLookup.TryReadIdentifiers(Argument, '', RequestJson) then
+            exit;
+        ValidateValues(RequestJson, Argument);
+        // Every problem of the request is answered together, a bad skip or take included.
         if not Context.RespondOrReadPaging(RequestJson, Argument, PagingProblemsLbl, Skip, Take) then
             exit;
 
@@ -284,6 +289,26 @@ codeunit 10078388 "Whse BinContent Get Impl ori" implements "Msg Interface ori",
         ResponseJson.Add('result', ResultArray);
         Argument.SetResponseJson(ResponseJson);
         Argument."Content Type" := Argument.GetContentTypeJson();
+    end;
+
+    local procedure ValidateValues(RequestJson: JsonObject; var Argument: Record "Message Argument ori")
+    var
+        BinContent: Record "Bin Content";
+        Context: Codeunit "Whse Write Context ori";
+        TextValue: Text;
+        Present: Boolean;
+    begin
+        // A table view has no field length of its own.
+        Context.ReadText(RequestJson, 'tableView', MaxTableViewLength(), Argument, TextValue, Present, 'tableView');
+        Context.ReadText(RequestJson, 'itemNo', MaxStrLen(BinContent."Item No."), Argument, TextValue, Present, 'itemNo');
+        Context.ReadText(RequestJson, 'locationCode', MaxStrLen(BinContent."Location Code"), Argument, TextValue, Present, 'locationCode');
+        Context.ReadText(RequestJson, 'binCode', MaxStrLen(BinContent."Bin Code"), Argument, TextValue, Present, 'binCode');
+        Context.ReadText(RequestJson, 'variantCode', MaxStrLen(BinContent."Variant Code"), Argument, TextValue, Present, 'variantCode');
+    end;
+
+    local procedure MaxTableViewLength(): Integer
+    begin
+        exit(100000);
     end;
 
     local procedure TryGetRequestText(RequestJson: JsonObject; PropertyName: Text; var Value: Text): Boolean

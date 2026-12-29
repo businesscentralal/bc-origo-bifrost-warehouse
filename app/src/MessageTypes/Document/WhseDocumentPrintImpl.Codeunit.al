@@ -39,7 +39,7 @@ codeunit 10078472 "Whse Document Print Impl ori" implements "Msg Interface ori",
     /// <returns>Description of this message type.</returns>
     procedure GetDescription(): Text[250]
     var
-        DescriptionLbl: Label 'Prints a warehouse pick, put-away, movement, receipt or shipment as a PDF, like the paper list Business Central prints.', Comment = 'is-IS=Prentar tínslulista, uppröðunarlista, tilfærslulista, móttöku eða afhendingu í vöruhúsi sem PDF, eins og pappírslistann sem Business Central prentar. Leitarorð: prenta vöruhúsaskjal, PDF tínslulisti, PDF móttaka, PDF afhending.';
+        DescriptionLbl: Label 'Prints a warehouse pick, put-away, movement, receipt or shipment as a PDF, like the paper list Business Central prints.', Comment = 'is-IS=Prentar tínslulista, frágangslista, tilfærslulista, móttöku eða afhendingu í vöruhúsi sem PDF, eins og pappírslistann sem Business Central prentar. Leitarorð: prenta vöruhúsaskjal, PDF tínslulisti, PDF móttaka, PDF afhending.';
     begin
         exit(DescriptionLbl);
     end;
@@ -48,7 +48,7 @@ codeunit 10078472 "Whse Document Print Impl ori" implements "Msg Interface ori",
     /// <returns>Comma-separated keywords.</returns>
     procedure GetKeywords(): Text
     var
-        KeywordsLbl: Label 'print warehouse document, pdf, picking list, put-away list, movement list, warehouse receipt, warehouse shipment, posted receipt, posted shipment', Comment = 'is-IS=prenta vöruhúsaskjal, pdf, tínslulisti, uppröðunarlisti, tilfærslulisti, vöruhúsamóttaka, vöruhúsaafhending, bókuð móttaka, bókuð afhending';
+        KeywordsLbl: Label 'print warehouse document, pdf, picking list, put-away list, movement list, warehouse receipt, warehouse shipment, posted receipt, posted shipment', Comment = 'is-IS=prenta vöruhúsaskjal, pdf, tínslulisti, frágangslisti, tilfærslulisti, vöruhúsamóttaka, vöruhúsaafhending, bókuð móttaka, bókuð afhending';
     begin
         exit(KeywordsLbl);
     end;
@@ -279,14 +279,14 @@ codeunit 10078472 "Whse Document Print Impl ori" implements "Msg Interface ori",
         DocumentTypeKnown: Boolean;
         Rendered: Boolean;
         Staged: Boolean;
-        CountsPrintsLbl: Label 'Business Central''s pick, put-away and movement reports (also the inventory ones) count each print on the activity, and your user has no write access (insert, modify and delete) on Warehouse Activity Header.', Comment = 'is-IS=Skýrslur Business Central fyrir tínslu, uppröðun og tilfærslu telja hverja prentun á aðgerðinni og notandinn þinn hefur ekki skrifheimild (færa inn, breyta og eyða) á Warehouse Activity Header.';
-        CountsPrintsNextStepLbl: Label 'Printing a pick, put-away or movement (also inventory) needs write access (insert, modify and delete) on Warehouse Activity Header from your own Business Central warehouse role. The print count is rolled back.', Comment = 'is-IS=Til að prenta tínslu, uppröðun eða tilfærslu þarf skrifheimild (færa inn, breyta og eyða) á Warehouse Activity Header úr þínu eigin vöruhúsahlutverki í Business Central. Prentfjöldinn er færður til baka.';
+        CountsPrintsLbl: Label 'Business Central''s pick, put-away and movement reports (also the inventory ones) count each print on the activity, and your user has no write access (insert, modify and delete) on Warehouse Activity Header.', Comment = 'is-IS=Skýrslur Business Central fyrir tínslu, frágang og tilfærslu telja hverja prentun á aðgerðinni og notandinn þinn hefur ekki skrifheimild (færa inn, breyta og eyða) á Warehouse Activity Header.';
+        CountsPrintsNextStepLbl: Label 'Printing a pick, put-away or movement (also inventory) needs write access (insert, modify and delete) on Warehouse Activity Header from your own Business Central warehouse role. The print count is rolled back.', Comment = 'is-IS=Til að prenta tínslu, frágang eða tilfærslu þarf skrifheimild (færa inn, breyta og eyða) á Warehouse Activity Header úr þínu eigin vöruhúsahlutverki í Business Central. Prentfjöldinn er færður til baka.';
         DeniedLbl: Label 'You do not have permission to print this warehouse document.', Comment = 'is-IS=Þú hefur ekki heimild til að prenta þetta vöruhúsaskjal.';
         DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Whse - Read ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Read ori.';
         ProblemsLbl: Label 'The request has invalid values.', Comment = 'is-IS=Beiðnin hefur ógild gildi.';
         MissingLbl: Label 'documentType is required.', Comment = 'is-IS=documentType er nauðsynlegt.';
         MissingNextStepLbl: Label 'Send documentType pick, putAway, movement, inventoryPick, inventoryPutAway, inventoryMovement, receipt, shipment, postedReceipt or postedShipment.', Comment = 'is-IS=Sendu documentType pick, putAway, movement, inventoryPick, inventoryPutAway, inventoryMovement, receipt, shipment, postedReceipt eða postedShipment.';
-        ValueLbl: Label 'Parameter %1 has the value %2, which is not one of the values listed in the help.', Comment = '%1 = parameter, %2 = value, is-IS=Færibreytan %1 hefur gildið %2 sem er ekki eitt af gildunum sem talin eru upp í hjálpinni.';
+        ValueLbl: Label 'Parameter %1 has the value %2, which is not one of the values listed in the help.', Comment = '%1 = parameter, %2 = value, is-IS=Viðfangið %1 hefur gildið %2 sem er ekki eitt af gildunum sem talin eru upp í hjálpinni.';
         ValueNextStepLbl: Label 'Use one of the values listed in the help.', Comment = 'is-IS=Notaðu eitt af gildunum sem talin eru upp í hjálpinni.';
         LanguageNextStepLbl: Label 'Send a language code from the Language list, or leave languageCode out.', Comment = 'is-IS=Sendu tungumálakóða úr tungumálalistanum eða slepptu languageCode.';
         LanguageExpectedLbl: Label 'A code from the Language list', Comment = 'is-IS=Kóði úr tungumálalistanum';
@@ -414,9 +414,9 @@ codeunit 10078472 "Whse Document Print Impl ori" implements "Msg Interface ori",
         Token: JsonToken;
         Written: Text;
         OutputText: Text;
-        FormatLbl: Label 'Parameter output must be text.', Comment = 'is-IS=Færibreytan output verður að vera texti.';
+        FormatLbl: Label 'Parameter output must be text.', Comment = 'is-IS=Viðfangið output verður að vera texti.';
         FormatNextStepLbl: Label 'Send output as text: inline or staged.', Comment = 'is-IS=Sendu output sem texta: inline eða staged.';
-        ValueLbl: Label 'Parameter %1 has the value %2, which is not one of the values listed in the help.', Comment = '%1 = parameter, %2 = value, is-IS=Færibreytan %1 hefur gildið %2 sem er ekki eitt af gildunum sem talin eru upp í hjálpinni.';
+        ValueLbl: Label 'Parameter %1 has the value %2, which is not one of the values listed in the help.', Comment = '%1 = parameter, %2 = value, is-IS=Viðfangið %1 hefur gildið %2 sem er ekki eitt af gildunum sem talin eru upp í hjálpinni.';
         ValueNextStepLbl: Label 'Send output inline or staged, or leave output out.', Comment = 'is-IS=Sendu output inline eða staged, eða slepptu output.';
     begin
         Staged := false;
@@ -552,7 +552,7 @@ codeunit 10078472 "Whse Document Print Impl ori" implements "Msg Interface ori",
     local procedure RefuseUnknownKeys(RequestJson: JsonObject; var Argument: Record "Message Argument ori")
     var
         KeyName: Text;
-        UnknownLbl: Label 'The key %1 is not a parameter of this message type.', Comment = '%1 = key, is-IS=Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.';
+        UnknownLbl: Label 'The key %1 is not a parameter of this message type.', Comment = '%1 = key, is-IS=Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.';
         UnknownNextStepLbl: Label 'Remove this key or consult Help.Implementation.Get for the declared parameters.', Comment = 'is-IS=Fjarlægðu þennan lykil eða skoðaðu Help.Implementation.Get til að sjá skilgreind viðföng.';
     begin
         foreach KeyName in RequestJson.Keys() do

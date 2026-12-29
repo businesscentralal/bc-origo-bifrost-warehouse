@@ -72,7 +72,7 @@ codeunit 97000 "Whse BinContent Get Tests ori"
         ResultArray: JsonArray;
         Token: JsonToken;
     begin
-        ExecuteBinContentGet('{"locationCode":"WH-NO-MATCH","itemNo":"MISSING"}', ResponseJson);
+        ExecuteBinContentGet('{"locationCode":"WH-NOMATCH","itemNo":"MISSING"}', ResponseJson);
 
         Assert.IsTrue(GetTextProperty(ResponseJson, 'status') = 'Success', 'A zero-match list query should succeed.');
         Assert.IsTrue(GetIntegerProperty(ResponseJson, 'noOfRecords') = 0, 'The zero-match count should be zero.');

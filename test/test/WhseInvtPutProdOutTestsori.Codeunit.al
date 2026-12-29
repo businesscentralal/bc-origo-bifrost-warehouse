@@ -117,6 +117,14 @@ codeunit 97093 "Whse InvtPut ProdOut Tests ori"
         Assert.AreEqual(0, CountPutaways(ProductionOrder."No."), 'Nothing to put away must not create an inventory put-away.');
     end;
 
+    /// <summary>An output line without a default bin is left out and named in one warning, in English and Icelandic (#184).</summary>
+    [Test]
+    procedure Create_ProdOutputLineWithoutBin_WarnsInBothLanguages()
+    begin
+        VerifyLeftOutOutput(1033);
+        VerifyLeftOutOutput(1039);
+    end;
+
     /// <summary>A firm planned production order is refused and gets no put-away.</summary>
     [Test]
     procedure Create_FirmPlannedOrder_IsRefused()
@@ -186,6 +194,51 @@ codeunit 97093 "Whse InvtPut ProdOut Tests ori"
         Assert.AreEqual('ConflictingIdentifiers', TextValue(ResponseJson, 'code'), ResponseText(ResponseJson));
         Assert.AreEqual(0, CountPutaways(ProductionOrder."No."), 'Nothing should be created for the first order.');
         Assert.AreEqual(0, CountPutaways(OtherOrder."No."), 'Nothing should be created for the second order.');
+    end;
+
+    local procedure VerifyLeftOutOutput(LanguageId: Integer)
+    var
+        Location: Record Location;
+        Item: Record Item;
+        SecondItem: Record Item;
+        ProductionOrder: Record "Production Order";
+        ProdOrderLine: Record "Prod. Order Line";
+        Helper: Codeunit "Whse Receipt Test Helper ori";
+        ResponseJson: JsonObject;
+        Token: JsonToken;
+        Warning: JsonObject;
+        ExpectedMessage: Text;
+        ExpectedNextStep: Text;
+        NoBinTxt: Label 'Line %1 was left out of the inventory put-away: item %2, quantity %3, has no default bin at location %4.', Comment = '%1 = source line number, %2 = item number, %3 = quantity, %4 = location', Locked = true;
+        NoBinIsTxt: Label 'Línu %1 var sleppt úr birgðafráganginum: vara %2, magn %3, er ekki með sjálfgefið hólf á staðsetningu %4.', Comment = '%1 = source line number, %2 = item number, %3 = quantity, %4 = location', Locked = true;
+        NoBinNextStepTxt: Label 'Set a default bin with Warehouse.DefaultBin.Set, or turn on Always Create Put-away Line on location %1. Then post this put-away and send Warehouse.InventoryPutAway.Create again for the rest.', Comment = '%1 = location', Locked = true;
+        NoBinNextStepIsTxt: Label 'Stilltu sjálfgefið hólf með Warehouse.DefaultBin.Set, eða kveiktu á Always Create Put-away Line á staðsetningu %1. Bókaðu svo þennan frágang og sendu Warehouse.InventoryPutAway.Create aftur fyrir það sem eftir er.', Comment = '%1 = location', Locked = true;
+    begin
+        PrepareProductionOrder(Location, Item, ProductionOrder, true, true);
+        Location.Validate("Always Create Put-away Line", false);
+        Location.Modify(true);
+        LibraryInventory.CreateItem(SecondItem);
+        LibraryManufacturing.CreateProdOrderLine(ProdOrderLine, ProductionOrder.Status, ProductionOrder."No.", SecondItem."No.", '', Location.Code, 3);
+        ProdOrderLine.Validate("Bin Code", '');
+        ProdOrderLine.Modify(true);
+        ExpectedMessage := NoBinTxt;
+        ExpectedNextStep := NoBinNextStepTxt;
+        if LanguageId = 1039 then begin
+            ExpectedMessage := NoBinIsTxt;
+            ExpectedNextStep := NoBinNextStepIsTxt;
+        end;
+
+        Assert.IsTrue(Helper.RunMessageInLanguage(Enum::"Message Type ori"::"Warehouse.InventoryPutAway.Create", '', OutputRequest(ProductionOrder."No."), ResponseJson, LanguageId), 'The create response should be JSON.');
+
+        Assert.AreEqual('Success', TextValue(ResponseJson, 'status'), ResponseText(ResponseJson));
+        Assert.AreEqual(1, IntegerValue(FirstPutaway(ResponseJson), 'lineCount'), ResponseText(ResponseJson));
+        Assert.IsTrue(ResponseJson.Get('warnings', Token), ResponseText(ResponseJson));
+        Assert.AreEqual(1, Token.AsArray().Count(), ResponseText(ResponseJson));
+        Token.AsArray().Get(0, Token);
+        Warning := Token.AsObject();
+        Assert.AreEqual('PreconditionFailed', TextValue(Warning, 'code'), ResponseText(ResponseJson));
+        Assert.AreEqual(StrSubstNo(ExpectedMessage, ProdOrderLine."Line No.", SecondItem."No.", 3, Location.Code), TextValue(Warning, 'message'), 'The warning names the output line in the language of the call.');
+        Assert.AreEqual(StrSubstNo(ExpectedNextStep, Location.Code), TextValue(Warning, 'nextStep'), 'The next step names the default bin and the location in the language of the call.');
     end;
 
     local procedure PrepareProductionOrder(var Location: Record Location; var Item: Record Item; var ProductionOrder: Record "Production Order"; Release: Boolean; OutputPutAway: Boolean)

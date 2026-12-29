@@ -84,12 +84,17 @@ codeunit 97028 "Whse Omit Commit Tests ori"
         ShipmentNo: Code[20];
         ResponseJson: JsonObject;
         ErrorText: Text;
+        OriginalLanguage: Integer;
     begin
+        // The message runs in English, so the expected posting error is built in English too.
+        OriginalLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
         ShipmentNo := CreateShipmentWithOpenRequest(ExpectedError);
         asserterror ShipmentHelper.RunMessage(Enum::"Message Type ori"::"Warehouse.Shipment.Post", ShipmentNo, '', ResponseJson, true);
         ErrorText := GetLastErrorText();
         Assert.AreEqual(ExpectedError, ErrorText, 'The original Business Central posting error must propagate unchanged.');
         Assert.IsFalse(ErrorText.Contains('transaction'), 'Posting must not fail on Codeunit.Run transaction rules.');
+        GlobalLanguage(OriginalLanguage);
     end;
 
     /// <summary>The committing mode continues to return posting errors as JSON.</summary>
@@ -100,13 +105,18 @@ codeunit 97028 "Whse Omit Commit Tests ori"
         ShipmentNo: Code[20];
         ResponseJson: JsonObject;
         Token: JsonToken;
+        OriginalLanguage: Integer;
     begin
+        // The message runs in English, so the expected posting error is built in English too.
+        OriginalLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
         ShipmentNo := CreateShipmentWithOpenRequest(ExpectedError);
         Assert.IsTrue(ShipmentHelper.RunMessage(Enum::"Message Type ori"::"Warehouse.Shipment.Post", ShipmentNo, '', ResponseJson, false), 'Response must parse.');
         Assert.IsTrue(ResponseJson.Get('status', Token), 'status missing.');
         Assert.AreEqual('Error', Token.AsValue().AsText(), 'Posting failure must remain isolated.');
         Assert.IsTrue(ResponseJson.Get('error', Token), 'error missing.');
         Assert.AreEqual(ExpectedError, Token.AsValue().AsText(), 'The original Business Central posting error must remain in the JSON response.');
+        GlobalLanguage(OriginalLanguage);
     end;
 
     local procedure AssertPreviewRefused(MessageType: Enum "Message Type ori"; ResponseJson: JsonObject)

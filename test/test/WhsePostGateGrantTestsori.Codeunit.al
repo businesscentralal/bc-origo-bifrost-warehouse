@@ -109,7 +109,7 @@ codeunit 97024 "Whse Post Gate Grant Tests ori"
         Assert.IsTrue(ResponseJson.Get('code', CodeToken), 'code missing: ' + ResponseText);
         Assert.AreEqual('MissingParameter', CodeToken.AsValue().AsText(), 'An empty subject should fail lookup, not the posting gate.');
         Assert.IsTrue(ResponseJson.Get('error', ErrorToken), 'error missing');
-        Assert.AreEqual(0, StrPos(ErrorToken.AsValue().AsText(), 'Posting denied'), ErrorToken.AsValue().AsText());
+        Assert.AreEqual(0, StrPos(ErrorToken.AsValue().AsText(), 'BIFROST Whse'), ErrorToken.AsValue().AsText());
     end;
 
     /// <summary>The new post and register types are enabled with BIFROST WhsePost ori and no direct write on the registered or posted headers.</summary>
@@ -149,7 +149,7 @@ codeunit 97024 "Whse Post Gate Grant Tests ori"
         ResponseJson.WriteTo(ResponseText);
         Assert.IsTrue(ResponseJson.Get('code', CodeToken), 'code missing: ' + ResponseText);
         Assert.AreNotEqual('PermissionDenied', CodeToken.AsValue().AsText(), ResponseText);
-        Assert.AreEqual(0, StrPos(ResponseText, 'Posting denied'), ResponseText);
+        Assert.AreEqual(0, StrPos(ResponseText, 'BIFROST Whse'), ResponseText);
     end;
 
     local procedure LowerToWhsePost(var LibraryLowerPermissions: Codeunit "Library - Lower Permissions")

@@ -97,7 +97,7 @@ codeunit 10078447 "Whse Journal Reg Impl ori" implements "Msg Interface ori", "M
         ContractMgt: Codeunit "Msg Contract Mgt ori";
     begin
         Target.Add(ContractMgt.TargetEntry('subject', 'location code', 'The directed location. Optional when locationCode is sent.'));
-        Target.Add(ContractMgt.TargetEntry('data.journalTemplateName + data.journalBatchName + data.locationCode', 'journal batch', 'The warehouse item or reclassification journal batch to register.'));
+        Target.Add(ContractMgt.TargetEntry('data.locationCode, data.journalBatchName, data.journalTemplateName', 'journal batch', 'The warehouse item or reclassification journal batch to register.'));
         exit(true);
     end;
 

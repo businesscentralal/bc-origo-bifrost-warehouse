@@ -149,6 +149,7 @@ Test range: `97000–97099`.
 | 97051–97061 | `Whse Journal Create Tests ori`, `Whse Journal Reg Tests ori`, `Whse PhysInvt Calc Tests ori`, `Whse PhysInvt Reg Tests ori`, `Whse Adjustment Calc Tests ori`, `Whse Wksh GetDocs Tests ori`, `Whse Wksh CreateAct Tests ori`, `Whse ActLine Split Tests ori`, `Whse ActLine ChgBin Tests ori`, `Whse ActLine SetQty Tests ori`, `Whse ActLine Track Tests ori` |
 | 97062 | `Whse Jnl Contract Tests ori` (contracts, bilingual help and write restrictions of #48-#57) |
 | 97063 | permission set `Whse JnlGate Tst ori` (journal register posting-gate refusal) |
+| 97063 | codeunit `Whse Refusal Text Tests ori` (#185; separate from permission set 97063) |
 | 97064 | permission set `Whse RegUser Tst ori` (#70 allowed-user register tests) |
 | 97065 | `Whse Location Get Tests ori` (#109) |
 | 97066 | permission set `Whse LocRead Tst ori` (#109) |

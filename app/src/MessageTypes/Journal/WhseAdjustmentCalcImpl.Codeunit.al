@@ -469,7 +469,7 @@ codeunit 10078450 "Whse Adjustment Calc Impl ori" implements "Msg Interface ori"
         Location: Record Location;
         NotFoundLbl: Label '%1 %2 was not found.', Comment = '%1 = table caption, %2 = value, is-IS=%1 %2 fannst ekki.';
         NotFoundNextStepLbl: Label 'Check the value and send the request again.', Comment = 'is-IS=Athugaðu gildið og sendu beiðnina aftur.';
-        DirectedLbl: Label 'Location %1 does not use directed put-away and pick, so it has no warehouse adjustment.', Comment = '%1 = location, is-IS=Staðsetning %1 notar ekki beina frágangs- og tínsluvinnslu, svo hún hefur enga leiðréttingu vöruhúss.';
+        DirectedLbl: Label 'Location %1 does not use directed put-away and pick, so it has no warehouse adjustment.', Comment = '%1 = location, is-IS=Staðsetning %1 er ekki með kveikt á Beinn frágangur og tínsla, svo hún hefur enga leiðréttingu vöruhúss.';
         DirectedNextStepLbl: Label 'Send a directed location, or omit locationCode.', Comment = 'is-IS=Sendu beina staðsetningu, eða slepptu locationCode.';
     begin
         if ItemText <> '' then begin

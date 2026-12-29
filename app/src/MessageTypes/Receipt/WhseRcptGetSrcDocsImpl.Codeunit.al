@@ -181,7 +181,7 @@ codeunit 10078431 "Whse Rcpt GetSrcDocs Impl ori" implements "Msg Interface ori"
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::MissingParameter, 'No receipt and no locationCode were sent.', 'Send receiptNo for an existing receipt or locationCode for a new one.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::RecordNotFound, 'The warehouse receipt or the location does not exist.', 'Create it with Warehouse.Receipt.Create or pass locationCode.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::ConflictingIdentifiers, 'Two identifiers name different receipts, locationCode is not the receipt location, or a named source document is at another location.', 'Use a receipt at the same location.');
-        AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PreconditionFailed, 'No released warehouse request matches the filters (the parameter names the filters that were sent), or the location does not require receive.', 'Release the source documents first; read Warehouse.Request.Get.');
+        AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PreconditionFailed, 'No released warehouse request matches the filters (the parameter names the filters that were sent), the location does not require receive, or a named source document has a released request that the date filter leaves out.', 'Release the source documents first; read Warehouse.Request.Get. For the date filter, leave expectedReceiptDateFrom and expectedReceiptDateTo out or set the date on the source document.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::InvalidParameter, 'sourceDocument is not one of the listed values, or a date range ends before it starts.', 'Use one of the values listed in the help.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::InvalidParameterFormat, 'A value has the wrong JSON type, sourceNos is not an array of strings, or a date is not YYYY-MM-DD.', 'Send text for codes, an array of strings for sourceNos and dates as YYYY-MM-DD.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::UnknownParameter, 'The request contains a key this type does not accept.', UnknownParameterNextStepLbl);
@@ -268,7 +268,7 @@ codeunit 10078431 "Whse Rcpt GetSrcDocs Impl ori" implements "Msg Interface ori"
     begin
         Notes := 'Send receiptNo (or systemId, or the subject) to add lines to an existing receipt, or only locationCode to create a new receipt at that location; when a receipt is named, locationCode must be its location. A new location must have Require Receive set. ' +
             'Only released inbound source documents (purchase orders, sales return orders and inbound transfers) that are not completely handled and sit at the receipt location are considered. sourceDocument, sourceNos, vendorNo and the expected receipt dates narrow them. sourceNos is an array of text values, so send document numbers as strings. ' +
-            'Every sourceNos entry must have a released request at the receipt location. A number released at another location is refused as ConflictingIdentifiers and an unreleased one as PreconditionFailed; the refusal names the entry. ' +
+            'Every sourceNos entry must have a released request at the receipt location. A number released at another location is refused as ConflictingIdentifiers and an unreleased one as PreconditionFailed; the refusal names the entry. A released one that the date filter leaves out is refused as PreconditionFailed with a text that says so. ' +
             'If a new receipt would get no lines it is removed again, and the answer has an empty receiptNo, created false and linesAdded 0. ' +
             'Source lines that already sit on another warehouse receipt are not added; they are listed under skipped with the receipt that holds them. When lines are added to an existing receipt, only the lines added by this call are counted in linesAdded and sourceDocuments. ' +
             'Bad parameters are collected and answered together as MultipleErrors. The run is all-or-nothing: a failure leaves nothing written, and nothing is posted. ' +
@@ -458,7 +458,7 @@ codeunit 10078431 "Whse Rcpt GetSrcDocs Impl ori" implements "Msg Interface ori"
         DateFrom: Date;
         DateTo: Date;
         Present: Boolean;
-        ValueLbl: Label 'Parameter %1 has the value %2, which is not one of the values listed in the help.', Comment = '%1 = parameter, %2 = value, is-IS=Færibreytan %1 hefur gildið %2 sem er ekki eitt af gildunum sem talin eru upp í hjálpinni.';
+        ValueLbl: Label 'Parameter %1 has the value %2, which is not one of the values listed in the help.', Comment = '%1 = parameter, %2 = value, is-IS=Viðfangið %1 hefur gildið %2 sem er ekki eitt af gildunum sem talin eru upp í hjálpinni.';
         ValueNextStepLbl: Label 'Use one of the values listed in the help.', Comment = 'is-IS=Notaðu eitt af gildunum sem talin eru upp í hjálpinni.';
         RangeLbl: Label 'The date range %1 ends before it starts.', Comment = '%1 = parameter, is-IS=Dagsetningabilið %1 endar áður en það byrjar.';
     begin
@@ -517,6 +517,8 @@ codeunit 10078431 "Whse Rcpt GetSrcDocs Impl ori" implements "Msg Interface ori"
         SourceNo: Text;
         Index: Integer;
         NoneLbl: Label 'No released warehouse request at location %1 matches the filters.', Comment = '%1 = location code, is-IS=Engin útgefin vöruhúsabeiðni á staðsetningu %1 passar við síurnar.';
+        DateFilteredLbl: Label 'Source document %1 has a released warehouse request at location %2, but the expected receipt date filter leaves it out.', Comment = '%1 = source no., %2 = location code, is-IS=Upprunaskjal %1 er með útgefna vöruhúsabeiðni á staðsetningu %2, en sían á áætlaða móttökudagsetningu útilokar það.';
+        DateFilteredNextStepLbl: Label 'Leave expectedReceiptDateFrom and expectedReceiptDateTo out, or set the expected receipt date on the source document.', Comment = 'is-IS=Slepptu expectedReceiptDateFrom og expectedReceiptDateTo eða skráðu áætlaða móttökudagsetningu á upprunaskjalið.';
         NotReleasedLbl: Label 'Source document %1 has no released warehouse request at location %2.', Comment = '%1 = source no., %2 = location code, is-IS=Upprunaskjal %1 hefur enga útgefna vöruhúsabeiðni á staðsetningu %2.';
         ReleaseNextStepLbl: Label 'Release the source documents first; read Warehouse.Request.Get.', Comment = 'is-IS=Gefðu upprunaskjölin út fyrst; lestu Warehouse.Request.Get.';
         OtherLocationLbl: Label 'Source document %1 is at location %2, not at the receipt location %3.', Comment = '%1 = source no., %2 = source location, %3 = receipt location, is-IS=Upprunaskjal %1 er á staðsetningu %2, ekki á staðsetningu móttökunnar %3.';
@@ -527,20 +529,34 @@ codeunit 10078431 "Whse Rcpt GetSrcDocs Impl ori" implements "Msg Interface ori"
         foreach SourceNo in SourceNos do begin
             NamedRequest.CopyFilters(WarehouseRequest);
             NamedRequest.SetRange("Source No.", CopyStr(SourceNo, 1, MaxStrLen(NamedRequest."Source No.")));
-            if NamedRequest.IsEmpty() then begin
-                NamedRequest.SetRange("Location Code");
-                NamedRequest.SetLoadFields("Location Code");
-                if NamedRequest.FindFirst() then
-                    Argument.AddError("Bifrost Error Code ori"::ConflictingIdentifiers, StrSubstNo(OtherLocationLbl, SourceNo, NamedRequest."Location Code", LocationCode), StrSubstNo(ParameterLbl, Index), SourceNo, LocationCode, SameLocationNextStepLbl)
-                else
-                    Argument.AddError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(NotReleasedLbl, SourceNo, LocationCode), StrSubstNo(ParameterLbl, Index), SourceNo, '', ReleaseNextStepLbl);
-            end;
+            if NamedRequest.IsEmpty() then
+                if IsLeftOutByDate(NamedRequest) then
+                    Argument.AddError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(DateFilteredLbl, SourceNo, LocationCode), StrSubstNo(ParameterLbl, Index), SourceNo, '', DateFilteredNextStepLbl)
+                else begin
+                    NamedRequest.SetRange("Location Code");
+                    NamedRequest.SetLoadFields("Location Code");
+                    if NamedRequest.FindFirst() then
+                        Argument.AddError("Bifrost Error Code ori"::ConflictingIdentifiers, StrSubstNo(OtherLocationLbl, SourceNo, NamedRequest."Location Code", LocationCode), StrSubstNo(ParameterLbl, Index), SourceNo, LocationCode, SameLocationNextStepLbl)
+                    else
+                        Argument.AddError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(NotReleasedLbl, SourceNo, LocationCode), StrSubstNo(ParameterLbl, Index), SourceNo, '', ReleaseNextStepLbl);
+                end;
             Index += 1;
         end;
         if Argument.HasCollectedErrors() then
             exit;
         if WarehouseRequest.IsEmpty() then
             Argument.AddError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(NoneLbl, LocationCode), FilterKeys, '', '', ReleaseNextStepLbl);
+    end;
+
+    local procedure IsLeftOutByDate(var NamedRequest: Record "Warehouse Request"): Boolean
+    var
+        Undated: Record "Warehouse Request";
+    begin
+        if NamedRequest.GetFilter("Expected Receipt Date") = '' then
+            exit(false);
+        Undated.CopyFilters(NamedRequest);
+        Undated.SetRange("Expected Receipt Date");
+        exit(not Undated.IsEmpty());
     end;
 
     local procedure WriteResponse(var Argument: Record "Message Argument ori"; var WarehouseRequest: Record "Warehouse Request"; ReceiptNo: Code[20]; LocationCode: Code[10]; Created: Boolean; SnapshotLineNo: Integer)
@@ -667,7 +683,7 @@ codeunit 10078431 "Whse Rcpt GetSrcDocs Impl ori" implements "Msg Interface ori"
     local procedure RefuseUnknownKeys(RequestJson: JsonObject; var Argument: Record "Message Argument ori")
     var
         KeyName: Text;
-        UnknownLbl: Label 'The key %1 is not a parameter of this message type.', Comment = '%1 = key, is-IS=Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.';
+        UnknownLbl: Label 'The key %1 is not a parameter of this message type.', Comment = '%1 = key, is-IS=Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.';
         UnknownNextStepLbl: Label 'Remove this key or consult Help.Implementation.Get for the declared parameters.', Comment = 'is-IS=Fjarlægðu þennan lykil eða skoðaðu Help.Implementation.Get til að sjá skilgreind viðföng.';
     begin
         foreach KeyName in RequestJson.Keys() do

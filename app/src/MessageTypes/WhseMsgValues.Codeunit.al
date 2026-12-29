@@ -121,7 +121,7 @@ codeunit 10078467 "Whse Msg Values ori"
         Context: Codeunit "Whse Write Context ori";
         ReceivedText: Text;
         TextPresent: Boolean;
-        FormatLbl: Label 'Parameter %1 must be a date written as YYYY-MM-DD.', Comment = '%1 = parameter, is-IS=Færibreytan %1 verður að vera dagsetning á sniðinu YYYY-MM-DD.';
+        FormatLbl: Label 'Parameter %1 must be a date written as YYYY-MM-DD.', Comment = '%1 = parameter, is-IS=Viðfangið %1 verður að vera dagsetning á sniðinu YYYY-MM-DD.';
     begin
         Value := 0D;
         Present := false;
@@ -147,7 +147,7 @@ codeunit 10078467 "Whse Msg Values ori"
     internal procedure ReadArray(SourceJson: JsonObject; KeyName: Text; var Argument: Record "Message Argument ori"; var Value: JsonArray; var Present: Boolean): Boolean
     var
         Token: JsonToken;
-        FormatLbl: Label 'Parameter %1 must be an array of objects.', Comment = '%1 = parameter, is-IS=Færibreytan %1 verður að vera fylki hluta.';
+        FormatLbl: Label 'Parameter %1 must be an array of objects.', Comment = '%1 = parameter, is-IS=Viðfangið %1 verður að vera fylki hluta.';
         FormatNextStepLbl: Label 'Send the lines as an array of objects.', Comment = 'is-IS=Sendu línurnar sem fylki hluta.';
     begin
         Clear(Value);
@@ -198,7 +198,7 @@ codeunit 10078467 "Whse Msg Values ori"
     internal procedure RefuseUnknownKeys(SourceJson: JsonObject; AllowedKeys: List of [Text]; var Argument: Record "Message Argument ori"; ArrayName: Text; Index: Integer)
     var
         KeyName: Text;
-        UnknownLbl: Label 'The key %1 is not a parameter of this message type.', Comment = '%1 = key, is-IS=Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.';
+        UnknownLbl: Label 'The key %1 is not a parameter of this message type.', Comment = '%1 = key, is-IS=Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.';
         UnknownNextStepLbl: Label 'Remove this key or consult Help.Implementation.Get for the declared parameters.', Comment = 'is-IS=Fjarlægðu þennan lykil eða skoðaðu Help.Implementation.Get til að sjá skilgreind viðföng.';
     begin
         foreach KeyName in SourceJson.Keys() do

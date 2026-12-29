@@ -158,6 +158,7 @@ codeunit 10078390 "Whse Activity Get Impl ori" implements "Msg Interface ori", "
                 end;
         end;
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'activityType is not a valid warehouse activity type.', 'Use a value from the Warehouse Activity Type enum.'));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'activityType, locationCode, assignedUserId or whseDocumentNo is not text or is too long, or includeLines is not true or false.', 'Send text for codes and true or false for includeLines.'));
         Parts.AddCollectedPagingErrors(Errors);
         exit(true);
     end;
@@ -232,7 +233,8 @@ codeunit 10078390 "Whse Activity Get Impl ori" implements "Msg Interface ori", "
             'A number or SystemId (as subject, no, activityNo, systemId, recordSystemId or id) selects one activity; if another filter then excludes it, the answer is RecordNotFound that names systemId, not an empty result. Without an identifier, no match is Success with an empty result. ' +
             'Without activityType the activity number is looked up across all activity types; send activityType when the same number may exist in more than one type. ' +
             'whseDocumentNo keeps the activities that have at least one line for that warehouse document. ' +
-            'includeLines adds every line of each returned activity, and lines is an empty array when the activity has none. A value for includeLines other than true or false is ignored, not refused, and no lines are returned. ' +
+            'includeLines adds every line of each returned activity, and lines is an empty array when the activity has none. ' +
+            'includeLines must be true or false, and activityType, locationCode, assignedUserId and whseDocumentNo must be text; anything else is refused as InvalidParameterFormat. ' +
             'Quantities are read as they stand: set the quantity to handle with Warehouse.ActivityLine.SetQtyToHandle before registering a partial quantity.';
         exit(true);
     end;
@@ -276,6 +278,7 @@ codeunit 10078390 "Whse Activity Get Impl ori" implements "Msg Interface ori", "
         NotFoundNextStepTxt: Label 'Check the number with Data.Records.Get on table %1.', Comment = '%1 = table caption, is-IS=Athugaðu númerið með Data.Records.Get á töflunni %1.';
         InvalidActivityTypeErr: Label '"%1" is not a valid warehouse activity type (from activityType).', Comment = '%1 = received value, is-IS="%1" er ekki gild tegund vöruhúsavirkni (úr activityType).';
         PagingProblemsLbl: Label 'The warehouse query contains invalid paging values.', Comment = 'is-IS=Fyrirspurn vöruhúss inniheldur ógild síðuskiptingargildi.';
+        ActivityTypeNextStepTxt: Label 'Send activityType as one of: %1.', Comment = '%1 = list of activity types, is-IS=Sendu activityType sem eitt af: %1.';
         DeniedLbl: Label 'You do not have permission to read warehouse activities.', Comment = 'is-IS=Þú hefur ekki heimild til að lesa vöruhúsaaðgerðir.';
         DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Whse - Read ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Read ori.';
     begin
@@ -288,13 +291,15 @@ codeunit 10078390 "Whse Activity Get Impl ori" implements "Msg Interface ori", "
 
         if not WhseRecordLookup.TryReadIdentifiers(Argument, 'systemId=guid,recordSystemId=guid,id=guid,no=no,activityNo=no', RequestJson) then
             exit;
+        ValidateValues(RequestJson, Argument);
+        // Every problem of the request is answered together, a bad skip or take included.
         if not Context.RespondOrReadPaging(RequestJson, Argument, PagingProblemsLbl, Skip, Take) then
             exit;
 
         if TryGetRequestText(RequestJson, 'activityType', ActivityTypeText) then begin
             ActivityTypeSpecified := true;
             if not TryParseActivityType(ActivityTypeText, ActivityType) then begin
-                Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, StrSubstNo(InvalidActivityTypeErr, ActivityTypeText), 'activityType', ActivityTypeText, '', '');
+                Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, StrSubstNo(InvalidActivityTypeErr, ActivityTypeText), 'activityType', ActivityTypeText, ActivityTypeList(), StrSubstNo(ActivityTypeNextStepTxt, ActivityTypeList()));
                 exit;
             end;
         end;
@@ -376,6 +381,54 @@ codeunit 10078390 "Whse Activity Get Impl ori" implements "Msg Interface ori", "
         ResponseJson.Add('result', ResultArray);
         Argument.SetResponseJson(ResponseJson);
         Argument."Content Type" := Argument.GetContentTypeJson();
+    end;
+
+    local procedure ValidateValues(RequestJson: JsonObject; var Argument: Record "Message Argument ori")
+    var
+        ActivityHeader: Record "Warehouse Activity Header";
+        Context: Codeunit "Whse Write Context ori";
+        Token: JsonToken;
+        TextValue: Text;
+        BooleanValue: Boolean;
+        Present: Boolean;
+        TypeFormatErr: Label 'Parameter activityType must be text.', Comment = 'is-IS=Viðfangið activityType verður að vera texti.';
+        TypeNextStepTxt: Label 'Send activityType as one of: %1.', Comment = '%1 = list of activity types, is-IS=Sendu activityType sem eitt af: %1.';
+    begin
+        // activityType has its own refusal, so that a value of the wrong type is told which values are accepted.
+        if RequestJson.Get('activityType', Token) then
+            if not IsTextOrNull(Token) then
+                Argument.AddError("Bifrost Error Code ori"::InvalidParameterFormat, TypeFormatErr, 'activityType', Argument.TokenAsText(Token), ActivityTypeList(), StrSubstNo(TypeNextStepTxt, ActivityTypeList()));
+        Context.ReadText(RequestJson, 'locationCode', MaxStrLen(ActivityHeader."Location Code"), Argument, TextValue, Present, 'locationCode');
+        Context.ReadText(RequestJson, 'assignedUserId', MaxStrLen(ActivityHeader."Assigned User ID"), Argument, TextValue, Present, 'assignedUserId');
+        Context.ReadText(RequestJson, 'whseDocumentNo', MaxStrLen(ActivityHeader."No."), Argument, TextValue, Present, 'whseDocumentNo');
+        Context.ReadBoolean(RequestJson, 'includeLines', Argument, BooleanValue, Present, 'includeLines');
+    end;
+
+    local procedure IsTextOrNull(Token: JsonToken): Boolean
+    var
+        Written: Text;
+    begin
+        if not Token.IsValue() then
+            exit(false);
+        if Token.AsValue().IsNull() then
+            exit(true);
+        // JSON strings always serialize with an opening quotation mark; other JSON types do not.
+        Token.WriteTo(Written);
+        exit(CopyStr(Written, 1, 1) = '"');
+    end;
+
+    local procedure ActivityTypeList(): Text
+    var
+        EnumName: Text;
+        Result: Text;
+    begin
+        foreach EnumName in Enum::"Warehouse Activity Type".Names() do
+            if DelChr(EnumName, '=', ' ') <> '' then begin
+                if Result <> '' then
+                    Result += ', ';
+                Result += EnumName;
+            end;
+        exit(Result);
     end;
 
     local procedure ResolveActivityIdentifiers(var Argument: Record "Message Argument ori"; RequestJson: JsonObject; ActivityTypeSpecified: Boolean; ActivityType: Enum "Warehouse Activity Type"; var ActivitySystemId: Guid; var SingleLookup: Boolean): Boolean

@@ -1194,7 +1194,7 @@ codeunit 97067 "Whse Document Print Tests ori"
         AssertRefused(English, 'UnknownParameter');
         AssertRefused(Icelandic, 'UnknownParameter');
         Assert.AreEqual('The key id is not a parameter of this message type.', TextOf(English, 'error'), 'English names the unknown key.');
-        Assert.AreEqual('Lykillinn id er ekki færibreyta þessarar skilaboðagerðar.', TextOf(Icelandic, 'error'), 'Icelandic names the unknown key.');
+        Assert.AreEqual('Lykillinn id er ekki viðfang þessarar skilaboðagerðar.', TextOf(Icelandic, 'error'), 'Icelandic names the unknown key.');
         Assert.AreNotEqual(TextOf(English, 'nextStep'), TextOf(Icelandic, 'nextStep'), 'Next step translated.');
         Assert.IsFalse(English.Contains('contentBase64'), 'No English PDF on refusal.');
         Assert.IsFalse(Icelandic.Contains('contentBase64'), 'No Icelandic PDF on refusal.');

@@ -444,7 +444,7 @@ codeunit 10078418 "Whse Bin Get Impl ori" implements "Msg Interface ori", "Msg C
     local procedure RefuseUnknownKeys(RequestJson: JsonObject; var Argument: Record "Message Argument ori")
     var
         KeyName: Text;
-        UnknownLbl: Label 'The key %1 is not a parameter of this message type.', Comment = '%1 = key, is-IS=Lykillinn %1 er ekki færibreyta þessarar skilaboðagerðar.';
+        UnknownLbl: Label 'The key %1 is not a parameter of this message type.', Comment = '%1 = key, is-IS=Lykillinn %1 er ekki viðfang þessarar skilaboðagerðar.';
         UnknownNextStepLbl: Label 'Remove this key or consult Help.Implementation.Get for the declared parameters.', Comment = 'is-IS=Fjarlægðu þennan lykil eða skoðaðu Help.Implementation.Get til að sjá skilgreind viðföng.';
     begin
         foreach KeyName in RequestJson.Keys() do
@@ -462,9 +462,9 @@ codeunit 10078418 "Whse Bin Get Impl ori" implements "Msg Interface ori", "Msg C
         Token: JsonToken;
         ValueText: Text;
         Received: Text;
-        FormatLbl: Label 'Parameter %1 must be text.', Comment = '%1 = parameter, is-IS=Færibreytan %1 verður að vera texti.';
+        FormatLbl: Label 'Parameter %1 must be text.', Comment = '%1 = parameter, is-IS=Viðfangið %1 verður að vera texti.';
         FormatNextStepLbl: Label 'Send text for codes and true or false for empty and includeContent.', Comment = 'is-IS=Sendu texta fyrir kóða og true eða false fyrir empty og includeContent.';
-        TooLongLbl: Label 'Parameter %1 is longer than %2 characters.', Comment = '%1 = parameter, %2 = maximum, is-IS=Færibreytan %1 er lengri en %2 stafir.';
+        TooLongLbl: Label 'Parameter %1 is longer than %2 characters.', Comment = '%1 = parameter, %2 = maximum, is-IS=Viðfangið %1 er lengra en %2 stafir.';
         TooLongNextStepLbl: Label 'Send a shorter value.', Comment = 'is-IS=Sendu styttra gildi.';
     begin
         Clear(Value);
@@ -497,7 +497,7 @@ codeunit 10078418 "Whse Bin Get Impl ori" implements "Msg Interface ori", "Msg C
     local procedure ReadBoolean(RequestJson: JsonObject; KeyName: Text; var Argument: Record "Message Argument ori"; var Value: Boolean; var Present: Boolean): Boolean
     var
         Token: JsonToken;
-        FormatLbl: Label 'Parameter %1 must be true or false.', Comment = '%1 = parameter, is-IS=Færibreytan %1 verður að vera true eða false.';
+        FormatLbl: Label 'Parameter %1 must be true or false.', Comment = '%1 = parameter, is-IS=Viðfangið %1 verður að vera true eða false.';
         FormatNextStepLbl: Label 'Send text for codes and true or false for empty and includeContent.', Comment = 'is-IS=Sendu texta fyrir kóða og true eða false fyrir empty og includeContent.';
     begin
         Clear(Value);

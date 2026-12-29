@@ -4449,6 +4449,30 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Birgðatínslan var bókuð en bókaða tínslan fannst ekki.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse InvtPick Post Impl ori - Method WritePostedInRun - NamedType MissingPostedErr</note>
         </trans-unit>
+        <trans-unit id="Codeunit 3890069751 - Method 1386275839 - NamedType 3663100738" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Line %1 was left out of the inventory put-away: item %2, quantity %3, has no default bin at location %4.</source>
+          <target>Línu %1 var sleppt úr birgðafráganginum: vara %2, magn %3, er ekki með sjálfgefið hólf á staðsetningu %4.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = source line number, %2 = item number, %3 = quantity, %4 = location, is-IS=Línu %1 var sleppt úr birgðafráganginum: vara %2, magn %3, er ekki með sjálfgefið hólf á staðsetningu %4.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse InvtPut Create Impl ori - Method AddLeftOutWarnings - NamedType NoBinLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3890069751 - Method 1386275839 - NamedType 1133548997" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Set a default bin with Warehouse.DefaultBin.Set, or turn on Always Create Put-away Line on location %1. Then post this put-away and send Warehouse.InventoryPutAway.Create again for the rest.</source>
+          <target>Stilltu sjálfgefið hólf með Warehouse.DefaultBin.Set, eða kveiktu á Always Create Put-away Line á staðsetningu %1. Bókaðu svo þennan frágang og sendu Warehouse.InventoryPutAway.Create aftur fyrir það sem eftir er.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = location, is-IS=Stilltu sjálfgefið hólf með Warehouse.DefaultBin.Set, eða kveiktu á Always Create Put-away Line á staðsetningu %1. Bókaðu svo þennan frágang og sendu Warehouse.InventoryPutAway.Create aftur fyrir það sem eftir er.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse InvtPut Create Impl ori - Method AddLeftOutWarnings - NamedType NoBinNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3890069751 - Method 1386275839 - NamedType 3843581809" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Line %1 is not on the inventory put-away: item %2, quantity %3.</source>
+          <target>Lína %1 er ekki á birgðafráganginum: vara %2, magn %3.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = source line number, %2 = item number, %3 = quantity, is-IS=Lína %1 er ekki á birgðafráganginum: vara %2, magn %3.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse InvtPut Create Impl ori - Method AddLeftOutWarnings - NamedType LeftOutLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3890069751 - Method 1386275839 - NamedType 2523715990" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Check the line on the source document. Then post this put-away and send Warehouse.InventoryPutAway.Create again for the rest.</source>
+          <target>Athugaðu línuna á upprunaskjalinu. Bókaðu svo þennan frágang og sendu Warehouse.InventoryPutAway.Create aftur fyrir það sem eftir er.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Athugaðu línuna á upprunaskjalinu. Bókaðu svo þennan frágang og sendu Warehouse.InventoryPutAway.Create aftur fyrir það sem eftir er.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse InvtPut Create Impl ori - Method AddLeftOutWarnings - NamedType LeftOutNextStepLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 3890069751 - Method 102246956 - NamedType 650235816" size-unit="char" translate="yes" xml:space="preserve">
           <source>subject and sourceNo or systemId name different documents.</source>
           <target>subject og sourceNo eða systemId nefna mismunandi skjöl.</target>
@@ -4532,6 +4556,24 @@
           <target>Athugaðu að upprunaskjalið hafi opið magn til frágangs á staðsetningu með Inventory Put-away; fyrir Prod. Output skaltu fyrst bóka frálag pöntunarinnar eða bóka það án vöruhúsameðhöndlunar.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Athugaðu að upprunaskjalið hafi opið magn til frágangs á staðsetningu með Inventory Put-away; fyrir Prod. Output skaltu fyrst bóka frálag pöntunarinnar eða bóka það án vöruhúsameðhöndlunar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse InvtPut Create Impl ori - Method NothingNextStep - NamedType NothingNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3890069751 - Method 662527697 - NamedType 2359003977" size-unit="char" translate="yes" xml:space="preserve">
+          <source>item %1 at location %2 (line %3, quantity %4)</source>
+          <target>vöru %1 á staðsetningu %2 (lína %3, magn %4)</target>
+          <note from="Developer" annotates="general" priority="2">%1 = item number, %2 = location, %3 = source line number, %4 = quantity, is-IS=vöru %1 á staðsetningu %2 (lína %3, magn %4)</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse InvtPut Create Impl ori - Method NothingRefusal - NamedType ItemLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3890069751 - Method 662527697 - NamedType 1230998523" size-unit="char" translate="yes" xml:space="preserve">
+          <source>No inventory put-away was created: there is no default bin for %1.</source>
+          <target>Enginn birgðafrágangur var stofnaður: sjálfgefið hólf vantar fyrir %1.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = the items and locations, is-IS=Enginn birgðafrágangur var stofnaður: sjálfgefið hólf vantar fyrir %1.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse InvtPut Create Impl ori - Method NothingRefusal - NamedType NoBinErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3890069751 - Method 662527697 - NamedType 1133548997" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Set a default bin with Warehouse.DefaultBin.Set, or turn on Always Create Put-away Line on location %1, then send the request again.</source>
+          <target>Stilltu sjálfgefið hólf með Warehouse.DefaultBin.Set, eða kveiktu á Always Create Put-away Line á staðsetningu %1, og sendu svo beiðnina aftur.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = location, is-IS=Stilltu sjálfgefið hólf með Warehouse.DefaultBin.Set, eða kveiktu á Always Create Put-away Line á staðsetningu %1, og sendu svo beiðnina aftur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse InvtPut Create Impl ori - Method NothingRefusal - NamedType NoBinNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3890069751 - Method 1946877232 - NamedType 3917977900" size-unit="char" translate="yes" xml:space="preserve">
           <source>No inventory put-away was created: nothing is waiting to be put away.</source>

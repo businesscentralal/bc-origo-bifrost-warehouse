@@ -285,7 +285,7 @@ codeunit 10078444 "Whse Rcpt CrossDock Impl ori" implements "Msg Interface ori",
         Apply: Boolean;
         Ran: Boolean;
         Failure: Text;
-        UnknownLbl: Label 'Unknown parameter %1.', Comment = '%1 = parameter, is-IS=Óþekkt færibreyta %1.';
+        UnknownLbl: Label 'Unknown parameter %1.', Comment = '%1 = parameter, is-IS=Óþekkt viðfang %1.';
         DeniedLbl: Label 'You do not have permission to calculate cross-docking.', Comment = 'is-IS=Þú hefur ekki heimild til að reikna gegnumstreymi.';
         SetupLbl: Label 'The receipt location does not use cross-docking.', Comment = 'is-IS=Staðsetning móttökunnar notar ekki gegnumstreymi.';
         InvalidLbl: Label 'The cross-dock request has an invalid format.', Comment = 'is-IS=Beiðnin um gegnumstreymi er á ógildu sniði.';

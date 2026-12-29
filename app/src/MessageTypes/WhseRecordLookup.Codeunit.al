@@ -124,7 +124,7 @@ codeunit 10078455 "Whse Record Lookup ori"
         KeyName: Text;
         Received: Text;
         HasErrors: Boolean;
-        InvalidTypeErr: Label 'Parameter "%1" must be %2.', Comment = '%1 = parameter name, %2 = expected JSON type, is-IS=Færibreytan "%1" verður að vera %2.';
+        InvalidTypeErr: Label 'Parameter "%1" must be %2.', Comment = '%1 = parameter name, %2 = expected JSON type, is-IS=Viðfangið "%1" verður að vera %2.';
         ObjectTypeTxt: Label 'a JSON object', Comment = 'is-IS=JSON-hlutur';
         StringTypeTxt: Label 'a JSON string', Comment = 'is-IS=JSON-strengur';
         ObjectNextStepTxt: Label 'Send data as a JSON object.', Comment = 'is-IS=Sendu data sem JSON-hlut.';

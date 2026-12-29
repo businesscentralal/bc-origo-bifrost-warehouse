@@ -50,7 +50,7 @@ codeunit 10078483 "Whse IntPutAw Create Impl ori" implements "Msg Interface ori"
     /// <returns>Description of this message type.</returns>
     procedure GetDescription(): Text[250]
     var
-        DescriptionLbl: Label 'Creates an internal put-away for stock in a bin at a directed location, and optionally the put-away.', Comment = 'is-IS=Stofnar innri frágang fyrir birgðir í hólfi á beinni staðsetningu og valfrjálst frágang. Leitarorð: innri frágangur, ganga frá úr hólfi, skila á lager, tæma móttökuhólf, leiðréttingarhólf, bein innsetning.';
+        DescriptionLbl: Label 'Creates an internal put-away for stock in a bin at a directed location, and optionally the put-away.', Comment = 'is-IS=Stofnar innri frágang fyrir birgðir í hólfi á beinni staðsetningu og valfrjálst frágang. Leitarorð: innri frágangur, ganga frá úr hólfi, skila á lager, tæma móttökuhólf, leiðréttingarhólf, beinn frágangur.';
     begin
         exit(DescriptionLbl);
     end;
@@ -59,7 +59,7 @@ codeunit 10078483 "Whse IntPutAw Create Impl ori" implements "Msg Interface ori"
     /// <returns>Comma-separated keywords.</returns>
     procedure GetKeywords(): Text
     var
-        KeywordsLbl: Label 'internal put-away, put away from bin, return to stock, empty receive bin, adjustment bin, directed put-away', Comment = 'is-IS=innri frágangur, ganga frá úr hólfi, skila á lager, tæma móttökuhólf, leiðréttingarhólf, bein innsetning';
+        KeywordsLbl: Label 'internal put-away, put away from bin, return to stock, empty receive bin, adjustment bin, directed put-away', Comment = 'is-IS=innri frágangur, ganga frá úr hólfi, skila á lager, tæma móttökuhólf, leiðréttingarhólf, beinn frágangur';
     begin
         exit(KeywordsLbl);
     end;
@@ -68,7 +68,7 @@ codeunit 10078483 "Whse IntPutAw Create Impl ori" implements "Msg Interface ori"
     /// <returns>Selection description.</returns>
     procedure GetSelectionDescription(): Text
     var
-        SelectionLbl: Label 'Creates and releases an internal put-away at a directed location. Use Warehouse.InventoryMovement.Create for a location without directed put-away and pick.', Comment = 'is-IS=Stofnar og gefur út innri frágang á beinni staðsetningu. Notaðu Warehouse.InventoryMovement.Create fyrir staðsetningu án beinnar innsetningar og tínslu.';
+        SelectionLbl: Label 'Creates and releases an internal put-away at a directed location. Use Warehouse.InventoryMovement.Create for a location without directed put-away and pick.', Comment = 'is-IS=Stofnar og gefur út innri frágang á beinni staðsetningu. Notaðu Warehouse.InventoryMovement.Create fyrir staðsetningu þar sem ekki er kveikt á Beinn frágangur og tínsla.';
     begin
         exit(SelectionLbl);
     end;

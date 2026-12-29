@@ -68,7 +68,7 @@ codeunit 10078484 "Whse IntPick Create Impl ori" implements "Msg Interface ori",
     /// <returns>Selection description.</returns>
     procedure GetSelectionDescription(): Text
     var
-        SelectionLbl: Label 'Creates and releases an internal pick at a directed location. Use Warehouse.InventoryMovement.Create for a location without directed put-away and pick.', Comment = 'is-IS=Stofnar og gefur út innri tínslu á beinni staðsetningu. Notaðu Warehouse.InventoryMovement.Create fyrir staðsetningu án beinnar innsetningar og tínslu.';
+        SelectionLbl: Label 'Creates and releases an internal pick at a directed location. Use Warehouse.InventoryMovement.Create for a location without directed put-away and pick.', Comment = 'is-IS=Stofnar og gefur út innri tínslu á beinni staðsetningu. Notaðu Warehouse.InventoryMovement.Create fyrir staðsetningu þar sem ekki er kveikt á Beinn frágangur og tínsla.';
     begin
         exit(SelectionLbl);
     end;

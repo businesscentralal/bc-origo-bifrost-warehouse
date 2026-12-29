@@ -352,7 +352,7 @@ codeunit 10078412 "Whse Pick Create Impl ori" implements "Msg Interface ori", "M
         SourceNoMissingLbl: Label 'sourceNo is required when sourceType is %1.', Comment = '%1 = source type, is-IS=sourceNo er nauðsynlegt þegar sourceType er %1.';
         SourceTypeMissingLbl: Label 'sourceNo needs sourceType.', Comment = 'is-IS=sourceNo krefst sourceType.';
         ConflictLbl: Label 'sourceType %1 cannot be combined with the shipment identifier %2.', Comment = '%1 = source type, %2 = key, is-IS=Ekki er hægt að sameina sourceType %1 og afhendingarauðkennið %2.';
-        FormatLbl: Label 'Parameter "%1" must be a JSON string.', Comment = '%1 = key, is-IS=Færibreytan "%1" verður að vera JSON-strengur.';
+        FormatLbl: Label 'Parameter "%1" must be a JSON string.', Comment = '%1 = key, is-IS=Viðfangið "%1" verður að vera JSON-strengur.';
         FormatNextStepLbl: Label 'Send the value as a JSON string.', Comment = 'is-IS=Sendu gildið sem JSON-streng.';
     begin
         SourceType := SourceType::Shipment;

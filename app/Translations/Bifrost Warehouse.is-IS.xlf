@@ -945,6 +945,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Lestu opnar vöruhúsamóttökur og -afhendingar með Warehouse.Document.Get.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse App Status ori - NamedType ReadyNextLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 3918846204 - NamedType 2286228458" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The warehouse setup cannot be read because read access to the Location table is missing. An administrator can give you that access.</source>
+          <target>Ekki er hægt að lesa uppsetningu vöruhússins því að lesaðgang að töflunni Birgðageymsla vantar. Kerfisstjóri getur veitt þér þann aðgang.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Ekki er hægt að lesa uppsetningu vöruhússins því að lesaðgang að töflunni Birgðageymsla vantar. Kerfisstjóri getur veitt þér þann aðgang.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse App Status ori - NamedType SetupUnreadableLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 3918846204 - NamedType 2812804659" size-unit="char" translate="yes" xml:space="preserve">
           <source>The assisted setup Set up Bifrost Warehouse walks through user access. Warehouse makes no outbound HTTP calls of its own.</source>
           <target>Uppsetning með leiðsögn, Setja upp Bifröst vöruhús, fer yfir aðgang notenda. Vöruhús sendir engar eigin HTTP-beiðnir út á við.</target>

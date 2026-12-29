@@ -2,20 +2,20 @@
 
 ## Current Foundation input
 
-The active CI/test input is the signed, no-friend Foundation **28.0.26.1014** from the
+The active CI/test input is the signed, no-friend Foundation **28.0.26.1052** from the
 green `main` build of core commit
-`6d0734b9d795d7d03fd4037c161e1f0613358f77`, built by
-[CI/CD run 51797103294](https://github.com/OrigoSoftwareSolutions/bc-origo-bifrost-core/actions/runs/51797103294)
-(#1014, attempt 2). `candidate1014` replaces candidate896 (and the historical 865/858/677/632/530
+`5a108b4f8eb11b64f2afc0f1030052044cafbd4b`, built by
+[CI/CD run 52343915611](https://github.com/OrigoSoftwareSolutions/bc-origo-bifrost-core/actions/runs/52343915611)
+(#1052, attempt 1). `candidate1052` replaces candidate1014 (and the historical 896/865/858/677/632/530
 profiles below). The package SHA256 is
-`c815f9f48befe8d9d291ae6c40b8621184eda56904d4e1c5ddc9960d33fc57e8`, compiler
-18.1.49.35371. Apps artifact **17855397332** has archive SHA256
-`a2c806d9280743d4245d29b614b42053341dc0a7e3b1f44974f6e3b71a0051df`;
-TestApps artifact **17858741260** has archive SHA256
-`cf66bc8c475750d0a8544515200be58d3c8cefb04af677066b549270912e2a6a`, and its
+`1359e0a33f7bb1a34c6829e04509c12be988891799e26cee4a10eb6bde8046d9`, compiler
+18.1.49.35371. Apps artifact **18071781537** has archive SHA256
+`51ad9a38d10c458f48cb5419687c9fddcfac05c4b70d301e0a92534f587e2c8f`;
+TestApps artifact **18075521620** has archive SHA256
+`fa081b50f8601f938980a56e5d110e123464c1f1318760f84cbc327f57ddb120`, and its
 Foundation package with the Foundation Tests friend has SHA256
-`8d11a292cb41b0bffced40a48750fd819e5b3fccf989210093de2636e2bc9d79`. `.AL-Go/settings.json` probes
-`latestBuild` version `1.0.23.1014`, which is this exact package, so no separate probe identity
+`99c532c7b43c0236b3e256a42a6fe879f6dfe10a6d868c9ec37e480283d5a490`. `.AL-Go/settings.json` probes
+`latestBuild` version `1.0.23.1052`, which is this exact package, so no separate probe identity
 is approved. This is a build before the Foundation 28.0.26 release: before this app's own
 release, move the pin to the published 28.0.26
 ([core#1880](https://github.com/OrigoSoftwareSolutions/bc-origo-bifrost-core/issues/1880)).
@@ -23,9 +23,9 @@ The package hashes, source, build, compiler identity, no-friend requirement and
 known TestApps collision remain exact checks. Unknown bytes are still refused.
 The product and test Foundation floor is **28.0.26.0**.
 `controlled523` remains an explicit historical test fixture. Historical receipts
-below are not proof for the current input. Supply the 1014 Apps package to
-`-CandidateFoundationPackage` and the 1014 archives (`foundation1014-<artifactId>.zip`)
-to `-CandidateArtifactFolder`. The Actions artifacts expire on 25.03.2027; the
+below are not proof for the current input. Supply the 1052 Apps package to
+`-CandidateFoundationPackage` and the 1052 archives (`foundation1052-<artifactId>.zip`)
+to `-CandidateArtifactFolder`. The Actions artifacts expire on 28.03.2027; the
 restore step downloads the Apps artifact by ID, so move the pin before then.
 
 Ported on 2026-10-19 from Bifrost Attachments (`bc-origo-bifrost-attachments`, issue #78,

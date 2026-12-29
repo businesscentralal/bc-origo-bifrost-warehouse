@@ -221,6 +221,7 @@ codeunit 97087 "Whse InvtPut Create Tests ori"
         TempArgument: Record "Message Argument ori" temporary;
         CreateImpl: Codeunit "Whse InvtPut Create Impl ori";
         LibraryLowerPermissions: Codeunit "Library - Lower Permissions";
+        ContractAssert: Codeunit "Whse Contract Assert ori";
         MessageTypeInterface: Interface "Msg Interface ori";
         ResponseJson: JsonObject;
     begin
@@ -235,7 +236,7 @@ codeunit 97087 "Whse InvtPut Create Tests ori"
         CreateImpl.ExecuteBifrostTask(TempArgument);
         ResponseJson := TempArgument.GetResponseJson();
         Assert.AreEqual('PermissionDenied', TextValue(ResponseJson, 'code'), 'The denial must use PermissionDenied.');
-        Assert.AreEqual('Ask an administrator to assign BIFROST Whse - Full ori.', TextValue(ResponseJson, 'nextStep'), 'The next step must name the full permission set.');
+        ContractAssert.AssertPermissionNextSteps(MessageTypeInterface, 'Ask an administrator to assign BIFROST Whse - Full ori.', 'Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.');
     end;
 
     /// <summary>A line without a default bin is left out and named in one warning, in English and Icelandic (#184).</summary>

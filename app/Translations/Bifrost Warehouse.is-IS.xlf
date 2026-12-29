@@ -1131,6 +1131,18 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Slepptu empty eða sendu true. Business Central heldur nýju hólfi tómu þar til birgðir eru bókaðar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Bin Create Impl ori - Method AddEmptyRefusal - NamedType EmptyNextStepLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 293481984 - Method 1337357244 - NamedType 831365973" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Bin code is required.</source>
+          <target>Hólfakóði er nauðsynlegur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Hólfakóði er nauðsynlegur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Bin Create Impl ori - Method AddMissingCode - NamedType MissingCodeLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 293481984 - Method 1337357244 - NamedType 2259951957" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send locationCode and at least one bin.</source>
+          <target>Sendu locationCode og að minnsta kosti eitt hólf.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu locationCode og að minnsta kosti eitt hólf.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Bin Create Impl ori - Method AddMissingCode - NamedType MissingNextStepLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 293481984 - Method 2092638820 - NamedType 4208121044" size-unit="char" translate="yes" xml:space="preserve">
           <source>Location %1 does not use bins.</source>
           <target>Staðsetning %1 notar ekki hólf.</target>
@@ -1239,18 +1251,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Slepptu empty eða sendu true. Business Central heldur nýju hólfi tómu þar til birgðir eru bókaðar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Bin Create Impl ori - Method GetErrors - NamedType EmptyNextStepLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 293481984 - Method 1158096087 - NamedType 2408295350" size-unit="char" translate="yes" xml:space="preserve">
-          <source>locationCode or the bins array is missing.</source>
-          <target>locationCode eða bins fylkið vantar.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=locationCode eða bins fylkið vantar.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Bin Create Impl ori - Method GetErrors - NamedType MissingWhenLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 293481984 - Method 1158096087 - NamedType 2259951957" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Send locationCode and at least one bin.</source>
-          <target>Sendu locationCode og að minnsta kosti eitt hólf.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Sendu locationCode og að minnsta kosti eitt hólf.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Bin Create Impl ori - Method GetErrors - NamedType MissingNextStepLbl</note>
-        </trans-unit>
         <trans-unit id="Codeunit 293481984 - Method 1158096087 - NamedType 731885583" size-unit="char" translate="yes" xml:space="preserve">
           <source>A value has the wrong JSON type or is too long.</source>
           <target>Gildi er af rangri JSON-gerð eða of langt.</target>
@@ -1341,12 +1341,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=stofna hólf, nýtt hólf, uppsetning hólfs, bæta við hólfi, vöruhúsahólf, hólf staðsetningar</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Bin Create Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 293481984 - Method 2340569551 - NamedType 3593894611" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Creates bins at a bin-mandatory location. One failure writes none of the bins.</source>
-          <target>Stofnar hólf á staðsetningu þar sem hólf eru skyld. Ein villa skrifar ekkert af hólfunum.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Stofnar hólf á staðsetningu þar sem hólf eru skyld. Ein villa skrifar ekkert af hólfunum.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Bin Create Impl ori - Method GetOverview - NamedType OverviewLbl</note>
-        </trans-unit>
         <trans-unit id="Codeunit 293481984 - Method 79446908 - NamedType 895773054" size-unit="char" translate="yes" xml:space="preserve">
           <source>Writes bins through field validation. A failed bin writes nothing. Use Warehouse.Bin.Get to read bins afterwards.</source>
           <target>Skrifar hólf með sannprófun reita. Hólf sem mistekst skrifar ekkert. Notaðu Warehouse.Bin.Get til að lesa hólf á eftir.</target>
@@ -1370,6 +1364,18 @@
           <target>Sendu locationCode og að minnsta kosti eitt hólf.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Sendu locationCode og að minnsta kosti eitt hólf.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Bin Create Impl ori - Method ReadBins - NamedType MissingNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 293481984 - Method 1825113720 - NamedType 825584877" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send bins with at least one bin, or stagingId.</source>
+          <target>Sendu bins með að minnsta kosti einu hólfi, eða stagingId.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu bins með að minnsta kosti einu hólfi, eða stagingId.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Bin Create Impl ori - Method ReadBins - NamedType NeitherLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 293481984 - Method 1825113720 - NamedType 4135814378" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send locationCode, and either bins with at least one bin or stagingId.</source>
+          <target>Sendu locationCode og annaðhvort bins með að minnsta kosti einu hólfi eða stagingId.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu locationCode og annaðhvort bins með að minnsta kosti einu hólfi eða stagingId.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Bin Create Impl ori - Method ReadBins - NamedType NeitherNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 293481984 - Method 1825113720 - NamedType 2588563411" size-unit="char" translate="yes" xml:space="preserve">
           <source>bins must be an array of bin objects.</source>
@@ -1419,17 +1425,23 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Sendu texta fyrir kóða, heiltölu fyrir ranking og true eða false fyrir dedicated og empty.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Bin Create Impl ori - Method ReadOneBin - NamedType FormatNextStepLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 293481984 - Method 2578262509 - NamedType 831365973" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Bin code is required.</source>
-          <target>Hólfakóði er nauðsynlegur.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Hólfakóði er nauðsynlegur.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Bin Create Impl ori - Method ReadOneBin - NamedType MissingCodeLbl</note>
+        <trans-unit id="Codeunit 293481984 - Method 960293181 - NamedType 151515437" size-unit="char" translate="yes" xml:space="preserve">
+          <source>stagingId cannot be sent with bins.</source>
+          <target>Ekki er hægt að senda stagingId með bins.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Ekki er hægt að senda stagingId með bins.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Bin Create Impl ori - Method ReadStagedRequest - NamedType BothLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 293481984 - Method 2578262509 - NamedType 2259951957" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Send locationCode and at least one bin.</source>
-          <target>Sendu locationCode og að minnsta kosti eitt hólf.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Sendu locationCode og að minnsta kosti eitt hólf.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Bin Create Impl ori - Method ReadOneBin - NamedType MissingNextStepLbl</note>
+        <trans-unit id="Codeunit 293481984 - Method 960293181 - NamedType 1525295031" size-unit="char" translate="yes" xml:space="preserve">
+          <source>either bins or stagingId</source>
+          <target>annaðhvort bins eða stagingId</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=annaðhvort bins eða stagingId</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Bin Create Impl ori - Method ReadStagedRequest - NamedType BothExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 293481984 - Method 960293181 - NamedType 917665834" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send bins or stagingId, only one of them.</source>
+          <target>Sendu bins eða stagingId, aðeins annað þeirra.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu bins eða stagingId, aðeins annað þeirra.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Bin Create Impl ori - Method ReadStagedRequest - NamedType BothNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 293481984 - Method 11078697 - NamedType 2588563411" size-unit="char" translate="yes" xml:space="preserve">
           <source>Parameter %1 must be text.</source>

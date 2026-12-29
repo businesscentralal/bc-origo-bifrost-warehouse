@@ -51,7 +51,7 @@ preview posting rolls back without saving warehouse or ledger changes.
 | `Warehouse.Putaway.Register` | Inbound | Register a put-away | `BIFROST WhsePost ori` |
 | `Warehouse.Bin.Get` | Outbound | Read bins at a location, optionally with their content, with paging | `BIFROST Read ori` |
 | `Warehouse.Availability.Get` | Outbound | Read how much of an item can be picked at a location, per bin and per lot, serial or package | `BIFROST Read ori` |
-| `Warehouse.Bin.Create` | Inbound | Create one or more bins at a location, all or nothing | `BIFROST Full ori` |
+| `Warehouse.Bin.Create` | Inbound | Create one or more bins at a location, from the `bins` array or a staged file (`stagingId`), all or nothing | `BIFROST Full ori` |
 | `Warehouse.DefaultBin.Set` | Inbound | Set the default bin for an item at a location | `BIFROST Full ori` |
 | `Warehouse.Movement.Create` | Inbound | Create a warehouse movement at a directed location from a movement worksheet or inline lines | `BIFROST Full ori` |
 | `Warehouse.InternalPutaway.Create` | Inbound | Create and release an internal put-away at a directed location, from lines or bin content, and optionally the put-away | `BIFROST Full ori` |

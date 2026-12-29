@@ -27,6 +27,7 @@ permissionsetextension 10078395 "BIFROST Whse - Full ori" extends "BIFROST Full 
         codeunit "Whse Rcpt Post Prev. Impl ori" = X,
         codeunit "Whse Pick Create Impl ori" = X,
         codeunit "Whse Pick Create Process ori" = X,
+        codeunit "Whse Nothing Handled ori" = X,
         codeunit "Whse Pick Register Impl ori" = X,
         codeunit "Whse Putaway Create Impl ori" = X,
         codeunit "Whse Putaway Create Proc. ori" = X,

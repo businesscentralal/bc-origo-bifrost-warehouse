@@ -76,7 +76,7 @@ preview posting rolls back without saving warehouse or ledger changes.
 | `Warehouse.Activity.Assign` | Inbound | Assign picks, put-aways and movements to any warehouse employee at the location (an empty user unassigns), re-sort them and set the line due date; all or nothing. | `BIFROST Whse - Full ori` |
 | `Warehouse.PostedDocument.Get` | Outbound | Read posted warehouse receipts or shipments, optionally with lines, with paging | `BIFROST Read ori` |
 | `Warehouse.RegisteredActivity.Get` | Outbound | Read registered picks, put-aways or movements, optionally with lines, with paging | `BIFROST Read ori` |
-| `Warehouse.Journal.Create` | Inbound | Insert warehouse item or reclassification journal lines (with lot, serial or package numbers) at a directed location | `BIFROST Full ori` |
+| `Warehouse.Journal.Create` | Inbound | Insert warehouse item or reclassification journal lines (with lot, serial or package numbers) at a directed location, from `lines` or a staged file (`stagingId`); `output` `staged` returns the lines as a new staged file | `BIFROST Full ori` |
 | `Warehouse.Journal.Register` | Inbound | Register a warehouse item or reclassification journal batch; answers the warehouse register and entry range | `BIFROST WhsePost ori` |
 | `Warehouse.PhysInventory.Calculate` | Inbound | Calculate a warehouse physical inventory into a physical inventory journal batch | `BIFROST Full ori` |
 | `Warehouse.PhysInventory.Register` | Inbound | Write counted quantities and register the physical inventory batch | `BIFROST WhsePost ori` |

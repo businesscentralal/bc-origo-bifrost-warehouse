@@ -53,7 +53,11 @@ pipeline or each other. No Business Central or provider connection is made.
   results, original timeout, cleanup and exhaustion diagnostics.
 - Optional `-HelperSourcePath <PsTestFunctions.ps1>` on the resume script also
   exercises the genuine pinned helper's adapted fast loop with a fake transport,
-  including version/source rejection and complete failed/skipped suites.
+  including version/source rejection and complete failed/skipped suites. Four
+  cases run the whole hook around that loop: a list drop in a single block, a
+  drop in a later block, a caller range that is not widened, and a helper that
+  returns early without an exception. The last one must fail the job and name
+  the last completed and next pending codeunit.
 
 `tools/Test-SharedAlpacaContainer.ps1` remains the independent guard for the
 existing paired-build lifecycle.

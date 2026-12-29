@@ -276,10 +276,10 @@ try {
                 $names = @($saved.SelectNodes('//testcase') | ForEach-Object { [string]$_.name })
                 Assert ($names.Count -eq 4 -and @($names | Select-Object -Unique).Count -eq 4) "A resumed test result is missing or duplicated in $($scenario.Name)."
             }
-            if ($scenario.Name -eq 'three-phase-exhaustion') {
+            if ($scenario.Name -in @('three-phase-exhaustion', 'missing-codeunit')) {
                 $journal = Get-Content ((Get-BifrostDiagnosticsBase $script:jpath) + '.progress.json') -Raw | ConvertFrom-Json
                 $position = Get-BifrostRecoveryPosition $journal
-                Assert ($position -like '*last completed codeunit=100; next pending codeunit=300 (start not confirmed)*') 'Exhaustion must identify the durable boundary without inventing an in-flight codeunit.'
+                Assert ($position -like '*last completed codeunit=100; next pending codeunit=300 (start not confirmed)*') 'Exhaustion and an early return must identify the durable boundary without inventing an in-flight codeunit.'
             }
             if ($scenario.Name -eq 'real-failure-before-drop') {
                 [xml]$failed = Get-Content $script:jpath -Raw
@@ -469,6 +469,7 @@ try {
                 }
                 $script:failAfterResult = $false
                 $script:midOutcome = 2
+                $script:emptyResultAt = $null
                 function GetDT {
                     param($val)
                     if ($script:failAfterResult) { throw 'ClientSession State is InError (Wait time 0 seconds)' }
@@ -488,6 +489,8 @@ try {
                     if ($action -eq 'ClearTestResults') { $script:upstreamIndex = 0; return }
                     $ids = $(if ($script:upstreamRange) { @($script:upstreamRange.Split('|')) } else { @('100', '300', '200') })
                     if ($script:upstreamIndex -ge $ids.Count) { $script:upstreamJson = 'All tests executed.'; return }
+                    # The pinned loop breaks on an empty result text without an exception.
+                    if ($ids[$script:upstreamIndex] -eq $script:emptyResultAt) { $script:upstreamJson = ''; return }
                     $id = $ids[$script:upstreamIndex++]; $script:upstreamRan += $id
                     if ($script:upstreamAttempt -eq 1 -and $id -eq '300') { throw 'ClientSession State is InError' }
                     $result = New-Result $id $(if ($script:failAfterResult -or ($id -eq '300' -and $script:midOutcome -eq 1)) { 1 } elseif ($id -eq '300' -and $script:midOutcome -eq 3) { 3 } else { 2 })
@@ -590,6 +593,83 @@ try {
                     Assert (-not (Test-BifrostTestSuiteFinishedUnsuccessfully -ProgressPath $adapter.ProgressPath -Parameters $parameters)) 'A missing saved result must not count as a finished suite.'
                 }
                 $script:midOutcome = 2
+
+                # #209: the whole hook around the genuine loop. A list drop resumes at the failed
+                # block with every codeunit once, a caller range is never widened, and a helper
+                # that returns early without an exception fails the job and names the position.
+                & {
+                    $script:upstreamAttempt = 2
+                    $script:hookProgress = Join-Path $temp 'genuine-hook.json'
+                    function Enable-BifrostTestProgressAdapter {
+                        param([Hashtable] $Parameters, [switch] $UnrangedInventory)
+                        New-Progress $script:hookProgress
+                        $path = Join-Path $temp 'genuine-hook-adapter.ps1'; Set-Content $path 'patched'
+                        [pscustomobject]@{ Path = $path; OriginalBytes = [Text.Encoding]::UTF8.GetBytes('original'); ProgressPath = $script:hookProgress }
+                    }
+                    function Run-TestsInBcContainer {
+                        param($clientContext, $testPage, $extensionId, $connectFromHost, $testCodeunitRange,
+                            $XUnitResultFileName, $JUnitResultFileName, $AppendToXUnitResultFile, $AppendToJUnitResultFile)
+                        $script:calls++
+                        $script:upstreamRange = ''
+                        Run-Tests @PSBoundParameters
+                    }
+                    function Get-BifrostTestListBlocks { param($Selection) if ($Selection['testCodeunitRange']) { return @() }; return $script:hookBlocks }
+                    function Get-Tests {
+                        param($testCodeunitRange, [switch] $ignoreGroups, $disabledTests, $extensionId, $clientContext, $testPage, $testSuite, $testCodeunit, $requiredTestIsolation, $testType, $testRunnerCodeunitId, $connectFromHost)
+                        $script:listCalls += "$($script:calls):$testCodeunitRange"
+                        if (-not $ignoreGroups -or $extensionId -ne 'test-app') { throw 'The list mock did not receive the selection of the adapter.' }
+                        if ($script:calls -eq 1 -and $testCodeunitRange -eq $script:dropBlock) { throw 'ClientSession State is InError (Wait time 0 seconds)' }
+                        $listed = @($script:inventory | Where-Object {
+                            $id = [int]$_.Id
+                            @($testCodeunitRange.Split('|') | Where-Object {
+                                $bounds = @($_ -split '\.\.')
+                                $id -ge [int]$bounds[0] -and $id -le [int]$bounds[-1]
+                            }).Count
+                        })
+                        ConvertTo-Json -InputObject $listed -Depth 10
+                    }
+                    $hookScenarios = @(
+                        @{ Name = 'single-block-drop'; Blocks = @('100..399'); Drop = '100..399'; Lists = '1:100..399,2:100..399'; Ran = '100,300,200'; Tests = 'A,B,C,D'; Calls = 2 },
+                        @{ Name = 'later-block-drop'; Blocks = @('100..199', '200..399'); Drop = '200..399'; Lists = '1:100..199,1:200..399,2:200..399'; Ran = '100,300,200'; Tests = 'A,B,C,D'; Calls = 2 },
+                        @{ Name = 'caller-range'; Blocks = @('100..399'); Range = '100|200'; Lists = '1:100|200'; Ran = '100,200'; Tests = 'A,B,D'; Calls = 1 },
+                        @{ Name = 'early-return'; Blocks = @('100..399'); EmptyAt = '300'; Lists = '1:100..399'; Ran = '100'; Tests = 'A,B'; Calls = 1; Incomplete = $true }
+                    )
+                    foreach ($scenario in $hookScenarios) {
+                        $script:hookBlocks = $scenario.Blocks; $script:dropBlock = $scenario['Drop']; $script:emptyResultAt = $scenario['EmptyAt']
+                        $script:calls = 0; $script:sleeps = 0; $script:listCalls = @(); $script:upstreamRan = @()
+                        $hookX = Join-Path $temp "genuine-$($scenario.Name)-x.xml"; $hookJ = Join-Path $temp "genuine-$($scenario.Name)-j.xml"
+                        Set-Content $hookX '<assemblies />'; Set-Content $hookJ '<testsuites />'
+                        $hookParameters = @{
+                            clientContext = $context; testPage = 130455; extensionId = 'test-app'; connectFromHost = $true
+                            XUnitResultFileName = $hookX; JUnitResultFileName = $hookJ; AppendToXUnitResultFile = $true; AppendToJUnitResultFile = $true
+                        }
+                        if ($scenario['Range']) { $hookParameters.testCodeunitRange = $scenario.Range }
+                        $budget = New-BifrostRecoveryBudget
+                        $script:hookFailure = ''
+                        $hookOutput = & {
+                            try { Invoke-BifrostClientServicesOpenRetry -Parameters $hookParameters -RecoveryBudget $budget }
+                            catch { $script:hookFailure = $_.Exception.Message }
+                        } 6>&1 | Out-String
+                        $detail = "$($scenario.Name): $($script:hookFailure)"
+                        Assert ($script:calls -eq $scenario.Calls -and $script:sleeps -eq ($scenario.Calls - 1) -and $budget.Used -eq ($scenario.Calls - 1)) "Wrong number of sessions in $detail"
+                        Assert (($script:listCalls -join ',') -eq $scenario.Lists) "Wrong list selection in $detail"
+                        Assert (($script:upstreamRan -join ',') -eq $scenario.Ran) "Wrong codeunits executed in $detail"
+                        $journal = Get-Content ((Get-BifrostDiagnosticsBase $hookJ) + '.progress.json') -Raw | ConvertFrom-Json
+                        $expectedIds = $(if ($scenario['Incomplete']) { '100,300,200' } else { $scenario.Ran })
+                        $actualIds = @($journal.Inventory.Id) -join ','
+                        Assert ((@($actualIds.Split(',') | Sort-Object) -join ',') -eq (@($expectedIds.Split(',') | Sort-Object) -join ',')) "Wrong inventory $actualIds in $detail"
+                        [xml]$hookJUnit = Get-Content $hookJ -Raw; [xml]$hookXUnit = Get-Content $hookX -Raw
+                        $savedJ = @($hookJUnit.SelectNodes('//testcase') | ForEach-Object { $_.GetAttribute('name') } | Sort-Object) -join ','
+                        $savedX = @($hookXUnit.SelectNodes('//test') | ForEach-Object { $_.GetAttribute('method') } | Sort-Object) -join ','
+                        Assert ($savedJ -eq $scenario.Tests -and $savedX -eq $scenario.Tests) "Each executed test must be saved exactly once ($savedJ / $savedX) in $detail"
+                        if ($scenario['Incomplete']) {
+                            Assert ($script:hookFailure -eq 'Bifrost: selected suite did not complete successfully; partial results are not a full-suite pass.') "An early return must fail the job in $detail"
+                            Assert ($hookOutput -like '*last completed codeunit=100; next pending codeunit=300 (start not confirmed)*') 'An early return must name the last completed and the next pending codeunit.'
+                        }
+                        else { Assert (-not $script:hookFailure) "The selected suite must pass in $detail" }
+                    }
+                    $script:emptyResultAt = $null
+                }
             }
         }
         finally { [IO.File]::WriteAllBytes($adapter.Path, $adapter.OriginalBytes) }

@@ -12,11 +12,9 @@ using Microsoft.Warehouse.Setup;
 using Microsoft.Warehouse.Structure;
 
 /// <summary>
-/// Restrictive read-only set for #110: read warehouse document, setup and master tables,
-/// execute the pick and shipment reports; no write access and no Origo object.
-/// Pick, put-away and movement prints (including inventory activities) count prints and need
-/// Warehouse Activity Header write access from the user's own role (97073 Whse PrtMod Tst ori).
-/// Without that access, Warehouse.Document.Print refuses with PermissionDenied before rendering.
+/// Stands for a read user's own Business Central role (#110, #158): read warehouse document, setup and master tables,
+/// execute the print reports; no write access and no Origo object. Pick, put-away and movement PDFs (also inventory)
+/// need nothing more. Only a chosen report that writes needs write access (97073 Whse PrtMod Tst ori).
 /// </summary>
 permissionset 97068 "Whse PrtRead Tst ori"
 {
@@ -38,5 +36,10 @@ permissionset 97068 "Whse PrtRead Tst ori"
                   tabledata Zone = R,
                   tabledata "Warehouse Setup" = R,
                   report "Picking List" = X,
+                  report "Put-away List" = X,
+                  report "Movement List" = X,
+                  report "Whse Print Change Tst ori" = X,
+                  report "Whse Print Fail Tst ori" = X,
+                  report "Whse Print Error Tst ori" = X,
                   report "Whse. - Shipment" = X;
 }

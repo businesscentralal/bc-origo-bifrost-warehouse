@@ -1,10 +1,11 @@
 namespace Origo.Bifrost.Warehouse.Test;
 
+using Microsoft.Warehouse.Activity;
 using Origo.Bifrost.Warehouse;
 using System.Text;
 using System.Utilities;
 
-/// <summary>Observer for #170: copies the PDF of each Warehouse.Document.Print invocation just before it is staged or encoded inline.</summary>
+/// <summary>Observer for #158 (calls of Whse.-Printed) and #170: copies the PDF of each Warehouse.Document.Print invocation just before it is staged or encoded inline.</summary>
 codeunit 97077 "Whse Print Capture Tst ori"
 {
     EventSubscriberInstance = Manual;
@@ -13,6 +14,19 @@ codeunit 97077 "Whse Print Capture Tst ori"
         CapturedPdf: Codeunit "Temp Blob";
         CaptureCount: Integer;
         CapturedStaged: Boolean;
+        PrintCounterCallCount: Integer;
+
+    [EventSubscriber(ObjectType::Codeunit, Codeunit::"Whse.-Printed", 'OnBeforeOnRun', '', false, false)]
+    local procedure CountPrintCounterCall(var WarehouseActivityHeader: Record "Warehouse Activity Header"; var SuppressCommit: Boolean)
+    begin
+        PrintCounterCallCount += 1;
+    end;
+
+    /// <summary>Returns how many times a report asked Whse.-Printed to write the print count.</summary>
+    procedure PrintCounterCalls(): Integer
+    begin
+        exit(PrintCounterCallCount);
+    end;
 
     [EventSubscriber(ObjectType::Codeunit, Codeunit::"Whse Document Print Impl ori", 'OnBeforeOutputPdf', '', false, false)]
     local procedure CaptureOnBeforeOutputPdf(Pdf: Codeunit "Temp Blob"; Staged: Boolean)
@@ -33,6 +47,7 @@ codeunit 97077 "Whse Print Capture Tst ori"
     begin
         Clear(CapturedPdf);
         CaptureCount := 0;
+        PrintCounterCallCount := 0;
         CapturedStaged := false;
     end;
 

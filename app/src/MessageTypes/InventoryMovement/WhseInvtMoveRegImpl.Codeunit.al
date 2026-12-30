@@ -160,6 +160,7 @@ codeunit 10078428 "Whse InvtMove Reg Impl ori" implements "Msg Interface ori", "
     /// <returns>True when errors are declared.</returns>
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
+        Parts: Codeunit "Whse Contract Parts ori";
         ContractMgt: Codeunit "Msg Contract Mgt ori";
         Entry: JsonObject;
         UnknownParameterNextStepLbl: Label 'Remove this key or consult Help.Implementation.Get for the declared parameters.', Comment = 'is-IS=Fjarlægðu þennan lykil eða skoðaðu Help.Implementation.Get til að sjá skilgreind viðföng.';
@@ -176,6 +177,7 @@ codeunit 10078428 "Whse InvtMove Reg Impl ori" implements "Msg Interface ori", "
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot write the warehouse documents, or does not hold the warehouse posting gate.', 'Ask an administrator to assign BIFROST Whse - Full ori and BIFROST WhsePost ori.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::MultipleErrors, 'More than one value failed validation.', 'Correct every listed value and send the request again. Nothing was registered.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::BusinessCentralError, 'Business Central rejected the registration.', 'Read the returned text and correct the movement.');
+        Parts.AddConfirmationErrors(Errors);
         exit(true);
     end;
 
@@ -231,12 +233,14 @@ codeunit 10078428 "Whse InvtMove Reg Impl ori" implements "Msg Interface ori", "
     /// <returns>True when an example is declared.</returns>
     procedure GetExamples(var Examples: JsonArray): Boolean
     var
+        Parts: Codeunit "Whse Contract Parts ori";
         ContractMgt: Codeunit "Msg Contract Mgt ori";
     begin
         Examples.Add(ContractMgt.Example(
             'Register inventory movement IM000001',
-            '{"movementNo":"IM000001"}',
+            '{"movementNo":"IM000001","expectedCount":1}',
             '{"status":"Success","movementNo":"IM000001","registeredMovementNo":"RIM000001","totalQtyRegistered":1,"remainingLineCount":0}'));
+        Parts.AddConfirmationExample(Examples, '{"movementNo":"IM000001"}', 'IM000001');
         exit(true);
     end;
 

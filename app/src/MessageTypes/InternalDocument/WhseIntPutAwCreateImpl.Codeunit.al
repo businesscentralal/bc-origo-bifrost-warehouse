@@ -103,6 +103,7 @@ codeunit 10078483 "Whse IntPutAw Create Impl ori" implements "Msg Interface ori"
     /// <returns>True when parameters are declared.</returns>
     procedure GetParameters(var Parameters: JsonArray): Boolean
     var
+        Parts: Codeunit "Whse Contract Parts ori";
         ContractMgt: Codeunit "Msg Contract Mgt ori";
         LineChildren: JsonArray;
         LinesParameter: JsonObject;
@@ -115,7 +116,7 @@ codeunit 10078483 "Whse IntPutAw Create Impl ori" implements "Msg Interface ori"
         Parameters.Add(ContractMgt.Parameter('release', 'boolean', false, 'Releases the internal put-away after the lines are written. Default true.'));
         Parameters.Add(ContractMgt.Parameter('createActivity', 'boolean', false, 'Also creates the put-away from the released internal put-away. Default false. Needs release true.'));
         Parameters.Add(ContractMgt.Parameter('assignedUserId', 'string', false, 'Warehouse employee the put-away is assigned to. Only with createActivity true.'));
-        Parameters.Add(ContractMgt.Parameter('sortingMethod', 'string', false, 'Sorting method of the put-away, for example Item or Bin. Only with createActivity true.'));
+        Parameters.Add(ContractMgt.Parameter('sortingMethod', 'string', false, 'Sorting method of the put-away. Only with createActivity true. ' + Parts.ActivitySortingMethods()));
         LinesParameter := ContractMgt.Parameter('lines', 'array', false, 'Lines to put away. Send lines or getBinContent.');
         LineChildren.Add(ContractMgt.Parameter('itemNo', 'string', true, 'Item number.'));
         LineChildren.Add(ContractMgt.Parameter('variantCode', 'string', false, 'Item variant. Optional.'));

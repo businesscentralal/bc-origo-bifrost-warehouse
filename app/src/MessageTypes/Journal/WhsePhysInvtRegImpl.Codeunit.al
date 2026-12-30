@@ -141,8 +141,6 @@ codeunit 10078449 "Whse PhysInvt Reg Impl ori" implements "Msg Interface ori", "
         LineChildren.Add(ContractMgt.Parameter('qtyPhysInventory', 'number', true, 'Counted quantity in the line unit of measure, zero or more.'));
         LinesParameter.Add('children', LineChildren);
         Parameters.Add(LinesParameter);
-        Parameters.Add(ContractMgt.Parameter('lineNo', 'integer', true, 'Line number answered by Warehouse.PhysInventory.Calculate.'));
-        Parameters.Add(ContractMgt.Parameter('qtyPhysInventory', 'number', true, 'Counted quantity in the line unit of measure, zero or more.'));
         Parts.AddExpectedCountParameter("Message Type ori"::"Warehouse.PhysInventory.Register", Parameters);
         exit(true);
     end;
@@ -199,6 +197,7 @@ codeunit 10078449 "Whse PhysInvt Reg Impl ori" implements "Msg Interface ori", "
     /// <returns>True when errors are declared.</returns>
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
+        Parts: Codeunit "Whse Contract Parts ori";
         Values: Codeunit "Whse Msg Values ori";
         UnknownParameterNextStepLbl: Label 'Remove this key or consult Help.Implementation.Get for the declared parameters.', Comment = 'is-IS=Fjarlægðu þennan lykil eða skoðaðu Help.Implementation.Get til að sjá skilgreind viðföng.';
     begin
@@ -215,6 +214,7 @@ codeunit 10078449 "Whse PhysInvt Reg Impl ori" implements "Msg Interface ori", "
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot write the warehouse journal, or does not hold the warehouse posting gate.', 'Ask an administrator to assign BIFROST Whse - Full ori and BIFROST WhsePost ori.');
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::MultipleErrors, 'More than one value failed validation.', 'Correct every listed value and send the request again. Nothing was registered.');
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::BusinessCentralError, 'Business Central rejected the count or the registration.', 'Read the returned text and correct the line. Nothing was registered and no count was written.');
+        Parts.AddConfirmationErrors(Errors);
         exit(true);
     end;
 
@@ -265,12 +265,14 @@ codeunit 10078449 "Whse PhysInvt Reg Impl ori" implements "Msg Interface ori", "
     /// <returns>True when an example is declared.</returns>
     procedure GetExamples(var Examples: JsonArray): Boolean
     var
+        Parts: Codeunit "Whse Contract Parts ori";
         ContractMgt: Codeunit "Msg Contract Mgt ori";
     begin
         Examples.Add(ContractMgt.Example(
             'Register a count with one difference',
-            '{"journalTemplateName":"PHYS. INV.","journalBatchName":"DEFAULT","locationCode":"WHITE","lines":[{"lineNo":10000,"qtyPhysInventory":4}]}',
+            '{"journalTemplateName":"PHYS. INV.","journalBatchName":"DEFAULT","locationCode":"WHITE","lines":[{"lineNo":10000,"qtyPhysInventory":4}],"expectedCount":1}',
             '{"status":"Success","journalTemplateName":"PHYS. INV.","journalBatchName":"DEFAULT","locationCode":"WHITE","registeredLineCount":1,"adjustmentCount":1,"adjustedLines":[{"lineNo":10000,"itemNo":"1896-S","binCode":"W-01-0001","qtyCalculated":5,"qtyPhysInventory":4,"quantity":-1,"entryType":"Negative Adjmt."}],"registerNo":13,"fromEntryNo":303,"toEntryNo":304,"entryCount":2}'));
+        Parts.AddConfirmationExample(Examples, '{"journalTemplateName":"PHYS. INV.","journalBatchName":"DEFAULT","locationCode":"WHITE","lines":[{"lineNo":10000,"qtyPhysInventory":4}]}', 'WHITE');
         exit(true);
     end;
 

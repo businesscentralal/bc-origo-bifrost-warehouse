@@ -86,8 +86,6 @@ codeunit 10078411 "Whse Rcpt Post Prev. Impl ori" implements "Msg Interface ori"
         LinesParameter := ContractMgt.Parameter('lines', 'array', false, 'Optional per-line quantities to receive in the preview, the same as Warehouse.Receipt.Post. They are rolled back with the preview.');
         LinesParameter.Add('children', LineChildren);
         Parameters.Add(LinesParameter);
-        Parameters.Add(ContractMgt.Parameter('lineNo', 'integer', true, 'Warehouse receipt line number (inside lines).'));
-        Parameters.Add(ContractMgt.Parameter('qtyToReceive', 'number', true, 'Quantity to receive on that line, from zero up to the outstanding quantity (inside lines).'));
         exit(true);
     end;
 
@@ -107,8 +105,7 @@ codeunit 10078411 "Whse Rcpt Post Prev. Impl ori" implements "Msg Interface ori"
         Fields.Add(ContractMgt.ResponseField('sourceDocuments', 'array', 'Distinct source-document summaries.'));
         Fields.Add(ContractMgt.ResponseField('lcyCode', 'string', 'Local currency code.'));
         Fields.Add(ContractMgt.ResponseField('predictedNumbers', 'object', 'Predicted posted document numbers.'));
-        Fields.Add(ContractMgt.ResponseField('totals', 'object', 'Preview totals.'));
-        Fields.Add(ContractMgt.ResponseField('preview', 'array', 'Captured preview entries grouped by table.'));
+        Parts.AddPreviewFields(Fields);
         Parts.Response(Response, Fields);
         exit(true);
     end;

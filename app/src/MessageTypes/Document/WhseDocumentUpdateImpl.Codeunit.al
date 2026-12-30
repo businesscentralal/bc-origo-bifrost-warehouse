@@ -117,7 +117,7 @@ codeunit 10078441 "Whse Document Update Impl ori" implements "Msg Interface ori"
         HeaderChildren.Add(ContractMgt.Parameter('shipmentMethodCode', 'string', false, 'Shipment method (shipment only).'));
         HeaderChildren.Add(ContractMgt.Parameter('externalDocumentNo', 'string', false, 'External document no. (shipment only).'));
         HeaderChildren.Add(ContractMgt.Parameter('assignedUserId', 'string', false, 'Warehouse employee assigned to the document; an empty string unassigns.'));
-        HeaderChildren.Add(ContractMgt.Parameter('sortingMethod', 'string', false, 'Sorting method of the document lines, by name.'));
+        HeaderChildren.Add(ContractMgt.Parameter('sortingMethod', 'string', false, 'Sorting method of the document lines. ' + SortingMethodValues()));
         HeaderChildren.Add(ContractMgt.Parameter('zoneCode', 'string', false, 'Default zone of the document.'));
         HeaderChildren.Add(ContractMgt.Parameter('binCode', 'string', false, 'Default bin of the document; Business Central copies it to the lines.'));
         HeaderParameter := ContractMgt.Parameter('header', 'object', false, 'The header fields to change. Send header, lines or both.');
@@ -775,6 +775,27 @@ codeunit 10078441 "Whse Document Update Impl ori" implements "Msg Interface ori"
                 exit(true);
             end;
         exit(false);
+    end;
+
+    /// <summary>Lists the sorting methods a receipt and a shipment accept, read from the field the value is written to (#189).</summary>
+    local procedure SortingMethodValues(): Text
+    var
+        ReceiptHeader: Record "Warehouse Receipt Header";
+        ShipmentHeader: Record "Warehouse Shipment Header";
+        ReceiptRef: RecordRef;
+        ShipmentRef: RecordRef;
+        ReceiptValues: Text;
+        ShipmentValues: Text;
+        SameValuesTok: Label 'One of: %1.', Comment = '%1 = comma separated values', Locked = true;
+        DifferentValuesTok: Label 'Receipt, one of: %1. Shipment, one of: %2.', Comment = '%1 = values of a receipt, %2 = values of a shipment', Locked = true;
+    begin
+        ReceiptRef.GetTable(ReceiptHeader);
+        ShipmentRef.GetTable(ShipmentHeader);
+        ReceiptValues := EnumNames(ReceiptRef.Field(ReceiptHeader.FieldNo("Sorting Method")));
+        ShipmentValues := EnumNames(ShipmentRef.Field(ShipmentHeader.FieldNo("Sorting Method")));
+        if ReceiptValues = ShipmentValues then
+            exit(StrSubstNo(SameValuesTok, ReceiptValues));
+        exit(StrSubstNo(DifferentValuesTok, ReceiptValues, ShipmentValues));
     end;
 
     local procedure EnumNames(FieldReference: FieldRef) Names: Text

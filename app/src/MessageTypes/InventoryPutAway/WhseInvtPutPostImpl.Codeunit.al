@@ -167,6 +167,7 @@ codeunit 10078426 "Whse InvtPut Post Impl ori" implements "Msg Interface ori", "
     /// <returns>True when errors are declared.</returns>
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
+        Parts: Codeunit "Whse Contract Parts ori";
         ContractMgt: Codeunit "Msg Contract Mgt ori";
         Entry: JsonObject;
         UnknownParameterNextStepLbl: Label 'Remove this key or consult Help.Implementation.Get for the declared parameters.', Comment = 'is-IS=Fjarlægðu þennan lykil eða skoðaðu Help.Implementation.Get til að sjá skilgreind viðföng.';
@@ -184,6 +185,7 @@ codeunit 10078426 "Whse InvtPut Post Impl ori" implements "Msg Interface ori", "
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot write the warehouse documents, or does not hold the warehouse posting gate (or the invoicing gate when invoice is true).', 'Ask an administrator to assign BIFROST Whse - Full ori and BIFROST WhsePost ori, plus BIFROST WhseInv ori for invoice true.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::MultipleErrors, 'More than one line failed validation.', 'Correct every listed line and send the request again. Nothing was written.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::BusinessCentralError, 'Business Central rejected the post.', 'Read the returned text and correct the put-away or the inventory.');
+        Parts.AddConfirmationErrors(Errors);
         exit(true);
     end;
 
@@ -239,12 +241,14 @@ codeunit 10078426 "Whse InvtPut Post Impl ori" implements "Msg Interface ori", "
     /// <returns>True when an example is declared.</returns>
     procedure GetExamples(var Examples: JsonArray): Boolean
     var
+        Parts: Codeunit "Whse Contract Parts ori";
         ContractMgt: Codeunit "Msg Contract Mgt ori";
     begin
         Examples.Add(ContractMgt.Example(
             'Post inventory put-away IPU00001 and receive the purchase order',
-            '{"putawayNo":"IPU00001","invoice":false}',
+            '{"putawayNo":"IPU00001","invoice":false,"expectedCount":1}',
             '{"status":"Success","putawayNo":"IPU00001","postedPutawayNo":"PPU00001","sourceDocument":"Purchase Order","sourceNo":"106001","postedDocumentNo":"107200","postedInvoiceNo":"","invoice":false,"postedQuantity":1,"lines":[{"lineNo":10000,"itemNo":"WRB-1000","binCode":"RECV","quantity":1}]}'));
+        Parts.AddConfirmationExample(Examples, '{"putawayNo":"IPU00001","invoice":false}', 'IPU00001');
         exit(true);
     end;
 

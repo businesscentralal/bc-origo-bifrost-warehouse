@@ -105,6 +105,7 @@ codeunit 10078414 "Whse Pick Register Impl ori" implements "Msg Interface ori", 
         Parts.AddNextStepError(Errors, "Bifrost Error Code ori"::PreconditionFailed, 'The identified warehouse activity is not a pick.', NotActivityNextStep());
         Parts.AddNextStepError(Errors, "Bifrost Error Code ori"::PreconditionFailed, 'The warehouse pick has no lines.', NoLinesNextStep());
         Parts.AddBusinessCentralError(Errors, 'invalid quantities or warehouse activity state');
+        Parts.AddConfirmationErrors(Errors);
         exit(true);
     end;
 
@@ -140,12 +141,14 @@ codeunit 10078414 "Whse Pick Register Impl ori" implements "Msg Interface ori", 
 
     procedure GetExamples(var Examples: JsonArray): Boolean
     var
+        Parts: Codeunit "Whse Contract Parts ori";
         ContractMgt: Codeunit "Msg Contract Mgt ori";
     begin
         Examples.Add(ContractMgt.Example(
             'Register pick PI000001',
-            '{"pickNo":"PI000001"}',
+            '{"pickNo":"PI000001","expectedCount":1}',
             '{"status":"Success","pickNo":"PI000001","linesRegistered":2,"totalQtyRegistered":10,"shipmentNo":"SH000001","shipmentSystemId":"6f1c1d2e-0000-0000-0000-000000000012","shipmentLines":[{"shipmentNo":"SH000001","lineNo":10000,"sourceDocument":"Sales Order","sourceNo":"101005","sourceLineNo":10000,"itemNo":"1896-S","qty":5,"qtyPicked":5,"qtyToShip":5,"qtyOutstanding":5}],"registeredPickNo":"RP000001","registeredPickSystemId":"6f1c1d2e-0000-0000-0000-000000000013","message":"Warehouse Pick PI000001 (2 lines) registered against Warehouse Shipment SH000001."}'));
+        Parts.AddConfirmationExample(Examples, '{"pickNo":"PI000001"}', 'PI000001');
         exit(true);
     end;
 

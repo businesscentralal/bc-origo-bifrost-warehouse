@@ -266,11 +266,14 @@ codeunit 10078466 "Whse ActLine Helper ori"
         LineFields.Add(ContractMgt.ResponseField('systemId', 'string', 'SystemId of the line.'));
         LineFields.Add(ContractMgt.ResponseField('actionType', 'string', 'Take, Place or blank.'));
         LineFields.Add(ContractMgt.ResponseField('itemNo', 'string', 'Item number.'));
+        LineFields.Add(ContractMgt.ResponseField('variantCode', 'string', 'Variant code.'));
+        LineFields.Add(ContractMgt.ResponseField('unitOfMeasureCode', 'string', 'Unit of measure of the quantities on the line.'));
         LineFields.Add(ContractMgt.ResponseField('zoneCode', 'string', 'Zone.'));
         LineFields.Add(ContractMgt.ResponseField('binCode', 'string', 'Bin.'));
         LineFields.Add(ContractMgt.ResponseField('quantity', 'number', 'Quantity of the line.'));
         LineFields.Add(ContractMgt.ResponseField('qtyOutstanding', 'number', 'Outstanding quantity.'));
         LineFields.Add(ContractMgt.ResponseField('qtyToHandle', 'number', 'Quantity to handle.'));
+        LineFields.Add(ContractMgt.ResponseField('qtyHandled', 'number', 'Quantity already registered.'));
         LineFields.Add(ContractMgt.ResponseField('lotNo', 'string', 'Lot number.'));
         LineFields.Add(ContractMgt.ResponseField('serialNo', 'string', 'Serial number.'));
         LineFields.Add(ContractMgt.ResponseField('packageNo', 'string', 'Package number.'));

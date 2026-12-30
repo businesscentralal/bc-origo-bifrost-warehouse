@@ -1,5 +1,6 @@
 namespace Origo.Bifrost.Warehouse;
 
+using Microsoft.Warehouse.Activity;
 using Origo.Bifrost;
 
 /// <summary>
@@ -56,7 +57,7 @@ codeunit 10078459 "Whse Contract Parts ori"
         ContractMgt: Codeunit "Msg Contract Mgt ori";
     begin
         Parameters.Add(ContractMgt.Parameter('skip', 'integer', false, 'Number of matching records to skip. Defaults to 0.'));
-        Parameters.Add(ContractMgt.Parameter('take', 'integer', false, 'Maximum number of records to return. Defaults to the platform page size.'));
+        Parameters.Add(ContractMgt.Parameter('take', 'integer', false, 'Maximum number of records to return. The default is 100, and 0 also gives the default. A value over 1000 is read as 1000; take in the answer shows the value that was used.'));
     end;
 
     /// <summary>
@@ -462,11 +463,29 @@ codeunit 10078459 "Whse Contract Parts ori"
         ContractMgt: Codeunit "Msg Contract Mgt ori";
     begin
         Parameters.Add(ContractMgt.Parameter('assignedUserId', 'string', false, 'User assigned to the created Warehouse Activity Header.'));
-        Parameters.Add(ContractMgt.Parameter('sortingMethod', 'string', false, 'Warehouse activity sorting method.'));
+        Parameters.Add(ContractMgt.Parameter('sortingMethod', 'string', false, 'Warehouse activity sorting method. ' + ActivitySortingMethods()));
         if IncludeOptions then begin
             Parameters.Add(ContractMgt.Parameter('setBreakbulkFilter', 'boolean', false, 'Must be false; true is refused because this option is not supported.'));
             Parameters.Add(ContractMgt.Parameter('doNotFillQtyToHandle', 'boolean', false, 'Must be false; true is refused because this option is not supported.'));
         end;
+    end;
+
+    /// <summary>
+    /// Lists the values sortingMethod accepts, for the parameter text. The names are read from the enum, so the help follows it (#189).
+    /// </summary>
+    /// <returns>One English sentence that names every value.</returns>
+    internal procedure ActivitySortingMethods(): Text
+    var
+        Name: Text;
+        Names: Text;
+        OneOfTok: Label 'One of: %1.', Comment = '%1 = comma separated enum names', Locked = true;
+    begin
+        foreach Name in Enum::"Whse. Activity Sorting Method".Names() do begin
+            if Names <> '' then
+                Names += ', ';
+            Names += Name;
+        end;
+        exit(StrSubstNo(OneOfTok, Names));
     end;
 
     /// <summary>
@@ -577,6 +596,65 @@ codeunit 10078459 "Whse Contract Parts ori"
                 if NameToken.AsValue().AsText() = 'expectedCount' then
                     exit;
         Parameters.Add(ContractMgt.Parameter('expectedCount', 'integer', false, ExpectedCountParameterDescription(MessageType)));
+    end;
+
+    /// <summary>
+    /// Lists the two refusals of the confirmation check of an irreversible type (#187).
+    /// </summary>
+    /// <param name="Errors">Receives the entries.</param>
+    internal procedure AddConfirmationErrors(var Errors: JsonArray)
+    begin
+        Errors.Add(NextStepEntry("Bifrost Error Code ori"::ConfirmationRequired,
+            'expectedCount is missing and Require Confirmation for Irreversible Messages is enabled in Bifrost Setup, as it is by default. Nothing was changed. expected holds the count.',
+            'Send the same request again with expectedCount set to the count in expected.'));
+        Errors.Add(NextStepEntry("Bifrost Error Code ori"::ConfirmationMismatch,
+            'expectedCount is not the count the call would affect. Nothing was changed. received holds the count that was sent and expected holds the right one.',
+            'Check what the call would affect, then send the same request again with expectedCount set to the count in expected.'));
+    end;
+
+    /// <summary>
+    /// Adds the first step of an irreversible call as an example: the request without expectedCount and its ConfirmationRequired answer (#187).
+    /// </summary>
+    /// <param name="Examples">Receives the example.</param>
+    /// <param name="RequestText">The request of the first example, without expectedCount.</param>
+    /// <param name="RecordName">The record the answer names.</param>
+    internal procedure AddConfirmationExample(var Examples: JsonArray; RequestText: Text; RecordName: Text)
+    var
+        ContractMgt: Codeunit "Msg Contract Mgt ori";
+        AnswerTok: Label '{"status":"Error","code":"ConfirmationRequired","error":"This call cannot be undone and was not run. It would affect 1 (record %1). Nothing was changed.","parameter":"expectedCount","expected":"1","nextStep":"Send the same request again with expectedCount set to 1."}', Comment = '%1 = record', Locked = true;
+    begin
+        Examples.Add(ContractMgt.Example(
+            'First step: without expectedCount nothing is changed, and the answer gives the count to send',
+            RequestText,
+            StrSubstNo(AnswerTok, RecordName)));
+    end;
+
+    /// <summary>
+    /// Adds totals and preview, the two fields a posting preview fills from the captured entries, with the fields they hold (#187).
+    /// </summary>
+    /// <param name="Fields">Receives the two response fields.</param>
+    internal procedure AddPreviewFields(var Fields: JsonArray)
+    var
+        ContractMgt: Codeunit "Msg Contract Mgt ori";
+        TotalsFields: JsonArray;
+        TableFields: JsonArray;
+        Totals: JsonObject;
+        Preview: JsonObject;
+    begin
+        TotalsFields.Add(ContractMgt.ResponseField('balanced', 'boolean', 'True when debit and credit are equal. Present only when G/L entries were captured.'));
+        TotalsFields.Add(ContractMgt.ResponseField('totalDebitLCY', 'number', 'Sum of the debit amounts on the captured G/L entries; 0 when there are none.'));
+        TotalsFields.Add(ContractMgt.ResponseField('totalCreditLCY', 'number', 'Sum of the credit amounts on the captured G/L entries; 0 when there are none.'));
+        Totals := ContractMgt.ResponseField('totals', 'object', 'Totals over the captured G/L entries, in local currency.');
+        Totals.Add('children', TotalsFields);
+        Fields.Add(Totals);
+        TableFields.Add(ContractMgt.ResponseField('tableId', 'integer', 'Number of the ledger table, for example 32 for Item Ledger Entry.'));
+        TableFields.Add(ContractMgt.ResponseField('tableName', 'string', 'Name of the table.'));
+        TableFields.Add(ContractMgt.ResponseField('tableCaption', 'string', 'Caption of the table.'));
+        TableFields.Add(ContractMgt.ResponseField('entryCount', 'integer', 'Number of entries captured in the table.'));
+        TableFields.Add(ContractMgt.ResponseField('entries', 'array', 'The captured entries, each with id, primaryKey and fields.'));
+        Preview := ContractMgt.ResponseField('preview', 'array', 'Captured preview entries grouped by table.');
+        Preview.Add('children', TableFields);
+        Fields.Add(Preview);
     end;
 
     /// <summary>

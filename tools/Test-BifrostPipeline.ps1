@@ -150,3 +150,10 @@ Require (!$settings.skipUpgrade -and !($defaultSettings.settings.skipUpgrade -co
 
 if ($failures.Count) { throw ("Bifrost pipeline contract failed:`n- " + ($failures -join "`n- ")) }
 Write-Host 'Bifrost pipeline contract passed: sequential builds, shared identity, Test republish wiring, production internals stripping, cleanup, signing request, settings sync, full-build patterns and upgrade modes.'
+
+# The recovery tests run in child processes so their runner/sleep mocks cannot
+# replace pipeline functions or leak between the two offline suites.
+foreach ($recoveryTest in @('Test-ClientServicesOpenRetry.ps1', 'Test-ClientServicesResume.ps1')) {
+    & (Join-Path $PSHOME 'pwsh') -NoProfile -File (Join-Path $PSScriptRoot $recoveryTest)
+    if ($LASTEXITCODE -ne 0) { throw "Offline recovery test failed: $recoveryTest (exit $LASTEXITCODE)." }
+}

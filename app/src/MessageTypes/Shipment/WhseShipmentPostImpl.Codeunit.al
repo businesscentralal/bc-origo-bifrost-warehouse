@@ -114,8 +114,6 @@ codeunit 10078407 "Whse Shipment Post Impl ori" implements "Msg Interface ori", 
         LinesParameter := ContractMgt.Parameter('lines', 'array', false, 'Optional per-line quantities to ship. Lines that are not listed keep their current Qty. to Ship.');
         LinesParameter.Add('children', LineChildren);
         Parameters.Add(LinesParameter);
-        Parameters.Add(ContractMgt.Parameter('lineNo', 'integer', true, 'Warehouse shipment line number (inside lines).'));
-        Parameters.Add(ContractMgt.Parameter('qtyToShip', 'number', true, 'Quantity to ship on that line, from zero up to the outstanding quantity, and at a location that requires pick up to the picked quantity not yet shipped (inside lines).'));
         Parts.AddExpectedCountParameter("Message Type ori"::"Warehouse.Shipment.Post", Parameters);
         exit(true);
     end;
@@ -142,6 +140,7 @@ codeunit 10078407 "Whse Shipment Post Impl ori" implements "Msg Interface ori", 
         Parts: Codeunit "Whse Contract Parts ori";
     begin
         Parts.AddDocumentPostErrors(Errors, 'Warehouse Shipment Header', 'systemId, recordSystemId, id, shipmentNo, no', 'qtyToShip', true);
+        Parts.AddConfirmationErrors(Errors);
         exit(true);
     end;
 
@@ -178,12 +177,14 @@ codeunit 10078407 "Whse Shipment Post Impl ori" implements "Msg Interface ori", 
 
     procedure GetExamples(var Examples: JsonArray): Boolean
     var
+        Parts: Codeunit "Whse Contract Parts ori";
         ContractMgt: Codeunit "Msg Contract Mgt ori";
     begin
         Examples.Add(ContractMgt.Example(
             'Ship 2 of 5 on line 10000 of shipment SH000001',
-            '{"shipmentNo":"SH000001","lines":[{"lineNo":10000,"qtyToShip":2}]}',
+            '{"shipmentNo":"SH000001","lines":[{"lineNo":10000,"qtyToShip":2}],"expectedCount":1}',
             '{"status":"Success","shipmentNo":"SH000001","invoice":false,"postedWhseShipmentNo":"S_000001","postedWhseShipmentSystemId":"6f1c1d2e-0000-0000-0000-000000000007","postedDocuments":[{"postedSourceDocument":"Posted Shipment","postedSourceNo":"102001","sourceDocument":"Sales Order","sourceNo":"101005"}],"lines":[{"lineNo":10000,"itemNo":"1896-S","quantityPosted":2,"quantityRemaining":3}]}'));
+        Parts.AddConfirmationExample(Examples, '{"shipmentNo":"SH000001","lines":[{"lineNo":10000,"qtyToShip":2}]}', 'SH000001');
         exit(true);
     end;
 

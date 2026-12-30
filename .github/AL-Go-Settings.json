@@ -37,6 +37,9 @@
     "Scope": "Dev",
     "DependencyInstallMode": "ignore"
   },
+  "incrementalBuilds": {
+    "onPull_Request": false
+  },
   "versioningStrategy": 3,
   "shortLivedArtifactsRetentionDays": 30
 }

@@ -1,6 +1,7 @@
 namespace Origo.Bifrost.Warehouse;
 
 using Microsoft.Warehouse.Activity;
+using System.EMail;
 using System.Utilities;
 
 /// <summary>
@@ -74,5 +75,16 @@ codeunit 10078396 "Whse Print Render ori"
     local procedure SuppressPrintedCommit(var WarehouseActivityHeader: Record "Warehouse Activity Header"; var SuppressCommit: Boolean)
     begin
         SuppressCommit := true;
+    end;
+
+    /// <summary>
+    /// The pick, put-away and movement reports skip Whse.-Printed while an e-mail body is being produced. Answering yes
+    /// during our own render means no print count is written, so the caller needs no write access on the activity (#158).
+    /// Manual binding keeps this to the render; Business Central's own printing counts as before.
+    /// </summary>
+    [EventSubscriber(ObjectType::Codeunit, Codeunit::"Mail Management", 'OnSetIsHandlingGetEmailBodyCustomer', '', false, false)]
+    local procedure SkipPrintCount(var Result: Boolean)
+    begin
+        Result := true;
     end;
 }

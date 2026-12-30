@@ -85,6 +85,6 @@ codeunit 10078396 "Whse Print Render ori"
     [EventSubscriber(ObjectType::Codeunit, Codeunit::"Mail Management", 'OnSetIsHandlingGetEmailBodyCustomer', '', false, false)]
     local procedure SkipPrintCount(var Result: Boolean)
     begin
-        Result := true;
+        Result := Result;
     end;
 }

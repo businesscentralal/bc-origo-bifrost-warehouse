@@ -152,7 +152,7 @@ codeunit 10078472 "Whse Document Print Impl ori" implements "Msg Interface ori",
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::ConflictingIdentifiers, 'The supplied identifiers name different documents.', 'Send only identifiers for the same document.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::InvalidParameterFormat, 'A value has the wrong JSON type (output must be a string) or is not a valid identifier.', 'Send text for every parameter.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::UnknownParameter, 'The request contains a key this type does not accept.', UnknownNextStep);
-        AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot read the document table or the warehouse report selection, or prints a pick, put-away or movement (also inventory) without write access (insert, modify and delete) on Warehouse Activity Header (the report counts prints).', 'Ask an administrator to assign BIFROST Whse - Read ori. Printing a pick, put-away or movement (also inventory) also needs write access (insert, modify and delete) on Warehouse Activity Header from the user''s own Business Central warehouse role; the print count is rolled back.');
+        AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot read the document table or the warehouse report selection, or the report chosen for a pick, put-away or movement (also inventory) attempts to write the activity and the caller has no write access (insert, modify and delete) on Warehouse Activity Header.', 'Ask an administrator to assign BIFROST Whse - Read ori. For a report that writes, choose a report that does not write, or get write access (insert, modify and delete) on Warehouse Activity Header from the user''s own Business Central warehouse role.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PreconditionFailed, 'The warehouse report selection has no report for the document type, or the report failed to render. The message carries Business Central''s own text.', 'Set up the report in Warehouse Report Selections for that document type, or fix the cause named in the text, then send the request again.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::MultipleErrors, 'More than one value failed validation.', 'Correct every listed value and send the request again.');
         Parts.AddLookupErrors(Errors, 'warehouse document', 'documentNo, systemId');
@@ -239,7 +239,7 @@ codeunit 10078472 "Whse Document Print Impl ori" implements "Msg Interface ori",
     /// <returns>True. The notes list edge cases.</returns>
     procedure GetNotes(var Notes: Text): Boolean
     begin
-        Notes := 'documentType is required and ignores case. documentNo, systemId and subject must all identify the same document of that type. Registered activities are not printed. Printing a pick, put-away or movement (also inventory) needs the user''s own write access (insert, modify and delete) on Warehouse Activity Header from their Business Central warehouse role, because Business Central''s reports count prints; the count is rolled back. ' +
+        Notes := 'documentType is required and ignores case. documentNo, systemId and subject must all identify the same document of that type. Registered activities are not printed. The standard pick, put-away and movement reports (also inventory) need no write access on Warehouse Activity Header. The user''s own Business Central role must allow reading the documents, the report selection and what the report reads, and running the report. Only a report chosen in Warehouse Report Selections that writes to the activity needs write access (insert, modify and delete); without it the answer is PermissionDenied. ' +
             'The report is the lowest Sequence row of the warehouse report selection for the document type; other layouts are not chosen. ' +
             'Printing does not count: the number of times printed on a pick, put-away or movement stays as it was, and changes the report makes are not kept. ' +
             'A report that fails answers PreconditionFailed with Business Central''s own text. A report or subscriber that starts a separate process and uses its result inside the render may commit; no standard warehouse report does that. ' +
@@ -275,12 +275,12 @@ codeunit 10078472 "Whse Document Print Impl ori" implements "Msg Interface ori",
         ActivityType: Integer;
         LanguageId: Integer;
         OriginalLanguage: Integer;
+        ErrorCode: Text;
+        ErrorText: Text;
         Present: Boolean;
         DocumentTypeKnown: Boolean;
         Rendered: Boolean;
         Staged: Boolean;
-        CountsPrintsLbl: Label 'Business Central''s pick, put-away and movement reports (also the inventory ones) count each print on the activity, and your user has no write access (insert, modify and delete) on Warehouse Activity Header.', Comment = 'is-IS=Skýrslur Business Central fyrir tínslu, frágang og tilfærslu telja hverja prentun á aðgerðinni og notandinn þinn hefur ekki skrifheimild (færa inn, breyta og eyða) á Warehouse Activity Header.';
-        CountsPrintsNextStepLbl: Label 'Printing a pick, put-away or movement (also inventory) needs write access (insert, modify and delete) on Warehouse Activity Header from your own Business Central warehouse role. The print count is rolled back.', Comment = 'is-IS=Til að prenta tínslu, frágang eða tilfærslu þarf skrifheimild (færa inn, breyta og eyða) á Warehouse Activity Header úr þínu eigin vöruhúsahlutverki í Business Central. Prentfjöldinn er færður til baka.';
         DeniedLbl: Label 'You do not have permission to print this warehouse document.', Comment = 'is-IS=Þú hefur ekki heimild til að prenta þetta vöruhúsaskjal.';
         DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Whse - Read ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Read ori.';
         ProblemsLbl: Label 'The request has invalid values.', Comment = 'is-IS=Beiðnin hefur ógild gildi.';
@@ -294,6 +294,8 @@ codeunit 10078472 "Whse Document Print Impl ori" implements "Msg Interface ori",
         NotFoundNextStepLbl: Label 'Check the number and documentType, for example with Warehouse.Activity.Get.', Comment = 'is-IS=Athugaðu númerið og documentType, til dæmis með Warehouse.Activity.Get.';
         NoSelectionLbl: Label 'The warehouse report selection has no report for documentType %1.', Comment = '%1 = document type, is-IS=Skýrsluval vöruhúss hefur enga skýrslu fyrir documentType %1.';
         NoSelectionNextStepLbl: Label 'Set up a report for this document type in Warehouse Report Selections, then send the request again.', Comment = 'is-IS=Settu upp skýrslu fyrir þessa skjalagerð í skýrsluvali vöruhúss og sendu beiðnina aftur.';
+        WriteDeniedLbl: Label 'The selected report attempts to write the activity, and your user has no write access (insert, modify and delete) on Warehouse Activity Header. %1', Comment = '%1 = Business Central error text, is-IS=Valda skýrslan reynir að skrifa í aðgerðina og notandinn þinn hefur ekki skrifheimild (færa inn, breyta og eyða) á Warehouse Activity Header. %1';
+        WriteDeniedNextStepLbl: Label 'Choose a report that does not write in Warehouse Report Selections, or get write access (insert, modify and delete) on Warehouse Activity Header from your own Business Central warehouse role.', Comment = 'is-IS=Veldu skýrslu sem skrifar ekki í skýrsluvali vöruhúss eða fáðu skrifheimild (færa inn, breyta og eyða) á Warehouse Activity Header úr þínu eigin vöruhúsahlutverki í Business Central.';
         RenderFailedLbl: Label 'The report could not be rendered: %1', Comment = '%1 = Business Central error text, is-IS=Ekki tókst að búa til skýrsluna: %1';
         RenderFailedNextStepLbl: Label 'Fix the cause named in the text, or choose another report in Warehouse Report Selections, then send the request again.', Comment = 'is-IS=Lagaðu orsökina sem textinn nefnir eða veldu aðra skýrslu í skýrsluvali vöruhúss og sendu beiðnina aftur.';
     begin
@@ -327,13 +329,6 @@ codeunit 10078472 "Whse Document Print Impl ori" implements "Msg Interface ori",
             Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, DeniedLbl, '', '', '', DeniedNextStepLbl);
             exit;
         end;
-        if CountsPrints(Usage) then begin
-            WarehouseActivityHeader.Reset();
-            if not WarehouseActivityHeader.WritePermission() then begin
-                Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, CountsPrintsLbl, '', '', '', CountsPrintsNextStepLbl);
-                exit;
-            end;
-        end;
         if not ResolveDocument(Argument, TableNo, ActivityType, DocumentId, DocumentNo) then
             exit;
         if not ValidActivityType(ActivityType, DocumentId) then begin
@@ -351,11 +346,17 @@ codeunit 10078472 "Whse Document Print Impl ori" implements "Msg Interface ori",
             GlobalLanguage(LanguageId);
         BindSubscription(Render);
         if Render.Run() then;
+        // Every run ends in an error (the rollback); read it before anything else can replace it.
+        ErrorCode := GetLastErrorCode();
+        ErrorText := GetLastErrorText();
         UnbindSubscription(Render);
         GlobalLanguage(OriginalLanguage);
         Rendered := Render.HasPdf();
         if not Rendered then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(RenderFailedLbl, GetLastErrorText()), 'documentType', DocumentTypeText, '', RenderFailedNextStepLbl);
+            if IsActivityUsage(Usage) and IsRefusedWrite(ErrorCode) and not WarehouseActivityHeader.WritePermission() then
+                Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, StrSubstNo(WriteDeniedLbl, ErrorText), 'documentType', DocumentTypeText, '', WriteDeniedNextStepLbl)
+            else
+                Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(RenderFailedLbl, ErrorText), 'documentType', DocumentTypeText, '', RenderFailedNextStepLbl);
             exit;
         end;
         Render.GetPdf(Pdf);
@@ -441,7 +442,13 @@ codeunit 10078472 "Whse Document Print Impl ori" implements "Msg Interface ori",
         end;
     end;
 
-    local procedure CountsPrints(Usage: Enum "Report Selection Warehouse Usage"): Boolean
+    /// <summary>Returns whether BC's error code says the current user was refused a database write.</summary>
+    internal procedure IsRefusedWrite(ErrorCode: Text): Boolean
+    begin
+        exit(ErrorCode = 'TBD');
+    end;
+
+    local procedure IsActivityUsage(Usage: Enum "Report Selection Warehouse Usage"): Boolean
     begin
         exit(Usage in [Usage::Pick, Usage::"Put-away", Usage::Movement, Usage::"Invt. Pick", Usage::"Invt. Put-away", Usage::"Invt. Movement"]);
     end;

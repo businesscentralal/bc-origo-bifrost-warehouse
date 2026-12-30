@@ -410,45 +410,220 @@ codeunit 97067 "Whse Document Print Tests ori"
         Assert.IsTrue(IntegerOf(Response, 'sizeBytes') > 0, 'The shipment PDF is not empty.');
     end;
 
-    /// <summary>AC32: ReaderInventoryPickWithoutModifyDenied.</summary>
+    /// <summary>#158 AC1: PickReaderPrints.</summary>
     [Test]
     [TestPermissions(TestPermissions::Restrictive)]
-    procedure Scenario_AC32_ReaderInventoryPickWithoutModifyDenied()
-    var
-        LowerPermissions: Codeunit "Library - Lower Permissions";
-        Response: JsonObject;
-        InvtPickNo: Code[20];
+    procedure Scenario_158_AC1_PickReaderPrints()
     begin
-        // Story #110, AC32 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
-        InvtPickNo := CreateActivity("Warehouse Activity Type"::"Invt. Pick");
-        SelectReport('Invt. Pick', 5752);
-        LowerPermissions.PushPermissionSetWithoutDefaults('BIFROST Read ori');
-        LowerPermissions.AddPermissionSet('Whse PrtRead Tst ori');
-        Print('{"documentType":"inventoryPick","documentNo":"' + InvtPickNo + '"}', 1033, Response);
-        // Business Central's Picking List counts prints for inventory picks too, so the reader is refused like for a pick.
-        AssertRefused(Response, 'PermissionDenied');
-        Assert.IsFalse(Response.Contains('contentBase64'), 'No PDF is returned with a refusal.');
-        AssertPrintedKept("Warehouse Activity Type"::"Invt. Pick", InvtPickNo);
+        // Story #158, AC1 | Time: seeded print date and time | Risk: isolated self-created data.
+        AssertRolePrints('pick', "Warehouse Activity Type"::"Pick", 'Pick', 5752, false);
     end;
 
-    /// <summary>AC32: ActivityReaderWithoutModifyDenied.</summary>
+    /// <summary>#158 AC1: PutAwayReaderPrints.</summary>
     [Test]
     [TestPermissions(TestPermissions::Restrictive)]
-    procedure Scenario_AC32_ActivityReaderWithoutModifyDenied()
+    procedure Scenario_158_AC1_PutAwayReaderPrints()
+    begin
+        // Story #158, AC1 | Time: seeded print date and time | Risk: isolated self-created data.
+        AssertRolePrints('putAway', "Warehouse Activity Type"::"Put-away", 'Put-away', 5751, false);
+    end;
+
+    /// <summary>#158 AC1: MovementReaderPrints.</summary>
+    [Test]
+    [TestPermissions(TestPermissions::Restrictive)]
+    procedure Scenario_158_AC1_MovementReaderPrints()
+    begin
+        // Story #158, AC1 | Time: seeded print date and time | Risk: isolated self-created data.
+        AssertRolePrints('movement', "Warehouse Activity Type"::"Movement", 'Movement', 7301, false);
+    end;
+
+    /// <summary>#158 AC1: InvtPickReaderPrints.</summary>
+    [Test]
+    [TestPermissions(TestPermissions::Restrictive)]
+    procedure Scenario_158_AC1_InvtPickReaderPrints()
+    begin
+        // Story #158, AC1 | Time: seeded print date and time | Risk: isolated self-created data.
+        AssertRolePrints('inventoryPick', "Warehouse Activity Type"::"Invt. Pick", 'Invt. Pick', 5752, false);
+    end;
+
+    /// <summary>#158 AC1: InvtPutAwayReaderPrints.</summary>
+    [Test]
+    [TestPermissions(TestPermissions::Restrictive)]
+    procedure Scenario_158_AC1_InvtPutAwayReaderPrints()
+    begin
+        // Story #158, AC1 | Time: seeded print date and time | Risk: isolated self-created data.
+        AssertRolePrints('inventoryPutAway', "Warehouse Activity Type"::"Invt. Put-away", 'Invt. Put-away', 5751, false);
+    end;
+
+    /// <summary>#158 AC1: InvtMovementReaderPrints.</summary>
+    [Test]
+    [TestPermissions(TestPermissions::Restrictive)]
+    procedure Scenario_158_AC1_InvtMovementReaderPrints()
+    begin
+        // Story #158, AC1 | Time: seeded print date and time | Risk: isolated self-created data.
+        AssertRolePrints('inventoryMovement', "Warehouse Activity Type"::"Invt. Movement", 'Invt. Movement', 7301, false);
+    end;
+
+    /// <summary>#158 AC2: PickRolePrints.</summary>
+    [Test]
+    [TestPermissions(TestPermissions::Restrictive)]
+    procedure Scenario_158_AC2_PickRolePrints()
+    begin
+        // Story #158, AC2 | Time: seeded print date and time | Risk: isolated self-created data.
+        AssertRolePrints('pick', "Warehouse Activity Type"::"Pick", 'Pick', 5752, true);
+    end;
+
+    /// <summary>#158 AC2: PutAwayRolePrints.</summary>
+    [Test]
+    [TestPermissions(TestPermissions::Restrictive)]
+    procedure Scenario_158_AC2_PutAwayRolePrints()
+    begin
+        // Story #158, AC2 | Time: seeded print date and time | Risk: isolated self-created data.
+        AssertRolePrints('putAway', "Warehouse Activity Type"::"Put-away", 'Put-away', 5751, true);
+    end;
+
+    /// <summary>#158 AC2: MovementRolePrints.</summary>
+    [Test]
+    [TestPermissions(TestPermissions::Restrictive)]
+    procedure Scenario_158_AC2_MovementRolePrints()
+    begin
+        // Story #158, AC2 | Time: seeded print date and time | Risk: isolated self-created data.
+        AssertRolePrints('movement', "Warehouse Activity Type"::"Movement", 'Movement', 7301, true);
+    end;
+
+    /// <summary>#158 AC2: InvtPickRolePrints.</summary>
+    [Test]
+    [TestPermissions(TestPermissions::Restrictive)]
+    procedure Scenario_158_AC2_InvtPickRolePrints()
+    begin
+        // Story #158, AC2 | Time: seeded print date and time | Risk: isolated self-created data.
+        AssertRolePrints('inventoryPick', "Warehouse Activity Type"::"Invt. Pick", 'Invt. Pick', 5752, true);
+    end;
+
+    /// <summary>#158 AC2: InvtPutAwayRolePrints.</summary>
+    [Test]
+    [TestPermissions(TestPermissions::Restrictive)]
+    procedure Scenario_158_AC2_InvtPutAwayRolePrints()
+    begin
+        // Story #158, AC2 | Time: seeded print date and time | Risk: isolated self-created data.
+        AssertRolePrints('inventoryPutAway', "Warehouse Activity Type"::"Invt. Put-away", 'Invt. Put-away', 5751, true);
+    end;
+
+    /// <summary>#158 AC2: InvtMovementRolePrints.</summary>
+    [Test]
+    [TestPermissions(TestPermissions::Restrictive)]
+    procedure Scenario_158_AC2_InvtMovementRolePrints()
+    begin
+        // Story #158, AC2 | Time: seeded print date and time | Risk: isolated self-created data.
+        AssertRolePrints('inventoryMovement', "Warehouse Activity Type"::"Invt. Movement", 'Invt. Movement', 7301, true);
+    end;
+
+    /// <summary>#158 AC4 (1033): a report that writes to the activity is refused with PermissionDenied for a reader.</summary>
+    [Test]
+    [TestPermissions(TestPermissions::Restrictive)]
+    procedure Scenario_158_AC4_WritingReportDenied1033()
+    begin
+        // Story #158, AC4 | Time: seeded print date and time | Risk: isolated self-created data.
+        AssertWritingReportDenied(1033);
+    end;
+
+    /// <summary>#158 AC4 (1039): a report that writes to the activity is refused with PermissionDenied for a reader.</summary>
+    [Test]
+    [TestPermissions(TestPermissions::Restrictive)]
+    procedure Scenario_158_AC4_WritingReportDenied1039()
+    begin
+        // Story #158, AC4 | Time: seeded print date and time | Risk: isolated self-created data.
+        AssertWritingReportDenied(1039);
+    end;
+
+    /// <summary>#158 requirement 3: a chosen report that fails without writing stays PreconditionFailed for a reader.</summary>
+    [Test]
+    [TestPermissions(TestPermissions::Restrictive)]
+    procedure Scenario_158_AC4_FailingReportNotDenied()
     var
         LowerPermissions: Codeunit "Library - Lower Permissions";
         Response: JsonObject;
         PickNo: Code[20];
     begin
-        // Story #110, AC32 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        // Story #158, AC4 | Time: seeded print date and time | Risk: isolated self-created data.
         PickNo := CreateActivity("Warehouse Activity Type"::Pick);
-        SelectReport('Pick', 5752);
-        LowerPermissions.PushPermissionSetWithoutDefaults('BIFROST Read ori');
-        LowerPermissions.AddPermissionSet('Whse PrtRead Tst ori');
+        SelectReport('Pick', 97073);
+        PushReader(LowerPermissions);
         Print('{"documentType":"pick","documentNo":"' + PickNo + '"}', 1033, Response);
-        AssertRefused(Response, 'PermissionDenied');
-        Assert.IsFalse(Response.Contains('contentBase64'), 'No PDF is returned with a refusal.');
-        AssertPrintedKept("Warehouse Activity Type"::Pick, PickNo);
+        AssertRefused(Response, 'PreconditionFailed');
+        Assert.IsTrue(TextOf(Response, 'error').Contains('XWH158-NO-WRITE'), 'Business Central text is carried: ' + JsonText(Response));
+        AssertSeedKept(PickNo);
+    end;
+
+    /// <summary>#158 requirement 3: with the warehouse role, a failing writing report stays PreconditionFailed.</summary>
+    [Test]
+    [TestPermissions(TestPermissions::Restrictive)]
+    procedure Scenario_158_AC4_FailingReportWithRole()
+    var
+        LowerPermissions: Codeunit "Library - Lower Permissions";
+        Response: JsonObject;
+        PickNo: Code[20];
+    begin
+        // Story #158, AC4 | Time: seeded print date and time | Risk: isolated self-created data.
+        PickNo := CreateActivity("Warehouse Activity Type"::Pick);
+        SelectReport('Pick', 97070);
+        PushReader(LowerPermissions);
+        LowerPermissions.AddPermissionSet('Whse PrtMod Tst ori');
+        Print('{"documentType":"pick","documentNo":"' + PickNo + '"}', 1033, Response);
+        AssertRefused(Response, 'PreconditionFailed');
+        AssertSeedKept(PickNo);
+    end;
+
+    /// <summary>#158 AC5: after a successful and after a failed Bifrost render, normal printing counts the print.</summary>
+    [Test]
+    [TestPermissions(TestPermissions::Restrictive)]
+    procedure Scenario_158_AC5_NormalPrintStillCounts()
+    var
+        ReportSelection: Record "Report Selection Warehouse";
+        LowerPermissions: Codeunit "Library - Lower Permissions";
+        Response: JsonObject;
+        PickNo: Code[20];
+        MovementNo: Code[20];
+    begin
+        // Story #158, AC5 | Time: seeded print date and time | Risk: isolated self-created data.
+        PickNo := CreateActivity("Warehouse Activity Type"::Pick);
+        MovementNo := CreateActivity("Warehouse Activity Type"::Movement);
+        SelectReport('Pick', 5752);
+        ReportSelection.Init();
+        ReportSelection.Usage := ReportSelection.Usage::Movement;
+        ReportSelection.Sequence := '0';
+        ReportSelection."Report ID" := 97070;
+        ReportSelection.Insert(false);
+        PushReader(LowerPermissions);
+        LowerPermissions.AddPermissionSet('Whse PrtMod Tst ori');
+
+        Print('{"documentType":"pick","documentNo":"' + PickNo + '"}', 1033, Response);
+        Success(Response);
+        AssertNormalPrintCounts(PickNo, 3);
+
+        Print('{"documentType":"movement","documentNo":"' + MovementNo + '"}', 1033, Response);
+        AssertRefused(Response, 'PreconditionFailed');
+        AssertNormalPrintCounts(PickNo, 4);
+    end;
+
+    /// <summary>#158 AC6: the help ties write access only to a chosen report that writes.</summary>
+    [Test]
+    procedure Scenario_158_AC6_HelpWriteAccess()
+    var
+        Impl: Codeunit "Whse Document Print Impl ori";
+        Errors: JsonArray;
+        Entry: JsonToken;
+        Notes: Text;
+        Found: Boolean;
+    begin
+        // Story #158, AC6 | Time: independent of Today and WorkDate | Risk: reads help only.
+        Impl.GetNotes(Notes);
+        Assert.IsTrue(Notes.Contains('need no write access'), Notes);
+        Impl.GetErrors(Errors);
+        foreach Entry in Errors do
+            if TextOf(Entry.AsObject(), 'code') = 'PermissionDenied' then
+                Found := TextOf(Entry.AsObject(), 'when').Contains('attempts to write') and not TextOf(Entry.AsObject(), 'when').Contains('or prints a pick');
+        Assert.IsTrue(Found, 'PermissionDenied names the writing report only.');
     end;
 
     /// <summary>AC32: ActivityWithOwnRoleSucceeds.</summary>
@@ -1011,7 +1186,6 @@ codeunit 97067 "Whse Document Print Tests ori"
 
     local procedure AssertCounterKept(DocumentType: Text; UsageName: Text; ReportId: Integer)
     var
-        ActivityHeader: Record "Warehouse Activity Header";
         ActivityType: Enum "Warehouse Activity Type";
         Response: JsonObject;
         ActivityNo: Code[20];
@@ -1022,8 +1196,7 @@ codeunit 97067 "Whse Document Print Tests ori"
         Print('{"documentType":"' + DocumentType + '","documentNo":"' + ActivityNo + '"}', 1033, Response);
         ClearTestSelections();
         Success(Response);
-        ActivityHeader.Get(ActivityType, ActivityNo);
-        Assert.AreEqual(2, ActivityHeader."No. Printed", 'No. Printed is as before.');
+        AssertPrintedKept(ActivityType, ActivityNo);
     end;
 
     local procedure RunChanging(ReportId: Integer; var Response: JsonObject; var ActivityNo: Code[20])
@@ -1040,6 +1213,156 @@ codeunit 97067 "Whse Document Print Tests ori"
     begin
         ActivityHeader.Get(ActivityType, ActivityNo);
         Assert.AreEqual(2, ActivityHeader."No. Printed", 'No. Printed is as before.');
+        Assert.AreEqual(SeedPrintDate(), ActivityHeader."Date of Last Printing", 'Date of the last print is as before.');
+        Assert.AreEqual(SeedPrintTime(), ActivityHeader."Time of Last Printing", 'Time of the last print is as before.');
+    end;
+
+    local procedure SeedPrintDate(): Date
+    begin
+        exit(DMY2Date(1, 1, 2020));
+    end;
+
+    local procedure SeedPrintTime(): Time
+    begin
+        exit(120000T);
+    end;
+
+    local procedure PushReader(var LowerPermissions: Codeunit "Library - Lower Permissions")
+    begin
+        LowerPermissions.PushPermissionSetWithoutDefaults('BIFROST Read ori');
+        LowerPermissions.AddPermissionSet('Whse PrtRead Tst ori');
+    end;
+
+    local procedure AssertRolePrints(DocumentType: Text; ActivityType: Enum "Warehouse Activity Type"; UsageName: Text; ReportId: Integer; WarehouseRole: Boolean)
+    var
+        ActivityHeader: Record "Warehouse Activity Header";
+        LowerPermissions: Codeunit "Library - Lower Permissions";
+        Response: JsonObject;
+        ActivityNo: Code[20];
+    begin
+        ActivityNo := CreateActivity(ActivityType);
+        SelectReport(UsageName, ReportId);
+        PushReader(LowerPermissions);
+        if WarehouseRole then
+            LowerPermissions.AddPermissionSet('Whse PrtMod Tst ori');
+        Assert.AreEqual(WarehouseRole, ActivityHeader.WritePermission(), 'Write access to the activity header at the call.');
+        Print('{"documentType":"' + DocumentType + '","documentNo":"' + ActivityNo + '"}', 1033, Response);
+        Success(Response);
+        Assert.AreEqual(ReportId, IntegerOf(Response, 'reportId'), 'The standard report ran.');
+        Assert.IsTrue(IntegerOf(Response, 'sizeBytes') > 0, 'The PDF is not empty.');
+        Assert.IsTrue(TextOf(Response, 'contentBase64').StartsWith('JVBER'), 'A PDF came back.');
+        AssertPrintedKept(ActivityType, ActivityNo);
+    end;
+
+    local procedure AssertWritingReportDenied(LanguageId: Integer)
+    var
+        ActivityHeader: Record "Warehouse Activity Header";
+        LowerPermissions: Codeunit "Library - Lower Permissions";
+        Response: JsonObject;
+        PickNo: Code[20];
+    begin
+        PickNo := CreateActivity("Warehouse Activity Type"::Pick);
+        SelectReport('Pick', 97069);
+        PushReader(LowerPermissions);
+        Assert.IsFalse(ActivityHeader.WritePermission(), 'The reader cannot write the activity header.');
+        Print('{"documentType":"pick","documentNo":"' + PickNo + '"}', LanguageId, Response);
+        AssertRefused(Response, 'PermissionDenied');
+        if LanguageId = 1039 then begin
+            Assert.IsTrue(TextOf(Response, 'error').StartsWith('Valda skýrslan reynir að skrifa í aðgerðina'), JsonText(Response));
+            Assert.IsTrue(TextOf(Response, 'nextStep').StartsWith('Veldu skýrslu sem skrifar ekki'), JsonText(Response));
+        end else begin
+            Assert.IsTrue(TextOf(Response, 'error').StartsWith('The selected report attempts to write the activity'), JsonText(Response));
+            Assert.IsTrue(TextOf(Response, 'error').Contains('Warehouse Activity Header'), 'Business Central text is carried: ' + JsonText(Response));
+            Assert.IsTrue(TextOf(Response, 'nextStep').StartsWith('Choose a report that does not write'), JsonText(Response));
+        end;
+        Assert.IsFalse(Response.Contains('contentBase64'), 'No PDF is returned with a refusal.');
+        AssertSeedKept(PickNo);
+    end;
+
+    /// <summary>#158 AC1: none of the six standard reports asks Whse.-Printed to write during our render, so no write is tried.</summary>
+    [Test]
+    procedure Scenario_158_AC1_ReportSkipsPrintCounter()
+    begin
+        // Story #158, AC1 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        // Independent of the permissions in force: it counts the calls of the codeunit that writes.
+        AssertNoPrintCounterCall('pick', "Warehouse Activity Type"::Pick, 'Pick', 5752);
+        AssertNoPrintCounterCall('putAway', "Warehouse Activity Type"::"Put-away", 'Put-away', 5751);
+        AssertNoPrintCounterCall('movement', "Warehouse Activity Type"::Movement, 'Movement', 7301);
+        AssertNoPrintCounterCall('inventoryPick', "Warehouse Activity Type"::"Invt. Pick", 'Invt. Pick', 5752);
+        AssertNoPrintCounterCall('inventoryPutAway', "Warehouse Activity Type"::"Invt. Put-away", 'Invt. Put-away', 5751);
+        AssertNoPrintCounterCall('inventoryMovement', "Warehouse Activity Type"::"Invt. Movement", 'Invt. Movement', 7301);
+    end;
+
+    /// <summary>#158 AC4: the error code Business Central gives a denied write is the one the refusal looks for.</summary>
+    [Test]
+    [TestPermissions(TestPermissions::Restrictive)]
+    procedure Scenario_158_AC4_DeniedWriteErrorCode()
+    var
+        ActivityHeader: Record "Warehouse Activity Header";
+        Impl: Codeunit "Whse Document Print Impl ori";
+        Render: Codeunit "Whse Print Render ori";
+        LowerPermissions: Codeunit "Library - Lower Permissions";
+        PickNo: Code[20];
+        ModifyCode: Text;
+        ModifyText: Text;
+    begin
+        // Story #158, AC4 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        PickNo := CreateActivity("Warehouse Activity Type"::Pick);
+        ActivityHeader.Get("Warehouse Activity Type"::Pick, PickNo);
+        Commit();
+        PushReader(LowerPermissions);
+
+        ActivityHeader."External Document No." := 'XWH158-WRITE';
+        asserterror ActivityHeader.Modify();
+        ModifyCode := GetLastErrorCode();
+        ModifyText := GetLastErrorText();
+        Assert.IsTrue(Impl.IsRefusedWrite(ModifyCode), 'Denied Modify gives the code [' + ModifyCode + ']: ' + ModifyText);
+
+        Render.Setup(97069, Database::"Warehouse Activity Header", ActivityHeader.SystemId);
+        if Render.Run() then;
+        Assert.IsTrue(Impl.IsRefusedWrite(GetLastErrorCode()), 'A writing report gives the code [' + GetLastErrorCode() + ']: ' + GetLastErrorText());
+
+        Render.Setup(97073, Database::"Warehouse Activity Header", ActivityHeader.SystemId);
+        if Render.Run() then;
+        Assert.IsFalse(Impl.IsRefusedWrite(GetLastErrorCode()), 'A report that only fails is not a denied write: [' + GetLastErrorCode() + ']');
+    end;
+
+    local procedure AssertNoPrintCounterCall(DocumentType: Text; ActivityType: Enum "Warehouse Activity Type"; UsageName: Text; ReportId: Integer)
+    var
+        Response: JsonObject;
+        ActivityNo: Code[20];
+    begin
+        ActivityNo := CreateActivity(ActivityType);
+        SelectReport(UsageName, ReportId);
+        Capture.Reset();
+        BindSubscription(Capture);
+        Print('{"documentType":"' + DocumentType + '","documentNo":"' + ActivityNo + '"}', 1033, Response);
+        UnbindSubscription(Capture);
+        ClearTestSelections();
+        Success(Response);
+        Assert.AreEqual(0, Capture.PrintCounterCalls(), 'Report ' + Format(ReportId) + ' tried to write the print count (' + DocumentType + ').');
+        AssertPrintedKept(ActivityType, ActivityNo);
+    end;
+
+    local procedure AssertNormalPrintCounts(ActivityNo: Code[20]; Expected: Integer)
+    var
+        ActivityHeader: Record "Warehouse Activity Header";
+        TempBlob: Codeunit "Temp Blob";
+        RecordReference: RecordRef;
+        PdfStream: OutStream;
+    begin
+        Commit();
+        ActivityHeader.Get("Warehouse Activity Type"::Pick, ActivityNo);
+        ActivityHeader.SetRecFilter();
+        RecordReference.GetTable(ActivityHeader);
+        TempBlob.CreateOutStream(PdfStream);
+        Capture.Reset();
+        BindSubscription(Capture);
+        Report.SaveAs(5752, '', ReportFormat::Pdf, PdfStream, RecordReference);
+        UnbindSubscription(Capture);
+        Assert.AreEqual(1, Capture.PrintCounterCalls(), 'Normal printing calls the print counter.');
+        ActivityHeader.Get("Warehouse Activity Type"::Pick, ActivityNo);
+        Assert.AreEqual(Expected, ActivityHeader."No. Printed", 'Normal printing counts the print.');
     end;
 
     local procedure AssertSeedKept(ActivityNo: Code[20])
@@ -1099,10 +1422,12 @@ codeunit 97067 "Whse Document Print Tests ori"
         ActivityNo: Code[20];
     begin
         ActivityNo := CopyStr('XWH110' + CopyStr(Format(CreateGuid(), 0, 3), 1, 10), 1, 20);
-        TestData.CreateActivityHeader(ActivityType, ActivityNo, '', '');
+        TestData.CreateActivity(ActivityType, ActivityNo, '', '', '');
         ActivityHeader.Get(ActivityType, ActivityNo);
         ActivityHeader."External Document No." := SeedExternalNoTok;
         ActivityHeader."No. Printed" := 2;
+        ActivityHeader."Date of Last Printing" := SeedPrintDate();
+        ActivityHeader."Time of Last Printing" := SeedPrintTime();
         ActivityHeader.Modify(false);
         exit(ActivityNo);
     end;

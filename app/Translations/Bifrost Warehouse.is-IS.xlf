@@ -5085,6 +5085,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Lestu Warehouse.BinContent.Get.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Journal Create Impl ori - Method CheckBinContent - NamedType ShortNextStepLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 693199292 - Method 3654185404 - NamedType 1300278838" size-unit="char" translate="yes" xml:space="preserve">
+          <source>%1 problems in the staged records. Nothing was written.</source>
+          <target>Fjöldi vandamála í vistuðu færslunum: %1. Ekkert var skrifað.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = number of problems, is-IS=Fjöldi vandamála í vistuðu færslunum: %1. Ekkert var skrifað.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Journal Create Impl ori - Method CheckStagedRecords - NamedType ProblemsLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 693199292 - Method 3996868099 - NamedType 1350387040" size-unit="char" translate="yes" xml:space="preserve">
           <source>Item %1 does not use warehouse item tracking, so line %2 cannot carry lot, serial or package numbers.</source>
           <target>Vara %1 notar ekki vörurakningu í vöruhúsi, svo lína %2 getur ekki borið lotu-, rað- eða pakkanúmer.</target>
@@ -5097,6 +5103,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Fjarlægðu lotNo, serialNo og packageNo af línunni.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Journal Create Impl ori - Method CheckTracking - NamedType NoTrackingNextStepLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 693199292 - Method 3996868099 - NamedType 1621060677" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Remove LotNo_, SerialNo_ and PackageNo_ from the record.</source>
+          <target>Fjarlægðu LotNo_, SerialNo_ og PackageNo_ úr færslunni.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fjarlægðu LotNo_, SerialNo_ og PackageNo_ úr færslunni.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Journal Create Impl ori - Method CheckTracking - NamedType NoTrackingFieldNextStepLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 693199292 - Method 3996868099 - NamedType 887360494" size-unit="char" translate="yes" xml:space="preserve">
           <source>Line %1 carries serial number %2 for more than one base unit.</source>
           <target>Lína %1 ber raðnúmer %2 fyrir meira en eina grunneiningu.</target>
@@ -5108,6 +5120,24 @@
           <target>Sendu eina línu fyrir hvert raðnúmer með magnið 1.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Sendu eina línu fyrir hvert raðnúmer með magnið 1.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Journal Create Impl ori - Method CheckTracking - NamedType SerialNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 693199292 - Method 3710554108 - NamedType 131080182" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Bin %1 is not in zone %2.</source>
+          <target>Hólf %1 er ekki á svæði %2.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = bin, %2 = zone, is-IS=Hólf %1 er ekki á svæði %2.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Journal Create Impl ori - Method CheckZone - NamedType ZoneConflictLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 693199292 - Method 3710554108 - NamedType 2673229841" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send a zone that holds the bin, or omit zoneCode.</source>
+          <target>Sendu svæði sem inniheldur hólfið, eða slepptu zoneCode.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu svæði sem inniheldur hólfið, eða slepptu zoneCode.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Journal Create Impl ori - Method CheckZone - NamedType ZoneConflictNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 693199292 - Method 3710554108 - NamedType 552934949" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send a zone that holds the bin, or leave %1 out.</source>
+          <target>Sendu svæði sem inniheldur hólfið, eða slepptu %1.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = field, is-IS=Sendu svæði sem inniheldur hólfið, eða slepptu %1.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Journal Create Impl ori - Method CheckZone - NamedType ZoneFieldNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 693199292 - Method 3571782927 - NamedType 286034047" size-unit="char" translate="yes" xml:space="preserve">
           <source>You do not have permission to write warehouse journal lines.</source>
@@ -5138,6 +5168,18 @@
           <target>Sendu að minnsta kosti eina línu.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Sendu að minnsta kosti eina línu.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Journal Create Impl ori - Method ExecuteBifrostTask - NamedType LinesMissingNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 693199292 - Method 3571782927 - NamedType 825584877" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send lines with at least one line, or stagingId.</source>
+          <target>Sendu lines með að minnsta kosti einni línu, eða stagingId.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu lines með að minnsta kosti einni línu, eða stagingId.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Journal Create Impl ori - Method ExecuteBifrostTask - NamedType NeitherLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 693199292 - Method 3571782927 - NamedType 4135814378" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send either lines with at least one line or stagingId.</source>
+          <target>Sendu annaðhvort lines með að minnsta kosti einni línu eða stagingId.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu annaðhvort lines með að minnsta kosti einni línu eða stagingId.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Journal Create Impl ori - Method ExecuteBifrostTask - NamedType NeitherNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 693199292 - Method 3571782927 - NamedType 3313326517" size-unit="char" translate="yes" xml:space="preserve">
           <source>Use Inventory.ItemJournal.* or Inventory.Reclassification.* for basic locations.</source>
@@ -5170,9 +5212,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Journal Create Impl ori - Method GetNotes - NamedType NotesLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 693199292 - Method 2340569551 - NamedType 3593894611" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Inserts warehouse item journal lines (bin adjustments) or warehouse reclassification journal lines (moves between bins, with lot, serial or package numbers) at a directed put-away and pick location. Every line is validated as on the journal page; one failing line writes nothing.</source>
-          <target>Setur inn línur í birgðabók vöruhúss (leiðréttingar hólfa) eða endurflokkunarbók vöruhúss (færslur milli hólfa, með lotu-, rað- eða pakkanúmerum) á staðsetningu með kveikt á Beinn frágangur og tínsla. Hver lína er staðfest eins og á bókarsíðunni; ein röng lína skrifar ekkert.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Setur inn línur í birgðabók vöruhúss (leiðréttingar hólfa) eða endurflokkunarbók vöruhúss (færslur milli hólfa, með lotu-, rað- eða pakkanúmerum) á staðsetningu með kveikt á Beinn frágangur og tínsla. Hver lína er staðfest eins og á bókarsíðunni; ein röng lína skrifar ekkert.</note>
+          <source>Inserts warehouse item journal lines (bin adjustments) or warehouse reclassification journal lines (moves between bins, with lot, serial or package numbers) at a directed put-away and pick location. The lines come from the lines array or from a staged file (stagingId). Every line is validated as on the journal page; one failing line writes nothing.</source>
+          <target>Setur inn línur í birgðabók vöruhúss (leiðréttingar hólfa) eða endurflokkunarbók vöruhúss (færslur milli hólfa, með lotu-, rað- eða pakkanúmerum) á staðsetningu með kveikt á Beinn frágangur og tínsla. Línurnar koma úr fylkinu lines eða úr vistaðri skrá (stagingId). Hver lína er staðfest eins og á bókarsíðunni; ein röng lína skrifar ekkert.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Setur inn línur í birgðabók vöruhúss (leiðréttingar hólfa) eða endurflokkunarbók vöruhúss (færslur milli hólfa, með lotu-, rað- eða pakkanúmerum) á staðsetningu með kveikt á Beinn frágangur og tínsla. Línurnar koma úr fylkinu lines eða úr vistaðri skrá (stagingId). Hver lína er staðfest eins og á bókarsíðunni; ein röng lína skrifar ekkert.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Journal Create Impl ori - Method GetOverview - NamedType OverviewLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 693199292 - Method 79446908 - NamedType 895773054" size-unit="char" translate="yes" xml:space="preserve">
@@ -5198,6 +5240,12 @@
           <target>Sendu itemNo, quantity og binCode (birgðabók) eða fromBin og toBin (endurflokkunarbók) á hverri línu.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Sendu itemNo, quantity og binCode (birgðabók) eða fromBin og toBin (endurflokkunarbók) á hverri línu.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Journal Create Impl ori - Method ReadOneLine - NamedType MissingNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 693199292 - Method 2769887436 - NamedType 4128943299" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send ItemNo_, Quantity and BinCode (item journal) or FromBinCode and ToBinCode (reclassification journal) in every record.</source>
+          <target>Sendu ItemNo_, Quantity og BinCode (birgðabók) eða FromBinCode og ToBinCode (endurflokkunarbók) í hverri færslu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu ItemNo_, Quantity og BinCode (birgðabók) eða FromBinCode og ToBinCode (endurflokkunarbók) í hverri færslu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Journal Create Impl ori - Method ReadOneLine - NamedType MissingFieldNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 693199292 - Method 2769887436 - NamedType 2358598204" size-unit="char" translate="yes" xml:space="preserve">
           <source>quantity on line %1 must not be zero.</source>
@@ -5229,17 +5277,53 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Sendu binCode á línu í birgðabók og fromBin og toBin á endurflokkunarlínu.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Journal Create Impl ori - Method ReadOneLine - NamedType WrongBinKeyNextStepLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 693199292 - Method 2769887436 - NamedType 131080182" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Bin %1 is not in zone %2.</source>
-          <target>Hólf %1 er ekki á svæði %2.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = bin, %2 = zone, is-IS=Hólf %1 er ekki á svæði %2.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Journal Create Impl ori - Method ReadOneLine - NamedType ZoneConflictLbl</note>
+        <trans-unit id="Codeunit 693199292 - Method 2769887436 - NamedType 833080365" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send BinCode in an item journal record, and FromBinCode and ToBinCode in a reclassification record.</source>
+          <target>Sendu BinCode í færslu fyrir birgðabók, og FromBinCode og ToBinCode í færslu fyrir endurflokkunarbók.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu BinCode í færslu fyrir birgðabók, og FromBinCode og ToBinCode í færslu fyrir endurflokkunarbók.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Journal Create Impl ori - Method ReadOneLine - NamedType WrongBinFieldNextStepLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 693199292 - Method 2769887436 - NamedType 2673229841" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Send a zone that holds the bin, or omit zoneCode.</source>
-          <target>Sendu svæði sem inniheldur hólfið, eða slepptu zoneCode.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Sendu svæði sem inniheldur hólfið, eða slepptu zoneCode.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Journal Create Impl ori - Method ReadOneLine - NamedType ZoneConflictNextStepLbl</note>
+        <trans-unit id="Codeunit 693199292 - Method 209088325 - NamedType 4242915599" size-unit="char" translate="yes" xml:space="preserve">
+          <source>%1 in record %2 is set by the request.</source>
+          <target>%1 í færslu %2 ákvarðast af beiðninni.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = field, %2 = record number, is-IS=%1 í færslu %2 ákvarðast af beiðninni.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Journal Create Impl ori - Method RefuseStagedFields - NamedType FromRequestLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 693199292 - Method 209088325 - NamedType 2423305332" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Remove the field from the record and send %1 in the request.</source>
+          <target>Fjarlægðu reitinn úr færslunni og sendu %1 í beiðninni.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = request parameter, is-IS=Fjarlægðu reitinn úr færslunni og sendu %1 í beiðninni.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Journal Create Impl ori - Method RefuseStagedFields - NamedType FromRequestNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 693199292 - Method 209088325 - NamedType 3602755175" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Business Central sets %1 itself, so record %2 cannot send it.</source>
+          <target>Business Central fyllir sjálft út %1, svo ekki er hægt að senda reitinn í færslu %2.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = field, %2 = record number, is-IS=Business Central fyllir sjálft út %1, svo ekki er hægt að senda reitinn í færslu %2.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Journal Create Impl ori - Method RefuseStagedFields - NamedType SystemFieldLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 693199292 - Method 209088325 - NamedType 1863857899" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Record %2 sends %1. This message type does not change lot, serial or package numbers or their dates.</source>
+          <target>Færsla %2 sendir %1. Þessi skilaboðagerð breytir hvorki lotu-, rað- eða pakkanúmerum né dagsetningum þeirra.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = field, %2 = record number, is-IS=Færsla %2 sendir %1. Þessi skilaboðagerð breytir hvorki lotu-, rað- eða pakkanúmerum né dagsetningum þeirra.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Journal Create Impl ori - Method RefuseStagedFields - NamedType NewTrackingLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 693199292 - Method 209088325 - NamedType 2870209251" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Remove the field from the record.</source>
+          <target>Fjarlægðu reitinn úr færslunni.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fjarlægðu reitinn úr færslunni.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Journal Create Impl ori - Method RefuseStagedFields - NamedType RemoveNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 693199292 - Method 209088325 - NamedType 3626930570" size-unit="char" translate="yes" xml:space="preserve">
+          <source>UnitofMeasureCode in record %1 is empty.</source>
+          <target>UnitofMeasureCode í færslu %1 er autt.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = record number, is-IS=UnitofMeasureCode í færslu %1 er autt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Journal Create Impl ori - Method RefuseStagedFields - NamedType BlankUnitLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 693199292 - Method 209088325 - NamedType 2298559309" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Leave UnitofMeasureCode out to use the base unit of measure, or send a unit of measure of the item.</source>
+          <target>Slepptu UnitofMeasureCode til að nota grunnmælieininguna, eða sendu mælieiningu vörunnar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Slepptu UnitofMeasureCode til að nota grunnmælieininguna, eða sendu mælieiningu vörunnar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Journal Create Impl ori - Method RefuseStagedFields - NamedType BlankUnitNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 693199292 - Method 2225068083 - NamedType 704880291" size-unit="char" translate="yes" xml:space="preserve">
           <source>Bin %1 was not found at location %2.</source>

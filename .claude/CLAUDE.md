@@ -152,6 +152,7 @@ Test range: `97000–97099`.
 | 97063 | permission set `Whse JnlGate Tst ori` (journal register posting-gate refusal) |
 | 97063 | codeunit `Whse Refusal Text Tests ori` (#185; separate from permission set 97063) |
 | 97064 | permission set `Whse RegUser Tst ori` (#70 allowed-user register tests) |
+| 97064 | codeunit `Whse Jnl Staged Tests ori` (#197; separate from permission set 97064) |
 | 97065 | `Whse Location Get Tests ori` (#109) |
 | 97066 | permission set `Whse LocRead Tst ori` (#109) |
 | 97067 | `Whse Document Print Tests ori` (#110) |

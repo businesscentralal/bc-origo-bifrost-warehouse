@@ -165,6 +165,7 @@ codeunit 10078424 "Whse InvtPick Post Impl ori" implements "Msg Interface ori", 
     /// <returns>True when errors are declared.</returns>
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
+        Parts: Codeunit "Whse Contract Parts ori";
         ServiceSource: Codeunit "Whse Service Source ori";
         ContractMgt: Codeunit "Msg Contract Mgt ori";
         Entry: JsonObject;
@@ -182,6 +183,7 @@ codeunit 10078424 "Whse InvtPick Post Impl ori" implements "Msg Interface ori", 
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot write the warehouse documents, or does not hold the warehouse posting gate (or the invoicing gate when invoice is true).', 'Ask an administrator to assign BIFROST Whse - Full ori and BIFROST WhsePost ori, plus BIFROST WhseInv ori for invoice true.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::MultipleErrors, 'More than one line failed validation.', 'Correct every listed line and send the request again. Nothing was written.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::BusinessCentralError, 'Business Central rejected the post.', 'Read the returned text and correct the pick or the inventory.');
+        Parts.AddConfirmationErrors(Errors);
         exit(true);
     end;
 
@@ -236,12 +238,14 @@ codeunit 10078424 "Whse InvtPick Post Impl ori" implements "Msg Interface ori", 
     /// <returns>True when an example is declared.</returns>
     procedure GetExamples(var Examples: JsonArray): Boolean
     var
+        Parts: Codeunit "Whse Contract Parts ori";
         ContractMgt: Codeunit "Msg Contract Mgt ori";
     begin
         Examples.Add(ContractMgt.Example(
             'Post inventory pick IP000001 and ship the sales order',
-            '{"pickNo":"IP000001","invoice":false}',
+            '{"pickNo":"IP000001","invoice":false,"expectedCount":1}',
             '{"status":"Success","pickNo":"IP000001","postedPickNo":"PP000001","sourceDocument":"Sales Order","sourceNo":"1001","postedDocumentNo":"102200","postedInvoiceNo":"","invoice":false,"postedQuantity":1,"lines":[{"lineNo":10000,"itemNo":"WRB-1000","binCode":"","quantity":1}]}'));
+        Parts.AddConfirmationExample(Examples, '{"pickNo":"IP000001","invoice":false}', 'IP000001');
         exit(true);
     end;
 

@@ -114,8 +114,6 @@ codeunit 10078410 "Whse Receipt Post Impl ori" implements "Msg Interface ori", "
         LinesParameter := ContractMgt.Parameter('lines', 'array', false, 'Optional per-line quantities to receive. Lines that are not listed keep their current Qty. to Receive.');
         LinesParameter.Add('children', LineChildren);
         Parameters.Add(LinesParameter);
-        Parameters.Add(ContractMgt.Parameter('lineNo', 'integer', true, 'Warehouse receipt line number (inside lines).'));
-        Parameters.Add(ContractMgt.Parameter('qtyToReceive', 'number', true, 'Quantity to receive on that line, from zero up to the outstanding quantity (inside lines).'));
         Parts.AddExpectedCountParameter("Message Type ori"::"Warehouse.Receipt.Post", Parameters);
         exit(true);
     end;
@@ -141,6 +139,7 @@ codeunit 10078410 "Whse Receipt Post Impl ori" implements "Msg Interface ori", "
         Parts: Codeunit "Whse Contract Parts ori";
     begin
         Parts.AddDocumentPostErrors(Errors, 'Warehouse Receipt Header', 'systemId, recordSystemId, id, receiptNo, no', 'qtyToReceive', false);
+        Parts.AddConfirmationErrors(Errors);
         exit(true);
     end;
 
@@ -177,12 +176,14 @@ codeunit 10078410 "Whse Receipt Post Impl ori" implements "Msg Interface ori", "
 
     procedure GetExamples(var Examples: JsonArray): Boolean
     var
+        Parts: Codeunit "Whse Contract Parts ori";
         ContractMgt: Codeunit "Msg Contract Mgt ori";
     begin
         Examples.Add(ContractMgt.Example(
             'Receive 3 of 5 on line 10000 of receipt RE000001',
-            '{"receiptNo":"RE000001","lines":[{"lineNo":10000,"qtyToReceive":3}]}',
+            '{"receiptNo":"RE000001","lines":[{"lineNo":10000,"qtyToReceive":3}],"expectedCount":1}',
             '{"status":"Success","receiptNo":"RE000001","postedWhseReceiptNo":"R_000001","postedWhseReceiptSystemId":"6f1c1d2e-0000-0000-0000-000000000006","postedDocuments":[{"postedSourceDocument":"Posted Receipt","postedSourceNo":"107001","sourceDocument":"Purchase Order","sourceNo":"106001"}],"lines":[{"lineNo":10000,"itemNo":"1896-S","quantityPosted":3,"quantityRemaining":2}]}'));
+        Parts.AddConfirmationExample(Examples, '{"receiptNo":"RE000001","lines":[{"lineNo":10000,"qtyToReceive":3}]}', 'RE000001');
         exit(true);
     end;
 

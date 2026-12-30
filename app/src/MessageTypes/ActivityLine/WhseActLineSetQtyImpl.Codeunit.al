@@ -144,9 +144,6 @@ codeunit 10078464 "Whse ActLine SetQty Impl ori" implements "Msg Interface ori",
         LineChildren.Add(ContractMgt.Parameter('qtyToHandle', 'number', true, 'Quantity to handle on a line entry, from zero up to the outstanding quantity.'));
         LinesParameter.Add('children', LineChildren);
         Parameters.Add(LinesParameter);
-        Parameters.Add(ContractMgt.Parameter('lineNo', 'integer', false, 'Line number on a line entry. Required when lineSystemId is empty.'));
-        Parameters.Add(ContractMgt.Parameter('lineSystemId', 'string', false, 'SystemId of the activity line on a line entry.'));
-        Parameters.Add(ContractMgt.Parameter('qtyToHandle', 'number', true, 'Quantity to handle on a line entry, from zero up to the outstanding quantity.'));
         Parameters.Add(ContractMgt.Parameter('all', 'boolean', false, 'true sets the quantity to handle to the outstanding quantity on every line.'));
         Parameters.Add(ContractMgt.Parameter('none', 'boolean', false, 'true sets the quantity to handle to zero on every line.'));
         exit(true);

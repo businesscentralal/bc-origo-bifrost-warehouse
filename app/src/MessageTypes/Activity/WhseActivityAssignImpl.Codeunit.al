@@ -98,6 +98,7 @@ codeunit 10078442 "Whse Activity Assign Impl ori" implements "Msg Interface ori"
     /// <returns>True when parameters are declared.</returns>
     procedure GetParameters(var Parameters: JsonArray): Boolean
     var
+        Parts: Codeunit "Whse Contract Parts ori";
         ContractMgt: Codeunit "Msg Contract Mgt ori";
         ActivitiesParameter: JsonObject;
         Children: JsonArray;
@@ -109,7 +110,7 @@ codeunit 10078442 "Whse Activity Assign Impl ori" implements "Msg Interface ori"
         ActivitiesParameter.Add('children', Children);
         Parameters.Add(ActivitiesParameter);
         Parameters.Add(ContractMgt.Parameter('assignedUserId', 'string', true, 'A warehouse employee at the location of each activity. An empty string unassigns.'));
-        Parameters.Add(ContractMgt.Parameter('sortingMethod', 'string', false, 'Warehouse activity sorting method, by name. Re-sorts the lines.'));
+        Parameters.Add(ContractMgt.Parameter('sortingMethod', 'string', false, 'Warehouse activity sorting method. Re-sorts the lines. ' + Parts.ActivitySortingMethods()));
         Parameters.Add(ContractMgt.Parameter('dueDate', 'date', false, 'Due date set on every line of each activity.'));
         exit(true);
     end;

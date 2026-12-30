@@ -17,7 +17,7 @@
     {
       "repo": "https://github.com/OrigoSoftwareSolutions/bc-origo-bifrost-core",
       "release_status": "latestBuild",
-      "version": "1.0.23.1014",
+      "version": "1.0.23.1052",
       "projects": "*",
       "authTokenSecret": "ghTokenWorkflow"
     }

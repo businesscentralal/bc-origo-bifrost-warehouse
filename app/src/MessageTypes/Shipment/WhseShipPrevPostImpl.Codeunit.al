@@ -90,8 +90,6 @@ codeunit 10078408 "Whse Ship. Prev. Post Impl ori" implements "Msg Interface ori
         LinesParameter := ContractMgt.Parameter('lines', 'array', false, 'Optional per-line quantities to ship in the preview, the same as Warehouse.Shipment.Post. They are rolled back with the preview.');
         LinesParameter.Add('children', LineChildren);
         Parameters.Add(LinesParameter);
-        Parameters.Add(ContractMgt.Parameter('lineNo', 'integer', true, 'Warehouse shipment line number (inside lines).'));
-        Parameters.Add(ContractMgt.Parameter('qtyToShip', 'number', true, 'Quantity to ship on that line, from zero up to the outstanding quantity (inside lines).'));
         exit(true);
     end;
 
@@ -113,8 +111,7 @@ codeunit 10078408 "Whse Ship. Prev. Post Impl ori" implements "Msg Interface ori
         Fields.Add(ContractMgt.ResponseField('postingDate', 'string', 'Posting date used by the preview.'));
         Fields.Add(ContractMgt.ResponseField('lcyCode', 'string', 'Local currency code.'));
         Fields.Add(ContractMgt.ResponseField('predictedNumbers', 'array', 'Predicted posted document numbers.'));
-        Fields.Add(ContractMgt.ResponseField('totals', 'object', 'Preview totals.'));
-        Fields.Add(ContractMgt.ResponseField('preview', 'array', 'Captured preview entries grouped by table.'));
+        Parts.AddPreviewFields(Fields);
         Parts.Response(Response, Fields);
         exit(true);
     end;

@@ -105,6 +105,7 @@ codeunit 10078417 "Whse Putaway Register Impl ori" implements "Msg Interface ori
         Parts.AddNextStepError(Errors, "Bifrost Error Code ori"::PreconditionFailed, 'The identified warehouse activity is not a put-away.', NotActivityNextStep());
         Parts.AddNextStepError(Errors, "Bifrost Error Code ori"::PreconditionFailed, 'The warehouse put-away has no lines.', NoLinesNextStep());
         Parts.AddBusinessCentralError(Errors, 'invalid quantities or warehouse activity state');
+        Parts.AddConfirmationErrors(Errors);
         exit(true);
     end;
 
@@ -140,12 +141,14 @@ codeunit 10078417 "Whse Putaway Register Impl ori" implements "Msg Interface ori
 
     procedure GetExamples(var Examples: JsonArray): Boolean
     var
+        Parts: Codeunit "Whse Contract Parts ori";
         ContractMgt: Codeunit "Msg Contract Mgt ori";
     begin
         Examples.Add(ContractMgt.Example(
             'Register put-away PA000001',
-            '{"putawayNo":"PA000001"}',
+            '{"putawayNo":"PA000001","expectedCount":1}',
             '{"status":"Success","putawayNo":"PA000001","linesRegistered":2,"totalQtyRegistered":10,"postedWhseReceiptNo":"PWR000001","postedWhseReceiptSystemId":"6f1c1d2e-0000-0000-0000-000000000021","receiptLines":[{"postedWhseReceiptNo":"PWR000001","lineNo":10000,"sourceDocument":"Purchase Order","sourceNo":"106001","sourceLineNo":10000,"itemNo":"1896-S","qty":5,"qtyPutAway":5,"qtyOutstanding":0,"status":"Completely Put Away"}],"registeredPutawayNo":"RPA000001","registeredPutawaySystemId":"6f1c1d2e-0000-0000-0000-000000000023","message":"Warehouse Put-away PA000001 (2 lines) registered against Posted Whse. Receipt PWR000001."}'));
+        Parts.AddConfirmationExample(Examples, '{"putawayNo":"PA000001"}', 'PA000001');
         exit(true);
     end;
 

@@ -4,7 +4,7 @@ using Origo.Bifrost;
 using Origo.Bifrost.Warehouse;
 using System.TestLibraries.Utilities;
 
-/// <summary>Checks the unchanged Warehouse setup action under three effective permission profiles (#165).</summary>
+/// <summary>Checks that the renamed Warehouse Setup action opens the same guide under three effective permission profiles (#165, #219).</summary>
 codeunit 97074 "Whse Setup Action Tests ori"
 {
     Subtype = Test;

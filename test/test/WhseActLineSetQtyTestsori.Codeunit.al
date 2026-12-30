@@ -99,7 +99,7 @@ codeunit 97060 "Whse ActLine SetQty Tests ori"
         LibraryLowerPermissions.PushPermissionSetWithoutDefaults('Whse NoRead Test ori');
         MessageTypeInterface := Enum::"Message Type ori"::"Warehouse.ActivityLine.SetQtyToHandle";
         Assert.IsFalse(MessageTypeInterface.IsEnabled(), 'SetQtyToHandle must be disabled without activity write permission.');
-        ContractAssert.AssertPermissionNextSteps(MessageTypeInterface, 'Ask an administrator to assign BIFROST Whse - Full ori.', 'Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.');
+        ContractAssert.AssertPermissionNextSteps(MessageTypeInterface, 'Ask an administrator to assign BIFROST Full ori.', 'Biddu stjórnanda um að úthluta BIFROST Full ori.');
     end;
 
     local procedure CreateMovement(Quantity: Decimal): Code[20]

@@ -30,10 +30,10 @@ codeunit 97078 "Whse Denied Rights Tests ori"
         TestData: Codeunit "Whse Test Data ori";
         Confirmation: Codeunit "Whse Test Confirmation ori";
         Rights: Option None,ReadOnly,HeaderWrite,NoPosting,NoInvoicing;
-        FullNextStepLbl: Label 'Ask an administrator to assign BIFROST Whse - Full ori.', Locked = true;
-        FullNextStepIsLbl: Label 'Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.', Locked = true;
-        ReadNextStepLbl: Label 'Ask an administrator to assign BIFROST Whse - Read ori.', Locked = true;
-        ReadNextStepIsLbl: Label 'Biddu stjórnanda um að úthluta BIFROST Whse - Read ori.', Locked = true;
+        FullNextStepLbl: Label 'Ask an administrator to assign BIFROST Full ori.', Locked = true;
+        FullNextStepIsLbl: Label 'Biddu stjórnanda um að úthluta BIFROST Full ori.', Locked = true;
+        ReadNextStepLbl: Label 'Ask an administrator to assign BIFROST Read ori.', Locked = true;
+        ReadNextStepIsLbl: Label 'Biddu stjórnanda um að úthluta BIFROST Read ori.', Locked = true;
         PostingDeniedLbl: Label 'Posting denied: missing ''BIFROST %1 ori'' permission set.', Locked = true;
         PostingDeniedIsLbl: Label 'Bókun hafnað: vantar ''BIFROST %1 ori'' heimildasett.', Locked = true;
         GateNextStepLbl: Label 'Ask an administrator to assign the BIFROST %1 ori permission set.', Locked = true;

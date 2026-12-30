@@ -182,7 +182,7 @@ codeunit 10078460 "Whse Wksh GetDocs Impl ori" implements "Msg Interface ori", "
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::InvalidParameter, 'worksheetType is not pick or putAway, the template is not of that type, or documentType is not a document type of that worksheet.', 'Send a matching worksheetType, template and documentType.');
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::UnknownParameter, 'The request contains a key this type does not accept.', UnknownParameterNextStepLbl);
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::ConflictingIdentifiers, 'subject and locationCode name different locations.', 'Send one location: subject or locationCode.');
-        Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot write worksheet lines.', 'Ask an administrator to assign BIFROST Whse - Full ori.');
+        Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot write worksheet lines.', 'Ask an administrator to assign BIFROST Full ori.');
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::MultipleErrors, 'More than one value failed validation.', 'Correct every listed value and send the request again. Nothing was written.');
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::BusinessCentralError, 'Business Central rejected a document, for example a blocked customer.', 'Read the returned text and correct the document. Nothing was written.');
         exit(true);
@@ -195,7 +195,7 @@ codeunit 10078460 "Whse Wksh GetDocs Impl ori" implements "Msg Interface ori", "
     var
         Parts: Codeunit "Whse Contract Parts ori";
     begin
-        Parts.WriteEffect(Effect, 'Writes pick or put-away worksheet lines for the open quantity of the released documents. A document already in a worksheet is not added again.', 'BIFROST Whse - Full ori', true);
+        Parts.WriteEffect(Effect, 'Writes pick or put-away worksheet lines for the open quantity of the released documents. A document already in a worksheet is not added again.', 'BIFROST Full ori', true);
         exit(true);
     end;
 
@@ -296,7 +296,7 @@ codeunit 10078460 "Whse Wksh GetDocs Impl ori" implements "Msg Interface ori", "
         IsPick: Boolean;
         Present: Boolean;
         DeniedLbl: Label 'You do not have permission to fill a warehouse worksheet.', Comment = 'is-IS=Þú hefur ekki heimild til að fylla vinnublað vöruhúss.';
-        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Whse - Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.';
+        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.';
         ProblemsLbl: Label 'Nothing was written.', Comment = 'is-IS=Ekkert var skrifað.';
     begin
         Context.Reset();

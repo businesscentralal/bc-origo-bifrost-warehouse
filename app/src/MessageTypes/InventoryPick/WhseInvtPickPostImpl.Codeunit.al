@@ -180,7 +180,7 @@ codeunit 10078424 "Whse InvtPick Post Impl ori" implements "Msg Interface ori", 
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::UnknownParameter, 'The request contains a key this type does not accept.', UnknownParameterNextStepLbl);
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::RecordNotFound, 'The inventory pick or line was not found.', 'Check the pick number with Warehouse.InventoryPick.Create.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::ConflictingIdentifiers, 'subject, pickNo and systemId name different picks.', 'Send one pick: subject, pickNo or systemId.');
-        AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot write the warehouse documents, or does not hold the warehouse posting gate (or the invoicing gate when invoice is true).', 'Ask an administrator to assign BIFROST Whse - Full ori and BIFROST WhsePost ori, plus BIFROST WhseInv ori for invoice true.');
+        AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot write the warehouse documents, or does not hold the warehouse posting gate (or the invoicing gate when invoice is true).', 'Ask an administrator to assign BIFROST Full ori and BIFROST WhsePost ori, plus BIFROST WhseInv ori for invoice true.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::MultipleErrors, 'More than one line failed validation.', 'Correct every listed line and send the request again. Nothing was written.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::BusinessCentralError, 'Business Central rejected the post.', 'Read the returned text and correct the pick or the inventory.');
         Parts.AddConfirmationErrors(Errors);
@@ -194,7 +194,7 @@ codeunit 10078424 "Whse InvtPick Post Impl ori" implements "Msg Interface ori", 
     var
         Parts: Codeunit "Whse Contract Parts ori";
     begin
-        Parts.IrreversibleEffect("Message Type ori"::"Warehouse.InventoryPick.Post", Effect, 'Posts the inventory pick and the source document shipment. Business Central commits the post. invoice true also posts the sales invoice.', 'BIFROST Whse - Full ori and BIFROST WhsePost ori; BIFROST WhseInv ori when invoice is true');
+        Parts.IrreversibleEffect("Message Type ori"::"Warehouse.InventoryPick.Post", Effect, 'Posts the inventory pick and the source document shipment. Business Central commits the post. invoice true also posts the sales invoice.', 'BIFROST Full ori and BIFROST WhsePost ori; BIFROST WhseInv ori when invoice is true');
         exit(true);
     end;
 
@@ -265,7 +265,7 @@ codeunit 10078424 "Whse InvtPick Post Impl ori" implements "Msg Interface ori", 
     /// <returns>True. The notes hold edge cases for consultants.</returns>
     procedure GetNotes(var Notes: Text): Boolean
     begin
-        Notes := 'Posting commits: Business Central posts the inventory pick and the shipment of the source document and cannot undo them from this call. The caller needs BIFROST Whse - Full ori and BIFROST WhsePost ori, and BIFROST WhseInv ori when invoice is true. ' +
+        Notes := 'Posting commits: Business Central posts the inventory pick and the shipment of the source document and cannot undo them from this call. The caller needs BIFROST Full ori and BIFROST WhsePost ori, and BIFROST WhseInv ori when invoice is true. ' +
             'Without lines, the quantity to handle already on the pick is posted. Warehouse.InventoryPick.Create fills it with the outstanding quantity. ' +
             'With lines, each lineNo sets the quantity to handle on that line; lines that are not sent keep their quantity. A line sent with zero is not posted. A quantity above the outstanding quantity, or above what the pick bin holds for the item and variant in the base unit, is refused and nothing is written. If a lineNo is sent twice, the last quantity applies. ' +
             'The call is refused when the total quantity to handle is zero. ' +
@@ -294,7 +294,7 @@ codeunit 10078424 "Whse InvtPick Post Impl ori" implements "Msg Interface ori", 
         Lines: JsonArray;
         Invoice: Boolean;
         DeniedLbl: Label 'You do not have permission to post an inventory pick.', Comment = 'is-IS=Þú hefur ekki heimild til að bóka birgðatínslu.';
-        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Whse - Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.';
+        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.';
         ProblemsLbl: Label 'Nothing was written.', Comment = 'is-IS=Ekkert var skrifað.';
     begin
         Context.Reset();

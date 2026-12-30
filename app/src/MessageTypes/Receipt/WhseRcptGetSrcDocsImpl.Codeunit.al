@@ -185,7 +185,7 @@ codeunit 10078431 "Whse Rcpt GetSrcDocs Impl ori" implements "Msg Interface ori"
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::InvalidParameter, 'sourceDocument is not one of the listed values, or a date range ends before it starts.', 'Use one of the values listed in the help.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::InvalidParameterFormat, 'A value has the wrong JSON type, sourceNos is not an array of strings, or a date is not YYYY-MM-DD.', 'Send text for codes, an array of strings for sourceNos and dates as YYYY-MM-DD.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::UnknownParameter, 'The request contains a key this type does not accept.', UnknownParameterNextStepLbl);
-        AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot write warehouse receipts or read warehouse requests.', 'Ask an administrator to assign BIFROST Whse - Full ori.');
+        AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot write warehouse receipts or read warehouse requests.', 'Ask an administrator to assign BIFROST Full ori.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::MultipleErrors, 'More than one value failed validation.', 'Correct every listed value and send the request again. Nothing was written.');
         Parts.AddBusinessCentralError(Errors, 'a blocked item or vendor, or a location without a receipt number series');
         Parts.AddDateErrors(Errors, 'expectedReceiptDateFrom, expectedReceiptDateTo', Context.TextDateNextStep());
@@ -200,7 +200,7 @@ codeunit 10078431 "Whse Rcpt GetSrcDocs Impl ori" implements "Msg Interface ori"
     var
         Parts: Codeunit "Whse Contract Parts ori";
     begin
-        Parts.WriteEffect(Effect, 'Adds warehouse receipt lines, and creates the receipt when only locationCode is sent. Nothing is posted.', 'BIFROST Whse - Full ori', false);
+        Parts.WriteEffect(Effect, 'Adds warehouse receipt lines, and creates the receipt when only locationCode is sent. Nothing is posted.', 'BIFROST Full ori', false);
         exit(true);
     end;
 
@@ -272,7 +272,7 @@ codeunit 10078431 "Whse Rcpt GetSrcDocs Impl ori" implements "Msg Interface ori"
             'If a new receipt would get no lines it is removed again, and the answer has an empty receiptNo, created false and linesAdded 0. ' +
             'Source lines that already sit on another warehouse receipt are not added; they are listed under skipped with the receipt that holds them. When lines are added to an existing receipt, only the lines added by this call are counted in linesAdded and sourceDocuments. ' +
             'Bad parameters are collected and answered together as MultipleErrors. The run is all-or-nothing: a failure leaves nothing written, and nothing is posted. ' +
-            'The caller needs the BIFROST Whse - Full ori permission set. Use Warehouse.Request.Get to see what is waiting, and Warehouse.Receipt.Post to receive.';
+            'The caller needs the BIFROST Full ori permission set. Use Warehouse.Request.Get to see what is waiting, and Warehouse.Receipt.Post to receive.';
         exit(true);
     end;
 
@@ -301,7 +301,7 @@ codeunit 10078431 "Whse Rcpt GetSrcDocs Impl ori" implements "Msg Interface ori"
         Quantity: Decimal;
         HasReceipt: Boolean;
         DeniedLbl: Label 'You do not have permission to add source documents to a warehouse receipt.', Comment = 'is-IS=Þú hefur ekki heimild til að bæta upprunaskjölum við vöruhúsamóttöku.';
-        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Whse - Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.';
+        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.';
         ProblemsLbl: Label 'Nothing was added.', Comment = 'is-IS=Engu var bætt við.';
     begin
         Context.Reset();

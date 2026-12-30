@@ -182,7 +182,7 @@ codeunit 10078426 "Whse InvtPut Post Impl ori" implements "Msg Interface ori", "
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::UnknownParameter, 'The request contains a key this type does not accept.', UnknownParameterNextStepLbl);
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::RecordNotFound, 'The inventory put-away or line was not found.', 'Check the put-away number with Warehouse.InventoryPutAway.Create.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::ConflictingIdentifiers, 'subject, putawayNo and systemId name different put-aways.', 'Send one put-away: subject, putawayNo or systemId.');
-        AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot write the warehouse documents, or does not hold the warehouse posting gate (or the invoicing gate when invoice is true).', 'Ask an administrator to assign BIFROST Whse - Full ori and BIFROST WhsePost ori, plus BIFROST WhseInv ori for invoice true.');
+        AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot write the warehouse documents, or does not hold the warehouse posting gate (or the invoicing gate when invoice is true).', 'Ask an administrator to assign BIFROST Full ori and BIFROST WhsePost ori, plus BIFROST WhseInv ori for invoice true.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::MultipleErrors, 'More than one line failed validation.', 'Correct every listed line and send the request again. Nothing was written.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::BusinessCentralError, 'Business Central rejected the post.', 'Read the returned text and correct the put-away or the inventory.');
         Parts.AddConfirmationErrors(Errors);
@@ -196,7 +196,7 @@ codeunit 10078426 "Whse InvtPut Post Impl ori" implements "Msg Interface ori", "
     var
         Parts: Codeunit "Whse Contract Parts ori";
     begin
-        Parts.IrreversibleEffect("Message Type ori"::"Warehouse.InventoryPutAway.Post", Effect, 'Posts the inventory put-away and the source document receipt. Business Central commits the post. invoice true also posts the purchase invoice.', 'BIFROST Whse - Full ori and BIFROST WhsePost ori; BIFROST WhseInv ori when invoice is true');
+        Parts.IrreversibleEffect("Message Type ori"::"Warehouse.InventoryPutAway.Post", Effect, 'Posts the inventory put-away and the source document receipt. Business Central commits the post. invoice true also posts the purchase invoice.', 'BIFROST Full ori and BIFROST WhsePost ori; BIFROST WhseInv ori when invoice is true');
         exit(true);
     end;
 
@@ -268,7 +268,7 @@ codeunit 10078426 "Whse InvtPut Post Impl ori" implements "Msg Interface ori", "
     /// <returns>True. The notes hold edge cases for consultants.</returns>
     procedure GetNotes(var Notes: Text): Boolean
     begin
-        Notes := 'Posting commits: Business Central posts the inventory put-away and the receipt of the source document and cannot undo them from this call. The caller needs BIFROST Whse - Full ori and BIFROST WhsePost ori, and BIFROST WhseInv ori when invoice is true. ' +
+        Notes := 'Posting commits: Business Central posts the inventory put-away and the receipt of the source document and cannot undo them from this call. The caller needs BIFROST Full ori and BIFROST WhsePost ori, and BIFROST WhseInv ori when invoice is true. ' +
             'Without lines, the quantity to handle already on the put-away is posted. Warehouse.InventoryPutAway.Create fills it with the outstanding quantity. ' +
             'With lines, each lineNo sets the quantity to handle on that line, and binCode can change the bin; lines that are not sent keep their quantity and bin. A line sent with zero is not posted. A quantity above the outstanding quantity is refused. A bin must exist at the location and must not be blocked for inbound movement or for all movement. If a lineNo is sent twice, the last quantity applies. ' +
             'A line with quantity to handle for an item with item tracking needs a lot or serial number when the tracking code requires one for that kind of source document. It is refused before posting, also for lines you did not send; assign the numbers first with Warehouse.ActivityLine.AssignTracking. ' +
@@ -299,7 +299,7 @@ codeunit 10078426 "Whse InvtPut Post Impl ori" implements "Msg Interface ori", "
         Lines: JsonArray;
         Invoice: Boolean;
         DeniedLbl: Label 'You do not have permission to post an inventory put-away.', Comment = 'is-IS=Þú hefur ekki heimild til að bóka birgðafrágang.';
-        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Whse - Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.';
+        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.';
         ProblemsLbl: Label 'Nothing was written.', Comment = 'is-IS=Ekkert var skrifað.';
     begin
         Context.Reset();

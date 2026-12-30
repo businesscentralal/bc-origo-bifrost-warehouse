@@ -143,7 +143,7 @@ codeunit 10078390 "Whse Activity Get Impl ori" implements "Msg Interface ori", "
         ConflictWhenLbl: Label 'Two supplied identifiers point to different warehouse activities.', Comment = 'is-IS=Tvö innsend auðkenni vísa á mismunandi vöruhúsavirkni.';
         ConflictNextStepLbl: Label 'Send one identifier or identifiers for the same warehouse activity.', Comment = 'is-IS=Sendu eitt auðkenni eða auðkenni fyrir sömu vöruhúsavirkni.';
     begin
-        Parts.AddNextStepError(Errors, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot read warehouse activities.', 'Ask an administrator to assign BIFROST Whse - Read ori.');
+        Parts.AddNextStepError(Errors, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot read warehouse activities.', 'Ask an administrator to assign BIFROST Read ori.');
         Parts.AddOptionalLookupErrors(Errors, 'Warehouse Activity Header');
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::ConflictingIdentifiers, ConflictWhenLbl, ConflictNextStepLbl));
         for Index := 0 to Errors.Count() - 1 do begin
@@ -280,7 +280,7 @@ codeunit 10078390 "Whse Activity Get Impl ori" implements "Msg Interface ori", "
         PagingProblemsLbl: Label 'The warehouse query contains invalid paging values.', Comment = 'is-IS=Fyrirspurn vöruhúss inniheldur ógild síðuskiptingargildi.';
         ActivityTypeNextStepTxt: Label 'Send activityType as one of: %1.', Comment = '%1 = list of activity types, is-IS=Sendu activityType sem eitt af: %1.';
         DeniedLbl: Label 'You do not have permission to read warehouse activities.', Comment = 'is-IS=Þú hefur ekki heimild til að lesa vöruhúsaaðgerðir.';
-        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Whse - Read ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Read ori.';
+        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Read ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Read ori.';
     begin
         if not IsEnabled() then begin
             Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, DeniedLbl, '', '', '', DeniedNextStepLbl);

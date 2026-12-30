@@ -180,7 +180,7 @@ codeunit 10078441 "Whse Document Update Impl ori" implements "Msg Interface ori"
     var
         Parts: Codeunit "Whse Contract Parts ori";
     begin
-        Parts.WriteEffect(Effect, 'Changes the named header fields and line bins of one open warehouse receipt or shipment. Another update changes them back.', 'BIFROST Whse - Full ori', true);
+        Parts.WriteEffect(Effect, 'Changes the named header fields and line bins of one open warehouse receipt or shipment. Another update changes them back.', 'BIFROST Full ori', true);
         exit(true);
     end;
 
@@ -252,7 +252,7 @@ codeunit 10078441 "Whse Document Update Impl ori" implements "Msg Interface ori"
             'Every value is validated the same way as when it is typed on the document, so Business Central''s own checks apply: the assigned user must be a warehouse employee at the location, a bin must exist at the location and fit the zone. A header bin is copied to the lines by Business Central. ' +
             'All or nothing: when Business Central refuses one value, the call answers PreconditionFailed with its reason and the document is left unchanged. ' +
             'A released shipment is refused as PreconditionFailed; reopen it with Warehouse.Shipment.Reopen first. The document is never reopened silently. ' +
-            'The caller needs BIFROST Whse - Full ori. A field closed to writes in this company is refused as PermissionDenied. Nothing is posted; the change is committed.';
+            'The caller needs BIFROST Full ori. A field closed to writes in this company is refused as PermissionDenied. Nothing is posted; the change is committed.';
         exit(true);
     end;
 
@@ -875,7 +875,7 @@ codeunit 10078441 "Whse Document Update Impl ori" implements "Msg Interface ori"
 
     local procedure DeniedNextStep(): Text
     var
-        NextStepLbl: Label 'Ask an administrator to assign BIFROST Whse - Full ori, or leave out a field that is closed to writes.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori, eða slepptu reit sem lokað er fyrir skrif í.';
+        NextStepLbl: Label 'Ask an administrator to assign BIFROST Full ori, or leave out a field that is closed to writes.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori, eða slepptu reit sem lokað er fyrir skrif í.';
     begin
         exit(NextStepLbl);
     end;

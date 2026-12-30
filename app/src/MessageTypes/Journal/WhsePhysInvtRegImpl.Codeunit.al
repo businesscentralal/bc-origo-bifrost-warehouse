@@ -211,7 +211,7 @@ codeunit 10078449 "Whse PhysInvt Reg Impl ori" implements "Msg Interface ori", "
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::InvalidParameter, 'The template is not a physical inventory template, or a counted quantity is negative.', 'Use a physical inventory batch and send counted quantities of zero or more.');
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::UnknownParameter, 'The request or a line contains a key this type does not accept.', UnknownParameterNextStepLbl);
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::ConflictingIdentifiers, 'subject and locationCode name different locations.', 'Send one location: subject or locationCode.');
-        Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot write the warehouse journal, or does not hold the warehouse posting gate.', 'Ask an administrator to assign BIFROST Whse - Full ori and BIFROST WhsePost ori.');
+        Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot write the warehouse journal, or does not hold the warehouse posting gate.', 'Ask an administrator to assign BIFROST Full ori and BIFROST WhsePost ori.');
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::MultipleErrors, 'More than one value failed validation.', 'Correct every listed value and send the request again. Nothing was registered.');
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::BusinessCentralError, 'Business Central rejected the count or the registration.', 'Read the returned text and correct the line. Nothing was registered and no count was written.');
         Parts.AddConfirmationErrors(Errors);
@@ -225,7 +225,7 @@ codeunit 10078449 "Whse PhysInvt Reg Impl ori" implements "Msg Interface ori", "
     var
         Parts: Codeunit "Whse Contract Parts ori";
     begin
-        Parts.IrreversibleEffect("Message Type ori"::"Warehouse.PhysInventory.Register", Effect, 'Writes the counted quantities and registers the warehouse physical inventory journal batch: warehouse entries for every difference, a warehouse register, and the registered lines are deleted. Business Central commits the registration.', 'BIFROST Whse - Full ori and BIFROST WhsePost ori');
+        Parts.IrreversibleEffect("Message Type ori"::"Warehouse.PhysInventory.Register", Effect, 'Writes the counted quantities and registers the warehouse physical inventory journal batch: warehouse entries for every difference, a warehouse register, and the registered lines are deleted. Business Central commits the registration.', 'BIFROST Full ori and BIFROST WhsePost ori');
         exit(true);
     end;
 
@@ -324,7 +324,7 @@ codeunit 10078449 "Whse PhysInvt Reg Impl ori" implements "Msg Interface ori", "
         LineCount: Integer;
         LinesPresent: Boolean;
         DeniedLbl: Label 'You do not have permission to register a warehouse physical inventory.', Comment = 'is-IS=Þú hefur ekki heimild til að skrá talningu vöruhúss.';
-        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Whse - Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.';
+        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.';
         ProblemsLbl: Label 'Nothing was registered.', Comment = 'is-IS=Ekkert var skráð.';
         DirectedNextStepLbl: Label 'Use Inventory.PhysInventory.* for basic locations.', Comment = 'is-IS=Notaðu Inventory.PhysInventory.* fyrir einfaldar staðsetningar.';
         EmptyLbl: Label 'Warehouse physical inventory batch %1 %2 has no lines.', Comment = '%1 = template, %2 = batch, is-IS=Talningarkeyrsla vöruhúss %1 %2 hefur engar línur.';

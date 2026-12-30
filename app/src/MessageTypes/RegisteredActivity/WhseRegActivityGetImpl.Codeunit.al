@@ -172,7 +172,7 @@ codeunit 10078437 "Whse RegActivity Get Impl ori" implements "Msg Interface ori"
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::ConflictingIdentifiers, 'subject and no name different activities.', 'Send one number: subject or no.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::InvalidParameterFormat, 'A value has the wrong JSON type or a date is not YYYY-MM-DD.', 'Send text for codes, true or false for includeLines, and dates as YYYY-MM-DD.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::UnknownParameter, 'The request contains a key this type does not accept.', UnknownParameterNextStepLbl);
-        AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot read registered warehouse activities.', 'Ask an administrator to assign BIFROST Whse - Read ori.');
+        AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot read registered warehouse activities.', 'Ask an administrator to assign BIFROST Read ori.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::MultipleErrors, 'More than one value failed validation.', 'Correct every listed value and send the request again.');
         Parts.AddDateErrors(Errors, 'registeringDateFrom, registeringDateTo', Context.TextDateNextStep());
         Parts.AddDateRangeError(Errors, 'registeringDateFrom and registeringDateTo');
@@ -187,7 +187,7 @@ codeunit 10078437 "Whse RegActivity Get Impl ori" implements "Msg Interface ori"
     var
         Parts: Codeunit "Whse Contract Parts ori";
     begin
-        Parts.ReadEffect(Effect, 'Reads registered picks, put-aways or movements. Nothing is written.', 'BIFROST Whse - Read ori');
+        Parts.ReadEffect(Effect, 'Reads registered picks, put-aways or movements. Nothing is written.', 'BIFROST Read ori');
         exit(true);
     end;
 
@@ -297,7 +297,7 @@ codeunit 10078437 "Whse RegActivity Get Impl ori" implements "Msg Interface ori"
         Skip: Integer;
         Take: Integer;
         DeniedLbl: Label 'You do not have permission to read registered warehouse activities.', Comment = 'is-IS=Þú hefur ekki heimild til að lesa skráða vöruhúsavirkni.';
-        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Whse - Read ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Read ori.';
+        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Read ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Read ori.';
         ProblemsLbl: Label 'The request has invalid values.', Comment = 'is-IS=Beiðnin hefur ógild gildi.';
         MissingLbl: Label 'activityType is required.', Comment = 'is-IS=activityType er nauðsynlegt.';
         MissingNextStepLbl: Label 'Send activityType Pick, PutAway or Movement.', Comment = 'is-IS=Sendu activityType Pick, PutAway eða Movement.';

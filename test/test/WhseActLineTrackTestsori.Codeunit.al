@@ -154,7 +154,7 @@ codeunit 97061 "Whse ActLine Track Tests ori"
         LibraryLowerPermissions.PushPermissionSetWithoutDefaults('Whse NoRead Test ori');
         MessageTypeInterface := Enum::"Message Type ori"::"Warehouse.ActivityLine.AssignTracking";
         Assert.IsFalse(MessageTypeInterface.IsEnabled(), 'AssignTracking must be disabled without activity write permission.');
-        ContractAssert.AssertPermissionNextSteps(MessageTypeInterface, 'Ask an administrator to assign BIFROST Whse - Full ori.', 'Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.');
+        ContractAssert.AssertPermissionNextSteps(MessageTypeInterface, 'Ask an administrator to assign BIFROST Full ori.', 'Biddu stjórnanda um að úthluta BIFROST Full ori.');
     end;
 
     /// <summary>#68 items 3 and 4: the availability refusal names only the sent numbers, counts entries from 1 and names a read that exists (1033).</summary>

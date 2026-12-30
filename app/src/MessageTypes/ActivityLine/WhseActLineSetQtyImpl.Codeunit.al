@@ -187,7 +187,7 @@ codeunit 10078464 "Whse ActLine SetQty Impl ori" implements "Msg Interface ori",
     var
         Parts: Codeunit "Whse Contract Parts ori";
     begin
-        Parts.WriteEffect(Effect, 'Writes Qty. to Handle on activity lines. Nothing is registered.', 'BIFROST Whse - Full ori', true);
+        Parts.WriteEffect(Effect, 'Writes Qty. to Handle on activity lines. Nothing is registered.', 'BIFROST Full ori', true);
         exit(true);
     end;
 
@@ -286,7 +286,7 @@ codeunit 10078464 "Whse ActLine SetQty Impl ori" implements "Msg Interface ori",
         LinesPresent: Boolean;
         ChoiceCount: Integer;
         DeniedLbl: Label 'You do not have permission to change warehouse activity lines.', Comment = 'is-IS=Þú hefur ekki heimild til að breyta línum vöruhúsaaðgerða.';
-        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Whse - Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.';
+        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.';
         ProblemsLbl: Label 'Nothing was written.', Comment = 'is-IS=Ekkert var skrifað.';
         MissingLbl: Label 'Send lines, all: true or none: true.', Comment = 'is-IS=Sendu lines, all: true eða none: true.';
         ChoiceNextStepLbl: Label 'Send exactly one of lines, all: true or none: true.', Comment = 'is-IS=Sendu nákvæmlega eitt af lines, all: true eða none: true.';

@@ -185,7 +185,7 @@ codeunit 10078450 "Whse Adjustment Calc Impl ori" implements "Msg Interface ori"
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::InvalidParameter, 'The item journal template is not of type Item.', 'Use an item journal template of type Item.');
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::UnknownParameter, 'The request contains a key this type does not accept.', UnknownParameterNextStepLbl);
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::ConflictingIdentifiers, 'subject and locationCode name different locations.', 'Send one location: subject or locationCode.');
-        Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot write item journal lines.', 'Ask an administrator to assign BIFROST Whse - Full ori.');
+        Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot write item journal lines.', 'Ask an administrator to assign BIFROST Full ori.');
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::MultipleErrors, 'More than one value failed validation.', 'Correct every listed value and send the request again. Nothing was written.');
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::BusinessCentralError, 'Business Central rejected the calculation.', 'Read the returned text and correct the batch. Nothing was written.');
         Parts.AddDateErrors(Errors, 'postingDate', Context.IsoDateNextStep());
@@ -199,7 +199,7 @@ codeunit 10078450 "Whse Adjustment Calc Impl ori" implements "Msg Interface ori"
     var
         Parts: Codeunit "Whse Contract Parts ori";
     begin
-        Parts.WriteEffect(Effect, 'Writes item journal lines (and their reservation entries for tracked items) into the empty batch. Nothing is posted.', 'BIFROST Whse - Full ori', false);
+        Parts.WriteEffect(Effect, 'Writes item journal lines (and their reservation entries for tracked items) into the empty batch. Nothing is posted.', 'BIFROST Full ori', false);
         exit(true);
     end;
 
@@ -306,7 +306,7 @@ codeunit 10078450 "Whse Adjustment Calc Impl ori" implements "Msg Interface ori"
         ItemRead: Boolean;
         LocationRead: Boolean;
         DeniedLbl: Label 'You do not have permission to calculate the warehouse adjustment.', Comment = 'is-IS=Þú hefur ekki heimild til að reikna leiðréttingu vöruhúss.';
-        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Whse - Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.';
+        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.';
         ProblemsLbl: Label 'Nothing was written.', Comment = 'is-IS=Ekkert var skrifað.';
         MissingLbl: Label '%1 is required.', Comment = '%1 = parameter, is-IS=%1 er nauðsynlegt.';
         MissingNextStepLbl: Label 'Send journalTemplateName and journalBatchName.', Comment = 'is-IS=Sendu journalTemplateName og journalBatchName.';

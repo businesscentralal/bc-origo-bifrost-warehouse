@@ -51,6 +51,54 @@ codeunit 97031 "Whse Contract Parity Tests ori"
         Assert.IsTrue(TypeCount >= 42, 'Every Warehouse type is checked.');
     end;
 
+    /// <summary>#221: no catalogue or help text of a Warehouse type names a permission set extension, which an administrator cannot assign.</summary>
+    [Test]
+    procedure EveryType_HelpNamesNoPermissionSetExtension()
+    var
+        Types: List of [Enum "Message Type ori"];
+        Offenders: TextBuilder;
+    begin
+        // Issue #221, AC3 | Time: independent of WorkDate | Risk: none, Help.Implementation.Get only reads.
+        Types := ContractAssert.WarehouseTypes();
+        Assert.AreNotEqual(0, Types.Count(), 'No Warehouse message type was found.');
+
+        Assert.AreEqual(Types.Count(), CountCheckedHelp(Types, 1033, Offenders), 'Every type is checked in 1033.');
+        Assert.AreEqual(Types.Count(), CountCheckedHelp(Types, 1039, Offenders), 'Every type is checked in 1039.');
+        Assert.AreEqual('', Offenders.ToText(), 'These help answers name a permission set extension (type LCID).');
+    end;
+
+    local procedure CountCheckedHelp(Types: List of [Enum "Message Type ori"]; LanguageId: Integer; var Offenders: TextBuilder) Checked: Integer
+    var
+        ShipmentHelper: Codeunit "Whse Shipment Test Helper ori";
+        MessageType: Enum "Message Type ori";
+        ResponseJson: JsonObject;
+        Token: JsonToken;
+        Row: JsonObject;
+        Context: Text;
+        AnswerText: Text;
+        RequestTok: Label '{"messageTypes":["%1"],"detail":"full"}', Locked = true;
+        ExtensionNameTok: Label 'BIFROST Whse - ', Locked = true;
+    begin
+        foreach MessageType in Types do begin
+            Context := ContractAssert.TypeName(MessageType) + ' ' + Format(LanguageId);
+            Assert.IsTrue(ShipmentHelper.RunLocalizedMessage("Message Type ori"::"Help.Implementation.Get",
+                StrSubstNo(RequestTok, ContractAssert.TypeName(MessageType)), LanguageId, ResponseJson), Context + ': the help call returns JSON.');
+            ResponseJson.WriteTo(AnswerText);
+            Assert.IsTrue(ResponseJson.Get('result', Token), Context + ': no result: ' + AnswerText);
+            Assert.AreEqual(1, Token.AsArray().Count(), Context + ': one help row: ' + AnswerText);
+            Token.AsArray().Get(0, Token);
+            Row := Token.AsObject();
+            Assert.IsTrue(Row.Get('status', Token), Context + ': no status: ' + AnswerText);
+            Assert.AreEqual('Success', Token.AsValue().AsText(), Context + ': ' + AnswerText);
+            // The catalogue row and the chapters that carried the names.
+            Assert.IsTrue(Row.Contains('description') and Row.Contains('selectionDescription'), Context + ': no catalogue row: ' + AnswerText);
+            Assert.IsTrue(Row.Contains('errors') and Row.Contains('effect'), Context + ': no errors or effect chapter: ' + AnswerText);
+            if AnswerText.Contains(ExtensionNameTok) then
+                Offenders.Append(Context + '; ');
+            Checked += 1;
+        end;
+    end;
+
     /// <summary>Every type that changes data, or previews a change, declares a workflow; only the plain reads may leave it out.</summary>
     [Test]
     procedure EveryChangingType_DeclaresAWorkflow()

@@ -177,7 +177,7 @@ codeunit 10078421 "Whse Movement Create Impl ori" implements "Msg Interface ori"
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::InvalidParameterFormat, 'A value has the wrong JSON type or is too long.', 'Send text for codes and numbers for quantities.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::UnknownParameter, 'The request contains a key this type does not accept.', UnknownParameterNextStepLbl);
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::ConflictingIdentifiers, 'subject and locationCode name different locations.', 'Send one location: subject or locationCode.');
-        AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot create a warehouse movement.', 'Ask an administrator to assign BIFROST Whse - Full ori.');
+        AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot create a warehouse movement.', 'Ask an administrator to assign BIFROST Full ori.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::MultipleErrors, 'More than one line failed validation.', 'Correct every listed line and send the request again. Nothing was written.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::BusinessCentralError, 'Business Central rejected the movement.', 'Read the returned text and correct the worksheet or the bin content.');
         exit(true);
@@ -190,7 +190,7 @@ codeunit 10078421 "Whse Movement Create Impl ori" implements "Msg Interface ori"
     var
         Parts: Codeunit "Whse Contract Parts ori";
     begin
-        Parts.WriteEffect(Effect, 'Creates a warehouse movement. Business Central commits the movement when it is created, so a later failure does not roll it back.', 'BIFROST Whse - Full ori', false);
+        Parts.WriteEffect(Effect, 'Creates a warehouse movement. Business Central commits the movement when it is created, so a later failure does not roll it back.', 'BIFROST Full ori', false);
         exit(true);
     end;
 
@@ -293,7 +293,7 @@ codeunit 10078421 "Whse Movement Create Impl ori" implements "Msg Interface ori"
         BatchName: Code[10];
         Directed: Boolean;
         DeniedLbl: Label 'You do not have permission to create a warehouse movement.', Comment = 'is-IS=Þú hefur ekki heimild til að stofna vöruhúsafærslu.';
-        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Whse - Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.';
+        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.';
         ProblemsLbl: Label 'Nothing was written.', Comment = 'is-IS=Ekkert var skrifað.';
         NothingToMoveLbl: Label 'Business Central found nothing to move at location %1.', Comment = '%1 = location, is-IS=Business Central fann ekkert til að færa á staðsetningu %1.';
         RunSucceeded: Boolean;

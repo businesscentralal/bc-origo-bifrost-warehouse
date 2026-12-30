@@ -599,7 +599,7 @@ codeunit 97064 "Whse Jnl Staged Tests ori"
         LinesResponse := ExecuteDirect('{"journalTemplateName":"T","journalBatchName":"B","locationCode":"L","lines":[{"itemNo":"ITEM","binCode":"BIN","quantity":1}]}');
 
         LibraryLowerPermissions.SetOutsideO365Scope();
-        Helper.ExpectError(StagedResponse, 'PermissionDenied', 'Ask an administrator to assign BIFROST Whse - Full ori.');
+        Helper.ExpectError(StagedResponse, 'PermissionDenied', 'Ask an administrator to assign BIFROST Full ori.');
         Assert.AreEqual(Helper.ResponseText(LinesResponse), Helper.ResponseText(StagedResponse), 'Both inputs get the same denial.');
         Assert.IsTrue(IsStaged(StagingId), 'The staged file remains.');
     end;

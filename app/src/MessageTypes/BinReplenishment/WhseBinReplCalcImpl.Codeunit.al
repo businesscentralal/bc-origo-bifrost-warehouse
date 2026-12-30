@@ -198,7 +198,7 @@ codeunit 10078429 "Whse Bin Repl Calc Impl ori" implements "Msg Interface ori", 
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::InvalidParameter, 'autoCreateMovement is true, or the worksheet template is not a movement template.', 'Leave autoCreateMovement false. Use Warehouse.Movement.Create after the worksheet lines exist.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::UnknownParameter, 'The request contains a key this type does not accept.', UnknownParameterNextStepLbl);
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::ConflictingIdentifiers, 'subject and locationCode name different locations, or the bin is not in the named zone.', 'Send one location, and a bin that belongs to the named zone.');
-        AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot calculate bin replenishment.', 'Ask an administrator to assign BIFROST Whse - Full ori.');
+        AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot calculate bin replenishment.', 'Ask an administrator to assign BIFROST Full ori.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::MultipleErrors, 'More than one value failed validation.', 'Correct every listed value and send the request again. Nothing was written.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::BusinessCentralError, 'Business Central rejected the replenishment.', 'Read the returned text and correct the bins or the worksheet.');
         exit(true);
@@ -211,7 +211,7 @@ codeunit 10078429 "Whse Bin Repl Calc Impl ori" implements "Msg Interface ori", 
     var
         Parts: Codeunit "Whse Contract Parts ori";
     begin
-        Parts.WriteEffect(Effect, 'Writes movement worksheet lines for fixed bins below their minimum. It does not create a warehouse movement. Nothing to replenish writes no lines.', 'BIFROST Whse - Full ori', false);
+        Parts.WriteEffect(Effect, 'Writes movement worksheet lines for fixed bins below their minimum. It does not create a warehouse movement. Nothing to replenish writes no lines.', 'BIFROST Full ori', false);
         exit(true);
     end;
 
@@ -315,7 +315,7 @@ codeunit 10078429 "Whse Bin Repl Calc Impl ori" implements "Msg Interface ori", 
         DoNotFillQtyToHandle: Boolean;
         AutoCreateMovement: Boolean;
         DeniedLbl: Label 'You do not have permission to calculate bin replenishment.', Comment = 'is-IS=Þú hefur ekki heimild til að reikna endurnýjun hólfa.';
-        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Whse - Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.';
+        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.';
         ProblemsLbl: Label 'Nothing was written.', Comment = 'is-IS=Ekkert var skrifað.';
     begin
         Context.Reset();

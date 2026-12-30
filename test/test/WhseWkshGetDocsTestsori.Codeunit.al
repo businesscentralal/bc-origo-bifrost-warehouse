@@ -131,7 +131,7 @@ codeunit 97056 "Whse Wksh GetDocs Tests ori"
         LibraryLowerPermissions.PushPermissionSetWithoutDefaults('Whse NoRead Test ori');
         MessageTypeInterface := Enum::"Message Type ori"::"Warehouse.Worksheet.GetDocuments";
         Assert.IsFalse(MessageTypeInterface.IsEnabled(), 'GetDocuments must be disabled without worksheet write permission.');
-        ContractAssert.AssertPermissionNextSteps(MessageTypeInterface, 'Ask an administrator to assign BIFROST Whse - Full ori.', 'Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.');
+        ContractAssert.AssertPermissionNextSteps(MessageTypeInterface, 'Ask an administrator to assign BIFROST Full ori.', 'Biddu stjórnanda um að úthluta BIFROST Full ori.');
     end;
 
     local procedure Send(RequestText: Text): JsonObject

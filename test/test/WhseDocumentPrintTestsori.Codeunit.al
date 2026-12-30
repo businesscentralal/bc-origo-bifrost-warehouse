@@ -660,10 +660,10 @@ codeunit 97067 "Whse Document Print Tests ori"
         PickNo := CreateActivity("Warehouse Activity Type"::Pick);
         SelectReport('Pick', 5752);
         LowerPermissions.PushPermissionSetWithoutDefaults('BIFROST Read ori');
-        // Without BIFROST Whse - Read ori the caller gets the JSON refusal that names the role.
+        // Without BIFROST Read ori the caller gets the JSON refusal that names the role.
         Print('{"documentType":"pick","documentNo":"' + PickNo + '"}', 1033, Response);
         AssertRefused(Response, 'PermissionDenied');
-        Assert.IsTrue(JsonText(Response).Contains('BIFROST Whse - Read ori'), 'The refusal names the role: ' + JsonText(Response));
+        Assert.IsTrue(JsonText(Response).Contains('BIFROST Read ori'), 'The refusal names the role: ' + JsonText(Response));
     end;
 
     /// <summary>AC34: EffectRead.</summary>

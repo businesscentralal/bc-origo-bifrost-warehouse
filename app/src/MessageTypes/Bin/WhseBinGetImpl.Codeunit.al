@@ -142,7 +142,7 @@ codeunit 10078418 "Whse Bin Get Impl ori" implements "Msg Interface ori", "Msg C
         ConflictWhenLbl: Label 'subject and locationCode name different locations.', Comment = 'is-IS=subject og locationCode nefna mismunandi staðsetningar.';
         ConflictNextStepLbl: Label 'Send one location: subject or locationCode.', Comment = 'is-IS=Sendu eina staðsetningu: subject eða locationCode.';
         DeniedWhenLbl: Label 'The caller cannot read bins or, when includeContent is true, bin content.', Comment = 'is-IS=Sá sem kallar getur ekki lesið hólf, eða innihald hólfs þegar includeContent er true.';
-        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Whse - Read ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Read ori.';
+        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Read ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Read ori.';
     begin
         Entry := ContractMgt.ErrorEntry("Bifrost Error Code ori"::MissingParameter, MissingWhenLbl, MissingNextStepLbl);
         Entry.Add('nextStep', MissingNextStepLbl);
@@ -175,7 +175,7 @@ codeunit 10078418 "Whse Bin Get Impl ori" implements "Msg Interface ori", "Msg C
     var
         Parts: Codeunit "Whse Contract Parts ori";
     begin
-        Parts.ReadEffect(Effect, 'Reads bins and, when requested, bin content. Changes nothing.', 'BIFROST Whse - Read ori');
+        Parts.ReadEffect(Effect, 'Reads bins and, when requested, bin content. Changes nothing.', 'BIFROST Read ori');
         exit(true);
     end;
 
@@ -252,7 +252,7 @@ codeunit 10078418 "Whse Bin Get Impl ori" implements "Msg Interface ori", "Msg C
         Skip: Integer;
         Take: Integer;
         DeniedLbl: Label 'You do not have permission to read bins.', Comment = 'is-IS=Þú hefur ekki heimild til að lesa hólf.';
-        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Whse - Read ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Read ori.';
+        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Read ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Read ori.';
         ProblemsLbl: Label 'The bin query was refused.', Comment = 'is-IS=Fyrirspurn um hólf var hafnað.';
     begin
         if not IsEnabled() then begin
@@ -392,7 +392,7 @@ codeunit 10078418 "Whse Bin Get Impl ori" implements "Msg Interface ori", "Msg C
     var
         BinContent: Record "Bin Content";
         DeniedLbl: Label 'You do not have permission to read bin content.', Comment = 'is-IS=Þú hefur ekki heimild til að lesa innihald hólfs.';
-        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Whse - Read ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Read ori.';
+        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Read ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Read ori.';
     begin
         if BinContent.ReadPermission() then
             exit(true);

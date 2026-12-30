@@ -445,7 +445,7 @@ codeunit 10078472 "Whse Document Print Impl ori" implements "Msg Interface ori",
     /// <summary>Returns whether BC's error code says the current user was refused a database write.</summary>
     internal procedure IsRefusedWrite(ErrorCode: Text): Boolean
     begin
-        exit(ErrorCode = 'TBD');
+        exit(ErrorCode in ['DB:ClientInsertDenied', 'DB:ClientModifyDenied', 'DB:ClientDeleteDenied']);
     end;
 
     local procedure IsActivityUsage(Usage: Enum "Report Selection Warehouse Usage"): Boolean

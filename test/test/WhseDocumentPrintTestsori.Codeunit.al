@@ -1299,6 +1299,7 @@ codeunit 97067 "Whse Document Print Tests ori"
     procedure Scenario_158_AC4_DeniedWriteErrorCode()
     var
         ActivityHeader: Record "Warehouse Activity Header";
+        NewActivityHeader: Record "Warehouse Activity Header";
         Impl: Codeunit "Whse Document Print Impl ori";
         Render: Codeunit "Whse Print Render ori";
         LowerPermissions: Codeunit "Library - Lower Permissions";
@@ -1316,7 +1317,18 @@ codeunit 97067 "Whse Document Print Tests ori"
         asserterror ActivityHeader.Modify();
         ModifyCode := GetLastErrorCode();
         ModifyText := GetLastErrorText();
-        Assert.IsTrue(Impl.IsRefusedWrite(ModifyCode), 'Denied Modify gives the code [' + ModifyCode + ']: ' + ModifyText);
+        Assert.AreEqual('DB:ClientModifyDenied', ModifyCode, 'Code of a denied Modify: ' + ModifyText);
+        Assert.IsTrue(Impl.IsRefusedWrite(ModifyCode), 'A denied Modify is a refused write.');
+
+        asserterror ActivityHeader.Delete();
+        Assert.AreEqual('DB:ClientDeleteDenied', GetLastErrorCode(), 'Code of a denied Delete: ' + GetLastErrorText());
+        Assert.IsTrue(Impl.IsRefusedWrite(GetLastErrorCode()), 'A denied Delete is a refused write.');
+
+        NewActivityHeader.Type := NewActivityHeader.Type::Pick;
+        NewActivityHeader."No." := 'XWH158-INSERT';
+        asserterror NewActivityHeader.Insert();
+        Assert.AreEqual('DB:ClientInsertDenied', GetLastErrorCode(), 'Code of a denied Insert: ' + GetLastErrorText());
+        Assert.IsTrue(Impl.IsRefusedWrite(GetLastErrorCode()), 'A denied Insert is a refused write.');
 
         Render.Setup(97069, Database::"Warehouse Activity Header", ActivityHeader.SystemId);
         if Render.Run() then;

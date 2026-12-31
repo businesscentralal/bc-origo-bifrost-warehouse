@@ -589,6 +589,46 @@ codeunit 97078 "Whse Denied Rights Tests ori"
     end;
 
     /// <summary>
+    /// A user who holds BIFROST Full ori but has no rights to the warehouse tables is told which rights are missing when
+    /// creating a receipt or a shipment, and is not asked to get the set the user already has (#223).
+    /// </summary>
+    [Test]
+    [TestPermissions(TestPermissions::Restrictive)]
+    procedure BifrostFull_WithoutTableRights_NamesTheMissingRights()
+    var
+        ReceiptDeniedLbl: Label 'You do not have permission to create a warehouse receipt.', Locked = true;
+        ReceiptDeniedIsLbl: Label 'Þú hefur ekki heimild til að stofna vöruhúsamóttöku.', Locked = true;
+        ShipmentDeniedLbl: Label 'You do not have permission to create a warehouse shipment.', Locked = true;
+        ShipmentDeniedIsLbl: Label 'Þú hefur ekki heimild til að stofna vöruhúsaafhendingu.', Locked = true;
+    begin
+        AssertBifrostFullRefusal("Message Type ori"::"Warehouse.Receipt.Create", 1033, ReceiptDeniedLbl, FullNextStepLbl);
+        AssertBifrostFullRefusal("Message Type ori"::"Warehouse.Receipt.Create", 1039, ReceiptDeniedIsLbl, FullNextStepIsLbl);
+        AssertBifrostFullRefusal("Message Type ori"::"Warehouse.Shipment.Create", 1033, ShipmentDeniedLbl, FullNextStepLbl);
+        AssertBifrostFullRefusal("Message Type ori"::"Warehouse.Shipment.Create", 1039, ShipmentDeniedIsLbl, FullNextStepIsLbl);
+    end;
+
+    local procedure AssertBifrostFullRefusal(MessageType: Enum "Message Type ori"; LanguageId: Integer; DeniedText: Text; NextStep: Text)
+    var
+        Response: JsonObject;
+        ExpectedError: Text;
+        OriginalLanguage: Integer;
+    begin
+        ExpectedError := DeniedText + ' ' + MissingSentence(MessageType, Rights::None, LanguageId);
+        OriginalLanguage := GlobalLanguage();
+        LibraryLowerPermissions.PushPermissionSetWithoutDefaults('BIFROST Full ori');
+        LibraryLowerPermissions.AddPermissionSet('Whse NoRead Test ori');
+        GlobalLanguage(LanguageId);
+        Response := Execute(MessageType, '', '{}');
+        GlobalLanguage(OriginalLanguage);
+        RestoreRights();
+
+        Assert.AreEqual('PermissionDenied', TextValue(Response, 'code'), ResponseText(Response));
+        Assert.AreEqual(ExpectedError, TextValue(Response, 'error'), ResponseText(Response));
+        Assert.AreEqual(NextStep, TextValue(Response, 'nextStep'), ResponseText(Response));
+        Assert.IsFalse(ResponseText(Response).Contains('BIFROST'), ResponseText(Response));
+    end;
+
+    /// <summary>
     /// Every table-checked type, run without table rights in 1033 and 1039, names each table and kind of right of its own
     /// check, gives the shared next step and names no Bifrost permission set (#223).
     /// </summary>

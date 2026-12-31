@@ -1030,8 +1030,8 @@ codeunit 97078 "Whse Denied Rights Tests ori"
             if Reads = '' then
                 exit('Vantar: skrifheimild (færa inn, breyta og eyða) á ' + Writes + '.');
             if Writes = '' then
-                exit('Vantar: leseheimild á ' + Reads + '.');
-            exit('Vantar: skrifheimild (færa inn, breyta og eyða) á ' + Writes + '; leseheimild á ' + Reads + '.');
+                exit('Vantar: lesheimild á ' + Reads + '.');
+            exit('Vantar: skrifheimild (færa inn, breyta og eyða) á ' + Writes + '; lesheimild á ' + Reads + '.');
         end;
         if Reads = '' then
             exit('Missing: write (insert, modify and delete) on ' + Writes + '.');

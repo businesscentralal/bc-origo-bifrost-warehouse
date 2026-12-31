@@ -359,8 +359,8 @@ codeunit 10078459 "Whse Contract Parts ori"
         MissingWrite: Text;
         MissingRead: Text;
         WriteLbl: Label 'Missing: write (insert, modify and delete) on %1.', Comment = '%1 = table captions, is-IS=Vantar: skrifheimild (færa inn, breyta og eyða) á %1.';
-        ReadLbl: Label 'Missing: read on %1.', Comment = '%1 = table captions, is-IS=Vantar: leseheimild á %1.';
-        WriteAndReadLbl: Label 'Missing: write (insert, modify and delete) on %1; read on %2.', Comment = '%1 = table captions to write, %2 = table captions to read, is-IS=Vantar: skrifheimild (færa inn, breyta og eyða) á %1; leseheimild á %2.';
+        ReadLbl: Label 'Missing: read on %1.', Comment = '%1 = table captions, is-IS=Vantar: lesheimild á %1.';
+        WriteAndReadLbl: Label 'Missing: write (insert, modify and delete) on %1; read on %2.', Comment = '%1 = table captions to write, %2 = table captions to read, is-IS=Vantar: skrifheimild (færa inn, breyta og eyða) á %1; lesheimild á %2.';
     begin
         MissingWrite := MissingTables(WriteTables, true);
         MissingRead := MissingTables(ReadTables, false);

@@ -2045,14 +2045,14 @@
         </trans-unit>
         <trans-unit id="Codeunit 3968908717 - Method 945728254 - NamedType 1313893332" size-unit="char" translate="yes" xml:space="preserve">
           <source>Missing: read on %1.</source>
-          <target>Vantar: leseheimild á %1.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = table captions, is-IS=Vantar: leseheimild á %1.</note>
+          <target>Vantar: lesheimild á %1.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = table captions, is-IS=Vantar: lesheimild á %1.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Contract Parts ori - Method MissingRightsText - NamedType ReadLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3968908717 - Method 945728254 - NamedType 672784730" size-unit="char" translate="yes" xml:space="preserve">
           <source>Missing: write (insert, modify and delete) on %1; read on %2.</source>
-          <target>Vantar: skrifheimild (færa inn, breyta og eyða) á %1; leseheimild á %2.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = table captions to write, %2 = table captions to read, is-IS=Vantar: skrifheimild (færa inn, breyta og eyða) á %1; leseheimild á %2.</note>
+          <target>Vantar: skrifheimild (færa inn, breyta og eyða) á %1; lesheimild á %2.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = table captions to write, %2 = table captions to read, is-IS=Vantar: skrifheimild (færa inn, breyta og eyða) á %1; lesheimild á %2.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Contract Parts ori - Method MissingRightsText - NamedType WriteAndReadLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3968908717 - Method 2990524120 - NamedType 680257497" size-unit="char" translate="yes" xml:space="preserve">

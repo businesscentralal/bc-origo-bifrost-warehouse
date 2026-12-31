@@ -41,10 +41,29 @@ codeunit 10078412 "Whse Pick Create Impl ori" implements "Msg Interface ori", "M
 
     procedure IsEnabled(): Boolean
     var
-        WarehouseActivityHeader: Record "Warehouse Activity Header";
-        WarehouseActivityLine: Record "Warehouse Activity Line";
+        Parts: Codeunit "Whse Contract Parts ori";
+        WriteTables: List of [Integer];
+        ReadTables: List of [Integer];
     begin
-        exit(WarehouseActivityHeader.WritePermission() and WarehouseActivityLine.WritePermission());
+        RequiredRights(WriteTables, ReadTables);
+        exit(Parts.HasRights(WriteTables, ReadTables));
+    end;
+
+    local procedure RequiredRights(var WriteTables: List of [Integer]; var ReadTables: List of [Integer])
+    begin
+        Clear(ReadTables);
+        WriteTables.Add(Database::"Warehouse Activity Header");
+        WriteTables.Add(Database::"Warehouse Activity Line");
+    end;
+
+    local procedure RespondDenied(var Argument: Record "Message Argument ori"; DeniedText: Text)
+    var
+        Parts: Codeunit "Whse Contract Parts ori";
+        WriteTables: List of [Integer];
+        ReadTables: List of [Integer];
+    begin
+        RequiredRights(WriteTables, ReadTables);
+        Parts.RespondMissingRights(Argument, DeniedText, '', WriteTables, ReadTables);
     end;
     procedure GetFilterTableNo() FilterTableId: Integer
     begin
@@ -131,7 +150,7 @@ codeunit 10078412 "Whse Pick Create Impl ori" implements "Msg Interface ori", "M
         Parts: Codeunit "Whse Contract Parts ori";
         ParameterTok: Label '<parameter>', Locked = true;
     begin
-        Parts.AddNextStepError(Errors, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot create a warehouse pick: write permission on warehouse activity headers and lines is missing.', 'Ask an administrator to assign BIFROST Full ori.');
+        Parts.AddNextStepError(Errors, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot create a warehouse pick: write permission on warehouse activity headers and lines is missing.', Parts.HelpRightsNextStep());
         Parts.AddLookupErrors(Errors, 'Warehouse Shipment Header', 'systemId, recordSystemId, id, whseShipmentNo, shipmentNo, no');
         Parts.AddActivityOptionErrors(Errors);
         Parts.AddNextStepError(Errors, "Bifrost Error Code ori"::PreconditionFailed, 'Business Central created no pick for the shipment: there is nothing to pick, the location does not require pick, or the lines are already on a pick.', NoPickCreatedNextStep());
@@ -242,11 +261,10 @@ codeunit 10078412 "Whse Pick Create Impl ori" implements "Msg Interface ori", "M
         UnsupportedOptionErr: Label '%1 = true is not supported by this API version. Only the BC defaults (false) are honoured.', Comment = '%1 = option name, is-IS=%1 = true er ekki stutt í þessari útgáfu API. Aðeins sjálfgefin gildi BC (false) eru notuð.';
         NothingOnShipmentLbl: Label 'Business Central found nothing to pick for warehouse shipment %1.', Comment = '%1 = shipment no., is-IS=Business Central fann ekkert til að tína fyrir vöruhúsaafhendingu %1.';
         DeniedLbl: Label 'You do not have permission to create a warehouse pick.', Comment = 'is-IS=Þú hefur ekki heimild til að stofna vöruhúsatínslu.';
-        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.';
         RunSucceeded: Boolean;
     begin
         if not IsEnabled() then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, DeniedLbl, '', '', '', DeniedNextStepLbl);
+            RespondDenied(Argument, DeniedLbl);
             exit;
         end;
         Argument.AssertIsLicensed();

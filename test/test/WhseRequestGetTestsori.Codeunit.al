@@ -130,7 +130,7 @@ codeunit 97043 "Whse Request Get Tests ori"
         RequestGetImpl.ExecuteBifrostTask(TempArgument);
         ResponseJson := TempArgument.GetResponseJson();
         Assert.AreEqual('PermissionDenied', TextValue(ResponseJson, 'code'), 'The denial must use PermissionDenied.');
-        ContractAssert.AssertPermissionNextSteps(MessageTypeInterface, 'Ask an administrator to assign BIFROST Read ori.', 'Biddu stjórnanda um að úthluta BIFROST Read ori.');
+        ContractAssert.AssertPermissionNextSteps(MessageTypeInterface, 'Ask an administrator to give you a permission set with these rights.', 'Biddu stjórnanda um að úthluta þér heimildasetti með þessum heimildum.');
     end;
 
     /// <summary>#67 item 2: an unambiguous local date gets the value to resend; anything else keeps the example (1033 and 1039).</summary>

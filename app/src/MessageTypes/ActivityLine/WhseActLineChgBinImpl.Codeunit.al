@@ -270,7 +270,6 @@ codeunit 10078463 "Whse ActLine ChgBin Impl ori" implements "Msg Interface ori",
         BinPresent: Boolean;
         Changed: Boolean;
         DeniedLbl: Label 'You do not have permission to change warehouse activity lines.', Comment = 'is-IS=Þú hefur ekki heimild til að breyta línum vöruhúsaaðgerða.';
-        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.';
         ProblemsLbl: Label 'Nothing was written.', Comment = 'is-IS=Ekkert var skrifað.';
         MissingLbl: Label 'binCode is required.', Comment = 'is-IS=binCode er nauðsynlegt.';
         MissingNextStepLbl: Label 'Send the new bin in binCode.', Comment = 'is-IS=Sendu nýja hólfið í binCode.';
@@ -278,7 +277,7 @@ codeunit 10078463 "Whse ActLine ChgBin Impl ori" implements "Msg Interface ori",
     begin
         Context.Reset();
         if not Helper.HasWritePermission() then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, DeniedLbl, '', '', '', DeniedNextStepLbl);
+            Helper.RespondDenied(Argument, DeniedLbl);
             exit;
         end;
         Argument.AssertIsLicensed();

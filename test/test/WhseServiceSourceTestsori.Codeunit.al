@@ -22,6 +22,7 @@ codeunit 97095 "Whse Service Source Tests ori"
         Assert: Codeunit "Library Assert";
         LibraryApplicationArea: Codeunit "Library - Application Area";
         LibrarySales: Codeunit "Library - Sales";
+        ReceiptHelper: Codeunit "Whse Receipt Test Helper ori";
         ShipmentHelper: Codeunit "Whse Shipment Test Helper ori";
 
     /// <summary>AC01/AC04: a released service order creates a warehouse shipment.</summary>
@@ -54,6 +55,35 @@ codeunit 97095 "Whse Service Source Tests ori"
         RunCreate(ServiceHeader."No.", Response);
         Assert.AreEqual('Success', TextValue(Response, 'status'), ResponseText(Response));
         AssertServiceLine(ServiceHeader."No.");
+    end;
+
+    /// <summary>A service order at a location without Require Shipment is refused with the location and the setting (#223).</summary>
+    [Test]
+    procedure ServiceOrder_LocationWithoutShipment_NamesLocation()
+    var
+        ServiceHeader: Record "Service Header";
+        Location: Record Location;
+        ReleaseServiceDocument: Codeunit "Release Service Document";
+        Response: JsonObject;
+        RequestText: Text;
+        Expected1Tok: Label 'No Warehouse Shipment was created for ServiceOrder ''%1''. Require Shipment is off on the Location card of: %2.', Locked = true;
+        Expected2Tok: Label 'Engin vöruhúsaafhending var stofnuð fyrir ServiceOrder ''%1''. Krefjast afhendingar er ekki valið á birgðageymsluspjaldi: %2.', Locked = true;
+    begin
+        PrepareServiceOrder(ServiceHeader, Location, false);
+        Location.Get(Location.Code);
+        Location."Require Shipment" := false;
+        Location."Require Pick" := false;
+        Location.Modify();
+        ReleaseServiceDocument.PerformManualRelease(ServiceHeader);
+        RequestText := '{"sourceDocuments":[{"sourceType":"ServiceOrder","documentNo":"' + ServiceHeader."No." + '"}]}';
+
+        ReceiptHelper.RunMessageInLanguage("Message Type ori"::"Warehouse.Shipment.Create", '', RequestText, Response, 1033);
+        Assert.AreEqual('PreconditionFailed', TextValue(Response, 'code'), ResponseText(Response));
+        Assert.AreEqual(StrSubstNo(Expected1Tok, ServiceHeader."No.", Location.Code), TextValue(Response, 'error'), ResponseText(Response));
+        Assert.AreEqual('Turn on Require Shipment on the Location card and send the request again.', TextValue(Response, 'nextStep'), ResponseText(Response));
+        ReceiptHelper.RunMessageInLanguage("Message Type ori"::"Warehouse.Shipment.Create", '', RequestText, Response, 1039);
+        Assert.AreEqual(StrSubstNo(Expected2Tok, ServiceHeader."No.", Location.Code), TextValue(Response, 'error'), ResponseText(Response));
+        AssertNoServiceLine(ServiceHeader."No.");
     end;
 
     /// <summary>AC04: a conflicting location filter refuses the order without creating shipment lines.</summary>

@@ -311,6 +311,7 @@ codeunit 10078466 "Whse ActLine Helper ori"
     /// <param name="Errors">The errors chapter.</param>
     internal procedure AddActivityErrors(var Errors: JsonArray)
     var
+        Parts: Codeunit "Whse Contract Parts ori";
         Values: Codeunit "Whse Msg Values ori";
         UnknownParameterNextStepLbl: Label 'Remove this key or consult Help.Implementation.Get for the declared parameters.', Comment = 'is-IS=Fjarlægðu þennan lykil eða skoðaðu Help.Implementation.Get til að sjá skilgreind viðföng.';
     begin
@@ -319,7 +320,7 @@ codeunit 10078466 "Whse ActLine Helper ori"
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::RecordNotFound, 'The activity or a line was not found.', 'Check the activity with Warehouse.Activity.Get.');
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::ConflictingIdentifiers, 'The identifiers name different activities, or a line belongs to a different activity than the one named.', 'Use the activity no. answered by Warehouse.Activity.Get.');
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::UnknownParameter, 'The request or a line contains a key this type does not accept.', UnknownParameterNextStepLbl);
-        Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot write warehouse activity lines.', 'Ask an administrator to assign BIFROST Full ori.');
+        Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot write warehouse activity lines.', Parts.HelpRightsNextStep());
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::MultipleErrors, 'More than one value failed validation.', 'Correct every listed value and send the request again. Nothing was written.');
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::BusinessCentralError, 'Business Central rejected the change.', 'Read the returned text and correct the line. Nothing was written.');
     end;
@@ -328,10 +329,29 @@ codeunit 10078466 "Whse ActLine Helper ori"
     /// <returns>True when the caller can write the activity tables.</returns>
     internal procedure HasWritePermission(): Boolean
     var
-        ActivityHeader: Record "Warehouse Activity Header";
-        ActivityLine: Record "Warehouse Activity Line";
+        Parts: Codeunit "Whse Contract Parts ori";
+        WriteTables: List of [Integer];
+        ReadTables: List of [Integer];
     begin
-        exit(ActivityHeader.WritePermission() and ActivityLine.WritePermission());
+        RequiredRights(WriteTables, ReadTables);
+        exit(Parts.HasRights(WriteTables, ReadTables));
+    end;
+
+    local procedure RequiredRights(var WriteTables: List of [Integer]; var ReadTables: List of [Integer])
+    begin
+        Clear(ReadTables);
+        WriteTables.Add(Database::"Warehouse Activity Header");
+        WriteTables.Add(Database::"Warehouse Activity Line");
+    end;
+
+    internal procedure RespondDenied(var Argument: Record "Message Argument ori"; DeniedText: Text)
+    var
+        Parts: Codeunit "Whse Contract Parts ori";
+        WriteTables: List of [Integer];
+        ReadTables: List of [Integer];
+    begin
+        RequiredRights(WriteTables, ReadTables);
+        Parts.RespondMissingRights(Argument, DeniedText, '', WriteTables, ReadTables);
     end;
 
     /// <summary>The activity line flow: read, set quantities, split, change bins, assign tracking, register.</summary>

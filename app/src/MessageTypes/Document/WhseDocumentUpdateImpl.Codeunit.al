@@ -167,7 +167,7 @@ codeunit 10078441 "Whse Document Update Impl ori" implements "Msg Interface ori"
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::RecordNotFound, 'The document or a named line was not found.', NotFoundNextStep());
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::ConflictingIdentifiers, 'The identifiers name different documents.', ConflictNextStep());
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::PreconditionFailed, 'The shipment is released, or Business Central refused a value (for example a bin that does not exist or is blocked, or a user who is not a warehouse employee at the location). Nothing is changed.', ReopenNextStep());
-        Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot change warehouse receipts and shipments, or a sent field is closed to writes in this company.', DeniedNextStep());
+        Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot change warehouse receipts and shipments, or a sent field is closed to writes in this company.', Parts.HelpUpdateNextStep());
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::MultipleErrors, 'More than one problem was found before anything was written.', 'Correct every listed problem and send the request again.');
         Parts.AddBusinessCentralError(Errors, 'a subscriber that refuses the change');
         exit(true);
@@ -296,7 +296,7 @@ codeunit 10078441 "Whse Document Update Impl ori" implements "Msg Interface ori"
     begin
         Context.Reset();
         if not HasWritePermission() then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, DeniedLbl, '', '', '', DeniedNextStep());
+            RespondDenied(Argument, DeniedLbl);
             exit;
         end;
         Argument.AssertIsLicensed();
@@ -882,11 +882,30 @@ codeunit 10078441 "Whse Document Update Impl ori" implements "Msg Interface ori"
 
     local procedure HasWritePermission(): Boolean
     var
-        ReceiptHeader: Record "Warehouse Receipt Header";
-        ReceiptLine: Record "Warehouse Receipt Line";
-        ShipmentHeader: Record "Warehouse Shipment Header";
-        ShipmentLine: Record "Warehouse Shipment Line";
+        Parts: Codeunit "Whse Contract Parts ori";
+        WriteTables: List of [Integer];
+        ReadTables: List of [Integer];
     begin
-        exit(ReceiptHeader.WritePermission() and ReceiptLine.WritePermission() and ShipmentHeader.WritePermission() and ShipmentLine.WritePermission());
+        RequiredRights(WriteTables, ReadTables);
+        exit(Parts.HasRights(WriteTables, ReadTables));
+    end;
+
+    local procedure RequiredRights(var WriteTables: List of [Integer]; var ReadTables: List of [Integer])
+    begin
+        Clear(ReadTables);
+        WriteTables.Add(Database::"Warehouse Receipt Header");
+        WriteTables.Add(Database::"Warehouse Receipt Line");
+        WriteTables.Add(Database::"Warehouse Shipment Header");
+        WriteTables.Add(Database::"Warehouse Shipment Line");
+    end;
+
+    local procedure RespondDenied(var Argument: Record "Message Argument ori"; DeniedText: Text)
+    var
+        Parts: Codeunit "Whse Contract Parts ori";
+        WriteTables: List of [Integer];
+        ReadTables: List of [Integer];
+    begin
+        RequiredRights(WriteTables, ReadTables);
+        Parts.RespondMissingRights(Argument, DeniedText, '', WriteTables, ReadTables);
     end;
 }

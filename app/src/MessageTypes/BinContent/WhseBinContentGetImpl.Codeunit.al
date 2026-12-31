@@ -14,10 +14,28 @@ codeunit 10078388 "Whse BinContent Get Impl ori" implements "Msg Interface ori",
     /// <returns>True when the caller has read permission on Bin Content.</returns>
     procedure IsEnabled(): Boolean
     var
-        RecRef: RecordRef;
+        Parts: Codeunit "Whse Contract Parts ori";
+        WriteTables: List of [Integer];
+        ReadTables: List of [Integer];
     begin
-        RecRef.Open(GetFilterTableNo());
-        exit(RecRef.ReadPermission());
+        RequiredRights(WriteTables, ReadTables);
+        exit(Parts.HasRights(WriteTables, ReadTables));
+    end;
+
+    local procedure RequiredRights(var WriteTables: List of [Integer]; var ReadTables: List of [Integer])
+    begin
+        Clear(WriteTables);
+        ReadTables.Add(GetFilterTableNo());
+    end;
+
+    local procedure RespondDenied(var Argument: Record "Message Argument ori"; DeniedText: Text)
+    var
+        Parts: Codeunit "Whse Contract Parts ori";
+        WriteTables: List of [Integer];
+        ReadTables: List of [Integer];
+    begin
+        RequiredRights(WriteTables, ReadTables);
+        Parts.RespondMissingRights(Argument, DeniedText, '', WriteTables, ReadTables);
     end;
 
     /// <summary>Returns the table used to evaluate caller read permission.</summary>
@@ -118,7 +136,7 @@ codeunit 10078388 "Whse BinContent Get Impl ori" implements "Msg Interface ori",
         Parts: Codeunit "Whse Contract Parts ori";
         ContractMgt: Codeunit "Msg Contract Mgt ori";
     begin
-        Parts.AddNextStepError(Errors, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot read bin contents.', 'Ask an administrator to assign BIFROST Read ori.');
+        Parts.AddNextStepError(Errors, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot read bin contents.', Parts.HelpRightsNextStep());
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'data is not a JSON object, or tableView, itemNo, locationCode, binCode or variantCode is not text or is too long.', 'Send data as a JSON object with text values.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidFilterField, 'A table-view filter names a field that cannot be filtered.', 'Use a valid Bin Content field name.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'A table-view filter value cannot be read. The paging values have their own entry below.', 'Send text filter values.'));
@@ -215,10 +233,9 @@ codeunit 10078388 "Whse BinContent Get Impl ori" implements "Msg Interface ori",
         VariantCode: Text;
         PagingProblemsLbl: Label 'The warehouse query contains invalid paging values.', Comment = 'is-IS=Fyrirspurn vöruhúss inniheldur ógild síðuskiptingargildi.';
         DeniedLbl: Label 'You do not have permission to read bin contents.', Comment = 'is-IS=Þú hefur ekki heimild til að lesa hólfainnihald.';
-        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Read ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Read ori.';
     begin
         if not IsEnabled() then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, DeniedLbl, '', '', '', DeniedNextStepLbl);
+            RespondDenied(Argument, DeniedLbl);
             exit;
         end;
         Argument.AssertIsLicensed();

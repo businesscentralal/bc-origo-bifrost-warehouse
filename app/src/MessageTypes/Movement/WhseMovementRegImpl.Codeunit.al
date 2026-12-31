@@ -176,7 +176,7 @@ codeunit 10078422 "Whse Movement Reg Impl ori" implements "Msg Interface ori", "
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::UnknownParameter, 'The request contains a key this type does not accept.', UnknownParameterNextStepLbl);
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::ConflictingIdentifiers, 'movementNo and systemId name different movements.', 'Send one movement.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::InvalidParameter, 'qtyToHandle is negative or greater than the outstanding quantity.', 'Send a quantity from zero up to the outstanding quantity.');
-        AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot write the warehouse documents, or does not hold the warehouse posting gate.', 'Ask an administrator to assign BIFROST Full ori and BIFROST WhsePost ori.');
+        AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot write the warehouse documents, or does not hold the warehouse posting gate.', Parts.HelpGateNextStep());
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::MultipleErrors, 'More than one value failed validation.', 'Correct every listed value and send the request again. Nothing was registered.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::BusinessCentralError, 'Business Central rejected the registration.', 'Read the returned text and correct the movement.');
         Parts.AddConfirmationErrors(Errors);
@@ -291,14 +291,13 @@ codeunit 10078422 "Whse Movement Reg Impl ori" implements "Msg Interface ori", "
         Payload: JsonObject;
         PlannedLines: JsonArray;
         DeniedLbl: Label 'You do not have permission to register a warehouse movement.', Comment = 'is-IS=Þú hefur ekki heimild til að skrá vöruhúsafærslu.';
-        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.';
         ProblemsLbl: Label 'Nothing was registered.', Comment = 'is-IS=Ekkert var skráð.';
         NothingLbl: Label 'Warehouse movement %1 has zero quantity to handle on every line.', Comment = '%1 = movement no., is-IS=Vöruhúsafærsla %1 er með núllmagn til meðhöndlunar á hverri línu.';
         NothingNextStepLbl: Label 'Set Qty. to Handle on at least one movement line.', Comment = 'is-IS=Settu magn til meðhöndlunar á að minnsta kosti eina færslulínu.';
     begin
         Context.Reset();
         if not HasWritePermission() then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, DeniedLbl, '', '', '', DeniedNextStepLbl);
+            RespondDenied(Argument, DeniedLbl);
             exit;
         end;
         if not WhsePostingGate.AssertCanPost(Argument) then
@@ -682,11 +681,29 @@ codeunit 10078422 "Whse Movement Reg Impl ori" implements "Msg Interface ori", "
 
     local procedure HasWritePermission(): Boolean
     var
-        ActivityLine: Record "Warehouse Activity Line";
-        RegisteredHeader: Record "Registered Whse. Activity Hdr.";
+        Parts: Codeunit "Whse Contract Parts ori";
+        WriteTables: List of [Integer];
+        ReadTables: List of [Integer];
     begin
         // Codeunit 7307 writes the registered movement under its own indirect permissions, so the caller needs
         // write on the source activity only, and read on the registered header for the answer (#70).
-        exit(ActivityLine.WritePermission() and RegisteredHeader.ReadPermission());
+        RequiredRights(WriteTables, ReadTables);
+        exit(Parts.HasRights(WriteTables, ReadTables));
+    end;
+
+    local procedure RequiredRights(var WriteTables: List of [Integer]; var ReadTables: List of [Integer])
+    begin
+        WriteTables.Add(Database::"Warehouse Activity Line");
+        ReadTables.Add(Database::"Registered Whse. Activity Hdr.");
+    end;
+
+    local procedure RespondDenied(var Argument: Record "Message Argument ori"; DeniedText: Text)
+    var
+        Parts: Codeunit "Whse Contract Parts ori";
+        WriteTables: List of [Integer];
+        ReadTables: List of [Integer];
+    begin
+        RequiredRights(WriteTables, ReadTables);
+        Parts.RespondMissingRights(Argument, DeniedText, '', WriteTables, ReadTables);
     end;
 }

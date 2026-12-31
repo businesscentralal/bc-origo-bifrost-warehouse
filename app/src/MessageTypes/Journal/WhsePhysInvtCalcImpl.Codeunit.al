@@ -56,11 +56,29 @@ codeunit 10078448 "Whse PhysInvt Calc Impl ori" implements "Msg Interface ori", 
     /// <returns>True when the caller can calculate a warehouse physical inventory.</returns>
     procedure IsEnabled(): Boolean
     var
-        JournalLine: Record "Warehouse Journal Line";
-        BinContent: Record "Bin Content";
-        Bin: Record Bin;
+        Parts: Codeunit "Whse Contract Parts ori";
+        WriteTables: List of [Integer];
+        ReadTables: List of [Integer];
     begin
-        exit(JournalLine.WritePermission() and BinContent.ReadPermission() and Bin.ReadPermission());
+        RequiredRights(WriteTables, ReadTables);
+        exit(Parts.HasRights(WriteTables, ReadTables));
+    end;
+
+    local procedure RequiredRights(var WriteTables: List of [Integer]; var ReadTables: List of [Integer])
+    begin
+        WriteTables.Add(Database::"Warehouse Journal Line");
+        ReadTables.Add(Database::"Bin Content");
+        ReadTables.Add(Database::Bin);
+    end;
+
+    local procedure RespondDenied(var Argument: Record "Message Argument ori"; DeniedText: Text)
+    var
+        Parts: Codeunit "Whse Contract Parts ori";
+        WriteTables: List of [Integer];
+        ReadTables: List of [Integer];
+    begin
+        RequiredRights(WriteTables, ReadTables);
+        Parts.RespondMissingRights(Argument, DeniedText, '', WriteTables, ReadTables);
     end;
 
     /// <summary>Returns the table this message type filters.</summary>
@@ -203,7 +221,7 @@ codeunit 10078448 "Whse PhysInvt Calc Impl ori" implements "Msg Interface ori", 
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::InvalidParameter, 'The template is not a physical inventory template.', 'Use a physical inventory template, or Warehouse.Journal.Create for item and reclassification journals.');
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::UnknownParameter, 'The request contains a key this type does not accept.', UnknownParameterNextStepLbl);
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::ConflictingIdentifiers, 'subject and locationCode name different locations, or the bin is not in the named zone.', 'Send one location, and a bin that belongs to the named zone.');
-        Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot write warehouse journal lines.', 'Ask an administrator to assign BIFROST Full ori.');
+        Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot write warehouse journal lines.', Parts.HelpRightsNextStep());
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::MultipleErrors, 'More than one value failed validation.', 'Correct every listed value and send the request again. Nothing was written.');
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::BusinessCentralError, 'Business Central rejected the calculation.', 'Read the returned text and correct the batch or the filters. Nothing was written.');
         Parts.AddDateErrors(Errors, 'registeringDate', Context.IsoDateNextStep());
@@ -320,13 +338,12 @@ codeunit 10078448 "Whse PhysInvt Calc Impl ori" implements "Msg Interface ori", 
         ItemsNotOnInventory: Boolean;
         Present: Boolean;
         DeniedLbl: Label 'You do not have permission to calculate a warehouse physical inventory.', Comment = 'is-IS=Þú hefur ekki heimild til að reikna talningu vöruhúss.';
-        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.';
         ProblemsLbl: Label 'Nothing was written.', Comment = 'is-IS=Ekkert var skrifað.';
         DirectedNextStepLbl: Label 'Use Inventory.PhysInventory.* for basic locations.', Comment = 'is-IS=Notaðu Inventory.PhysInventory.* fyrir einfaldar staðsetningar.';
     begin
         Context.Reset();
         if not IsEnabled() then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, DeniedLbl, '', '', '', DeniedNextStepLbl);
+            RespondDenied(Argument, DeniedLbl);
             exit;
         end;
         Argument.AssertIsLicensed();

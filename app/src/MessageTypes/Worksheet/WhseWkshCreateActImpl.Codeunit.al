@@ -103,11 +103,30 @@ codeunit 10078461 "Whse Wksh CreateAct Impl ori" implements "Msg Interface ori",
     /// <returns>True when the caller can create picks and put-aways from a worksheet.</returns>
     procedure IsEnabled(): Boolean
     var
-        WorksheetLine: Record "Whse. Worksheet Line";
-        ActivityHeader: Record "Warehouse Activity Header";
-        ActivityLine: Record "Warehouse Activity Line";
+        Parts: Codeunit "Whse Contract Parts ori";
+        WriteTables: List of [Integer];
+        ReadTables: List of [Integer];
     begin
-        exit(WorksheetLine.WritePermission() and ActivityHeader.WritePermission() and ActivityLine.WritePermission());
+        RequiredRights(WriteTables, ReadTables);
+        exit(Parts.HasRights(WriteTables, ReadTables));
+    end;
+
+    local procedure RequiredRights(var WriteTables: List of [Integer]; var ReadTables: List of [Integer])
+    begin
+        Clear(ReadTables);
+        WriteTables.Add(Database::"Whse. Worksheet Line");
+        WriteTables.Add(Database::"Warehouse Activity Header");
+        WriteTables.Add(Database::"Warehouse Activity Line");
+    end;
+
+    local procedure RespondDenied(var Argument: Record "Message Argument ori"; DeniedText: Text)
+    var
+        Parts: Codeunit "Whse Contract Parts ori";
+        WriteTables: List of [Integer];
+        ReadTables: List of [Integer];
+    begin
+        RequiredRights(WriteTables, ReadTables);
+        Parts.RespondMissingRights(Argument, DeniedText, '', WriteTables, ReadTables);
     end;
 
     /// <summary>Returns the table this message type filters.</summary>
@@ -243,6 +262,7 @@ codeunit 10078461 "Whse Wksh CreateAct Impl ori" implements "Msg Interface ori",
     /// <returns>True when errors are declared.</returns>
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
+        Parts: Codeunit "Whse Contract Parts ori";
         Values: Codeunit "Whse Msg Values ori";
         UnknownParameterNextStepLbl: Label 'Remove this key or consult Help.Implementation.Get for the declared parameters.', Comment = 'is-IS=Fjarlægðu þennan lykil eða skoðaðu Help.Implementation.Get til að sjá skilgreind viðföng.';
     begin
@@ -255,7 +275,7 @@ codeunit 10078461 "Whse Wksh CreateAct Impl ori" implements "Msg Interface ori",
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::InvalidParameter, 'sortingMethod is not a warehouse activity sorting method.', 'Send one of "None", "Item", "Document", "Shelf or Bin", "Due Date", "Ship-To", "Bin Ranking" or "Action Type".');
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::UnknownParameter, 'The request or a line contains a key this type does not accept.', UnknownParameterNextStepLbl);
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::ConflictingIdentifiers, 'subject and locationCode name different locations.', 'Send one location: subject or locationCode.');
-        Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot write worksheet lines and warehouse activities.', 'Ask an administrator to assign BIFROST Full ori.');
+        Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot write worksheet lines and warehouse activities.', Parts.HelpRightsNextStep());
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::MultipleErrors, 'More than one value failed validation.', 'Correct every listed value and send the request again. Nothing was written.');
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::BusinessCentralError, 'Business Central created nothing, for example when no bin holds the item.', 'Read the returned text and correct the stock or the worksheet. Nothing was written.');
         exit(true);
@@ -373,14 +393,13 @@ codeunit 10078461 "Whse Wksh CreateAct Impl ori" implements "Msg Interface ori",
         Present: Boolean;
         Flag: Boolean;
         DeniedLbl: Label 'You do not have permission to create picks or put-aways from a worksheet.', Comment = 'is-IS=Þú hefur ekki heimild til að stofna tínslur eða frágang úr vinnublaði.';
-        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.';
         ProblemsLbl: Label 'Nothing was written.', Comment = 'is-IS=Ekkert var skrifað.';
         PickOnlyLbl: Label '%1 applies to a pick worksheet only.', Comment = '%1 = parameter, is-IS=%1 á aðeins við tínsluvinnublað.';
         PickOnlyNextStepLbl: Label 'Remove the grouping option, or use a pick worksheet.', Comment = 'is-IS=Fjarlægðu flokkunarvalið, eða notaðu tínsluvinnublað.';
     begin
         Context.Reset();
         if not IsEnabled() then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, DeniedLbl, '', '', '', DeniedNextStepLbl);
+            RespondDenied(Argument, DeniedLbl);
             exit;
         end;
         Argument.AssertIsLicensed();

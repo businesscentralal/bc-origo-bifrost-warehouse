@@ -113,7 +113,7 @@ codeunit 97053 "Whse PhysInvt Calc Tests ori"
         LibraryLowerPermissions.PushPermissionSetWithoutDefaults('Whse NoRead Test ori');
         MessageTypeInterface := Enum::"Message Type ori"::"Warehouse.PhysInventory.Calculate";
         Assert.IsFalse(MessageTypeInterface.IsEnabled(), 'Calculate must be disabled without journal write permission.');
-        ContractAssert.AssertPermissionNextSteps(MessageTypeInterface, 'Ask an administrator to assign BIFROST Full ori.', 'Biddu stjórnanda um að úthluta BIFROST Full ori.');
+        ContractAssert.AssertPermissionNextSteps(MessageTypeInterface, 'Ask an administrator to give you a permission set with these rights.', 'Biddu stjórnanda um að úthluta þér heimildasetti með þessum heimildum.');
     end;
 
     local procedure Send(RequestText: Text): JsonObject

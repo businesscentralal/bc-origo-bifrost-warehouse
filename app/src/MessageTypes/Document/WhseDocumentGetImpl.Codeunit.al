@@ -15,12 +15,31 @@ codeunit 10078439 "Whse Document Get Impl ori" implements "Msg Interface ori", "
     /// <returns>True when the caller can read the four open warehouse document tables.</returns>
     procedure IsEnabled(): Boolean
     var
-        ReceiptHeader: Record "Warehouse Receipt Header";
-        ReceiptLine: Record "Warehouse Receipt Line";
-        ShipmentHeader: Record "Warehouse Shipment Header";
-        ShipmentLine: Record "Warehouse Shipment Line";
+        Parts: Codeunit "Whse Contract Parts ori";
+        WriteTables: List of [Integer];
+        ReadTables: List of [Integer];
     begin
-        exit(ReceiptHeader.ReadPermission() and ReceiptLine.ReadPermission() and ShipmentHeader.ReadPermission() and ShipmentLine.ReadPermission());
+        RequiredRights(WriteTables, ReadTables);
+        exit(Parts.HasRights(WriteTables, ReadTables));
+    end;
+
+    local procedure RequiredRights(var WriteTables: List of [Integer]; var ReadTables: List of [Integer])
+    begin
+        Clear(WriteTables);
+        ReadTables.Add(Database::"Warehouse Receipt Header");
+        ReadTables.Add(Database::"Warehouse Receipt Line");
+        ReadTables.Add(Database::"Warehouse Shipment Header");
+        ReadTables.Add(Database::"Warehouse Shipment Line");
+    end;
+
+    local procedure RespondDenied(var Argument: Record "Message Argument ori"; DeniedText: Text)
+    var
+        Parts: Codeunit "Whse Contract Parts ori";
+        WriteTables: List of [Integer];
+        ReadTables: List of [Integer];
+    begin
+        RequiredRights(WriteTables, ReadTables);
+        Parts.RespondMissingRights(Argument, DeniedText, '', WriteTables, ReadTables);
     end;
 
     /// <summary>Returns the table this message type filters.</summary>
@@ -200,7 +219,7 @@ codeunit 10078439 "Whse Document Get Impl ori" implements "Msg Interface ori", "
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::ConflictingIdentifiers, 'The supplied identifiers name different documents.', 'Send only identifiers for the same document.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::InvalidParameterFormat, 'A value has the wrong JSON type or a date is not YYYY-MM-DD.', 'Send text for codes, true or false for includeLines, and dates as YYYY-MM-DD.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::UnknownParameter, 'The request contains a key this type does not accept.', UnknownNextStep);
-        AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot read open warehouse receipts and shipments.', 'Ask an administrator to assign BIFROST Read ori.');
+        AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot read open warehouse receipts and shipments.', Parts.HelpRightsNextStep());
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::MultipleErrors, 'More than one value failed validation.', 'Correct every listed value and send the request again.');
         Parts.AddDateErrors(Errors, 'postingDateFrom, postingDateTo', Context.TextDateNextStep());
         Parts.AddDateRangeError(Errors, 'postingDateFrom and postingDateTo');
@@ -327,7 +346,6 @@ codeunit 10078439 "Whse Document Get Impl ori" implements "Msg Interface ori", "
         Skip: Integer;
         Take: Integer;
         DeniedLbl: Label 'You do not have permission to read open warehouse receipts and shipments.', Comment = 'is-IS=Þú hefur ekki heimild til að lesa opnar vöruhúsamóttökur og vöruhúsaafhendingar.';
-        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Read ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Read ori.';
         ProblemsLbl: Label 'The request has invalid values.', Comment = 'is-IS=Beiðnin hefur ógild gildi.';
         MissingLbl: Label 'documentType is required.', Comment = 'is-IS=documentType er nauðsynlegt.';
         MissingNextStepLbl: Label 'Send documentType Receipt or Shipment.', Comment = 'is-IS=Sendu documentType Receipt eða Shipment.';
@@ -338,7 +356,7 @@ codeunit 10078439 "Whse Document Get Impl ori" implements "Msg Interface ori", "
         RangeLbl: Label 'The date range %1 ends before it starts.', Comment = '%1 = parameter, is-IS=Dagsetningabilið %1 endar áður en það byrjar.';
     begin
         if not IsEnabled() then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, DeniedLbl, '', '', '', DeniedNextStepLbl);
+            RespondDenied(Argument, DeniedLbl);
             exit;
         end;
         Argument.AssertIsLicensed();

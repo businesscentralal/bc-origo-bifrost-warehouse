@@ -191,7 +191,7 @@ codeunit 97057 "Whse Wksh CreateAct Tests ori"
         LibraryLowerPermissions.PushPermissionSetWithoutDefaults('Whse NoRead Test ori');
         MessageTypeInterface := Enum::"Message Type ori"::"Warehouse.Worksheet.CreateActivities";
         Assert.IsFalse(MessageTypeInterface.IsEnabled(), 'CreateActivities must be disabled without write permission.');
-        ContractAssert.AssertPermissionNextSteps(MessageTypeInterface, 'Ask an administrator to assign BIFROST Full ori.', 'Biddu stjórnanda um að úthluta BIFROST Full ori.');
+        ContractAssert.AssertPermissionNextSteps(MessageTypeInterface, 'Ask an administrator to give you a permission set with these rights.', 'Biddu stjórnanda um að úthluta þér heimildasetti með þessum heimildum.');
     end;
 
     local procedure GetDocuments(WorksheetType: Text; WorksheetName: Record "Whse. Worksheet Name")

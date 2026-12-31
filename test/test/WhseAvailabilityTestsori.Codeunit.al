@@ -270,7 +270,7 @@ codeunit 97007 "Whse Availability Tests ori"
         GetImpl.ExecuteBifrostTask(TempArgument);
         ResponseJson := TempArgument.GetResponseJson();
         Assert.AreEqual('PermissionDenied', TextValue(ResponseJson, 'code'), 'The denial uses PermissionDenied.');
-        ContractAssert.AssertPermissionNextSteps(MessageTypeInterface, 'Ask an administrator to assign BIFROST Read ori.', 'Biddu stjórnanda um að úthluta BIFROST Read ori.');
+        ContractAssert.AssertPermissionNextSteps(MessageTypeInterface, 'Ask an administrator to give you a permission set with these rights.', 'Biddu stjórnanda um að úthluta þér heimildasetti með þessum heimildum.');
     end;
 
     /// <summary>AC06: help is declared, lists Inventory types only when that app is installed, and translates the next steps.</summary>

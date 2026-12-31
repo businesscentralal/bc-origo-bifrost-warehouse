@@ -29,10 +29,28 @@ codeunit 10078440 "Whse Availability Get Impl ori" implements "Msg Interface ori
     /// <returns>True when the caller has read permission on Bin Content.</returns>
     procedure IsEnabled(): Boolean
     var
-        RecRef: RecordRef;
+        Parts: Codeunit "Whse Contract Parts ori";
+        WriteTables: List of [Integer];
+        ReadTables: List of [Integer];
     begin
-        RecRef.Open(GetFilterTableNo());
-        exit(RecRef.ReadPermission());
+        RequiredRights(WriteTables, ReadTables);
+        exit(Parts.HasRights(WriteTables, ReadTables));
+    end;
+
+    local procedure RequiredRights(var WriteTables: List of [Integer]; var ReadTables: List of [Integer])
+    begin
+        Clear(WriteTables);
+        ReadTables.Add(GetFilterTableNo());
+    end;
+
+    local procedure RespondDenied(var Argument: Record "Message Argument ori"; DeniedText: Text)
+    var
+        Parts: Codeunit "Whse Contract Parts ori";
+        WriteTables: List of [Integer];
+        ReadTables: List of [Integer];
+    begin
+        RequiredRights(WriteTables, ReadTables);
+        Parts.RespondMissingRights(Argument, DeniedText, '', WriteTables, ReadTables);
     end;
 
     /// <summary>Returns the table used to evaluate caller read permission.</summary>
@@ -169,7 +187,7 @@ codeunit 10078440 "Whse Availability Get Impl ori" implements "Msg Interface ori
         Parts.AddNextStepError(Errors, "Bifrost Error Code ori"::InvalidParameterFormat, FormatWhenLbl, FormatNextStepLbl);
         Parts.AddNextStepError(Errors, "Bifrost Error Code ori"::UnknownParameter, UnknownWhenLbl, UnknownNextStepLbl);
         Parts.AddNextStepError(Errors, "Bifrost Error Code ori"::RecordNotFound, NotFoundWhenLbl, NotFoundNextStepLbl);
-        Parts.AddPermissionError(Errors, 'BIFROST Read ori');
+        Parts.AddMissingRightsError(Errors);
         exit(true);
     end;
 
@@ -270,11 +288,10 @@ codeunit 10078440 "Whse Availability Get Impl ori" implements "Msg Interface ori
         IncludeTracking: Boolean;
         Present: Boolean;
         DeniedLbl: Label 'You do not have permission to read warehouse availability.', Comment = 'is-IS=Þú hefur ekki heimild til að lesa framboð í vöruhúsi.';
-        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Read ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Read ori.';
         ProblemsLbl: Label 'The availability query was refused.', Comment = 'is-IS=Fyrirspurn um framboð var hafnað.';
     begin
         if not IsEnabled() then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, DeniedLbl, '', '', '', DeniedNextStepLbl);
+            RespondDenied(Argument, DeniedLbl);
             exit;
         end;
         Argument.AssertIsLicensed();

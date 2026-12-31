@@ -9,6 +9,31 @@ using Microsoft.Warehouse.Activity.History;
 using Microsoft.Warehouse.Document;
 using Microsoft.Warehouse.History;
 using Microsoft.Warehouse.Structure;
+using Microsoft.Assembly.Document;
+using Microsoft.Finance.GeneralLedger.Ledger;
+using Microsoft.Finance.GeneralLedger.Preview;
+using Microsoft.Finance.GeneralLedger.Setup;
+using Microsoft.Foundation.Navigate;
+using Microsoft.Inventory.Journal;
+using Microsoft.Inventory.Ledger;
+using Microsoft.Inventory.Tracking;
+using Microsoft.Inventory.Transfer;
+using Microsoft.Manufacturing.Document;
+using Microsoft.Projects.Project.Job;
+using Microsoft.Purchases.History;
+using Microsoft.Sales.History;
+using Microsoft.Service.Document;
+using Microsoft.Warehouse.Availability;
+using Microsoft.Warehouse.CrossDock;
+using Microsoft.Warehouse.InternalDocument;
+using Microsoft.Warehouse.InventoryDocument;
+using Microsoft.Warehouse.Journal;
+using Microsoft.Warehouse.Ledger;
+using Microsoft.Warehouse.Posting;
+using Microsoft.Warehouse.Request;
+using Microsoft.Warehouse.Setup;
+using Microsoft.Warehouse.Tracking;
+using Microsoft.Warehouse.Worksheet;
 using Origo.Bifrost;
 using System.TestLibraries.Utilities;
 
@@ -30,10 +55,10 @@ codeunit 97078 "Whse Denied Rights Tests ori"
         TestData: Codeunit "Whse Test Data ori";
         Confirmation: Codeunit "Whse Test Confirmation ori";
         Rights: Option None,ReadOnly,HeaderWrite,NoPosting,NoInvoicing;
-        FullNextStepLbl: Label 'Ask an administrator to assign BIFROST Full ori.', Locked = true;
-        FullNextStepIsLbl: Label 'Biddu stjórnanda um að úthluta BIFROST Full ori.', Locked = true;
-        ReadNextStepLbl: Label 'Ask an administrator to assign BIFROST Read ori.', Locked = true;
-        ReadNextStepIsLbl: Label 'Biddu stjórnanda um að úthluta BIFROST Read ori.', Locked = true;
+        FullNextStepLbl: Label 'Ask an administrator to give you a permission set with these rights.', Locked = true;
+        FullNextStepIsLbl: Label 'Biddu stjórnanda um að úthluta þér heimildasetti með þessum heimildum.', Locked = true;
+        ReadNextStepLbl: Label 'Ask an administrator to give you a permission set with these rights.', Locked = true;
+        ReadNextStepIsLbl: Label 'Biddu stjórnanda um að úthluta þér heimildasetti með þessum heimildum.', Locked = true;
         PostingDeniedLbl: Label 'Posting denied: missing ''BIFROST %1 ori'' permission set.', Locked = true;
         PostingDeniedIsLbl: Label 'Bókun hafnað: vantar ''BIFROST %1 ori'' heimildasett.', Locked = true;
         GateNextStepLbl: Label 'Ask an administrator to assign the BIFROST %1 ori permission set.', Locked = true;
@@ -526,6 +551,11 @@ codeunit 97078 "Whse Denied Rights Tests ori"
         RestoreRights();
 
         Assert.AreEqual(ExpectedEnabled, Enabled, 'IsEnabled');
+        // The table checks name the missing tables after their first sentence (#223); the gate texts are unchanged.
+        if ExpectedNextStep = FullNextStepLbl then begin
+            ExpectedError += ' ' + MissingSentence(MessageType, UserRights, 1033);
+            ExpectedErrorIs += ' ' + MissingSentence(MessageType, UserRights, 1039);
+        end;
         AssertDenied(EnglishJson, ExpectedError, ExpectedNextStep);
         AssertDenied(IcelandicJson, ExpectedErrorIs, ExpectedNextStepIs);
         Assert.AreEqual(CountsBefore, DocumentCounts(), 'A refused call must not add or remove documents or lines.');
@@ -556,6 +586,472 @@ codeunit 97078 "Whse Denied Rights Tests ori"
         MessageTypeInterface := MessageType;
         MessageTypeInterface.ExecuteBifrostTask(TempArgument);
         exit(TempArgument.GetResponseJson());
+    end;
+
+    /// <summary>
+    /// A user who holds BIFROST Full ori but has no rights to the warehouse tables is told which rights are missing when
+    /// creating a receipt or a shipment, and is not asked to get the set the user already has (#223).
+    /// </summary>
+    [Test]
+    [TestPermissions(TestPermissions::Restrictive)]
+    procedure BifrostFull_WithoutTableRights_NamesTheMissingRights()
+    var
+        ReceiptDeniedLbl: Label 'You do not have permission to create a warehouse receipt.', Locked = true;
+        ReceiptDeniedIsLbl: Label 'Þú hefur ekki heimild til að stofna vöruhúsamóttöku.', Locked = true;
+        ShipmentDeniedLbl: Label 'You do not have permission to create a warehouse shipment.', Locked = true;
+        ShipmentDeniedIsLbl: Label 'Þú hefur ekki heimild til að stofna vöruhúsaafhendingu.', Locked = true;
+    begin
+        AssertBifrostFullRefusal("Message Type ori"::"Warehouse.Receipt.Create", 1033, ReceiptDeniedLbl, FullNextStepLbl);
+        AssertBifrostFullRefusal("Message Type ori"::"Warehouse.Receipt.Create", 1039, ReceiptDeniedIsLbl, FullNextStepIsLbl);
+        AssertBifrostFullRefusal("Message Type ori"::"Warehouse.Shipment.Create", 1033, ShipmentDeniedLbl, FullNextStepLbl);
+        AssertBifrostFullRefusal("Message Type ori"::"Warehouse.Shipment.Create", 1039, ShipmentDeniedIsLbl, FullNextStepIsLbl);
+    end;
+
+    local procedure AssertBifrostFullRefusal(MessageType: Enum "Message Type ori"; LanguageId: Integer; DeniedText: Text; NextStep: Text)
+    var
+        Response: JsonObject;
+        ExpectedError: Text;
+        OriginalLanguage: Integer;
+    begin
+        ExpectedError := DeniedText + ' ' + MissingSentence(MessageType, Rights::None, LanguageId);
+        OriginalLanguage := GlobalLanguage();
+        LibraryLowerPermissions.PushPermissionSetWithoutDefaults('BIFROST Full ori');
+        LibraryLowerPermissions.AddPermissionSet('Whse NoRead Test ori');
+        GlobalLanguage(LanguageId);
+        Response := Execute(MessageType, '', '{}');
+        GlobalLanguage(OriginalLanguage);
+        RestoreRights();
+
+        Assert.AreEqual('PermissionDenied', TextValue(Response, 'code'), ResponseText(Response));
+        Assert.AreEqual(ExpectedError, TextValue(Response, 'error'), ResponseText(Response));
+        Assert.AreEqual(NextStep, TextValue(Response, 'nextStep'), ResponseText(Response));
+        Assert.IsFalse(ResponseText(Response).Contains('BIFROST'), ResponseText(Response));
+    end;
+
+    /// <summary>
+    /// Every table-checked type, run without table rights in 1033 and 1039, names each table and kind of right of its own
+    /// check, gives the shared next step and names no Bifrost permission set (#223).
+    /// </summary>
+    [Test]
+    [TestPermissions(TestPermissions::Restrictive)]
+    procedure AllTableCheckedTypes_WithoutRights_NameEveryMissingRight()
+    var
+        WriteTables: List of [Integer];
+        ReadTables: List of [Integer];
+    begin
+        Clear(WriteTables);
+        Clear(ReadTables);
+        WriteTables.Add(Database::"Warehouse Activity Header");
+        WriteTables.Add(Database::"Warehouse Activity Line");
+        AssertNamesEveryMissingRight("Message Type ori"::"Warehouse.Activity.Assign", WriteTables, ReadTables);
+
+        Clear(WriteTables);
+        Clear(ReadTables);
+        ReadTables.Add(Database::"Warehouse Activity Header");
+        AssertNamesEveryMissingRight("Message Type ori"::"Warehouse.Activity.Get", WriteTables, ReadTables);
+
+        Clear(WriteTables);
+        Clear(ReadTables);
+        WriteTables.Add(Database::"Warehouse Activity Header");
+        WriteTables.Add(Database::"Warehouse Activity Line");
+        AssertNamesEveryMissingRight("Message Type ori"::"Warehouse.ActivityLine.ChangeBin", WriteTables, ReadTables);
+
+        Clear(WriteTables);
+        Clear(ReadTables);
+        WriteTables.Add(Database::"Warehouse Activity Header");
+        WriteTables.Add(Database::"Warehouse Activity Line");
+        AssertNamesEveryMissingRight("Message Type ori"::"Warehouse.ActivityLine.SetQtyToHandle", WriteTables, ReadTables);
+
+        Clear(WriteTables);
+        Clear(ReadTables);
+        WriteTables.Add(Database::"Warehouse Activity Header");
+        WriteTables.Add(Database::"Warehouse Activity Line");
+        AssertNamesEveryMissingRight("Message Type ori"::"Warehouse.ActivityLine.Split", WriteTables, ReadTables);
+
+        Clear(WriteTables);
+        Clear(ReadTables);
+        WriteTables.Add(Database::"Warehouse Activity Header");
+        WriteTables.Add(Database::"Warehouse Activity Line");
+        AssertNamesEveryMissingRight("Message Type ori"::"Warehouse.ActivityLine.AssignTracking", WriteTables, ReadTables);
+
+        Clear(WriteTables);
+        Clear(ReadTables);
+        ReadTables.Add(Database::"Bin Content");
+        AssertNamesEveryMissingRight("Message Type ori"::"Warehouse.Availability.Get", WriteTables, ReadTables);
+
+        Clear(WriteTables);
+        Clear(ReadTables);
+        WriteTables.Add(Database::Bin);
+        ReadTables.Add(Database::Location);
+        AssertNamesEveryMissingRight("Message Type ori"::"Warehouse.Bin.Create", WriteTables, ReadTables);
+
+        Clear(WriteTables);
+        Clear(ReadTables);
+        ReadTables.Add(Database::Bin);
+        AssertNamesEveryMissingRight("Message Type ori"::"Warehouse.Bin.Get", WriteTables, ReadTables);
+
+        Clear(WriteTables);
+        Clear(ReadTables);
+        ReadTables.Add(Database::"Bin Content");
+        AssertNamesEveryMissingRight("Message Type ori"::"Warehouse.BinContent.Get", WriteTables, ReadTables);
+
+        Clear(WriteTables);
+        Clear(ReadTables);
+        WriteTables.Add(Database::"Whse. Worksheet Line");
+        ReadTables.Add(Database::Location);
+        ReadTables.Add(Database::Item);
+        ReadTables.Add(Database::Zone);
+        ReadTables.Add(Database::Bin);
+        ReadTables.Add(Database::"Bin Content");
+        ReadTables.Add(Database::"Whse. Worksheet Template");
+        ReadTables.Add(Database::"Whse. Worksheet Name");
+        AssertNamesEveryMissingRight("Message Type ori"::"Warehouse.BinReplenishment.Calculate", WriteTables, ReadTables);
+
+        Clear(WriteTables);
+        Clear(ReadTables);
+        WriteTables.Add(Database::"Bin Content");
+        ReadTables.Add(Database::"Bin Content");
+        ReadTables.Add(Database::Bin);
+        ReadTables.Add(Database::Item);
+        ReadTables.Add(Database::Location);
+        AssertNamesEveryMissingRight("Message Type ori"::"Warehouse.DefaultBin.Set", WriteTables, ReadTables);
+
+        Clear(WriteTables);
+        Clear(ReadTables);
+        ReadTables.Add(Database::"Warehouse Receipt Header");
+        ReadTables.Add(Database::"Warehouse Receipt Line");
+        ReadTables.Add(Database::"Warehouse Shipment Header");
+        ReadTables.Add(Database::"Warehouse Shipment Line");
+        AssertNamesEveryMissingRight("Message Type ori"::"Warehouse.Document.Get", WriteTables, ReadTables);
+
+        Clear(WriteTables);
+        Clear(ReadTables);
+        ReadTables.Add(Database::"Report Selection Warehouse");
+        AssertNamesEveryMissingRight("Message Type ori"::"Warehouse.Document.Print", WriteTables, ReadTables);
+
+        Clear(WriteTables);
+        Clear(ReadTables);
+        WriteTables.Add(Database::"Warehouse Receipt Header");
+        WriteTables.Add(Database::"Warehouse Receipt Line");
+        WriteTables.Add(Database::"Warehouse Shipment Header");
+        WriteTables.Add(Database::"Warehouse Shipment Line");
+        AssertNamesEveryMissingRight("Message Type ori"::"Warehouse.Document.Update", WriteTables, ReadTables);
+
+        Clear(WriteTables);
+        Clear(ReadTables);
+        WriteTables.Add(Database::"Whse. Internal Pick Header");
+        WriteTables.Add(Database::"Whse. Internal Pick Line");
+        WriteTables.Add(Database::"Warehouse Activity Header");
+        WriteTables.Add(Database::"Warehouse Activity Line");
+        AssertNamesEveryMissingRight("Message Type ori"::"Warehouse.InternalPick.Create", WriteTables, ReadTables);
+
+        Clear(WriteTables);
+        Clear(ReadTables);
+        WriteTables.Add(Database::"Whse. Internal Put-away Header");
+        WriteTables.Add(Database::"Whse. Internal Put-away Line");
+        WriteTables.Add(Database::"Warehouse Activity Header");
+        WriteTables.Add(Database::"Warehouse Activity Line");
+        AssertNamesEveryMissingRight("Message Type ori"::"Warehouse.InternalPutaway.Create", WriteTables, ReadTables);
+
+        Clear(WriteTables);
+        Clear(ReadTables);
+        WriteTables.Add(Database::"Internal Movement Header");
+        WriteTables.Add(Database::"Internal Movement Line");
+        WriteTables.Add(Database::"Warehouse Activity Header");
+        WriteTables.Add(Database::"Warehouse Activity Line");
+        ReadTables.Add(Database::Location);
+        ReadTables.Add(Database::"Bin Content");
+        ReadTables.Add(Database::Item);
+        ReadTables.Add(Database::"Warehouse Request");
+        AssertNamesEveryMissingRight("Message Type ori"::"Warehouse.InventoryMovement.Create", WriteTables, ReadTables);
+
+        Clear(WriteTables);
+        Clear(ReadTables);
+        WriteTables.Add(Database::"Warehouse Activity Header");
+        WriteTables.Add(Database::"Warehouse Activity Line");
+        ReadTables.Add(Database::"Registered Invt. Movement Hdr.");
+        AssertNamesEveryMissingRight("Message Type ori"::"Warehouse.InventoryMovement.Register", WriteTables, ReadTables);
+
+        Clear(WriteTables);
+        Clear(ReadTables);
+        WriteTables.Add(Database::"Warehouse Activity Header");
+        WriteTables.Add(Database::"Warehouse Activity Line");
+        ReadTables.Add(Database::"Warehouse Request");
+        ReadTables.Add(Database::Location);
+        AssertNamesEveryMissingRight("Message Type ori"::"Warehouse.InventoryPick.Create", WriteTables, ReadTables);
+
+        Clear(WriteTables);
+        Clear(ReadTables);
+        WriteTables.Add(Database::"Warehouse Activity Line");
+        ReadTables.Add(Database::"Posted Invt. Pick Header");
+        AssertNamesEveryMissingRight("Message Type ori"::"Warehouse.InventoryPick.Post", WriteTables, ReadTables);
+
+        Clear(WriteTables);
+        Clear(ReadTables);
+        WriteTables.Add(Database::"Warehouse Activity Header");
+        WriteTables.Add(Database::"Warehouse Activity Line");
+        ReadTables.Add(Database::"Warehouse Request");
+        ReadTables.Add(Database::Location);
+        AssertNamesEveryMissingRight("Message Type ori"::"Warehouse.InventoryPutAway.Create", WriteTables, ReadTables);
+
+        Clear(WriteTables);
+        Clear(ReadTables);
+        WriteTables.Add(Database::"Warehouse Activity Line");
+        ReadTables.Add(Database::"Posted Invt. Put-away Header");
+        AssertNamesEveryMissingRight("Message Type ori"::"Warehouse.InventoryPutAway.Post", WriteTables, ReadTables);
+
+        Clear(WriteTables);
+        Clear(ReadTables);
+        WriteTables.Add(Database::"Item Journal Line");
+        ReadTables.Add(Database::Location);
+        AssertNamesEveryMissingRight("Message Type ori"::"Warehouse.Adjustment.Calculate", WriteTables, ReadTables);
+
+        Clear(WriteTables);
+        Clear(ReadTables);
+        WriteTables.Add(Database::"Warehouse Journal Line");
+        WriteTables.Add(Database::"Whse. Item Tracking Line");
+        AssertNamesEveryMissingRight("Message Type ori"::"Warehouse.Journal.Create", WriteTables, ReadTables);
+
+        Clear(WriteTables);
+        Clear(ReadTables);
+        WriteTables.Add(Database::"Warehouse Journal Line");
+        ReadTables.Add(Database::"Bin Content");
+        ReadTables.Add(Database::Bin);
+        AssertNamesEveryMissingRight("Message Type ori"::"Warehouse.PhysInventory.Calculate", WriteTables, ReadTables);
+
+        Clear(WriteTables);
+        Clear(ReadTables);
+        ReadTables.Add(Database::Location);
+        AssertNamesEveryMissingRight("Message Type ori"::"Warehouse.Location.Get", WriteTables, ReadTables);
+
+        Clear(WriteTables);
+        Clear(ReadTables);
+        WriteTables.Add(Database::"Whse. Worksheet Line");
+        WriteTables.Add(Database::"Warehouse Activity Header");
+        WriteTables.Add(Database::"Warehouse Activity Line");
+        ReadTables.Add(Database::Location);
+        AssertNamesEveryMissingRight("Message Type ori"::"Warehouse.Movement.Create", WriteTables, ReadTables);
+
+        Clear(WriteTables);
+        Clear(ReadTables);
+        WriteTables.Add(Database::"Warehouse Activity Line");
+        ReadTables.Add(Database::"Registered Whse. Activity Hdr.");
+        AssertNamesEveryMissingRight("Message Type ori"::"Warehouse.Movement.Register", WriteTables, ReadTables);
+
+        Clear(WriteTables);
+        Clear(ReadTables);
+        WriteTables.Add(Database::"Warehouse Activity Header");
+        WriteTables.Add(Database::"Warehouse Activity Line");
+        AssertNamesEveryMissingRight("Message Type ori"::"Warehouse.Pick.Create", WriteTables, ReadTables);
+
+        Clear(WriteTables);
+        Clear(ReadTables);
+        ReadTables.Add(Database::"Posted Whse. Receipt Header");
+        ReadTables.Add(Database::"Posted Whse. Receipt Line");
+        ReadTables.Add(Database::"Posted Whse. Shipment Header");
+        ReadTables.Add(Database::"Posted Whse. Shipment Line");
+        AssertNamesEveryMissingRight("Message Type ori"::"Warehouse.PostedDocument.Get", WriteTables, ReadTables);
+
+        Clear(WriteTables);
+        Clear(ReadTables);
+        WriteTables.Add(Database::"Warehouse Activity Header");
+        WriteTables.Add(Database::"Warehouse Activity Line");
+        AssertNamesEveryMissingRight("Message Type ori"::"Warehouse.Putaway.Create", WriteTables, ReadTables);
+
+        Clear(WriteTables);
+        Clear(ReadTables);
+        WriteTables.Add(Database::"Warehouse Receipt Line");
+        WriteTables.Add(Database::"Whse. Cross-Dock Opportunity");
+        ReadTables.Add(Database::"Warehouse Receipt Line");
+        ReadTables.Add(Database::"Whse. Cross-Dock Opportunity");
+        ReadTables.Add(Database::"Sales Line");
+        ReadTables.Add(Database::"Purchase Line");
+        ReadTables.Add(Database::"Transfer Line");
+        AssertNamesEveryMissingRight("Message Type ori"::"Warehouse.Receipt.CalculateCrossDock", WriteTables, ReadTables);
+
+        Clear(WriteTables);
+        Clear(ReadTables);
+        WriteTables.Add(Database::"Warehouse Receipt Header");
+        WriteTables.Add(Database::"Warehouse Receipt Line");
+        ReadTables.Add(Database::"Warehouse Request");
+        AssertNamesEveryMissingRight("Message Type ori"::"Warehouse.Receipt.GetSourceDocuments", WriteTables, ReadTables);
+
+        Clear(WriteTables);
+        Clear(ReadTables);
+        WriteTables.Add(Database::"Warehouse Receipt Header");
+        WriteTables.Add(Database::"Warehouse Receipt Line");
+        AssertNamesEveryMissingRight("Message Type ori"::"Warehouse.Receipt.PreviewPost", WriteTables, ReadTables);
+
+        Clear(WriteTables);
+        Clear(ReadTables);
+        WriteTables.Add(Database::"Warehouse Receipt Header");
+        WriteTables.Add(Database::"Warehouse Receipt Line");
+        AssertNamesEveryMissingRight("Message Type ori"::"Warehouse.Receipt.Create", WriteTables, ReadTables);
+
+        Clear(WriteTables);
+        Clear(ReadTables);
+        ReadTables.Add(Database::"Registered Whse. Activity Hdr.");
+        ReadTables.Add(Database::"Registered Whse. Activity Line");
+        AssertNamesEveryMissingRight("Message Type ori"::"Warehouse.RegisteredActivity.Get", WriteTables, ReadTables);
+
+        Clear(WriteTables);
+        Clear(ReadTables);
+        ReadTables.Add(Database::"Warehouse Request");
+        AssertNamesEveryMissingRight("Message Type ori"::"Warehouse.Request.Get", WriteTables, ReadTables);
+
+        Clear(WriteTables);
+        Clear(ReadTables);
+        WriteTables.Add(Database::"Warehouse Shipment Header");
+        WriteTables.Add(Database::"Warehouse Shipment Line");
+        ReadTables.Add(Database::"Warehouse Request");
+        AssertNamesEveryMissingRight("Message Type ori"::"Warehouse.Shipment.GetSourceDocuments", WriteTables, ReadTables);
+
+        Clear(WriteTables);
+        Clear(ReadTables);
+        WriteTables.Add(Database::"Warehouse Shipment Header");
+        WriteTables.Add(Database::"Warehouse Shipment Line");
+        AssertNamesEveryMissingRight("Message Type ori"::"Warehouse.Shipment.PreviewPost", WriteTables, ReadTables);
+
+        Clear(WriteTables);
+        Clear(ReadTables);
+        WriteTables.Add(Database::"Warehouse Shipment Header");
+        WriteTables.Add(Database::"Warehouse Shipment Line");
+        AssertNamesEveryMissingRight("Message Type ori"::"Warehouse.Shipment.Create", WriteTables, ReadTables);
+
+        Clear(WriteTables);
+        Clear(ReadTables);
+        WriteTables.Add(Database::"Warehouse Shipment Header");
+        WriteTables.Add(Database::"Whse. Pick Request");
+        AssertNamesEveryMissingRight("Message Type ori"::"Warehouse.Shipment.Release", WriteTables, ReadTables);
+
+        Clear(WriteTables);
+        Clear(ReadTables);
+        WriteTables.Add(Database::"Warehouse Shipment Header");
+        WriteTables.Add(Database::"Whse. Pick Request");
+        AssertNamesEveryMissingRight("Message Type ori"::"Warehouse.Shipment.Reopen", WriteTables, ReadTables);
+
+        Clear(WriteTables);
+        Clear(ReadTables);
+        WriteTables.Add(Database::"Whse. Worksheet Line");
+        WriteTables.Add(Database::"Warehouse Activity Header");
+        WriteTables.Add(Database::"Warehouse Activity Line");
+        AssertNamesEveryMissingRight("Message Type ori"::"Warehouse.Worksheet.CreateActivities", WriteTables, ReadTables);
+
+        Clear(WriteTables);
+        Clear(ReadTables);
+        WriteTables.Add(Database::"Whse. Worksheet Line");
+        ReadTables.Add(Database::"Whse. Pick Request");
+        ReadTables.Add(Database::"Whse. Put-away Request");
+        AssertNamesEveryMissingRight("Message Type ori"::"Warehouse.Worksheet.GetDocuments", WriteTables, ReadTables);
+    end;
+
+    local procedure AssertNamesEveryMissingRight(MessageType: Enum "Message Type ori"; WriteTables: List of [Integer]; ReadTables: List of [Integer])
+    var
+        MessageTypeInterface: Interface "Msg Interface ori";
+        English: JsonObject;
+        Icelandic: JsonObject;
+        ExpectedEnglish: Text;
+        ExpectedIcelandic: Text;
+        OriginalLanguage: Integer;
+        Enabled: Boolean;
+        TypeName: Text;
+    begin
+        TypeName := Format(MessageType);
+        OriginalLanguage := GlobalLanguage();
+        LowerRights(Rights::None);
+        MessageTypeInterface := MessageType;
+        Enabled := MessageTypeInterface.IsEnabled();
+        GlobalLanguage(1033);
+        English := Execute(MessageType, '', '{}');
+        ExpectedEnglish := ExpectedMissing(WriteTables, ReadTables, false);
+        GlobalLanguage(1039);
+        Icelandic := Execute(MessageType, '', '{}');
+        ExpectedIcelandic := ExpectedMissing(WriteTables, ReadTables, true);
+        GlobalLanguage(OriginalLanguage);
+        RestoreRights();
+
+        // The posting previews run the check when they are called, so IsEnabled stays true for them (#190).
+        if not (MessageType in [MessageType::"Warehouse.Receipt.PreviewPost", MessageType::"Warehouse.Shipment.PreviewPost"]) then
+            Assert.IsFalse(Enabled, 'IsEnabled: ' + TypeName);
+        Assert.AreEqual('PermissionDenied', TextValue(English, 'code'), TypeName + ' ' + ResponseText(English));
+        Assert.IsTrue(TextValue(English, 'error').EndsWith('. ' + ExpectedEnglish), TypeName + ' ' + ResponseText(English));
+        Assert.IsTrue(TextValue(Icelandic, 'error').EndsWith('. ' + ExpectedIcelandic), TypeName + ' ' + ResponseText(Icelandic));
+        Assert.AreEqual(FullNextStepLbl, TextValue(English, 'nextStep'), TypeName);
+        Assert.AreEqual(FullNextStepIsLbl, TextValue(Icelandic, 'nextStep'), TypeName);
+        Assert.IsFalse(ResponseText(English).Contains('BIFROST'), TypeName + ' ' + ResponseText(English));
+        Assert.IsFalse(ResponseText(Icelandic).Contains('BIFROST'), TypeName + ' ' + ResponseText(Icelandic));
+    end;
+
+    /// <summary>The missing-rights sentence of the Pick, Put-away, Receipt, Shipment, preview and Get refusals.</summary>
+    local procedure MissingSentence(MessageType: Enum "Message Type ori"; UserRights: Option; LanguageId: Integer) Sentence: Text
+    var
+        WriteTables: List of [Integer];
+        ReadTables: List of [Integer];
+        OriginalLanguage: Integer;
+    begin
+        case MessageType of
+            MessageType::"Warehouse.Pick.Create", MessageType::"Warehouse.Putaway.Create":
+                begin
+                    if UserRights <> Rights::HeaderWrite then
+                        WriteTables.Add(Database::"Warehouse Activity Header");
+                    WriteTables.Add(Database::"Warehouse Activity Line");
+                end;
+            MessageType::"Warehouse.Receipt.Create", MessageType::"Warehouse.Receipt.PreviewPost":
+                begin
+                    if UserRights <> Rights::HeaderWrite then
+                        WriteTables.Add(Database::"Warehouse Receipt Header");
+                    WriteTables.Add(Database::"Warehouse Receipt Line");
+                end;
+            MessageType::"Warehouse.Shipment.Create", MessageType::"Warehouse.Shipment.PreviewPost":
+                begin
+                    if UserRights <> Rights::HeaderWrite then
+                        WriteTables.Add(Database::"Warehouse Shipment Header");
+                    WriteTables.Add(Database::"Warehouse Shipment Line");
+                end;
+            MessageType::"Warehouse.Activity.Get":
+                ReadTables.Add(Database::"Warehouse Activity Header");
+            MessageType::"Warehouse.BinContent.Get":
+                ReadTables.Add(Database::"Bin Content");
+        end;
+        OriginalLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        Sentence := ExpectedMissing(WriteTables, ReadTables, LanguageId = 1039);
+        GlobalLanguage(OriginalLanguage);
+    end;
+
+    local procedure ExpectedMissing(WriteTables: List of [Integer]; ReadTables: List of [Integer]; Icelandic: Boolean): Text
+    var
+        Writes: Text;
+        Reads: Text;
+    begin
+        Writes := TableCaptions(WriteTables);
+        Reads := TableCaptions(ReadTables);
+        if Icelandic then begin
+            if Reads = '' then
+                exit('Vantar: skrifheimild (færa inn, breyta og eyða) á ' + Writes + '.');
+            if Writes = '' then
+                exit('Vantar: lesheimild á ' + Reads + '.');
+            exit('Vantar: skrifheimild (færa inn, breyta og eyða) á ' + Writes + '; lesheimild á ' + Reads + '.');
+        end;
+        if Reads = '' then
+            exit('Missing: write (insert, modify and delete) on ' + Writes + '.');
+        if Writes = '' then
+            exit('Missing: read on ' + Reads + '.');
+        exit('Missing: write (insert, modify and delete) on ' + Writes + '; read on ' + Reads + '.');
+    end;
+
+    local procedure TableCaptions(TableNos: List of [Integer]) Captions: Text
+    var
+        RecRef: RecordRef;
+        TableNo: Integer;
+    begin
+        foreach TableNo in TableNos do begin
+            RecRef.Open(TableNo);
+            if Captions <> '' then
+                Captions += ', ';
+            Captions += RecRef.Caption();
+            RecRef.Close();
+        end;
     end;
 
     local procedure LowerRights(UserRights: Option)

@@ -660,10 +660,12 @@ codeunit 97067 "Whse Document Print Tests ori"
         PickNo := CreateActivity("Warehouse Activity Type"::Pick);
         SelectReport('Pick', 5752);
         LowerPermissions.PushPermissionSetWithoutDefaults('BIFROST Read ori');
-        // Without BIFROST Read ori the caller gets the JSON refusal that names the role.
+        // BIFROST Read ori gives no table rights, so the caller gets the refusal that names the missing right and no Bifrost set.
         Print('{"documentType":"pick","documentNo":"' + PickNo + '"}', 1033, Response);
         AssertRefused(Response, 'PermissionDenied');
-        Assert.IsTrue(JsonText(Response).Contains('BIFROST Read ori'), 'The refusal names the role: ' + JsonText(Response));
+        Assert.AreEqual('You do not have permission to print this warehouse document. Missing: read on Report Selection Warehouse.', TextOf(Response, 'error'), 'The refusal names the table and the right.');
+        Assert.AreEqual('Ask an administrator to give you a permission set with these rights.', TextOf(Response, 'nextStep'), 'The next step asks for a set with these rights.');
+        Assert.IsFalse(JsonText(Response).Contains('BIFROST'), 'No Bifrost set gives this right: ' + JsonText(Response));
     end;
 
     /// <summary>AC34: EffectRead.</summary>

@@ -22,10 +22,29 @@ codeunit 10078406 "Whse Shipment Create Impl ori" implements "Msg Interface ori"
     Access = Internal;
     procedure IsEnabled(): Boolean
     var
-        WarehouseShipmentHeader: Record "Warehouse Shipment Header";
-        WarehouseShipmentLine: Record "Warehouse Shipment Line";
+        Parts: Codeunit "Whse Contract Parts ori";
+        WriteTables: List of [Integer];
+        ReadTables: List of [Integer];
     begin
-        exit(WarehouseShipmentHeader.WritePermission() and WarehouseShipmentLine.WritePermission());
+        RequiredRights(WriteTables, ReadTables);
+        exit(Parts.HasRights(WriteTables, ReadTables));
+    end;
+
+    local procedure RequiredRights(var WriteTables: List of [Integer]; var ReadTables: List of [Integer])
+    begin
+        Clear(ReadTables);
+        WriteTables.Add(Database::"Warehouse Shipment Header");
+        WriteTables.Add(Database::"Warehouse Shipment Line");
+    end;
+
+    local procedure RespondDenied(var Argument: Record "Message Argument ori"; DeniedText: Text)
+    var
+        Parts: Codeunit "Whse Contract Parts ori";
+        WriteTables: List of [Integer];
+        ReadTables: List of [Integer];
+    begin
+        RequiredRights(WriteTables, ReadTables);
+        Parts.RespondMissingRights(Argument, DeniedText, '', WriteTables, ReadTables);
     end;
     procedure GetFilterTableNo() FilterTableId: Integer
     begin
@@ -109,7 +128,7 @@ codeunit 10078406 "Whse Shipment Create Impl ori" implements "Msg Interface ori"
         ContractMgt: Codeunit "Msg Contract Mgt ori";
         Parts: Codeunit "Whse Contract Parts ori";
     begin
-        Parts.AddNextStepError(Errors, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot create a warehouse shipment: write permission on warehouse shipment headers and lines is missing.', 'Ask an administrator to assign BIFROST Full ori.');
+        Parts.AddNextStepError(Errors, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot create a warehouse shipment: write permission on warehouse shipment headers and lines is missing.', Parts.HelpRightsNextStep());
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, ServiceSource.UnavailableText(), ServiceSource.NextStepText()));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::ConflictingIdentifiers, 'The service order location does not match locationCode.', 'Use the service order location.'));
         Parts.AddSourceDocumentErrors(Errors, 'SalesOrder, TransferOrder, ServiceOrder', true);
@@ -210,10 +229,9 @@ codeunit 10078406 "Whse Shipment Create Impl ori" implements "Msg Interface ori"
         I: Integer;
         FieldWriteRestrictedErr: Label 'Field %1 is restricted for write on table %2.', Comment = '%1 = field caption, %2 = table caption, is-IS=Ekki er heimilt að skrifa í reitinn %1 í töflunni %2.';
         DeniedLbl: Label 'You do not have permission to create a warehouse shipment.', Comment = 'is-IS=Þú hefur ekki heimild til að stofna vöruhúsaafhendingu.';
-        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.';
     begin
         if not IsEnabled() then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, DeniedLbl, '', '', '', DeniedNextStepLbl);
+            RespondDenied(Argument, DeniedLbl);
             exit;
         end;
         Argument.AssertIsLicensed();
@@ -285,6 +303,8 @@ codeunit 10078406 "Whse Shipment Create Impl ori" implements "Msg Interface ori"
         end;
 
         if CreatedHeaderNo = '' then begin
+            if RefusedForLocation(Argument, UpperCase(SourceType), DocumentNo, DocumentParameter, SourceType) then
+                exit(false);
             Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(NoShipmentCreatedErr, SourceType, DocumentNo), DocumentParameter, DocumentNo, '', Parts.NothingToShipNextStep());
             exit(false);
         end;
@@ -376,7 +396,6 @@ codeunit 10078406 "Whse Shipment Create Impl ori" implements "Msg Interface ori"
     local procedure CreateFromServiceOrder(var Argument: Record "Message Argument ori"; DocumentNo: Code[20]; DocumentParameter: Text; LocationFilter: Code[10]; var CreatedHeaderNo: Code[20]; var AlreadyExisted: Boolean): Boolean
     var
         ServiceHeader: Record "Service Header";
-        Location: Record Location;
         ServiceSource: Codeunit "Whse Service Source ori";
         GetServiceSource: Codeunit "Serv. Get Source Doc. Outbound";
         Parts: Codeunit "Whse Contract Parts ori";
@@ -400,14 +419,11 @@ codeunit 10078406 "Whse Shipment Create Impl ori" implements "Msg Interface ori"
             Argument.RespondWithError("Bifrost Error Code ori"::ConflictingIdentifiers, StrSubstNo(LocationLbl, DocumentNo), 'locationCode', LocationFilter, ServiceHeader."Location Code", Parts.ServiceLocationNextStep());
             exit(false);
         end;
-        if ServiceHeader."Location Code" <> '' then begin
-            Location.Get(ServiceHeader."Location Code");
-            if not Location."Require Shipment" then begin
-                Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(LocationLbl, DocumentNo), 'locationCode', Location.Code, '', Parts.ServiceLocationNextStep());
-                exit(false);
-            end;
-        end;
         ExistingNos := FindHeadersForSource(Database::"Service Line", ServiceHeader."Document Type".AsInteger(), DocumentNo);
+        // Checked before creation: Business Central raises its own error for a service order at such a location.
+        if ExistingNos.Count() = 0 then
+            if RefusedForLocation(Argument, 'SERVICEORDER', DocumentNo, DocumentParameter, 'ServiceOrder') then
+                exit(false);
         GetServiceSource.CreateFromServiceOrderHideDialog(ServiceHeader);
         CreatedHeaderNo := SelectHeader(ExistingNos, FindHeadersForSource(Database::"Service Line", ServiceHeader."Document Type".AsInteger(), DocumentNo), AlreadyExisted);
         exit(true);
@@ -475,6 +491,21 @@ codeunit 10078406 "Whse Shipment Create Impl ori" implements "Msg Interface ori"
                 end;
             until WarehouseRequest.Next() = 0;
         exit(true);
+    end;
+
+    local procedure RefusedForLocation(var Argument: Record "Message Argument ori"; SourceKind: Text; DocumentNo: Code[20]; DocumentParameter: Text; SourceType: Text): Boolean
+    var
+        SalesHeader: Record "Sales Header";
+        ServiceHeader: Record "Service Header";
+        Parts: Codeunit "Whse Contract Parts ori";
+    begin
+        case SourceKind of
+            'SALESORDER':
+                exit(Parts.RefuseLocationWithoutHandling(Argument, true, Database::"Sales Line", SalesHeader."Document Type"::Order.AsInteger(), DocumentNo, DocumentParameter, SourceType));
+            'SERVICEORDER':
+                exit(Parts.RefuseLocationWithoutHandling(Argument, true, Database::"Service Line", ServiceHeader."Document Type"::Order.AsInteger(), DocumentNo, DocumentParameter, SourceType));
+        end;
+        exit(false);
     end;
 
     local procedure CountLines(HeaderNo: Code[20]): Integer

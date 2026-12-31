@@ -31,12 +31,31 @@ codeunit 10078483 "Whse IntPutAw Create Impl ori" implements "Msg Interface ori"
     /// <returns>True when the caller can write the internal document and the warehouse activity.</returns>
     procedure IsEnabled(): Boolean
     var
-        Header: Record "Whse. Internal Put-away Header";
-        Line: Record "Whse. Internal Put-away Line";
-        ActivityHeader: Record "Warehouse Activity Header";
-        ActivityLine: Record "Warehouse Activity Line";
+        Parts: Codeunit "Whse Contract Parts ori";
+        WriteTables: List of [Integer];
+        ReadTables: List of [Integer];
     begin
-        exit(Header.WritePermission() and Line.WritePermission() and ActivityHeader.WritePermission() and ActivityLine.WritePermission());
+        RequiredRights(WriteTables, ReadTables);
+        exit(Parts.HasRights(WriteTables, ReadTables));
+    end;
+
+    local procedure RequiredRights(var WriteTables: List of [Integer]; var ReadTables: List of [Integer])
+    begin
+        Clear(ReadTables);
+        WriteTables.Add(Database::"Whse. Internal Put-away Header");
+        WriteTables.Add(Database::"Whse. Internal Put-away Line");
+        WriteTables.Add(Database::"Warehouse Activity Header");
+        WriteTables.Add(Database::"Warehouse Activity Line");
+    end;
+
+    local procedure RespondDenied(var Argument: Record "Message Argument ori"; DeniedText: Text)
+    var
+        Parts: Codeunit "Whse Contract Parts ori";
+        WriteTables: List of [Integer];
+        ReadTables: List of [Integer];
+    begin
+        RequiredRights(WriteTables, ReadTables);
+        Parts.RespondMissingRights(Argument, DeniedText, '', WriteTables, ReadTables);
     end;
 
     /// <summary>Returns the table this message type filters.</summary>
@@ -191,7 +210,7 @@ codeunit 10078483 "Whse IntPutAw Create Impl ori" implements "Msg Interface ori"
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::InvalidParameterFormat, 'A value has the wrong JSON type or is too long.', 'Send text for codes, numbers for quantities and true or false for switches.');
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::UnknownParameter, 'The request contains a key this type does not accept.', UnknownParameterNextStepLbl);
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::ConflictingIdentifiers, 'subject and locationCode name different locations, fromBinCode is not in fromZoneCode, or both lines and getBinContent are sent.', 'Send one location, and a zone that holds the bin.');
-        Parts.AddPermissionError(Errors, 'BIFROST Full ori');
+        Parts.AddMissingRightsError(Errors);
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::MultipleErrors, 'More than one problem was found.', 'Correct every listed problem and send the request again. Nothing was written.');
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::BusinessCentralError, 'Business Central rejected the internal put-away or the put-away.', 'Read the returned text, correct the bin, the bin content or the quantity, and send the request again. Nothing was written.');
         exit(true);
@@ -299,12 +318,11 @@ codeunit 10078483 "Whse IntPutAw Create Impl ori" implements "Msg Interface ori"
         Result: JsonObject;
         ErrorText: Text;
         DeniedLbl: Label 'You do not have permission to create an internal put-away.', Comment = 'is-IS=Þú hefur ekki heimild til að stofna innri frágang.';
-        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.';
         ProblemsLbl: Label 'Nothing was written.', Comment = 'is-IS=Ekkert var skrifað.';
     begin
         Context.Reset();
         if not IsEnabled() then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, DeniedLbl, '', '', '', DeniedNextStepLbl);
+            RespondDenied(Argument, DeniedLbl);
             exit;
         end;
         Argument.AssertIsLicensed();

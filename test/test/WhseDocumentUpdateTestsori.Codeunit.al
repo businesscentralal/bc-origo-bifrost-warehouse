@@ -187,7 +187,7 @@ codeunit 97009 "Whse Document Update Tests ori"
         LibraryLowerPermissions.PushPermissionSetWithoutDefaults('Whse NoRead Test ori');
         MessageTypeInterface := Enum::"Message Type ori"::"Warehouse.Document.Update";
         Assert.IsFalse(MessageTypeInterface.IsEnabled(), 'Update must be disabled without write permission.');
-        ContractAssert.AssertPermissionNextSteps(MessageTypeInterface, 'Ask an administrator to assign BIFROST Full ori, or leave out a field that is closed to writes.', 'Biddu stjórnanda um að úthluta BIFROST Full ori, eða slepptu reit sem lokað er fyrir skrif í.');
+        ContractAssert.AssertPermissionNextSteps(MessageTypeInterface, 'Ask an administrator to give you a permission set with these rights.', 'Biddu stjórnanda um að úthluta þér heimildasetti með þessum heimildum.');
     end;
 
     /// <summary>AC07: discovery text and refusals answer in English (1033) and Icelandic (1039).</summary>

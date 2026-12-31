@@ -286,7 +286,6 @@ codeunit 10078464 "Whse ActLine SetQty Impl ori" implements "Msg Interface ori",
         LinesPresent: Boolean;
         ChoiceCount: Integer;
         DeniedLbl: Label 'You do not have permission to change warehouse activity lines.', Comment = 'is-IS=Þú hefur ekki heimild til að breyta línum vöruhúsaaðgerða.';
-        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.';
         ProblemsLbl: Label 'Nothing was written.', Comment = 'is-IS=Ekkert var skrifað.';
         MissingLbl: Label 'Send lines, all: true or none: true.', Comment = 'is-IS=Sendu lines, all: true eða none: true.';
         ChoiceNextStepLbl: Label 'Send exactly one of lines, all: true or none: true.', Comment = 'is-IS=Sendu nákvæmlega eitt af lines, all: true eða none: true.';
@@ -294,7 +293,7 @@ codeunit 10078464 "Whse ActLine SetQty Impl ori" implements "Msg Interface ori",
     begin
         Context.Reset();
         if not Helper.HasWritePermission() then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, DeniedLbl, '', '', '', DeniedNextStepLbl);
+            Helper.RespondDenied(Argument, DeniedLbl);
             exit;
         end;
         Argument.AssertIsLicensed();

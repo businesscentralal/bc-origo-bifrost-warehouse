@@ -64,11 +64,29 @@ codeunit 10078460 "Whse Wksh GetDocs Impl ori" implements "Msg Interface ori", "
     /// <returns>True when the caller can fill a pick or put-away worksheet.</returns>
     procedure IsEnabled(): Boolean
     var
-        WorksheetLine: Record "Whse. Worksheet Line";
-        PickRequest: Record "Whse. Pick Request";
-        PutAwayRequest: Record "Whse. Put-away Request";
+        Parts: Codeunit "Whse Contract Parts ori";
+        WriteTables: List of [Integer];
+        ReadTables: List of [Integer];
     begin
-        exit(WorksheetLine.WritePermission() and PickRequest.ReadPermission() and PutAwayRequest.ReadPermission());
+        RequiredRights(WriteTables, ReadTables);
+        exit(Parts.HasRights(WriteTables, ReadTables));
+    end;
+
+    local procedure RequiredRights(var WriteTables: List of [Integer]; var ReadTables: List of [Integer])
+    begin
+        WriteTables.Add(Database::"Whse. Worksheet Line");
+        ReadTables.Add(Database::"Whse. Pick Request");
+        ReadTables.Add(Database::"Whse. Put-away Request");
+    end;
+
+    local procedure RespondDenied(var Argument: Record "Message Argument ori"; DeniedText: Text)
+    var
+        Parts: Codeunit "Whse Contract Parts ori";
+        WriteTables: List of [Integer];
+        ReadTables: List of [Integer];
+    begin
+        RequiredRights(WriteTables, ReadTables);
+        Parts.RespondMissingRights(Argument, DeniedText, '', WriteTables, ReadTables);
     end;
 
     /// <summary>Returns the table this message type filters.</summary>
@@ -171,6 +189,7 @@ codeunit 10078460 "Whse Wksh GetDocs Impl ori" implements "Msg Interface ori", "
     /// <returns>True when errors are declared.</returns>
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
+        Parts: Codeunit "Whse Contract Parts ori";
         Values: Codeunit "Whse Msg Values ori";
         UnknownParameterNextStepLbl: Label 'Remove this key or consult Help.Implementation.Get for the declared parameters.', Comment = 'is-IS=Fjarlægðu þennan lykil eða skoðaðu Help.Implementation.Get til að sjá skilgreind viðföng.';
     begin
@@ -182,7 +201,7 @@ codeunit 10078460 "Whse Wksh GetDocs Impl ori" implements "Msg Interface ori", "
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::InvalidParameter, 'worksheetType is not pick or putAway, the template is not of that type, or documentType is not a document type of that worksheet.', 'Send a matching worksheetType, template and documentType.');
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::UnknownParameter, 'The request contains a key this type does not accept.', UnknownParameterNextStepLbl);
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::ConflictingIdentifiers, 'subject and locationCode name different locations.', 'Send one location: subject or locationCode.');
-        Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot write worksheet lines.', 'Ask an administrator to assign BIFROST Full ori.');
+        Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot write worksheet lines.', Parts.HelpRightsNextStep());
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::MultipleErrors, 'More than one value failed validation.', 'Correct every listed value and send the request again. Nothing was written.');
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::BusinessCentralError, 'Business Central rejected a document, for example a blocked customer.', 'Read the returned text and correct the document. Nothing was written.');
         exit(true);
@@ -296,12 +315,11 @@ codeunit 10078460 "Whse Wksh GetDocs Impl ori" implements "Msg Interface ori", "
         IsPick: Boolean;
         Present: Boolean;
         DeniedLbl: Label 'You do not have permission to fill a warehouse worksheet.', Comment = 'is-IS=Þú hefur ekki heimild til að fylla vinnublað vöruhúss.';
-        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.';
         ProblemsLbl: Label 'Nothing was written.', Comment = 'is-IS=Ekkert var skrifað.';
     begin
         Context.Reset();
         if not IsEnabled() then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, DeniedLbl, '', '', '', DeniedNextStepLbl);
+            RespondDenied(Argument, DeniedLbl);
             exit;
         end;
         Argument.AssertIsLicensed();

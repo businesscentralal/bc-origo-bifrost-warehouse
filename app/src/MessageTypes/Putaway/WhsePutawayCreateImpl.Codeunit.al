@@ -23,10 +23,29 @@ codeunit 10078415 "Whse Putaway Create Impl ori" implements "Msg Interface ori",
 
     procedure IsEnabled(): Boolean
     var
-        WarehouseActivityHeader: Record "Warehouse Activity Header";
-        WarehouseActivityLine: Record "Warehouse Activity Line";
+        Parts: Codeunit "Whse Contract Parts ori";
+        WriteTables: List of [Integer];
+        ReadTables: List of [Integer];
     begin
-        exit(WarehouseActivityHeader.WritePermission() and WarehouseActivityLine.WritePermission());
+        RequiredRights(WriteTables, ReadTables);
+        exit(Parts.HasRights(WriteTables, ReadTables));
+    end;
+
+    local procedure RequiredRights(var WriteTables: List of [Integer]; var ReadTables: List of [Integer])
+    begin
+        Clear(ReadTables);
+        WriteTables.Add(Database::"Warehouse Activity Header");
+        WriteTables.Add(Database::"Warehouse Activity Line");
+    end;
+
+    local procedure RespondDenied(var Argument: Record "Message Argument ori"; DeniedText: Text)
+    var
+        Parts: Codeunit "Whse Contract Parts ori";
+        WriteTables: List of [Integer];
+        ReadTables: List of [Integer];
+    begin
+        RequiredRights(WriteTables, ReadTables);
+        Parts.RespondMissingRights(Argument, DeniedText, '', WriteTables, ReadTables);
     end;
     procedure GetFilterTableNo() FilterTableId: Integer
     begin
@@ -110,7 +129,7 @@ codeunit 10078415 "Whse Putaway Create Impl ori" implements "Msg Interface ori",
         Parts: Codeunit "Whse Contract Parts ori";
         ParameterTok: Label '<parameter>', Locked = true;
     begin
-        Parts.AddNextStepError(Errors, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot create a warehouse put-away: write permission on warehouse activity headers and lines is missing.', 'Ask an administrator to assign BIFROST Full ori.');
+        Parts.AddNextStepError(Errors, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot create a warehouse put-away: write permission on warehouse activity headers and lines is missing.', Parts.HelpRightsNextStep());
         Parts.AddLookupErrors(Errors, 'Posted Whse. Receipt Header', 'systemId, recordSystemId, id, postedWhseReceiptNo, receiptNo, no');
         Parts.AddActivityOptionErrors(Errors);
         Parts.AddNextStepError(Errors, "Bifrost Error Code ori"::PreconditionFailed, 'Business Central created no put-away for the posted receipt and none is open: there is nothing to put away, the location does not require put-away, or every line is already put away.', NoPutawayCreatedNextStep());
@@ -215,10 +234,9 @@ codeunit 10078415 "Whse Putaway Create Impl ori" implements "Msg Interface ori",
         SourceNo: Code[20];
         FullyPutAwayLbl: Label 'Everything on posted warehouse receipt %1 is already put away.', Comment = '%1 = posted receipt no., is-IS=Öllu á bókaðri vöruhúsamóttöku %1 hefur þegar verið gengið frá.';
         DeniedLbl: Label 'You do not have permission to create a warehouse put-away.', Comment = 'is-IS=Þú hefur ekki heimild til að stofna vöruhúsafrágang.';
-        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.';
     begin
         if not IsEnabled() then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, DeniedLbl, '', '', '', DeniedNextStepLbl);
+            RespondDenied(Argument, DeniedLbl);
             exit;
         end;
         Argument.AssertIsLicensed();

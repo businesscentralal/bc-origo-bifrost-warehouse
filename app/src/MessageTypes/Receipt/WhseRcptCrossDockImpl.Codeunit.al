@@ -59,14 +59,33 @@ codeunit 10078444 "Whse Rcpt CrossDock Impl ori" implements "Msg Interface ori",
     /// <returns>True for a caller with the required write permissions.</returns>
     procedure IsEnabled(): Boolean
     var
-        Line: Record "Warehouse Receipt Line";
-        Opportunity: Record "Whse. Cross-Dock Opportunity";
-        SalesLine: Record "Sales Line";
-        PurchaseLine: Record "Purchase Line";
-        TransferLine: Record "Transfer Line";
+        Parts: Codeunit "Whse Contract Parts ori";
+        WriteTables: List of [Integer];
+        ReadTables: List of [Integer];
     begin
-        exit(Line.ReadPermission() and Line.WritePermission() and Opportunity.ReadPermission() and Opportunity.WritePermission() and
-            SalesLine.ReadPermission() and PurchaseLine.ReadPermission() and TransferLine.ReadPermission());
+        RequiredRights(WriteTables, ReadTables);
+        exit(Parts.HasRights(WriteTables, ReadTables));
+    end;
+
+    local procedure RequiredRights(var WriteTables: List of [Integer]; var ReadTables: List of [Integer])
+    begin
+        WriteTables.Add(Database::"Warehouse Receipt Line");
+        WriteTables.Add(Database::"Whse. Cross-Dock Opportunity");
+        ReadTables.Add(Database::"Warehouse Receipt Line");
+        ReadTables.Add(Database::"Whse. Cross-Dock Opportunity");
+        ReadTables.Add(Database::"Sales Line");
+        ReadTables.Add(Database::"Purchase Line");
+        ReadTables.Add(Database::"Transfer Line");
+    end;
+
+    local procedure RespondDenied(var Argument: Record "Message Argument ori"; DeniedText: Text)
+    var
+        Parts: Codeunit "Whse Contract Parts ori";
+        WriteTables: List of [Integer];
+        ReadTables: List of [Integer];
+    begin
+        RequiredRights(WriteTables, ReadTables);
+        Parts.RespondMissingRights(Argument, DeniedText, '', WriteTables, ReadTables);
     end;
 
     /// <summary>Returns the receipt header filter table.</summary>
@@ -172,6 +191,7 @@ codeunit 10078444 "Whse Rcpt CrossDock Impl ori" implements "Msg Interface ori",
     /// <returns>True.</returns>
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
+        Parts: Codeunit "Whse Contract Parts ori";
         Values: Codeunit "Whse Msg Values ori";
         UnknownParameterNextStepLbl: Label 'Remove this key or consult Help.Implementation.Get for the declared parameters.', Comment = 'is-IS=Fjarlægðu þennan lykil eða skoðaðu Help.Implementation.Get til að sjá skilgreind viðföng.';
     begin
@@ -180,7 +200,7 @@ codeunit 10078444 "Whse Rcpt CrossDock Impl ori" implements "Msg Interface ori",
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::UnknownParameter, 'An undeclared parameter was sent.', UnknownParameterNextStepLbl);
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::RecordNotFound, 'The receipt or one of its selected lines does not exist.', 'Read Warehouse.Document.Get and send identifiers from that receipt.');
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::ConflictingIdentifiers, 'Identifiers name different receipts.', 'Send identifiers for one receipt.');
-        Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot change receipt lines or cross-dock working suggestions.', PermissionNextStep());
+        Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot change receipt lines or cross-dock working suggestions.', Parts.HelpRightsNextStep());
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::PreconditionFailed, 'The location does not use cross-docking, preview cannot isolate, or Business Central refuses the calculation.', SetupNextStep());
         exit(true);
     end;
@@ -293,7 +313,7 @@ codeunit 10078444 "Whse Rcpt CrossDock Impl ori" implements "Msg Interface ori",
     begin
         Context.Reset();
         if not IsEnabled() then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, DeniedLbl, '', '', '', PermissionNextStep());
+            RespondDenied(Argument, DeniedLbl);
             exit;
         end;
         Argument.AssertIsLicensed();
@@ -446,13 +466,6 @@ codeunit 10078444 "Whse Rcpt CrossDock Impl ori" implements "Msg Interface ori",
     local procedure SetupNextStep(): Text
     var
         NextStepLbl: Label 'Check Use Cross-Docking on the receipt location and item, then retry without Omit Commit for preview; setup is never changed by this operation.', Comment = 'is-IS=Athugaðu Nota gegnumstreymi á staðsetningu móttökunnar og vörunni og reyndu aftur án Omit Commit við forskoðun; þessi aðgerð breytir aldrei uppsetningu.';
-    begin
-        exit(NextStepLbl);
-    end;
-
-    local procedure PermissionNextStep(): Text
-    var
-        NextStepLbl: Label 'Ask an administrator to assign BIFROST Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.';
     begin
         exit(NextStepLbl);
     end;

@@ -15,10 +15,28 @@ codeunit 10078390 "Whse Activity Get Impl ori" implements "Msg Interface ori", "
     /// <returns>True when the caller has read permission on Warehouse Activity Header.</returns>
     procedure IsEnabled(): Boolean
     var
-        RecRef: RecordRef;
+        Parts: Codeunit "Whse Contract Parts ori";
+        WriteTables: List of [Integer];
+        ReadTables: List of [Integer];
     begin
-        RecRef.Open(GetFilterTableNo());
-        exit(RecRef.ReadPermission());
+        RequiredRights(WriteTables, ReadTables);
+        exit(Parts.HasRights(WriteTables, ReadTables));
+    end;
+
+    local procedure RequiredRights(var WriteTables: List of [Integer]; var ReadTables: List of [Integer])
+    begin
+        Clear(WriteTables);
+        ReadTables.Add(GetFilterTableNo());
+    end;
+
+    local procedure RespondDenied(var Argument: Record "Message Argument ori"; DeniedText: Text)
+    var
+        Parts: Codeunit "Whse Contract Parts ori";
+        WriteTables: List of [Integer];
+        ReadTables: List of [Integer];
+    begin
+        RequiredRights(WriteTables, ReadTables);
+        Parts.RespondMissingRights(Argument, DeniedText, '', WriteTables, ReadTables);
     end;
 
     /// <summary>Returns the table used to evaluate caller read permission.</summary>
@@ -143,7 +161,7 @@ codeunit 10078390 "Whse Activity Get Impl ori" implements "Msg Interface ori", "
         ConflictWhenLbl: Label 'Two supplied identifiers point to different warehouse activities.', Comment = 'is-IS=Tvö innsend auðkenni vísa á mismunandi vöruhúsavirkni.';
         ConflictNextStepLbl: Label 'Send one identifier or identifiers for the same warehouse activity.', Comment = 'is-IS=Sendu eitt auðkenni eða auðkenni fyrir sömu vöruhúsavirkni.';
     begin
-        Parts.AddNextStepError(Errors, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot read warehouse activities.', 'Ask an administrator to assign BIFROST Read ori.');
+        Parts.AddNextStepError(Errors, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot read warehouse activities.', Parts.HelpRightsNextStep());
         Parts.AddOptionalLookupErrors(Errors, 'Warehouse Activity Header');
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::ConflictingIdentifiers, ConflictWhenLbl, ConflictNextStepLbl));
         for Index := 0 to Errors.Count() - 1 do begin
@@ -280,10 +298,9 @@ codeunit 10078390 "Whse Activity Get Impl ori" implements "Msg Interface ori", "
         PagingProblemsLbl: Label 'The warehouse query contains invalid paging values.', Comment = 'is-IS=Fyrirspurn vöruhúss inniheldur ógild síðuskiptingargildi.';
         ActivityTypeNextStepTxt: Label 'Send activityType as one of: %1.', Comment = '%1 = list of activity types, is-IS=Sendu activityType sem eitt af: %1.';
         DeniedLbl: Label 'You do not have permission to read warehouse activities.', Comment = 'is-IS=Þú hefur ekki heimild til að lesa vöruhúsaaðgerðir.';
-        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Read ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Read ori.';
     begin
         if not IsEnabled() then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, DeniedLbl, '', '', '', DeniedNextStepLbl);
+            RespondDenied(Argument, DeniedLbl);
             exit;
         end;
         Argument.AssertIsLicensed();

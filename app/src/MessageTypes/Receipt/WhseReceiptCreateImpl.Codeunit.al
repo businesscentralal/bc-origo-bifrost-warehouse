@@ -22,10 +22,29 @@ codeunit 10078409 "Whse Receipt Create Impl ori" implements "Msg Interface ori",
     Access = Internal;
     procedure IsEnabled(): Boolean
     var
-        WarehouseReceiptHeader: Record "Warehouse Receipt Header";
-        WarehouseReceiptLine: Record "Warehouse Receipt Line";
+        Parts: Codeunit "Whse Contract Parts ori";
+        WriteTables: List of [Integer];
+        ReadTables: List of [Integer];
     begin
-        exit(WarehouseReceiptHeader.WritePermission() and WarehouseReceiptLine.WritePermission());
+        RequiredRights(WriteTables, ReadTables);
+        exit(Parts.HasRights(WriteTables, ReadTables));
+    end;
+
+    local procedure RequiredRights(var WriteTables: List of [Integer]; var ReadTables: List of [Integer])
+    begin
+        Clear(ReadTables);
+        WriteTables.Add(Database::"Warehouse Receipt Header");
+        WriteTables.Add(Database::"Warehouse Receipt Line");
+    end;
+
+    local procedure RespondDenied(var Argument: Record "Message Argument ori"; DeniedText: Text)
+    var
+        Parts: Codeunit "Whse Contract Parts ori";
+        WriteTables: List of [Integer];
+        ReadTables: List of [Integer];
+    begin
+        RequiredRights(WriteTables, ReadTables);
+        Parts.RespondMissingRights(Argument, DeniedText, '', WriteTables, ReadTables);
     end;
     procedure GetFilterTableNo() FilterTableId: Integer
     begin
@@ -107,7 +126,7 @@ codeunit 10078409 "Whse Receipt Create Impl ori" implements "Msg Interface ori",
         Context: Codeunit "Whse Write Context ori";
         Parts: Codeunit "Whse Contract Parts ori";
     begin
-        Parts.AddNextStepError(Errors, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot create a warehouse receipt: write permission on warehouse receipt headers and lines is missing.', 'Ask an administrator to assign BIFROST Full ori.');
+        Parts.AddNextStepError(Errors, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot create a warehouse receipt: write permission on warehouse receipt headers and lines is missing.', Parts.HelpRightsNextStep());
         Parts.AddSourceDocumentErrors(Errors, 'SalesReturnOrder, PurchaseOrder, TransferOrder', false);
         Parts.AddDateErrors(Errors, 'postingDate', Context.IsoDateNextStep());
         exit(true);
@@ -204,10 +223,9 @@ codeunit 10078409 "Whse Receipt Create Impl ori" implements "Msg Interface ori",
         I: Integer;
         FieldWriteRestrictedErr: Label 'Field %1 is restricted for write on table %2.', Comment = '%1 = field caption, %2 = table caption, is-IS=Ekki er heimilt að skrifa í reitinn %1 í töflunni %2.';
         DeniedLbl: Label 'You do not have permission to create a warehouse receipt.', Comment = 'is-IS=Þú hefur ekki heimild til að stofna vöruhúsamóttöku.';
-        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.';
     begin
         if not IsEnabled() then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, DeniedLbl, '', '', '', DeniedNextStepLbl);
+            RespondDenied(Argument, DeniedLbl);
             exit;
         end;
         Argument.AssertIsLicensed();
@@ -279,6 +297,8 @@ codeunit 10078409 "Whse Receipt Create Impl ori" implements "Msg Interface ori",
         end;
 
         if CreatedHeaderNo = '' then begin
+            if RefusedForLocation(Argument, UpperCase(SourceType), DocumentNo, DocumentParameter, SourceType) then
+                exit(false);
             Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(NoReceiptCreatedErr, SourceType, DocumentNo), DocumentParameter, DocumentNo, '', Parts.NothingToReceiveNextStep());
             exit(false);
         end;
@@ -454,6 +474,21 @@ codeunit 10078409 "Whse Receipt Create Impl ori" implements "Msg Interface ori",
                 end;
             until WarehouseRequest.Next() = 0;
         exit(true);
+    end;
+
+    local procedure RefusedForLocation(var Argument: Record "Message Argument ori"; SourceKind: Text; DocumentNo: Code[20]; DocumentParameter: Text; SourceType: Text): Boolean
+    var
+        SalesHeader: Record "Sales Header";
+        PurchaseHeader: Record "Purchase Header";
+        Parts: Codeunit "Whse Contract Parts ori";
+    begin
+        case SourceKind of
+            'SALESRETURNORDER':
+                exit(Parts.RefuseLocationWithoutHandling(Argument, false, Database::"Sales Line", SalesHeader."Document Type"::"Return Order".AsInteger(), DocumentNo, DocumentParameter, SourceType));
+            'PURCHASEORDER':
+                exit(Parts.RefuseLocationWithoutHandling(Argument, false, Database::"Purchase Line", PurchaseHeader."Document Type"::Order.AsInteger(), DocumentNo, DocumentParameter, SourceType));
+        end;
+        exit(false);
     end;
 
     local procedure CountLines(HeaderNo: Code[20]): Integer

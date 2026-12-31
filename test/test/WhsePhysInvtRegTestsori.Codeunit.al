@@ -137,7 +137,7 @@ codeunit 97054 "Whse PhysInvt Reg Tests ori"
         LibraryLowerPermissions.PushPermissionSetWithoutDefaults('Whse NoRead Test ori');
         MessageTypeInterface := Enum::"Message Type ori"::"Warehouse.PhysInventory.Register";
         Assert.IsFalse(MessageTypeInterface.IsEnabled(), 'Register must be disabled without journal write permission.');
-        ContractAssert.AssertPermissionNextSteps(MessageTypeInterface, 'Ask an administrator to assign BIFROST Full ori.', 'Biddu stjórnanda um að úthluta BIFROST Full ori.');
+        ContractAssert.AssertPermissionNextSteps(MessageTypeInterface, 'Ask an administrator to give you a permission set with these rights.', 'Biddu stjórnanda um að úthluta þér heimildasetti með þessum heimildum.');
     end;
 
     /// <summary>AC07: without the posting gate the answer names BIFROST WhsePost ori.</summary>

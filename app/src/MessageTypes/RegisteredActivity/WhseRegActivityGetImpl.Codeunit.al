@@ -16,10 +16,29 @@ codeunit 10078437 "Whse RegActivity Get Impl ori" implements "Msg Interface ori"
     /// <returns>True when the caller can read the registered activity header and line tables.</returns>
     procedure IsEnabled(): Boolean
     var
-        RegisteredHeader: Record "Registered Whse. Activity Hdr.";
-        RegisteredLine: Record "Registered Whse. Activity Line";
+        Parts: Codeunit "Whse Contract Parts ori";
+        WriteTables: List of [Integer];
+        ReadTables: List of [Integer];
     begin
-        exit(RegisteredHeader.ReadPermission() and RegisteredLine.ReadPermission());
+        RequiredRights(WriteTables, ReadTables);
+        exit(Parts.HasRights(WriteTables, ReadTables));
+    end;
+
+    local procedure RequiredRights(var WriteTables: List of [Integer]; var ReadTables: List of [Integer])
+    begin
+        Clear(WriteTables);
+        ReadTables.Add(Database::"Registered Whse. Activity Hdr.");
+        ReadTables.Add(Database::"Registered Whse. Activity Line");
+    end;
+
+    local procedure RespondDenied(var Argument: Record "Message Argument ori"; DeniedText: Text)
+    var
+        Parts: Codeunit "Whse Contract Parts ori";
+        WriteTables: List of [Integer];
+        ReadTables: List of [Integer];
+    begin
+        RequiredRights(WriteTables, ReadTables);
+        Parts.RespondMissingRights(Argument, DeniedText, '', WriteTables, ReadTables);
     end;
 
     /// <summary>Returns the table this message type filters.</summary>
@@ -172,7 +191,7 @@ codeunit 10078437 "Whse RegActivity Get Impl ori" implements "Msg Interface ori"
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::ConflictingIdentifiers, 'subject and no name different activities.', 'Send one number: subject or no.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::InvalidParameterFormat, 'A value has the wrong JSON type or a date is not YYYY-MM-DD.', 'Send text for codes, true or false for includeLines, and dates as YYYY-MM-DD.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::UnknownParameter, 'The request contains a key this type does not accept.', UnknownParameterNextStepLbl);
-        AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot read registered warehouse activities.', 'Ask an administrator to assign BIFROST Read ori.');
+        AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot read registered warehouse activities.', Parts.HelpRightsNextStep());
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::MultipleErrors, 'More than one value failed validation.', 'Correct every listed value and send the request again.');
         Parts.AddDateErrors(Errors, 'registeringDateFrom, registeringDateTo', Context.TextDateNextStep());
         Parts.AddDateRangeError(Errors, 'registeringDateFrom and registeringDateTo');
@@ -297,7 +316,6 @@ codeunit 10078437 "Whse RegActivity Get Impl ori" implements "Msg Interface ori"
         Skip: Integer;
         Take: Integer;
         DeniedLbl: Label 'You do not have permission to read registered warehouse activities.', Comment = 'is-IS=Þú hefur ekki heimild til að lesa skráða vöruhúsavirkni.';
-        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Read ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Read ori.';
         ProblemsLbl: Label 'The request has invalid values.', Comment = 'is-IS=Beiðnin hefur ógild gildi.';
         MissingLbl: Label 'activityType is required.', Comment = 'is-IS=activityType er nauðsynlegt.';
         MissingNextStepLbl: Label 'Send activityType Pick, PutAway or Movement.', Comment = 'is-IS=Sendu activityType Pick, PutAway eða Movement.';
@@ -306,7 +324,7 @@ codeunit 10078437 "Whse RegActivity Get Impl ori" implements "Msg Interface ori"
         RangeLbl: Label 'The date range %1 ends before it starts.', Comment = '%1 = parameter, is-IS=Dagsetningabilið %1 endar áður en það byrjar.';
     begin
         if not IsEnabled() then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, DeniedLbl, '', '', '', DeniedNextStepLbl);
+            RespondDenied(Argument, DeniedLbl);
             exit;
         end;
         Argument.AssertIsLicensed();

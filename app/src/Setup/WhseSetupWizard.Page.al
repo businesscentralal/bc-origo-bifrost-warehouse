@@ -40,7 +40,7 @@ page 10078385 "Whse Setup Wizard ori"
             {
                 Visible = CurrentStep = 3;
                 Caption = 'User access', Comment = 'is-IS=Aðgangur notenda';
-                InstructionalText = 'Users also need the Foundation Bifrost permission sets. Assign sets to users directly or through a Microsoft Entra security group. This wizard does not assign permissions.', Comment = 'is-IS=Notendur þurfa einnig Bifröst-heimildasamstæður grunnkerfisins. Úthlutaðu samstæðum beint til notenda eða í gegnum Microsoft Entra öryggishóp. Þessi leiðsögn úthlutar ekki heimildum.';
+                InstructionalText = 'Users also need the Foundation Bifrost permission sets, and Business Central permissions for the warehouse tables they work with. Assign sets to users directly or through a Microsoft Entra security group. This wizard does not assign permissions.', Comment = 'is-IS=Notendur þurfa einnig Bifröst-heimildasamstæður grunnkerfisins og Business Central heimildir að þeim vöruhúsatöflum sem þeir vinna með. Úthlutaðu samstæðum beint til notenda eða í gegnum Microsoft Entra öryggishóp. Þessi leiðsögn úthlutar ekki heimildum.';
                 group(PostingAccess)
                 {
                     ShowCaption = false;

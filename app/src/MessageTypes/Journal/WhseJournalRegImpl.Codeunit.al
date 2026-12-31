@@ -156,7 +156,7 @@ codeunit 10078447 "Whse Journal Reg Impl ori" implements "Msg Interface ori", "M
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::InvalidParameter, 'The template is a physical inventory template.', 'Use Warehouse.PhysInventory.Calculate and Warehouse.PhysInventory.Register for a physical inventory journal.');
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::UnknownParameter, 'The request contains a key this type does not accept.', UnknownParameterNextStepLbl);
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::ConflictingIdentifiers, 'subject and locationCode name different locations.', 'Send one location: subject or locationCode.');
-        Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot write the warehouse journal and register, or does not hold the warehouse posting gate.', 'Ask an administrator to assign BIFROST Full ori and BIFROST WhsePost ori.');
+        Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot write the warehouse journal and register, or does not hold the warehouse posting gate.', Parts.HelpGateNextStep());
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::MultipleErrors, 'More than one value failed validation.', 'Correct every listed value and send the request again. Nothing was registered.');
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::BusinessCentralError, 'Business Central rejected the registration, for example a negative adjustment above the bin content or missing item tracking.', 'Read the returned text, correct the lines with Warehouse.Journal.Create or Data.Records.Get, and register again. Nothing was registered.');
         Parts.AddConfirmationErrors(Errors);
@@ -267,7 +267,6 @@ codeunit 10078447 "Whse Journal Reg Impl ori" implements "Msg Interface ori", "M
         LocationCode: Code[10];
         LineCount: Integer;
         DeniedLbl: Label 'You do not have permission to register a warehouse journal.', Comment = 'is-IS=Þú hefur ekki heimild til að skrá birgðabók vöruhúss.';
-        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.';
         ProblemsLbl: Label 'Nothing was registered.', Comment = 'is-IS=Ekkert var skráð.';
         DirectedNextStepLbl: Label 'Use Inventory.ItemJournal.* or Inventory.Reclassification.* for basic locations.', Comment = 'is-IS=Notaðu Inventory.ItemJournal.* eða Inventory.Reclassification.* fyrir einfaldar staðsetningar.';
         EmptyLbl: Label 'Warehouse journal batch %1 %2 has no lines.', Comment = '%1 = template, %2 = batch, is-IS=Bókarkeyrsla vöruhúss %1 %2 hefur engar línur.';
@@ -275,7 +274,7 @@ codeunit 10078447 "Whse Journal Reg Impl ori" implements "Msg Interface ori", "M
     begin
         Context.Reset();
         if not HasWritePermission() then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, DeniedLbl, '', '', '', DeniedNextStepLbl);
+            RespondDenied(Argument, DeniedLbl);
             exit;
         end;
         if not WhsePostingGate.AssertCanPost(Argument) then
@@ -339,10 +338,28 @@ codeunit 10078447 "Whse Journal Reg Impl ori" implements "Msg Interface ori", "M
 
     local procedure HasWritePermission(): Boolean
     var
-        JournalLine: Record "Warehouse Journal Line";
-        WarehouseEntry: Record "Warehouse Entry";
-        WarehouseRegister: Record "Warehouse Register";
+        Parts: Codeunit "Whse Contract Parts ori";
+        WriteTables: List of [Integer];
+        ReadTables: List of [Integer];
     begin
-        exit(JournalLine.WritePermission() and WarehouseEntry.ReadPermission() and WarehouseRegister.ReadPermission());
+        RequiredRights(WriteTables, ReadTables);
+        exit(Parts.HasRights(WriteTables, ReadTables));
+    end;
+
+    local procedure RequiredRights(var WriteTables: List of [Integer]; var ReadTables: List of [Integer])
+    begin
+        WriteTables.Add(Database::"Warehouse Journal Line");
+        ReadTables.Add(Database::"Warehouse Entry");
+        ReadTables.Add(Database::"Warehouse Register");
+    end;
+
+    local procedure RespondDenied(var Argument: Record "Message Argument ori"; DeniedText: Text)
+    var
+        Parts: Codeunit "Whse Contract Parts ori";
+        WriteTables: List of [Integer];
+        ReadTables: List of [Integer];
+    begin
+        RequiredRights(WriteTables, ReadTables);
+        Parts.RespondMissingRights(Argument, DeniedText, '', WriteTables, ReadTables);
     end;
 }

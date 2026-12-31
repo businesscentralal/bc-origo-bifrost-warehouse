@@ -263,9 +263,9 @@ codeunit 97042 "Whse Ship Release Tests ori"
         Assert.AreEqual('PermissionDenied', TextValue(ResponseJson, 'code'), 'Release denial must use PermissionDenied.');
         // #88: direct execution follows the Web Client session language. Keep the exact localized assertion.
         if GlobalLanguage() = 1039 then
-            ExpectedNextStep := 'Biddu stjórnanda um að úthluta BIFROST Full ori.'
+            ExpectedNextStep := 'Biddu stjórnanda um að úthluta þér heimildasetti með þessum heimildum.'
         else
-            ExpectedNextStep := 'Ask an administrator to assign BIFROST Full ori.';
+            ExpectedNextStep := 'Ask an administrator to give you a permission set with these rights.';
         Assert.AreEqual(ExpectedNextStep, TextValue(ResponseJson, 'nextStep'), 'The next step must name the full permission set in the session language.');
 
         TempArgument.Delete();

@@ -23,9 +23,28 @@ codeunit 10078472 "Whse Document Print Impl ori" implements "Msg Interface ori",
     /// <returns>True when the caller can read Report Selection Warehouse.</returns>
     procedure IsEnabled(): Boolean
     var
-        ReportSelection: Record "Report Selection Warehouse";
+        Parts: Codeunit "Whse Contract Parts ori";
+        WriteTables: List of [Integer];
+        ReadTables: List of [Integer];
     begin
-        exit(ReportSelection.ReadPermission());
+        RequiredRights(WriteTables, ReadTables);
+        exit(Parts.HasRights(WriteTables, ReadTables));
+    end;
+
+    local procedure RequiredRights(var WriteTables: List of [Integer]; var ReadTables: List of [Integer])
+    begin
+        Clear(WriteTables);
+        ReadTables.Add(Database::"Report Selection Warehouse");
+    end;
+
+    local procedure RespondDenied(var Argument: Record "Message Argument ori"; DeniedText: Text)
+    var
+        Parts: Codeunit "Whse Contract Parts ori";
+        WriteTables: List of [Integer];
+        ReadTables: List of [Integer];
+    begin
+        RequiredRights(WriteTables, ReadTables);
+        Parts.RespondMissingRights(Argument, DeniedText, '', WriteTables, ReadTables);
     end;
 
     /// <summary>Returns the table this message type filters.</summary>
@@ -282,7 +301,6 @@ codeunit 10078472 "Whse Document Print Impl ori" implements "Msg Interface ori",
         Rendered: Boolean;
         Staged: Boolean;
         DeniedLbl: Label 'You do not have permission to print this warehouse document.', Comment = 'is-IS=Þú hefur ekki heimild til að prenta þetta vöruhúsaskjal.';
-        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Read ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Read ori.';
         ProblemsLbl: Label 'The request has invalid values.', Comment = 'is-IS=Beiðnin hefur ógild gildi.';
         MissingLbl: Label 'documentType is required.', Comment = 'is-IS=documentType er nauðsynlegt.';
         MissingNextStepLbl: Label 'Send documentType pick, putAway, movement, inventoryPick, inventoryPutAway, inventoryMovement, receipt, shipment, postedReceipt or postedShipment.', Comment = 'is-IS=Sendu documentType pick, putAway, movement, inventoryPick, inventoryPutAway, inventoryMovement, receipt, shipment, postedReceipt eða postedShipment.';
@@ -300,7 +318,7 @@ codeunit 10078472 "Whse Document Print Impl ori" implements "Msg Interface ori",
         RenderFailedNextStepLbl: Label 'Fix the cause named in the text, or choose another report in Warehouse Report Selections, then send the request again.', Comment = 'is-IS=Lagaðu orsökina sem textinn nefnir eða veldu aðra skýrslu í skýrsluvali vöruhúss og sendu beiðnina aftur.';
     begin
         if not IsEnabled() then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, DeniedLbl, '', '', '', DeniedNextStepLbl);
+            RespondDenied(Argument, DeniedLbl);
             exit;
         end;
         Argument.AssertIsLicensed();
@@ -326,7 +344,7 @@ codeunit 10078472 "Whse Document Print Impl ori" implements "Msg Interface ori",
             exit;
         end;
         if not CanReadTable(TableNo) then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, DeniedLbl, '', '', '', DeniedNextStepLbl);
+            RespondTableDenied(Argument, DeniedLbl, TableNo);
             exit;
         end;
         if not ResolveDocument(Argument, TableNo, ActivityType, DocumentId, DocumentNo) then
@@ -514,6 +532,16 @@ codeunit 10078472 "Whse Document Print Impl ori" implements "Msg Interface ori",
             exit(false);
         LanguageId := Language."Windows Language ID";
         exit(LanguageId <> 0);
+    end;
+
+    local procedure RespondTableDenied(var Argument: Record "Message Argument ori"; DeniedText: Text; TableNo: Integer)
+    var
+        Parts: Codeunit "Whse Contract Parts ori";
+        WriteTables: List of [Integer];
+        ReadTables: List of [Integer];
+    begin
+        ReadTables.Add(TableNo);
+        Parts.RespondMissingRights(Argument, DeniedText, '', WriteTables, ReadTables);
     end;
 
     local procedure CanReadTable(TableNo: Integer): Boolean

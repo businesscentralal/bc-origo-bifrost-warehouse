@@ -6,6 +6,7 @@ using Microsoft.Inventory.Transfer;
 using Microsoft.Purchases.Document;
 using Microsoft.Sales.Document;
 using Microsoft.Warehouse.Document;
+using Microsoft.Warehouse.Setup;
 using Origo.Bifrost;
 using System.TestLibraries.Utilities;
 
@@ -299,6 +300,286 @@ codeunit 97097 "Whse Source Doc Tests ori"
             ReleasePurchaseDocument.PerformManualReopen(PurchaseHeader);
         end;
         CheckRefusal(IsShipment, Request(IsShipment, DocumentNo), 'PreconditionFailed', 'sourceDocuments[0].documentNo');
+    end;
+
+    /// <summary>A purchase order at a location without Require Receive is refused with the location and the setting (#223).</summary>
+    [Test]
+    procedure Receipt_PurchaseOrder_LocationWithoutReceive_NamesLocation()
+    var
+        PurchaseHeader: Record "Purchase Header";
+        Location: Record Location;
+        Item: Record Item;
+    begin
+        SetupPlainLocation(false, Location, Item);
+        ReceiptHelper.CreateReleasedPurchaseOrder(PurchaseHeader, Item."No.", Location.Code, 5);
+        CheckLocationRefusal(false, 'PurchaseOrder', PurchaseHeader."No.", Location.Code);
+    end;
+
+    /// <summary>A sales return order at a location without Require Receive is refused the same way (#223).</summary>
+    [Test]
+    procedure Receipt_SalesReturnOrder_LocationWithoutReceive_NamesLocation()
+    var
+        SalesHeader: Record "Sales Header";
+        SalesLine: Record "Sales Line";
+        Location: Record Location;
+        Item: Record Item;
+    begin
+        SetupPlainLocation(false, Location, Item);
+        LibrarySales.CreateSalesDocumentWithItem(SalesHeader, SalesLine, SalesHeader."Document Type"::"Return Order", '', Item."No.", 2, Location.Code, WorkDate());
+        LibrarySales.ReleaseSalesDocument(SalesHeader);
+        CheckLocationRefusal(false, 'SalesReturnOrder', SalesHeader."No.", Location.Code);
+    end;
+
+    /// <summary>A sales order at a location without Require Shipment is refused with the location and the setting (#223).</summary>
+    [Test]
+    procedure Shipment_SalesOrder_LocationWithoutShipment_NamesLocation()
+    var
+        SalesHeader: Record "Sales Header";
+        Location: Record Location;
+        Item: Record Item;
+    begin
+        SetupPlainLocation(true, Location, Item);
+        ShipmentHelper.CreateReleasedSalesOrder(SalesHeader, Item."No.", Location.Code, 5);
+        CheckLocationRefusal(true, 'SalesOrder', SalesHeader."No.", Location.Code);
+    end;
+
+    /// <summary>Lines without a location: Warehouse Setup decides, and the refusal points there (#223).</summary>
+    [Test]
+    procedure Receipt_BlankLocation_NamesWarehouseSetup()
+    var
+        PurchaseHeader: Record "Purchase Header";
+        Location: Record Location;
+        Item: Record Item;
+    begin
+        SetupPlainLocation(false, Location, Item);
+        SetBlankLocationHandling(false);
+        ReceiptHelper.CreateReleasedPurchaseOrder(PurchaseHeader, Item."No.", '', 5);
+        CheckLocationRefusal(false, 'PurchaseOrder', PurchaseHeader."No.", '');
+    end;
+
+    /// <summary>The same for a shipment of lines without a location (#223).</summary>
+    [Test]
+    procedure Shipment_BlankLocation_NamesWarehouseSetup()
+    var
+        SalesHeader: Record "Sales Header";
+        Location: Record Location;
+        Item: Record Item;
+    begin
+        SetupPlainLocation(true, Location, Item);
+        SetBlankLocationHandling(false);
+        ShipmentHelper.CreateReleasedSalesOrder(SalesHeader, Item."No.", '', 5);
+        CheckLocationRefusal(true, 'SalesOrder', SalesHeader."No.", '');
+    end;
+
+    /// <summary>One location with the setting and one without: the receipt is created for the first, as before (#223).</summary>
+    [Test]
+    procedure Receipt_MixedLocations_CreatesForTheHandledLocation()
+    var
+        PurchaseHeader: Record "Purchase Header";
+        PurchaseLine: Record "Purchase Line";
+        Location: Record Location;
+        PlainLocation: Record Location;
+        Item: Record Item;
+        Response: JsonObject;
+    begin
+        ReceiptHelper.SetupLocationAndItem(Location, Item, 0);
+        LibraryWarehouse.CreateLocationWMS(PlainLocation, false, false, false, false, false);
+        ReceiptHelper.CreateReleasedPurchaseOrder(PurchaseHeader, Item."No.", Location.Code, 5);
+        LibraryPurchase.ReopenPurchaseDocument(PurchaseHeader);
+        LibraryPurchase.CreatePurchaseLine(PurchaseLine, PurchaseHeader, PurchaseLine.Type::Item, Item."No.", 3);
+        PurchaseLine.Validate("Location Code", PlainLocation.Code);
+        PurchaseLine.Modify(true);
+        LibraryPurchase.ReleasePurchaseDocument(PurchaseHeader);
+
+        Response := Create(false, Request(false, PurchaseHeader."No."));
+
+        Assert.AreEqual(Location.Code, Value(Response, false, 0, 'locationCode'), 'The handled location.');
+        Assert.AreEqual('1', Value(Response, false, 0, 'linesCreated'), 'Only the line at that location.');
+    end;
+
+    /// <summary>A fully received order keeps the earlier text: nothing remains (#223).</summary>
+    [Test]
+    procedure Receipt_NothingRemains_KeepsEarlierText()
+    var
+        PurchaseHeader: Record "Purchase Header";
+        Location: Record Location;
+        Item: Record Item;
+        Response: JsonObject;
+    begin
+        SetupPlainLocation(false, Location, Item);
+        ReceiptHelper.CreateReleasedPurchaseOrder(PurchaseHeader, Item."No.", Location.Code, 5);
+        LibraryPurchase.PostPurchaseDocument(PurchaseHeader, true, false);
+        ReceiptHelper.RunMessageInLanguage(MessageTypeOf(false), '', Request(false, PurchaseHeader."No."), Response, 1033);
+
+        Assert.AreEqual('PreconditionFailed', TextOf(Response, 'code'), TextOf(Response, 'error'));
+        Assert.IsTrue(TextOf(Response, 'error').Contains('no lines remain to receive'), TextOf(Response, 'error'));
+    end;
+
+    /// <summary>A documentNo one character longer than an existing number is refused and creates nothing (#223).</summary>
+    [Test]
+    procedure Receipt_DocumentNoTooLong_CreatesNothing()
+    begin
+        CheckTooLongNumber(false);
+    end;
+
+    /// <summary>The same for a shipment (#223).</summary>
+    [Test]
+    procedure Shipment_DocumentNoTooLong_CreatesNothing()
+    begin
+        CheckTooLongNumber(true);
+    end;
+
+    local procedure CheckTooLongNumber(IsShipment: Boolean)
+    var
+        PurchaseHeader: Record "Purchase Header";
+        PurchaseLine: Record "Purchase Line";
+        SalesHeader: Record "Sales Header";
+        SalesLine: Record "Sales Line";
+        ShipmentLine: Record "Warehouse Shipment Line";
+        ReceiptLine: Record "Warehouse Receipt Line";
+        Location: Record Location;
+        Item: Record Item;
+        Response: JsonObject;
+        DocumentNo: Code[20];
+        LinesBefore: Integer;
+        HeadersBefore: Integer;
+        LanguageId: Integer;
+    begin
+        DocumentNo := CopyStr('W223' + DelChr(Format(CreateGuid()), '=', '{}-'), 1, 20);
+        if IsShipment then begin
+            ShipmentHelper.SetupLocationAndItem(Location, Item, 0);
+            SalesHeader.Init();
+            SalesHeader."Document Type" := SalesHeader."Document Type"::Order;
+            SalesHeader."No." := DocumentNo;
+            SalesHeader.Insert(true);
+            SalesHeader.Validate("Sell-to Customer No.", LibrarySales.CreateCustomerNo());
+            SalesHeader.Modify(true);
+            LibrarySales.CreateSalesLine(SalesLine, SalesHeader, SalesLine.Type::Item, Item."No.", 1);
+            SalesLine.Validate("Location Code", Location.Code);
+            SalesLine.Modify(true);
+            LibrarySales.ReleaseSalesDocument(SalesHeader);
+            LinesBefore := ShipmentLine.Count();
+        end else begin
+            ReceiptHelper.SetupLocationAndItem(Location, Item, 0);
+            PurchaseHeader.Init();
+            PurchaseHeader."Document Type" := PurchaseHeader."Document Type"::Order;
+            PurchaseHeader."No." := DocumentNo;
+            PurchaseHeader.Insert(true);
+            PurchaseHeader.Validate("Buy-from Vendor No.", LibraryPurchase.CreateVendorNo());
+            PurchaseHeader.Modify(true);
+            LibraryPurchase.CreatePurchaseLine(PurchaseLine, PurchaseHeader, PurchaseLine.Type::Item, Item."No.", 1);
+            PurchaseLine.Validate("Location Code", Location.Code);
+            PurchaseLine.Modify(true);
+            LibraryPurchase.ReleasePurchaseDocument(PurchaseHeader);
+            LinesBefore := ReceiptLine.Count();
+        end;
+        HeadersBefore := DocumentCount(IsShipment);
+
+        foreach LanguageId in TestLanguages() do begin
+            // The long number is the second entry: no entry is processed.
+            ReceiptHelper.RunMessageInLanguage(MessageTypeOf(IsShipment), '', Request(IsShipment, DocumentNo).Replace(']}', ',' + SourceEntry(IsShipment, DocumentNo).Replace(DocumentNo, DocumentNo + 'X') + ']}'), Response, LanguageId);
+            Assert.AreEqual('InvalidParameterFormat', TextOf(Response, 'code'), TextOf(Response, 'error'));
+            Assert.AreEqual('sourceDocuments[1].documentNo', TextOf(Response, 'parameter'), TextOf(Response, 'error'));
+            if LanguageId = 1033 then begin
+                Assert.AreEqual('Parameter sourceDocuments[1].documentNo is longer than 20 characters.', TextOf(Response, 'error'), 'error');
+                Assert.AreEqual('Send a shorter value.', TextOf(Response, 'nextStep'), 'nextStep');
+            end else begin
+                Assert.AreEqual('Viðfangið sourceDocuments[1].documentNo er lengra en 20 stafir.', TextOf(Response, 'error'), 'error');
+                Assert.AreEqual('Sendu styttra gildi.', TextOf(Response, 'nextStep'), 'nextStep');
+            end;
+            Assert.AreEqual(HeadersBefore, DocumentCount(IsShipment), 'No header is created.');
+            if IsShipment then
+                Assert.AreEqual(LinesBefore, ShipmentLine.Count(), 'No line is created.')
+            else
+                Assert.AreEqual(LinesBefore, ReceiptLine.Count(), 'No line is created.');
+        end;
+
+        // The exact number succeeds.
+        Response := Create(IsShipment, Request(IsShipment, DocumentNo));
+        Assert.AreEqual(DocumentNo, Value(Response, IsShipment, 0, 'sourceDocumentNo'), 'The order.');
+    end;
+
+    local procedure TestLanguages() Languages: List of [Integer]
+    begin
+        Languages.Add(1033);
+        Languages.Add(1039);
+    end;
+
+    local procedure SetupPlainLocation(IsShipment: Boolean; var Location: Record Location; var Item: Record Item)
+    var
+        HandledLocation: Record Location;
+    begin
+        // The helpers create the item and the posting setup; the order goes to a location without warehouse handling.
+        if IsShipment then
+            ShipmentHelper.SetupLocationAndItem(HandledLocation, Item, 0)
+        else
+            ReceiptHelper.SetupLocationAndItem(HandledLocation, Item, 0);
+        LibraryWarehouse.CreateLocationWMS(Location, false, false, false, false, false);
+    end;
+
+    local procedure SetBlankLocationHandling(Required: Boolean)
+    var
+        WarehouseSetup: Record "Warehouse Setup";
+    begin
+        if not WarehouseSetup.Get() then
+            WarehouseSetup.Insert();
+        WarehouseSetup."Require Receive" := Required;
+        WarehouseSetup."Require Shipment" := Required;
+        WarehouseSetup.Modify();
+    end;
+
+    /// <summary>Runs the create in 1033 and 1039 and compares the whole refusal; a blank LocationCode means lines without one.</summary>
+    local procedure CheckLocationRefusal(IsShipment: Boolean; SourceType: Text; DocumentNo: Code[20]; LocationCode: Code[10])
+    var
+        English: JsonObject;
+        Icelandic: JsonObject;
+        RequestText: Text;
+        CountBefore: Integer;
+        Expected1Tok: Label 'No Warehouse Shipment was created for %1 ''%2''. Require Shipment is off on the Location card of: %3.', Locked = true;
+        Expected2Tok: Label 'Engin vöruhúsaafhending var stofnuð fyrir %1 ''%2''. Krefjast afhendingar er ekki valið á birgðageymsluspjaldi: %3.', Locked = true;
+        Expected3Tok: Label 'No Warehouse Receipt was created for %1 ''%2''. Require Receive is off on the Location card of: %3.', Locked = true;
+        Expected4Tok: Label 'Engin vöruhúsamóttaka var stofnuð fyrir %1 ''%2''. Krefjast móttöku er ekki valið á birgðageymsluspjaldi: %3.', Locked = true;
+        Expected5Tok: Label 'No Warehouse Shipment was created for %1 ''%2''. The lines have no location and Require Shipment is off in Warehouse Setup.', Locked = true;
+        Expected6Tok: Label 'Engin vöruhúsaafhending var stofnuð fyrir %1 ''%2''. Línurnar eru án birgðageymslu og Krefjast afhendingar er ekki valið í grunni vöruhúss.', Locked = true;
+        Expected7Tok: Label 'No Warehouse Receipt was created for %1 ''%2''. The lines have no location and Require Receive is off in Warehouse Setup.', Locked = true;
+        Expected8Tok: Label 'Engin vöruhúsamóttaka var stofnuð fyrir %1 ''%2''. Línurnar eru án birgðageymslu og Krefjast móttöku er ekki valið í grunni vöruhúss.', Locked = true;
+    begin
+        RequestText := '{"sourceDocuments":[{"sourceType":"' + SourceType + '","documentNo":"' + DocumentNo + '"}]}';
+        CountBefore := DocumentCount(IsShipment);
+        ReceiptHelper.RunMessageInLanguage(MessageTypeOf(IsShipment), '', RequestText, English, 1033);
+        ReceiptHelper.RunMessageInLanguage(MessageTypeOf(IsShipment), '', RequestText, Icelandic, 1039);
+
+        Assert.AreEqual('PreconditionFailed', TextOf(English, 'code'), TextOf(English, 'error'));
+        Assert.AreEqual('PreconditionFailed', TextOf(Icelandic, 'code'), TextOf(Icelandic, 'error'));
+        Assert.AreEqual('sourceDocuments[0].documentNo', TextOf(English, 'parameter'), 'parameter');
+        ContractAssert.AssertAnswerDeclared(MessageTypeOf(IsShipment), English);
+        Assert.AreEqual(CountBefore, DocumentCount(IsShipment), 'A refusal creates nothing.');
+        case true of
+            IsShipment and (LocationCode <> ''):
+                begin
+                    Assert.AreEqual(StrSubstNo(Expected1Tok, SourceType, DocumentNo, LocationCode), TextOf(English, 'error'), 'error');
+                    Assert.AreEqual(StrSubstNo(Expected2Tok, SourceType, DocumentNo, LocationCode), TextOf(Icelandic, 'error'), 'error');
+                    Assert.AreEqual('Turn on Require Shipment on the Location card and send the request again.', TextOf(English, 'nextStep'), 'nextStep');
+                end;
+            (LocationCode <> ''):
+                begin
+                    Assert.AreEqual(StrSubstNo(Expected3Tok, SourceType, DocumentNo, LocationCode), TextOf(English, 'error'), 'error');
+                    Assert.AreEqual(StrSubstNo(Expected4Tok, SourceType, DocumentNo, LocationCode), TextOf(Icelandic, 'error'), 'error');
+                    Assert.AreEqual('Turn on Require Receive on the Location card and send the request again.', TextOf(English, 'nextStep'), 'nextStep');
+                end;
+            IsShipment:
+                begin
+                    Assert.AreEqual(StrSubstNo(Expected5Tok, SourceType, DocumentNo), TextOf(English, 'error'), 'error');
+                    Assert.AreEqual(StrSubstNo(Expected6Tok, SourceType, DocumentNo), TextOf(Icelandic, 'error'), 'error');
+                    Assert.AreEqual('Turn on Require Shipment in Warehouse Setup, or set a location on the lines, and send the request again.', TextOf(English, 'nextStep'), 'nextStep');
+                end;
+            else begin
+                Assert.AreEqual(StrSubstNo(Expected7Tok, SourceType, DocumentNo), TextOf(English, 'error'), 'error');
+                Assert.AreEqual(StrSubstNo(Expected8Tok, SourceType, DocumentNo), TextOf(Icelandic, 'error'), 'error');
+                Assert.AreEqual('Turn on Require Receive in Warehouse Setup, or set a location on the lines, and send the request again.', TextOf(English, 'nextStep'), 'nextStep');
+            end;
+        end;
+        Assert.AreNotEqual(TextOf(English, 'nextStep'), TextOf(Icelandic, 'nextStep'), 'nextStep is translated.');
     end;
 
     local procedure CheckTransfer(IsShipment: Boolean)

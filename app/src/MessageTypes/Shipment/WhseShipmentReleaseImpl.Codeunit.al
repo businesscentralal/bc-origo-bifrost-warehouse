@@ -139,7 +139,7 @@ codeunit 10078433 "Whse Shipment Release Impl ori" implements "Msg Interface ori
         Parts.AddLookupErrors(Errors, 'Warehouse Shipment Header', 'systemId, recordSystemId, id, shipmentNo, no');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::UnknownParameter, 'The request contains a key this type does not accept.', UnknownParameterNextStepLbl);
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PreconditionFailed, 'The shipment has no lines with a quantity.', 'Add lines with Warehouse.Shipment.GetSourceDocuments.');
-        AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot write warehouse shipments.', 'Ask an administrator to assign BIFROST Full ori.');
+        AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot write warehouse shipments.', Parts.HelpRightsNextStep());
         Parts.AddBusinessCentralError(Errors, 'a line without a bin at a bin-mandatory location, or a line without a zone at a directed location');
         exit(true);
     end;
@@ -222,7 +222,7 @@ codeunit 10078433 "Whse Shipment Release Impl ori" implements "Msg Interface ori
             'A shipment with no line that has a quantity is refused as PreconditionFailed; add lines with Warehouse.Shipment.GetSourceDocuments first. ' +
             'Release is what Business Central does with the Release action: the status becomes Released and the pick request is created, so picks can be made with Warehouse.Pick.Create. If Business Central finds a line incomplete, for example without a bin at a bin-mandatory location, it refuses with its own error text and the shipment stays open. ' +
             'A released shipment cannot take more lines; reopen it with Warehouse.Shipment.Reopen. ' +
-            'The caller needs write permission on warehouse shipments and pick requests (BIFROST Full ori). Nothing is posted; the change is committed.';
+            'The caller needs write permission on warehouse shipments and pick requests; BIFROST Full ori alone does not give it. Nothing is posted; the change is committed.';
         exit(true);
     end;
 
@@ -247,14 +247,13 @@ codeunit 10078433 "Whse Shipment Release Impl ori" implements "Msg Interface ori
         IdentifierKey: Text;
         Received: Text;
         DeniedLbl: Label 'You do not have permission to release a warehouse shipment.', Comment = 'is-IS=Þú hefur ekki heimild til að gefa út vöruhúsaafhendingu.';
-        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.';
         ProblemsLbl: Label 'Nothing was released.', Comment = 'is-IS=Ekkert var gefið út.';
         NoLinesLbl: Label 'Warehouse shipment %1 has no lines with a quantity.', Comment = '%1 = shipment no., is-IS=Vöruhúsaafhending %1 hefur engar línur með magni.';
         NoLinesNextStepLbl: Label 'Add lines with Warehouse.Shipment.GetSourceDocuments.', Comment = 'is-IS=Bættu við línum með Warehouse.Shipment.GetSourceDocuments.';
     begin
         Context.Reset();
         if not HasWritePermission() then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, DeniedLbl, '', '', '', DeniedNextStepLbl);
+            RespondDenied(Argument, DeniedLbl);
             exit;
         end;
         Argument.AssertIsLicensed();
@@ -335,9 +334,28 @@ codeunit 10078433 "Whse Shipment Release Impl ori" implements "Msg Interface ori
 
     local procedure HasWritePermission(): Boolean
     var
-        ShipmentHeader: Record "Warehouse Shipment Header";
-        PickRequest: Record "Whse. Pick Request";
+        Parts: Codeunit "Whse Contract Parts ori";
+        WriteTables: List of [Integer];
+        ReadTables: List of [Integer];
     begin
-        exit(ShipmentHeader.WritePermission() and PickRequest.WritePermission());
+        RequiredRights(WriteTables, ReadTables);
+        exit(Parts.HasRights(WriteTables, ReadTables));
+    end;
+
+    local procedure RequiredRights(var WriteTables: List of [Integer]; var ReadTables: List of [Integer])
+    begin
+        Clear(ReadTables);
+        WriteTables.Add(Database::"Warehouse Shipment Header");
+        WriteTables.Add(Database::"Whse. Pick Request");
+    end;
+
+    local procedure RespondDenied(var Argument: Record "Message Argument ori"; DeniedText: Text)
+    var
+        Parts: Codeunit "Whse Contract Parts ori";
+        WriteTables: List of [Integer];
+        ReadTables: List of [Integer];
+    begin
+        RequiredRights(WriteTables, ReadTables);
+        Parts.RespondMissingRights(Argument, DeniedText, '', WriteTables, ReadTables);
     end;
 }

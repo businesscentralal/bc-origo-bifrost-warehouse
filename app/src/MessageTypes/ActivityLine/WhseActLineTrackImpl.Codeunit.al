@@ -268,14 +268,13 @@ codeunit 10078465 "Whse ActLine Track Impl ori" implements "Msg Interface ori", 
         EntriesPresent: Boolean;
         Changed: Boolean;
         DeniedLbl: Label 'You do not have permission to change warehouse activity lines.', Comment = 'is-IS=Þú hefur ekki heimild til að breyta línum vöruhúsaaðgerða.';
-        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.';
         ProblemsLbl: Label 'Nothing was written.', Comment = 'is-IS=Ekkert var skrifað.';
         MissingLbl: Label 'entries is required and must hold at least one entry.', Comment = 'is-IS=entries er nauðsynlegt og verður að innihalda að minnsta kosti eina færslu.';
         MissingNextStepLbl: Label 'Send at least one entry with lineNo and a lot, serial or package number.', Comment = 'is-IS=Sendu að minnsta kosti eina færslu með lineNo og lotu-, rað- eða pakkanúmeri.';
     begin
         Context.Reset();
         if not Helper.HasWritePermission() then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, DeniedLbl, '', '', '', DeniedNextStepLbl);
+            Helper.RespondDenied(Argument, DeniedLbl);
             exit;
         end;
         Argument.AssertIsLicensed();

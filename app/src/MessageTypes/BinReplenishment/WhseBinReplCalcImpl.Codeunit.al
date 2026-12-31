@@ -58,16 +58,34 @@ codeunit 10078429 "Whse Bin Repl Calc Impl ori" implements "Msg Interface ori", 
     /// <returns>True when the caller can write worksheet lines and read the location, bins and worksheet name.</returns>
     procedure IsEnabled(): Boolean
     var
-        Location: Record Location;
-        Item: Record Item;
-        Zone: Record Zone;
-        Bin: Record Bin;
-        BinContent: Record "Bin Content";
-        WorksheetTemplate: Record "Whse. Worksheet Template";
-        WorksheetName: Record "Whse. Worksheet Name";
-        WorksheetLine: Record "Whse. Worksheet Line";
+        Parts: Codeunit "Whse Contract Parts ori";
+        WriteTables: List of [Integer];
+        ReadTables: List of [Integer];
     begin
-        exit(WorksheetLine.WritePermission() and Location.ReadPermission() and Item.ReadPermission() and Zone.ReadPermission() and Bin.ReadPermission() and BinContent.ReadPermission() and WorksheetTemplate.ReadPermission() and WorksheetName.ReadPermission());
+        RequiredRights(WriteTables, ReadTables);
+        exit(Parts.HasRights(WriteTables, ReadTables));
+    end;
+
+    local procedure RequiredRights(var WriteTables: List of [Integer]; var ReadTables: List of [Integer])
+    begin
+        WriteTables.Add(Database::"Whse. Worksheet Line");
+        ReadTables.Add(Database::Location);
+        ReadTables.Add(Database::Item);
+        ReadTables.Add(Database::Zone);
+        ReadTables.Add(Database::Bin);
+        ReadTables.Add(Database::"Bin Content");
+        ReadTables.Add(Database::"Whse. Worksheet Template");
+        ReadTables.Add(Database::"Whse. Worksheet Name");
+    end;
+
+    local procedure RespondDenied(var Argument: Record "Message Argument ori"; DeniedText: Text)
+    var
+        Parts: Codeunit "Whse Contract Parts ori";
+        WriteTables: List of [Integer];
+        ReadTables: List of [Integer];
+    begin
+        RequiredRights(WriteTables, ReadTables);
+        Parts.RespondMissingRights(Argument, DeniedText, '', WriteTables, ReadTables);
     end;
 
     /// <summary>Returns the table this message type filters.</summary>
@@ -186,6 +204,7 @@ codeunit 10078429 "Whse Bin Repl Calc Impl ori" implements "Msg Interface ori", 
     /// <returns>True when errors are declared.</returns>
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
+        Parts: Codeunit "Whse Contract Parts ori";
         ContractMgt: Codeunit "Msg Contract Mgt ori";
         Entry: JsonObject;
         UnknownParameterNextStepLbl: Label 'Remove this key or consult Help.Implementation.Get for the declared parameters.', Comment = 'is-IS=Fjarlægðu þennan lykil eða skoðaðu Help.Implementation.Get til að sjá skilgreind viðföng.';
@@ -198,7 +217,7 @@ codeunit 10078429 "Whse Bin Repl Calc Impl ori" implements "Msg Interface ori", 
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::InvalidParameter, 'autoCreateMovement is true, or the worksheet template is not a movement template.', 'Leave autoCreateMovement false. Use Warehouse.Movement.Create after the worksheet lines exist.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::UnknownParameter, 'The request contains a key this type does not accept.', UnknownParameterNextStepLbl);
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::ConflictingIdentifiers, 'subject and locationCode name different locations, or the bin is not in the named zone.', 'Send one location, and a bin that belongs to the named zone.');
-        AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot calculate bin replenishment.', 'Ask an administrator to assign BIFROST Full ori.');
+        AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot calculate bin replenishment.', Parts.HelpRightsNextStep());
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::MultipleErrors, 'More than one value failed validation.', 'Correct every listed value and send the request again. Nothing was written.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::BusinessCentralError, 'Business Central rejected the replenishment.', 'Read the returned text and correct the bins or the worksheet.');
         exit(true);
@@ -315,12 +334,11 @@ codeunit 10078429 "Whse Bin Repl Calc Impl ori" implements "Msg Interface ori", 
         DoNotFillQtyToHandle: Boolean;
         AutoCreateMovement: Boolean;
         DeniedLbl: Label 'You do not have permission to calculate bin replenishment.', Comment = 'is-IS=Þú hefur ekki heimild til að reikna endurnýjun hólfa.';
-        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.';
         ProblemsLbl: Label 'Nothing was written.', Comment = 'is-IS=Ekkert var skrifað.';
     begin
         Context.Reset();
         if not IsEnabled() then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, DeniedLbl, '', '', '', DeniedNextStepLbl);
+            RespondDenied(Argument, DeniedLbl);
             exit;
         end;
         Argument.AssertIsLicensed();

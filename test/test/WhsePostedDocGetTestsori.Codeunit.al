@@ -138,7 +138,7 @@ codeunit 97044 "Whse PostedDoc Get Tests ori"
         PostedDocGetImpl.ExecuteBifrostTask(TempArgument);
         ResponseJson := TempArgument.GetResponseJson();
         Assert.AreEqual('PermissionDenied', TextValue(ResponseJson, 'code'), 'The denial must use PermissionDenied.');
-        ContractAssert.AssertPermissionNextSteps(MessageTypeInterface, 'Ask an administrator to assign BIFROST Read ori.', 'Biddu stjórnanda um að úthluta BIFROST Read ori.');
+        ContractAssert.AssertPermissionNextSteps(MessageTypeInterface, 'Ask an administrator to give you a permission set with these rights.', 'Biddu stjórnanda um að úthluta þér heimildasetti með þessum heimildum.');
     end;
 
     local procedure CreatePostedReceipt(DocumentNo: Code[20]; LocationCode: Code[10]; SourceNo: Code[20]; PostingDate: Date)

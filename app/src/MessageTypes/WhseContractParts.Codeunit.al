@@ -1,6 +1,9 @@
 namespace Origo.Bifrost.Warehouse;
 
 using Microsoft.Warehouse.Activity;
+using Microsoft.Warehouse.Request;
+using Microsoft.Warehouse.Setup;
+using Microsoft.Inventory.Location;
 using Origo.Bifrost;
 
 /// <summary>
@@ -249,7 +252,7 @@ codeunit 10078459 "Whse Contract Parts ori"
             UnknownParameterNextStepLbl));
         Errors.Add(NextStepEntry("Bifrost Error Code ori"::PermissionDenied,
             'The caller cannot preview the posting: write permission on the ' + DocumentName + ' header and lines is missing. The preview runs the posting and rolls it back.',
-            'Ask an administrator to assign BIFROST Full ori.'));
+            HelpRightsNextStep()));
         AddBusinessCentralError(Errors, 'invalid quantities, posting setup or source-document state');
     end;
 
@@ -325,6 +328,202 @@ codeunit 10078459 "Whse Contract Parts ori"
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, 'Business Central''s own error text.', 'Read the returned text; it names the field or setup to fix. Typical causes: ' + TypicalCauses));
     end;
 
+    /// <summary>Returns whether the caller has every table right in the lists.</summary>
+    /// <param name="WriteTables">Tables the message type writes.</param>
+    /// <param name="ReadTables">Tables the message type reads.</param>
+    /// <returns>True when no right is missing.</returns>
+    internal procedure HasRights(WriteTables: List of [Integer]; ReadTables: List of [Integer]): Boolean
+    begin
+        exit(MissingRightsText(WriteTables, ReadTables) = '');
+    end;
+
+    /// <summary>Refuses with PermissionDenied, naming every missing table right of the type's check (#223).</summary>
+    /// <param name="Argument">Receives the refusal.</param>
+    /// <param name="DeniedText">The first sentence of the message type.</param>
+    /// <param name="ParameterName">The parameter that asked for the right, or blank.</param>
+    /// <param name="WriteTables">Tables the message type writes.</param>
+    /// <param name="ReadTables">Tables the message type reads.</param>
+    internal procedure RespondMissingRights(var Argument: Record "Message Argument ori"; DeniedText: Text; ParameterName: Text; WriteTables: List of [Integer]; ReadTables: List of [Integer])
+    var
+        NextStepLbl: Label 'Ask an administrator to give you a permission set with these rights.', Comment = 'is-IS=Biddu stjórnanda um að úthluta þér heimildasetti með þessum heimildum.';
+    begin
+        Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, DeniedText + ' ' + MissingRightsText(WriteTables, ReadTables), ParameterName, '', '', NextStepLbl);
+    end;
+
+    local procedure MissingRightsText(WriteTables: List of [Integer]; ReadTables: List of [Integer]): Text
+    var
+        MissingWrite: Text;
+        MissingRead: Text;
+        WriteLbl: Label 'Missing: write (insert, modify and delete) on %1.', Comment = '%1 = table captions, is-IS=Vantar: skrifheimild (færa inn, breyta og eyða) á %1.';
+        ReadLbl: Label 'Missing: read on %1.', Comment = '%1 = table captions, is-IS=Vantar: leseheimild á %1.';
+        WriteAndReadLbl: Label 'Missing: write (insert, modify and delete) on %1; read on %2.', Comment = '%1 = table captions to write, %2 = table captions to read, is-IS=Vantar: skrifheimild (færa inn, breyta og eyða) á %1; leseheimild á %2.';
+    begin
+        MissingWrite := MissingTables(WriteTables, true);
+        MissingRead := MissingTables(ReadTables, false);
+        case true of
+            (MissingWrite <> '') and (MissingRead <> ''):
+                exit(StrSubstNo(WriteAndReadLbl, MissingWrite, MissingRead));
+            MissingWrite <> '':
+                exit(StrSubstNo(WriteLbl, MissingWrite));
+            MissingRead <> '':
+                exit(StrSubstNo(ReadLbl, MissingRead));
+        end;
+    end;
+
+    local procedure MissingTables(TableNos: List of [Integer]; ForWrite: Boolean) Captions: Text
+    var
+        RecRef: RecordRef;
+        TableNo: Integer;
+        Allowed: Boolean;
+    begin
+        foreach TableNo in TableNos do begin
+            RecRef.Open(TableNo);
+            if ForWrite then
+                Allowed := RecRef.WritePermission()
+            else
+                Allowed := RecRef.ReadPermission();
+            if not Allowed then begin
+                if Captions <> '' then
+                    Captions += ', ';
+                Captions += RecRef.Caption();
+            end;
+            RecRef.Close();
+        end;
+    end;
+
+    /// <summary>The help nextStep of a missing table right.</summary>
+    internal procedure HelpRightsNextStep(): Text
+    var
+        NextStepTok: Label 'Ask an administrator to give you a permission set with these rights.', Locked = true;
+    begin
+        exit(NextStepTok);
+    end;
+
+    /// <summary>The help nextStep of the types that need table rights and the posting gate.</summary>
+    internal procedure HelpGateNextStep(): Text
+    var
+        NextStepTok: Label 'Ask an administrator to give you a permission set with the missing table rights, and to assign BIFROST WhsePost ori when that set is missing.', Locked = true;
+    begin
+        exit(NextStepTok);
+    end;
+
+    /// <summary>The help nextStep of the types that also need the invoicing gate.</summary>
+    internal procedure HelpInvoiceGateNextStep(): Text
+    var
+        NextStepTok: Label 'Ask an administrator to give you a permission set with the missing table rights, and to assign BIFROST WhsePost ori, plus BIFROST WhseInv ori for invoice true, when that set is missing.', Locked = true;
+    begin
+        exit(NextStepTok);
+    end;
+
+    /// <summary>The help nextStep of Warehouse.Document.Update, which also refuses closed fields.</summary>
+    internal procedure HelpUpdateNextStep(): Text
+    var
+        NextStepTok: Label 'Ask an administrator to give you a permission set with the missing rights, or leave out a field that is closed to writes.', Locked = true;
+    begin
+        exit(NextStepTok);
+    end;
+
+    /// <summary>
+    /// Refuses when the released warehouse requests of the source document exist and none is at a location that
+    /// requires receipt (inbound) or shipment (outbound). Call only when no warehouse document holds lines for it (#223).
+    /// </summary>
+    /// <param name="Argument">Receives the refusal.</param>
+    /// <param name="IsShipment">True for Warehouse.Shipment.Create.</param>
+    /// <param name="SourceTableNo">Source line table of the request.</param>
+    /// <param name="SourceSubtype">Source document type.</param>
+    /// <param name="DocumentNo">Source document number.</param>
+    /// <param name="DocumentParameter">The parameter the refusal names.</param>
+    /// <param name="SourceType">The sourceType as sent.</param>
+    /// <returns>True when the refusal was written.</returns>
+    internal procedure RefuseLocationWithoutHandling(var Argument: Record "Message Argument ori"; IsShipment: Boolean; SourceTableNo: Integer; SourceSubtype: Integer; DocumentNo: Code[20]; DocumentParameter: Text; SourceType: Text): Boolean
+    var
+        WarehouseRequest: Record "Warehouse Request";
+        WarehouseSetup: Record "Warehouse Setup";
+        Location: Record Location;
+        LocationCodes: List of [Code[10]];
+        LocationCode: Code[10];
+        Names: Text;
+        Message: Text;
+        NextStep: Text;
+        HasBlank: Boolean;
+        Handles: Boolean;
+        ReceiptLocationLbl: Label 'No Warehouse Receipt was created for %1 ''%2''. Require Receive is off on the Location card of: %3.', Comment = '%1 = sourceType, %2 = documentNo, %3 = location codes, is-IS=Engin vöruhúsamóttaka var stofnuð fyrir %1 ''%2''. Krefjast móttöku er ekki valið á birgðageymsluspjaldi: %3.';
+        ShipmentLocationLbl: Label 'No Warehouse Shipment was created for %1 ''%2''. Require Shipment is off on the Location card of: %3.', Comment = '%1 = sourceType, %2 = documentNo, %3 = location codes, is-IS=Engin vöruhúsaafhending var stofnuð fyrir %1 ''%2''. Krefjast afhendingar er ekki valið á birgðageymsluspjaldi: %3.';
+        ReceiptBlankLbl: Label 'No Warehouse Receipt was created for %1 ''%2''. The lines have no location and Require Receive is off in Warehouse Setup.', Comment = '%1 = sourceType, %2 = documentNo, is-IS=Engin vöruhúsamóttaka var stofnuð fyrir %1 ''%2''. Línurnar eru án birgðageymslu og Krefjast móttöku er ekki valið í grunni vöruhúss.';
+        ShipmentBlankLbl: Label 'No Warehouse Shipment was created for %1 ''%2''. The lines have no location and Require Shipment is off in Warehouse Setup.', Comment = '%1 = sourceType, %2 = documentNo, is-IS=Engin vöruhúsaafhending var stofnuð fyrir %1 ''%2''. Línurnar eru án birgðageymslu og Krefjast afhendingar er ekki valið í grunni vöruhúss.';
+        AlsoBlankReceiptLbl: Label 'Lines without a location are also affected: Require Receive is off in Warehouse Setup.', Comment = 'is-IS=Þetta á einnig við um línur án birgðageymslu: Krefjast móttöku er ekki valið í grunni vöruhúss.';
+        AlsoBlankShipmentLbl: Label 'Lines without a location are also affected: Require Shipment is off in Warehouse Setup.', Comment = 'is-IS=Þetta á einnig við um línur án birgðageymslu: Krefjast afhendingar er ekki valið í grunni vöruhúss.';
+        ReceiptBlankNextStepLbl: Label 'Turn on Require Receive in Warehouse Setup, or set a location on the lines, and send the request again.', Comment = 'is-IS=Kveiktu á Krefjast móttöku í grunni vöruhúss eða settu birgðageymslu á línurnar og sendu beiðnina aftur.';
+        ShipmentBlankNextStepLbl: Label 'Turn on Require Shipment in Warehouse Setup, or set a location on the lines, and send the request again.', Comment = 'is-IS=Kveiktu á Krefjast afhendingar í grunni vöruhúss eða settu birgðageymslu á línurnar og sendu beiðnina aftur.';
+    begin
+        if IsShipment then
+            WarehouseRequest.SetRange(Type, WarehouseRequest.Type::Outbound)
+        else
+            WarehouseRequest.SetRange(Type, WarehouseRequest.Type::Inbound);
+        WarehouseRequest.SetSourceFilter(SourceTableNo, SourceSubtype, DocumentNo);
+        WarehouseRequest.SetRange("Document Status", WarehouseRequest."Document Status"::Released);
+        WarehouseRequest.SetRange("Completely Handled", false);
+        if not WarehouseRequest.FindSet() then
+            exit(false);
+        repeat
+            LocationCode := WarehouseRequest."Location Code";
+            if LocationCode = '' then begin
+                if not WarehouseSetup.Get() then
+                    Clear(WarehouseSetup);
+                if IsShipment then
+                    Handles := WarehouseSetup."Require Shipment"
+                else
+                    Handles := WarehouseSetup."Require Receive";
+                HasBlank := true;
+            end else begin
+                Location.Get(LocationCode);
+                if IsShipment then
+                    Handles := Location."Require Shipment"
+                else
+                    Handles := Location."Require Receive";
+                if not LocationCodes.Contains(LocationCode) then
+                    LocationCodes.Add(LocationCode);
+            end;
+            if Handles then
+                exit(false);
+        until WarehouseRequest.Next() = 0;
+
+        foreach LocationCode in LocationCodes do begin
+            if Names <> '' then
+                Names += ', ';
+            Names += LocationCode;
+        end;
+        if Names = '' then begin
+            if IsShipment then begin
+                Message := StrSubstNo(ShipmentBlankLbl, SourceType, DocumentNo);
+                NextStep := ShipmentBlankNextStepLbl;
+            end else begin
+                Message := StrSubstNo(ReceiptBlankLbl, SourceType, DocumentNo);
+                NextStep := ReceiptBlankNextStepLbl;
+            end;
+        end else
+            if IsShipment then begin
+                Message := StrSubstNo(ShipmentLocationLbl, SourceType, DocumentNo, Names);
+                NextStep := RequireShipmentNextStep();
+                if HasBlank then
+                    Message += ' ' + AlsoBlankShipmentLbl;
+            end else begin
+                Message := StrSubstNo(ReceiptLocationLbl, SourceType, DocumentNo, Names);
+                NextStep := RequireReceiveNextStep();
+                if HasBlank then
+                    Message += ' ' + AlsoBlankReceiptLbl;
+            end;
+        Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, Message, DocumentParameter, DocumentNo, '', NextStep);
+        exit(true);
+    end;
+
+    /// <summary>Lists the refusal of a type whose caller lacks a table right.</summary>
+    /// <param name="Errors">Receives the entry.</param>
+    internal procedure AddMissingRightsError(var Errors: JsonArray)
+    begin
+        Errors.Add(NextStepEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller lacks a right to a table this type uses. The error names the table and the right.', HelpRightsNextStep()));
+    end;
+
     internal procedure AddPermissionError(var Errors: JsonArray; PermissionSetName: Text)
     begin
         Errors.Add(NextStepEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller lacks ' + PermissionSetName + '.', 'Ask an administrator to assign the ' + PermissionSetName + ' permission set.'));
@@ -349,11 +548,12 @@ codeunit 10078459 "Whse Contract Parts ori"
         end;
         Errors.Add(NextStepEntry("Bifrost Error Code ori"::MissingParameter, 'sourceDocuments is missing or empty, or an entry has no sourceType or documentNo. parameter names the value, e.g. sourceDocuments[0].sourceType.', MissingSourceNextStep()));
         Errors.Add(NextStepEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'sourceDocuments is not an array, an entry is not an object, or sourceType or documentNo is an object or an array.', SourceFormatNextStep()));
+        Errors.Add(NextStepEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'documentNo is longer than 20 characters. Nothing is created.', 'Send a shorter value.'));
         Errors.Add(NextStepEntry("Bifrost Error Code ori"::InvalidParameter, 'sourceType is not one of: ' + SourceKinds + '. expected lists the valid values.', SourceTypeValueNextStep()));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'A source document does not exist.', 'Check each sourceType and documentNo.'));
         Errors.Add(NextStepEntry("Bifrost Error Code ori"::PreconditionFailed, 'A source document is not Released.', ReleaseSourceNextStep()));
         Errors.Add(NextStepEntry("Bifrost Error Code ori"::PreconditionFailed, 'locationCode is not the location of the source document. expected holds that location.', SourceLocationNextStep()));
-        Errors.Add(NextStepEntry("Bifrost Error Code ori"::PreconditionFailed, 'The location of a transfer order does not require warehouse handling.', RoutingNextStep));
+        Errors.Add(NextStepEntry("Bifrost Error Code ori"::PreconditionFailed, 'No location of the order requires warehouse handling (sales, purchase, service or transfer order). The error names the location, or Warehouse Setup for lines without one.', RoutingNextStep));
         Errors.Add(NextStepEntry("Bifrost Error Code ori"::PreconditionFailed, 'No warehouse document holds lines for the source and none was created.', NothingCreatedNextStep));
         Errors.Add(NextStepEntry("Bifrost Error Code ori"::PermissionDenied, 'locationCode was sent and that field is closed to writes in this company.', ClosedFieldNextStep()));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, 'Business Central rejected source document creation.', 'Read the returned error text and correct the source document or setup.'));

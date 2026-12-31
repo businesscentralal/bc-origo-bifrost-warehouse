@@ -39,16 +39,34 @@ codeunit 10078427 "Whse InvtMove Create Impl ori" implements "Msg Interface ori"
     /// <returns>True when the caller can write the internal movement and the activity it creates.</returns>
     procedure IsEnabled(): Boolean
     var
-        InternalHeader: Record "Internal Movement Header";
-        InternalLine: Record "Internal Movement Line";
-        ActivityHeader: Record "Warehouse Activity Header";
-        ActivityLine: Record "Warehouse Activity Line";
-        Location: Record Location;
-        BinContent: Record "Bin Content";
-        Item: Record Item;
-        WarehouseRequest: Record "Warehouse Request";
+        Parts: Codeunit "Whse Contract Parts ori";
+        WriteTables: List of [Integer];
+        ReadTables: List of [Integer];
     begin
-        exit(InternalHeader.WritePermission() and InternalLine.WritePermission() and ActivityHeader.WritePermission() and ActivityLine.WritePermission() and Location.ReadPermission() and BinContent.ReadPermission() and Item.ReadPermission() and WarehouseRequest.ReadPermission());
+        RequiredRights(WriteTables, ReadTables);
+        exit(Parts.HasRights(WriteTables, ReadTables));
+    end;
+
+    local procedure RequiredRights(var WriteTables: List of [Integer]; var ReadTables: List of [Integer])
+    begin
+        WriteTables.Add(Database::"Internal Movement Header");
+        WriteTables.Add(Database::"Internal Movement Line");
+        WriteTables.Add(Database::"Warehouse Activity Header");
+        WriteTables.Add(Database::"Warehouse Activity Line");
+        ReadTables.Add(Database::Location);
+        ReadTables.Add(Database::"Bin Content");
+        ReadTables.Add(Database::Item);
+        ReadTables.Add(Database::"Warehouse Request");
+    end;
+
+    local procedure RespondDenied(var Argument: Record "Message Argument ori"; DeniedText: Text)
+    var
+        Parts: Codeunit "Whse Contract Parts ori";
+        WriteTables: List of [Integer];
+        ReadTables: List of [Integer];
+    begin
+        RequiredRights(WriteTables, ReadTables);
+        Parts.RespondMissingRights(Argument, DeniedText, '', WriteTables, ReadTables);
     end;
 
     /// <summary>Returns the table this message type filters.</summary>
@@ -176,6 +194,7 @@ codeunit 10078427 "Whse InvtMove Create Impl ori" implements "Msg Interface ori"
     /// <returns>True when errors are declared.</returns>
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
+        Parts: Codeunit "Whse Contract Parts ori";
         ContractMgt: Codeunit "Msg Contract Mgt ori";
         Entry: JsonObject;
         UnknownParameterNextStepLbl: Label 'Remove this key or consult Help.Implementation.Get for the declared parameters.', Comment = 'is-IS=Fjarlægðu þennan lykil eða skoðaðu Help.Implementation.Get til að sjá skilgreind viðföng.';
@@ -192,7 +211,7 @@ codeunit 10078427 "Whse InvtMove Create Impl ori" implements "Msg Interface ori"
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::InvalidParameter, 'sourceDocument is not Assembly Consumption, or a quantity is not greater than zero.', 'Send Assembly Consumption, or a quantity greater than zero.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::UnknownParameter, 'The request contains a key this type does not accept.', UnknownParameterNextStepLbl);
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::ConflictingIdentifiers, 'Two identifiers name different locations or documents, or lines and a source document were both sent.', 'Send inline lines or one assembly order, not both.');
-        AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot create an inventory movement.', 'Ask an administrator to assign BIFROST Full ori.');
+        AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot create an inventory movement.', Parts.HelpRightsNextStep());
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::MultipleErrors, 'More than one line failed validation.', 'Correct every listed line and send the request again. Nothing was written.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::BusinessCentralError, 'Business Central rejected the movement.', 'Read the returned text and correct the bins or the assembly order.');
         exit(true);
@@ -307,12 +326,11 @@ codeunit 10078427 "Whse InvtMove Create Impl ori" implements "Msg Interface ori"
         LinesMode: Boolean;
         LocationOk: Boolean;
         DeniedLbl: Label 'You do not have permission to create an inventory movement.', Comment = 'is-IS=Þú hefur ekki heimild til að stofna birgðafærslu.';
-        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.';
         ProblemsLbl: Label 'Nothing was written.', Comment = 'is-IS=Ekkert var skrifað.';
     begin
         Context.Reset();
         if not IsEnabled() then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, DeniedLbl, '', '', '', DeniedNextStepLbl);
+            RespondDenied(Argument, DeniedLbl);
             exit;
         end;
         Argument.AssertIsLicensed();

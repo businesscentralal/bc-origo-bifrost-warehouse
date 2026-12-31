@@ -60,10 +60,28 @@ codeunit 10078419 "Whse Bin Create Impl ori" implements "Msg Interface ori", "Ms
     /// <returns>True when the caller can write Bin and read Location.</returns>
     procedure IsEnabled(): Boolean
     var
-        Bin: Record Bin;
-        Location: Record Location;
+        Parts: Codeunit "Whse Contract Parts ori";
+        WriteTables: List of [Integer];
+        ReadTables: List of [Integer];
     begin
-        exit(Bin.WritePermission() and Location.ReadPermission());
+        RequiredRights(WriteTables, ReadTables);
+        exit(Parts.HasRights(WriteTables, ReadTables));
+    end;
+
+    local procedure RequiredRights(var WriteTables: List of [Integer]; var ReadTables: List of [Integer])
+    begin
+        WriteTables.Add(Database::Bin);
+        ReadTables.Add(Database::Location);
+    end;
+
+    local procedure RespondDenied(var Argument: Record "Message Argument ori"; DeniedText: Text)
+    var
+        Parts: Codeunit "Whse Contract Parts ori";
+        WriteTables: List of [Integer];
+        ReadTables: List of [Integer];
+    begin
+        RequiredRights(WriteTables, ReadTables);
+        Parts.RespondMissingRights(Argument, DeniedText, '', WriteTables, ReadTables);
     end;
 
     /// <summary>Returns the table this message type filters.</summary>
@@ -169,6 +187,7 @@ codeunit 10078419 "Whse Bin Create Impl ori" implements "Msg Interface ori", "Ms
 
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
+        Parts: Codeunit "Whse Contract Parts ori";
         ContractMgt: Codeunit "Msg Contract Mgt ori";
         Entry: JsonObject;
         BinMandatoryWhenLbl: Label 'The location does not have Bin Mandatory turned on.', Comment = 'is-IS=Staðsetningin er ekki með kveikt á skyldunotkun hólfa.';
@@ -194,7 +213,6 @@ codeunit 10078419 "Whse Bin Create Impl ori" implements "Msg Interface ori", "Ms
         ConflictWhenLbl: Label 'subject and locationCode name different locations.', Comment = 'is-IS=subject og locationCode nefna mismunandi staðsetningar.';
         ConflictNextStepLbl: Label 'Send one location: subject or locationCode.', Comment = 'is-IS=Sendu eina staðsetningu: subject eða locationCode.';
         DeniedWhenLbl: Label 'The caller cannot write bins.', Comment = 'is-IS=Sá sem kallar getur ekki skrifað hólf.';
-        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.';
         ManyWhenLbl: Label 'More than one bin failed validation.', Comment = 'is-IS=Fleiri en eitt hólf féll á sannprófun.';
         ManyNextStepLbl: Label 'Correct every listed bin and send the request again. Nothing was written.', Comment = 'is-IS=Leiðréttu hvert skráð hólf og sendu beiðnina aftur. Ekkert var skrifað.';
         PlatformWhenLbl: Label 'Business Central rejected the bin.', Comment = 'is-IS=Business Central hafnaði hólfinu.';
@@ -244,8 +262,8 @@ codeunit 10078419 "Whse Bin Create Impl ori" implements "Msg Interface ori", "Ms
         Entry.Add('nextStep', ConflictNextStepLbl);
         Errors.Add(Entry);
         Clear(Entry);
-        Entry := ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, DeniedWhenLbl, DeniedNextStepLbl);
-        Entry.Add('nextStep', DeniedNextStepLbl);
+        Entry := ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, DeniedWhenLbl, Parts.HelpRightsNextStep());
+        Entry.Add('nextStep', Parts.HelpRightsNextStep());
         Errors.Add(Entry);
         Clear(Entry);
         Entry := ContractMgt.ErrorEntry("Bifrost Error Code ori"::MultipleErrors, ManyWhenLbl, ManyNextStepLbl);
@@ -351,12 +369,11 @@ codeunit 10078419 "Whse Bin Create Impl ori" implements "Msg Interface ori", "Ms
         Payload: JsonObject;
         LocationCode: Code[10];
         DeniedLbl: Label 'You do not have permission to create bins.', Comment = 'is-IS=Þú hefur ekki heimild til að stofna hólf.';
-        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.';
         ProblemsLbl: Label 'Nothing was written.', Comment = 'is-IS=Ekkert var skrifað.';
     begin
         Context.Reset();
         if not IsEnabled() then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, DeniedLbl, '', '', '', DeniedNextStepLbl);
+            RespondDenied(Argument, DeniedLbl);
             exit;
         end;
         Argument.AssertIsLicensed();

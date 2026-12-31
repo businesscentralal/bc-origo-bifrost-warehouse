@@ -12,9 +12,28 @@ codeunit 10078475 "Whse Location Get Impl ori" implements "Msg Interface ori", "
     /// <summary>Returns whether the caller can read locations.</summary>
     procedure IsEnabled(): Boolean
     var
-        Location: Record Location;
+        Parts: Codeunit "Whse Contract Parts ori";
+        WriteTables: List of [Integer];
+        ReadTables: List of [Integer];
     begin
-        exit(Location.ReadPermission());
+        RequiredRights(WriteTables, ReadTables);
+        exit(Parts.HasRights(WriteTables, ReadTables));
+    end;
+
+    local procedure RequiredRights(var WriteTables: List of [Integer]; var ReadTables: List of [Integer])
+    begin
+        Clear(WriteTables);
+        ReadTables.Add(Database::Location);
+    end;
+
+    local procedure RespondDenied(var Argument: Record "Message Argument ori"; DeniedText: Text)
+    var
+        Parts: Codeunit "Whse Contract Parts ori";
+        WriteTables: List of [Integer];
+        ReadTables: List of [Integer];
+    begin
+        RequiredRights(WriteTables, ReadTables);
+        Parts.RespondMissingRights(Argument, DeniedText, '', WriteTables, ReadTables);
     end;
 
     /// <summary>Returns the location table.</summary>
@@ -151,7 +170,7 @@ codeunit 10078475 "Whse Location Get Impl ori" implements "Msg Interface ori", "
         Parts: Codeunit "Whse Contract Parts ori";
         UnknownNextStepLbl: Label 'Remove this key or consult Help.Implementation.Get for the declared parameters.', Comment = 'is-IS=Fjarlægðu þennan lykil eða skoðaðu Help.Implementation.Get til að sjá skilgreind viðföng.';
     begin
-        AddDeclaredError(Errors, ContractMgt, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot read locations.', 'Ask an administrator to assign location read permission and BIFROST Read ori.');
+        AddDeclaredError(Errors, ContractMgt, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot read locations.', Parts.HelpRightsNextStep());
         AddDeclaredError(Errors, ContractMgt, "Bifrost Error Code ori"::RecordNotFound, 'The location code does not exist.', 'Use an existing locationCode or omit it to list locations.');
         AddDeclaredError(Errors, ContractMgt, "Bifrost Error Code ori"::InvalidParameter, 'locationCode is combined with directed or binMandatory.', 'Send locationCode alone or use directed and binMandatory filters without it.');
         AddDeclaredError(Errors, ContractMgt, "Bifrost Error Code ori"::InvalidParameterFormat, 'directed or binMandatory is not a boolean.', 'Send true or false.');
@@ -254,7 +273,6 @@ codeunit 10078475 "Whse Location Get Impl ori" implements "Msg Interface ori", "
         Take: Integer;
         NoOfRecords: Integer;
         DeniedLbl: Label 'You do not have permission to read locations.', Comment = 'is-IS=Þú hefur ekki heimild til að lesa birgðastaði.';
-        DeniedNextStepLbl: Label 'Ask an administrator to assign location read permission and BIFROST Read ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta lesheimild á birgðastaði og BIFROST Read ori.';
         NullLbl: Label 'Parameter %1 cannot be null.', Comment = '%1 = parameter, is-IS=Viðfangið %1 má ekki vera null.';
         NullNextStepLbl: Label 'Omit optional parameters or send a value of the declared type.', Comment = 'is-IS=Slepptu valfrjálsum viðföngum eða sendu gildi af skilgreindri gerð.';
         ProblemsLbl: Label 'The request has invalid values.', Comment = 'is-IS=Beiðnin hefur ógild gildi.';
@@ -266,7 +284,7 @@ codeunit 10078475 "Whse Location Get Impl ori" implements "Msg Interface ori", "
         UnknownNextStepLbl: Label 'Remove this key or consult Help.Implementation.Get for the declared parameters.', Comment = 'is-IS=Fjarlægðu þennan lykil eða skoðaðu Help.Implementation.Get til að sjá skilgreind viðföng.';
     begin
         if not IsEnabled() then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, DeniedLbl, '', '', '', DeniedNextStepLbl);
+            RespondDenied(Argument, DeniedLbl);
             exit;
         end;
         Argument.AssertIsLicensed();

@@ -16,9 +16,28 @@ codeunit 10078418 "Whse Bin Get Impl ori" implements "Msg Interface ori", "Msg C
     /// <returns>True when the caller has read permission on Bin.</returns>
     procedure IsEnabled(): Boolean
     var
-        Bin: Record Bin;
+        Parts: Codeunit "Whse Contract Parts ori";
+        WriteTables: List of [Integer];
+        ReadTables: List of [Integer];
     begin
-        exit(Bin.ReadPermission());
+        RequiredRights(WriteTables, ReadTables);
+        exit(Parts.HasRights(WriteTables, ReadTables));
+    end;
+
+    local procedure RequiredRights(var WriteTables: List of [Integer]; var ReadTables: List of [Integer])
+    begin
+        Clear(WriteTables);
+        ReadTables.Add(Database::Bin);
+    end;
+
+    local procedure RespondDenied(var Argument: Record "Message Argument ori"; DeniedText: Text)
+    var
+        Parts: Codeunit "Whse Contract Parts ori";
+        WriteTables: List of [Integer];
+        ReadTables: List of [Integer];
+    begin
+        RequiredRights(WriteTables, ReadTables);
+        Parts.RespondMissingRights(Argument, DeniedText, '', WriteTables, ReadTables);
     end;
 
     /// <summary>Returns the table this message type filters.</summary>
@@ -142,7 +161,6 @@ codeunit 10078418 "Whse Bin Get Impl ori" implements "Msg Interface ori", "Msg C
         ConflictWhenLbl: Label 'subject and locationCode name different locations.', Comment = 'is-IS=subject og locationCode nefna mismunandi staðsetningar.';
         ConflictNextStepLbl: Label 'Send one location: subject or locationCode.', Comment = 'is-IS=Sendu eina staðsetningu: subject eða locationCode.';
         DeniedWhenLbl: Label 'The caller cannot read bins or, when includeContent is true, bin content.', Comment = 'is-IS=Sá sem kallar getur ekki lesið hólf, eða innihald hólfs þegar includeContent er true.';
-        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Read ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Read ori.';
     begin
         Entry := ContractMgt.ErrorEntry("Bifrost Error Code ori"::MissingParameter, MissingWhenLbl, MissingNextStepLbl);
         Entry.Add('nextStep', MissingNextStepLbl);
@@ -164,8 +182,8 @@ codeunit 10078418 "Whse Bin Get Impl ori" implements "Msg Interface ori", "Msg C
         Entry.Add('nextStep', ConflictNextStepLbl);
         Errors.Add(Entry);
         Clear(Entry);
-        Entry := ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, DeniedWhenLbl, DeniedNextStepLbl);
-        Entry.Add('nextStep', DeniedNextStepLbl);
+        Entry := ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, DeniedWhenLbl, Parts.HelpRightsNextStep());
+        Entry.Add('nextStep', Parts.HelpRightsNextStep());
         Errors.Add(Entry);
         Parts.AddPagingErrors(Errors, true);
         exit(true);
@@ -252,11 +270,10 @@ codeunit 10078418 "Whse Bin Get Impl ori" implements "Msg Interface ori", "Msg C
         Skip: Integer;
         Take: Integer;
         DeniedLbl: Label 'You do not have permission to read bins.', Comment = 'is-IS=Þú hefur ekki heimild til að lesa hólf.';
-        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Read ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Read ori.';
         ProblemsLbl: Label 'The bin query was refused.', Comment = 'is-IS=Fyrirspurn um hólf var hafnað.';
     begin
         if not IsEnabled() then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, DeniedLbl, '', '', '', DeniedNextStepLbl);
+            RespondDenied(Argument, DeniedLbl);
             exit;
         end;
         Argument.AssertIsLicensed();
@@ -391,12 +408,15 @@ codeunit 10078418 "Whse Bin Get Impl ori" implements "Msg Interface ori", "Msg C
     local procedure CanReadContent(var Argument: Record "Message Argument ori"): Boolean
     var
         BinContent: Record "Bin Content";
+        Parts: Codeunit "Whse Contract Parts ori";
+        WriteTables: List of [Integer];
+        ReadTables: List of [Integer];
         DeniedLbl: Label 'You do not have permission to read bin content.', Comment = 'is-IS=Þú hefur ekki heimild til að lesa innihald hólfs.';
-        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Read ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Read ori.';
     begin
         if BinContent.ReadPermission() then
             exit(true);
-        Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, DeniedLbl, 'includeContent', '', '', DeniedNextStepLbl);
+        ReadTables.Add(Database::"Bin Content");
+        Parts.RespondMissingRights(Argument, DeniedLbl, 'includeContent', WriteTables, ReadTables);
         exit(false);
     end;
 

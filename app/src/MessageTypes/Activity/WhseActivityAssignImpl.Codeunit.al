@@ -146,7 +146,7 @@ codeunit 10078442 "Whse Activity Assign Impl ori" implements "Msg Interface ori"
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::RecordNotFound, 'A named activity was not found.', 'Check the activity with Warehouse.Activity.Get.');
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::ConflictingIdentifiers, 'The identifiers of an activity name different activities.', 'Use the activity no. answered by Warehouse.Activity.Get.');
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::PreconditionFailed, 'Business Central refused a value, for example a user who is not a warehouse employee at the location. Nothing is changed.', RefusedNextStep());
-        Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot change warehouse activities, or the assigned user or sorting method field is closed to writes in this company.', DeniedNextStep());
+        Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot change warehouse activities, or the assigned user or sorting method field is closed to writes in this company.', Parts.HelpRightsNextStep());
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::MultipleErrors, 'More than one problem was found before anything was written.', 'Correct every listed problem and send the request again.');
         Parts.AddBusinessCentralError(Errors, 'a subscriber that refuses the change');
         exit(true);
@@ -280,7 +280,7 @@ codeunit 10078442 "Whse Activity Assign Impl ori" implements "Msg Interface ori"
     begin
         Context.Reset();
         if not Helper.HasWritePermission() then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, DeniedLbl, '', '', '', DeniedNextStep());
+            Helper.RespondDenied(Argument, DeniedLbl);
             exit;
         end;
         Argument.AssertIsLicensed();
@@ -483,13 +483,6 @@ codeunit 10078442 "Whse Activity Assign Impl ori" implements "Msg Interface ori"
     local procedure RefusedNextStep(): Text
     var
         NextStepLbl: Label 'Assign a warehouse employee of the activity location, or correct the refused value; nothing was changed.', Comment = 'is-IS=Úthlutaðu starfsmanni vöruhúss á staðsetningu aðgerðarinnar, eða leiðréttu gildið sem var hafnað; engu var breytt.';
-    begin
-        exit(NextStepLbl);
-    end;
-
-    local procedure DeniedNextStep(): Text
-    var
-        NextStepLbl: Label 'Ask an administrator to assign BIFROST Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.';
     begin
         exit(NextStepLbl);
     end;

@@ -189,7 +189,7 @@ codeunit 10078432 "Whse Ship GetSrcDocs Impl ori" implements "Msg Interface ori"
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::InvalidParameter, 'sourceDocument is not one of the listed values, or a date range ends before it starts.', 'Use one of the values listed in the help.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::InvalidParameterFormat, 'A value has the wrong JSON type, sourceNos is not an array of strings, or a date is not YYYY-MM-DD.', 'Send text for codes, an array of strings for sourceNos and dates as YYYY-MM-DD.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::UnknownParameter, 'The request contains a key this type does not accept.', UnknownParameterNextStepLbl);
-        AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot write warehouse shipments or read warehouse requests.', 'Ask an administrator to assign BIFROST Full ori.');
+        AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot write warehouse shipments or read warehouse requests.', Parts.HelpRightsNextStep());
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::MultipleErrors, 'More than one value failed validation.', 'Correct every listed value and send the request again. Nothing was written.');
         Parts.AddBusinessCentralError(Errors, 'a blocked item or customer, or a location without a shipment number series');
         Parts.AddDateErrors(Errors, 'shipmentDateFrom, shipmentDateTo', Context.TextDateNextStep());
@@ -308,12 +308,11 @@ codeunit 10078432 "Whse Ship GetSrcDocs Impl ori" implements "Msg Interface ori"
         Quantity: Decimal;
         HasShipment: Boolean;
         DeniedLbl: Label 'You do not have permission to add source documents to a warehouse shipment.', Comment = 'is-IS=Þú hefur ekki heimild til að bæta upprunaskjölum við vöruhúsaafhendingu.';
-        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.';
         ProblemsLbl: Label 'Nothing was added.', Comment = 'is-IS=Engu var bætt við.';
     begin
         Context.Reset();
         if not HasPermission() then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, DeniedLbl, '', '', '', DeniedNextStepLbl);
+            RespondDenied(Argument, DeniedLbl);
             exit;
         end;
         Argument.AssertIsLicensed();
@@ -726,10 +725,28 @@ codeunit 10078432 "Whse Ship GetSrcDocs Impl ori" implements "Msg Interface ori"
 
     local procedure HasPermission(): Boolean
     var
-        ShipmentHeader: Record "Warehouse Shipment Header";
-        ShipmentLine: Record "Warehouse Shipment Line";
-        WarehouseRequest: Record "Warehouse Request";
+        Parts: Codeunit "Whse Contract Parts ori";
+        WriteTables: List of [Integer];
+        ReadTables: List of [Integer];
     begin
-        exit(ShipmentHeader.WritePermission() and ShipmentLine.WritePermission() and WarehouseRequest.ReadPermission());
+        RequiredRights(WriteTables, ReadTables);
+        exit(Parts.HasRights(WriteTables, ReadTables));
+    end;
+
+    local procedure RequiredRights(var WriteTables: List of [Integer]; var ReadTables: List of [Integer])
+    begin
+        WriteTables.Add(Database::"Warehouse Shipment Header");
+        WriteTables.Add(Database::"Warehouse Shipment Line");
+        ReadTables.Add(Database::"Warehouse Request");
+    end;
+
+    local procedure RespondDenied(var Argument: Record "Message Argument ori"; DeniedText: Text)
+    var
+        Parts: Codeunit "Whse Contract Parts ori";
+        WriteTables: List of [Integer];
+        ReadTables: List of [Integer];
+    begin
+        RequiredRights(WriteTables, ReadTables);
+        Parts.RespondMissingRights(Argument, DeniedText, '', WriteTables, ReadTables);
     end;
 }

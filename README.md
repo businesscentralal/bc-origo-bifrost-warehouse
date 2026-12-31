@@ -162,8 +162,11 @@ Types that need the posting permission: `Warehouse.Shipment.Post`, `Warehouse.Re
    as the app is installed.
 3. Grant permissions:
    - Foundation's `BIFROST Read ori` and `BIFROST Full ori` roles are extended by
-     `BIFROST Whse - Read ori` and `BIFROST Whse - Full ori`; no separate assignment is needed for
-     reads, document creation and posting previews. A posting preview needs `BIFROST Full ori`.
+     `BIFROST Whse - Read ori` and `BIFROST Whse - Full ori`; the extensions need no separate
+     assignment. A posting preview needs `BIFROST Full ori`.
+   - These sets give no rights to Business Central's own tables. The user also needs read or write
+     rights to the warehouse tables the message type uses, from a Business Central permission set; a
+     refusal with `PermissionDenied` names the missing tables and rights.
    - Assign **`BIFROST WhsePost ori`** (*Warehouse Posting Gate*) to users or service principals that
      may post shipments and receipts or register picks and put-aways.
    - Assign **`BIFROST WhseInv ori`** (*Whse Invoice Gate*) as well when they may post a shipment with

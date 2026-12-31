@@ -228,6 +228,8 @@ codeunit 10078467 "Whse Msg Values ori"
         MissingSourcesErr: Label 'sourceDocuments is required and must contain at least one entry.', Comment = 'is-IS=sourceDocuments er nauðsynlegt og verður að innihalda að minnsta kosti eina færslu.';
         NotArrayErr: Label 'sourceDocuments must be an array of objects.', Comment = 'is-IS=sourceDocuments verður að vera fylki hluta.';
         NotObjectErr: Label 'Each entry of sourceDocuments must be an object.', Comment = 'is-IS=Hver færsla í sourceDocuments verður að vera hlutur.';
+        TooLongLbl: Label 'Parameter %1 is longer than %2 characters.', Comment = '%1 = parameter, %2 = maximum, is-IS=Viðfangið %1 er lengra en %2 stafir.';
+        TooLongNextStepLbl: Label 'Send a shorter value.', Comment = 'is-IS=Sendu styttra gildi.';
         UnsupportedSourceErr: Label 'Unsupported sourceType ''%1''. Expected: %2.', Comment = '%1 = sourceType value, %2 = valid values, is-IS=sourceType ''%1'' er ekki stutt. Væntanlegt er: %2.';
     begin
         Clear(Sources);
@@ -260,6 +262,11 @@ codeunit 10078467 "Whse Msg Values ori"
                 exit(false);
             if not CheckSourceText(SourceObject, 'documentNo', Index, Argument) then
                 exit(false);
+            // A longer number would be cut to 20 characters and could match another document (#223).
+            if StrLen(TextValue(SourceObject, 'documentNo')) > 20 then begin
+                Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameterFormat, StrSubstNo(TooLongLbl, LineParameter('sourceDocuments', Index, 'documentNo'), 20), LineParameter('sourceDocuments', Index, 'documentNo'), CopyStr(TextValue(SourceObject, 'documentNo'), 1, 80), 'text', TooLongNextStepLbl);
+                exit(false);
+            end;
             SourceType := TextValue(SourceObject, 'sourceType');
             IsValid := false;
             foreach ValidType in ValidTypes.Split(', ') do

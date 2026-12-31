@@ -38,12 +38,31 @@ codeunit 10078420 "Whse DefaultBin Set Impl ori" implements "Msg Interface ori",
     /// <returns>True when the caller can write Bin Content and read the records the write needs.</returns>
     procedure IsEnabled(): Boolean
     var
-        BinContent: Record "Bin Content";
-        Bin: Record Bin;
-        Item: Record Item;
-        Location: Record Location;
+        Parts: Codeunit "Whse Contract Parts ori";
+        WriteTables: List of [Integer];
+        ReadTables: List of [Integer];
     begin
-        exit(BinContent.WritePermission() and BinContent.ReadPermission() and Bin.ReadPermission() and Item.ReadPermission() and Location.ReadPermission());
+        RequiredRights(WriteTables, ReadTables);
+        exit(Parts.HasRights(WriteTables, ReadTables));
+    end;
+
+    local procedure RequiredRights(var WriteTables: List of [Integer]; var ReadTables: List of [Integer])
+    begin
+        WriteTables.Add(Database::"Bin Content");
+        ReadTables.Add(Database::"Bin Content");
+        ReadTables.Add(Database::Bin);
+        ReadTables.Add(Database::Item);
+        ReadTables.Add(Database::Location);
+    end;
+
+    local procedure RespondDenied(var Argument: Record "Message Argument ori"; DeniedText: Text)
+    var
+        Parts: Codeunit "Whse Contract Parts ori";
+        WriteTables: List of [Integer];
+        ReadTables: List of [Integer];
+    begin
+        RequiredRights(WriteTables, ReadTables);
+        Parts.RespondMissingRights(Argument, DeniedText, '', WriteTables, ReadTables);
     end;
 
     /// <summary>Returns the table this message type filters.</summary>
@@ -127,6 +146,7 @@ codeunit 10078420 "Whse DefaultBin Set Impl ori" implements "Msg Interface ori",
 
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
+        Parts: Codeunit "Whse Contract Parts ori";
         ContractMgt: Codeunit "Msg Contract Mgt ori";
         Entry: JsonObject;
         NotFoundWhenLbl: Label 'The item, location, bin or variant does not exist.', Comment = 'is-IS=Varan, staðsetningin, hólfið eða afbrigðið er ekki til.';
@@ -149,7 +169,6 @@ codeunit 10078420 "Whse DefaultBin Set Impl ori" implements "Msg Interface ori",
         ConflictWhenLbl: Label 'subject and locationCode name different locations.', Comment = 'is-IS=subject og locationCode nefna mismunandi staðsetningar.';
         ConflictNextStepLbl: Label 'Send one location: subject or locationCode.', Comment = 'is-IS=Sendu eina staðsetningu: subject eða locationCode.';
         DeniedWhenLbl: Label 'The caller cannot write bin content.', Comment = 'is-IS=Sá sem kallar getur ekki skrifað innihald hólfs.';
-        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.';
         PlatformWhenLbl: Label 'Business Central rejected the default bin.', Comment = 'is-IS=Business Central hafnaði sjálfgefna hólfinu.';
         PlatformNextStepLbl: Label 'Read the returned text and correct the item, bin or unit of measure.', Comment = 'is-IS=Lestu textann sem kom til baka og leiðréttu vöruna, hólfið eða mælieininguna.';
     begin
@@ -189,8 +208,8 @@ codeunit 10078420 "Whse DefaultBin Set Impl ori" implements "Msg Interface ori",
         Entry.Add('nextStep', ConflictNextStepLbl);
         Errors.Add(Entry);
         Clear(Entry);
-        Entry := ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, DeniedWhenLbl, DeniedNextStepLbl);
-        Entry.Add('nextStep', DeniedNextStepLbl);
+        Entry := ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, DeniedWhenLbl, Parts.HelpRightsNextStep());
+        Entry.Add('nextStep', Parts.HelpRightsNextStep());
         Errors.Add(Entry);
         Clear(Entry);
         Entry := ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, PlatformWhenLbl, PlatformNextStepLbl);
@@ -286,12 +305,11 @@ codeunit 10078420 "Whse DefaultBin Set Impl ori" implements "Msg Interface ori",
         RequestJson: JsonObject;
         Payload: JsonObject;
         DeniedLbl: Label 'You do not have permission to set the default bin.', Comment = 'is-IS=Þú hefur ekki heimild til að setja sjálfgefið hólf.';
-        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.';
         ProblemsLbl: Label 'Nothing was written.', Comment = 'is-IS=Ekkert var skrifað.';
     begin
         Context.Reset();
         if not IsEnabled() then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, DeniedLbl, '', '', '', DeniedNextStepLbl);
+            RespondDenied(Argument, DeniedLbl);
             exit;
         end;
         Argument.AssertIsLicensed();

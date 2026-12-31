@@ -4,6 +4,10 @@ using Microsoft.Warehouse.Activity;
 using Microsoft.Warehouse.Request;
 using Microsoft.Warehouse.Setup;
 using Microsoft.Inventory.Location;
+using Microsoft.Inventory.Item;
+using Microsoft.Sales.Document;
+using Microsoft.Purchases.Document;
+using Microsoft.Service.Document;
 using Origo.Bifrost;
 
 /// <summary>
@@ -394,37 +398,37 @@ codeunit 10078459 "Whse Contract Parts ori"
     /// <summary>The help nextStep of a missing table right.</summary>
     internal procedure HelpRightsNextStep(): Text
     var
-        NextStepTok: Label 'Ask an administrator to give you a permission set with these rights.', Locked = true;
+        HelpOnlyTok: Label 'Ask an administrator to give you a permission set with these rights.', Locked = true;
     begin
-        exit(NextStepTok);
+        exit(HelpOnlyTok);
     end;
 
     /// <summary>The help nextStep of the types that need table rights and the posting gate.</summary>
     internal procedure HelpGateNextStep(): Text
     var
-        NextStepTok: Label 'Ask an administrator to give you a permission set with the missing table rights, and to assign BIFROST WhsePost ori when that set is missing.', Locked = true;
+        HelpOnlyTok: Label 'Ask an administrator to give you a permission set with the missing table rights, and to assign BIFROST WhsePost ori when that set is missing.', Locked = true;
     begin
-        exit(NextStepTok);
+        exit(HelpOnlyTok);
     end;
 
     /// <summary>The help nextStep of the types that also need the invoicing gate.</summary>
     internal procedure HelpInvoiceGateNextStep(): Text
     var
-        NextStepTok: Label 'Ask an administrator to give you a permission set with the missing table rights, and to assign BIFROST WhsePost ori, plus BIFROST WhseInv ori for invoice true, when that set is missing.', Locked = true;
+        HelpOnlyTok: Label 'Ask an administrator to give you a permission set with the missing table rights, and to assign BIFROST WhsePost ori, plus BIFROST WhseInv ori for invoice true, when that set is missing.', Locked = true;
     begin
-        exit(NextStepTok);
+        exit(HelpOnlyTok);
     end;
 
     /// <summary>The help nextStep of Warehouse.Document.Update, which also refuses closed fields.</summary>
     internal procedure HelpUpdateNextStep(): Text
     var
-        NextStepTok: Label 'Ask an administrator to give you a permission set with the missing rights, or leave out a field that is closed to writes.', Locked = true;
+        HelpOnlyTok: Label 'Ask an administrator to give you a permission set with the missing rights, or leave out a field that is closed to writes.', Locked = true;
     begin
-        exit(NextStepTok);
+        exit(HelpOnlyTok);
     end;
 
     /// <summary>
-    /// Refuses when the released warehouse requests of the source document exist and none is at a location that
+    /// Refuses when the outstanding inventory lines of the source document exist and none is at a location that
     /// requires receipt (inbound) or shipment (outbound). Call only when no warehouse document holds lines for it (#223).
     /// </summary>
     /// <param name="Argument">Receives the refusal.</param>
@@ -437,10 +441,10 @@ codeunit 10078459 "Whse Contract Parts ori"
     /// <returns>True when the refusal was written.</returns>
     internal procedure RefuseLocationWithoutHandling(var Argument: Record "Message Argument ori"; IsShipment: Boolean; SourceTableNo: Integer; SourceSubtype: Integer; DocumentNo: Code[20]; DocumentParameter: Text; SourceType: Text): Boolean
     var
-        WarehouseRequest: Record "Warehouse Request";
         WarehouseSetup: Record "Warehouse Setup";
         Location: Record Location;
         LocationCodes: List of [Code[10]];
+        SourceLocations: List of [Code[10]];
         LocationCode: Code[10];
         Names: Text;
         Message: Text;
@@ -456,17 +460,11 @@ codeunit 10078459 "Whse Contract Parts ori"
         ReceiptBlankNextStepLbl: Label 'Turn on Require Receive in Warehouse Setup, or set a location on the lines, and send the request again.', Comment = 'is-IS=Kveiktu á Krefjast móttöku í grunni vöruhúss eða settu birgðageymslu á línurnar og sendu beiðnina aftur.';
         ShipmentBlankNextStepLbl: Label 'Turn on Require Shipment in Warehouse Setup, or set a location on the lines, and send the request again.', Comment = 'is-IS=Kveiktu á Krefjast afhendingar í grunni vöruhúss eða settu birgðageymslu á línurnar og sendu beiðnina aftur.';
     begin
-        if IsShipment then
-            WarehouseRequest.SetRange(Type, WarehouseRequest.Type::Outbound)
-        else
-            WarehouseRequest.SetRange(Type, WarehouseRequest.Type::Inbound);
-        WarehouseRequest.SetSourceFilter(SourceTableNo, SourceSubtype, DocumentNo);
-        WarehouseRequest.SetRange("Document Status", WarehouseRequest."Document Status"::Released);
-        WarehouseRequest.SetRange("Completely Handled", false);
-        if not WarehouseRequest.FindSet() then
+        // Business Central writes no warehouse request at a location without handling, so the order's own lines decide.
+        SourceLocations := OutstandingLocations(SourceTableNo, SourceSubtype, DocumentNo);
+        if SourceLocations.Count() = 0 then
             exit(false);
-        repeat
-            LocationCode := WarehouseRequest."Location Code";
+        foreach LocationCode in SourceLocations do begin
             if LocationCode = '' then begin
                 if not WarehouseSetup.Get() then
                     Clear(WarehouseSetup);
@@ -486,7 +484,7 @@ codeunit 10078459 "Whse Contract Parts ori"
             end;
             if Handles then
                 exit(false);
-        until WarehouseRequest.Next() = 0;
+        end;
 
         foreach LocationCode in LocationCodes do begin
             if Names <> '' then
@@ -515,6 +513,63 @@ codeunit 10078459 "Whse Contract Parts ori"
             end;
         Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, Message, DocumentParameter, DocumentNo, '', NextStep);
         exit(true);
+    end;
+
+    local procedure OutstandingLocations(SourceTableNo: Integer; SourceSubtype: Integer; DocumentNo: Code[20]) Locations: List of [Code[10]]
+    var
+        SalesLine: Record "Sales Line";
+        PurchaseLine: Record "Purchase Line";
+        ServiceLine: Record "Service Line";
+    begin
+        case SourceTableNo of
+            Database::"Sales Line":
+                begin
+                    SalesLine.SetRange("Document Type", "Sales Document Type".FromInteger(SourceSubtype));
+                    SalesLine.SetRange("Document No.", DocumentNo);
+                    SalesLine.SetRange(Type, SalesLine.Type::Item);
+                    SalesLine.SetRange("Drop Shipment", false);
+                    SalesLine.SetFilter("Outstanding Quantity", '>0');
+                    if SalesLine.FindSet() then
+                        repeat
+                            AddInventoryLocation(Locations, SalesLine."No.", SalesLine."Location Code");
+                        until SalesLine.Next() = 0;
+                end;
+            Database::"Purchase Line":
+                begin
+                    PurchaseLine.SetRange("Document Type", "Purchase Document Type".FromInteger(SourceSubtype));
+                    PurchaseLine.SetRange("Document No.", DocumentNo);
+                    PurchaseLine.SetRange(Type, PurchaseLine.Type::Item);
+                    PurchaseLine.SetRange("Drop Shipment", false);
+                    PurchaseLine.SetFilter("Outstanding Quantity", '>0');
+                    if PurchaseLine.FindSet() then
+                        repeat
+                            AddInventoryLocation(Locations, PurchaseLine."No.", PurchaseLine."Location Code");
+                        until PurchaseLine.Next() = 0;
+                end;
+            Database::"Service Line":
+                begin
+                    ServiceLine.SetRange("Document Type", "Service Document Type".FromInteger(SourceSubtype));
+                    ServiceLine.SetRange("Document No.", DocumentNo);
+                    ServiceLine.SetRange(Type, ServiceLine.Type::Item);
+                    ServiceLine.SetFilter("Outstanding Quantity", '>0');
+                    if ServiceLine.FindSet() then
+                        repeat
+                            AddInventoryLocation(Locations, ServiceLine."No.", ServiceLine."Location Code");
+                        until ServiceLine.Next() = 0;
+                end;
+        end;
+    end;
+
+    local procedure AddInventoryLocation(var Locations: List of [Code[10]]; ItemNo: Code[20]; LocationCode: Code[10])
+    var
+        Item: Record Item;
+    begin
+        if not Item.Get(ItemNo) then
+            exit;
+        if Item.Type <> Item.Type::Inventory then
+            exit;
+        if not Locations.Contains(LocationCode) then
+            Locations.Add(LocationCode);
     end;
 
     /// <summary>Lists the refusal of a type whose caller lacks a table right.</summary>

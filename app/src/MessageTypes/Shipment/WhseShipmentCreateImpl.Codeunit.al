@@ -420,6 +420,10 @@ codeunit 10078406 "Whse Shipment Create Impl ori" implements "Msg Interface ori"
             exit(false);
         end;
         ExistingNos := FindHeadersForSource(Database::"Service Line", ServiceHeader."Document Type".AsInteger(), DocumentNo);
+        // Checked before creation: Business Central raises its own error for a service order at such a location.
+        if ExistingNos.Count() = 0 then
+            if RefusedForLocation(Argument, 'SERVICEORDER', DocumentNo, DocumentParameter, 'ServiceOrder') then
+                exit(false);
         GetServiceSource.CreateFromServiceOrderHideDialog(ServiceHeader);
         CreatedHeaderNo := SelectHeader(ExistingNos, FindHeadersForSource(Database::"Service Line", ServiceHeader."Document Type".AsInteger(), DocumentNo), AlreadyExisted);
         exit(true);

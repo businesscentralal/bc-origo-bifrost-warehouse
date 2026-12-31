@@ -63,16 +63,18 @@ codeunit 97095 "Whse Service Source Tests ori"
     var
         ServiceHeader: Record "Service Header";
         Location: Record Location;
+        ReleaseServiceDocument: Codeunit "Release Service Document";
         Response: JsonObject;
         RequestText: Text;
         Expected1Tok: Label 'No Warehouse Shipment was created for ServiceOrder ''%1''. Require Shipment is off on the Location card of: %2.', Locked = true;
         Expected2Tok: Label 'Engin vöruhúsaafhending var stofnuð fyrir ServiceOrder ''%1''. Krefjast afhendingar er ekki valið á birgðageymsluspjaldi: %2.', Locked = true;
     begin
-        PrepareServiceOrder(ServiceHeader, Location, true);
+        PrepareServiceOrder(ServiceHeader, Location, false);
         Location.Get(Location.Code);
         Location."Require Shipment" := false;
         Location."Require Pick" := false;
         Location.Modify();
+        ReleaseServiceDocument.PerformManualRelease(ServiceHeader);
         RequestText := '{"sourceDocuments":[{"sourceType":"ServiceOrder","documentNo":"' + ServiceHeader."No." + '"}]}';
 
         ReceiptHelper.RunMessageInLanguage("Message Type ori"::"Warehouse.Shipment.Create", '', RequestText, Response, 1033);

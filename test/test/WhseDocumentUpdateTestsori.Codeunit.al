@@ -297,11 +297,12 @@ codeunit 97009 "Whse Document Update Tests ori"
         English: JsonObject;
         Icelandic: JsonObject;
     begin
-        // The field is opened again before anything is asserted, so a failure leaves no closed field behind.
         Helper.CloseFieldForWrite(TableNo, FieldNo);
         English := Helper.RunTypeInLanguage(Enum::"Message Type ori"::"Warehouse.Document.Update", '', RequestText, 1033);
         Icelandic := Helper.RunTypeInLanguage(Enum::"Message Type ori"::"Warehouse.Document.Update", '', RequestText, 1039);
         Helper.OpenFieldForWrite(TableNo, FieldNo);
+        // Committed, because the dispatch committed the closed field: a failed assert would otherwise close it for the next test.
+        Commit();
 
         AssertClosedFieldAnswer(English, 1033, TableNo, FieldNo, ExpectedParameter, 'Field %1 is restricted for write on table %2.', 'Leave the field out; an administrator has closed it to writes.');
         AssertClosedFieldAnswer(Icelandic, 1039, TableNo, FieldNo, ExpectedParameter, 'Ekki er heimilt að skrifa í reitinn %1 í töflunni %2.', 'Slepptu reitnum; stjórnandi hefur lokað fyrir skrif í hann.');

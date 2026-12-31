@@ -139,7 +139,7 @@ codeunit 10078434 "Whse Shipment Reopen Impl ori" implements "Msg Interface ori"
         Parts.AddLookupErrors(Errors, 'Warehouse Shipment Header', 'systemId, recordSystemId, id, shipmentNo, no');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::UnknownParameter, 'The request contains a key this type does not accept.', UnknownParameterNextStepLbl);
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PreconditionFailed, 'Open pick lines or pick worksheet lines exist for the shipment.', 'Register or delete the picks first.');
-        AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot write warehouse shipments.', 'Ask an administrator to assign BIFROST Whse - Full ori.');
+        AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot write warehouse shipments.', 'Ask an administrator to assign BIFROST Full ori.');
         Parts.AddBusinessCentralError(Errors, 'a subscriber that refuses the reopen');
         exit(true);
     end;
@@ -151,7 +151,7 @@ codeunit 10078434 "Whse Shipment Reopen Impl ori" implements "Msg Interface ori"
     var
         Parts: Codeunit "Whse Contract Parts ori";
     begin
-        Parts.WriteEffect(Effect, 'Sets the warehouse shipment status to Open and reopens its pick request. Release it again with Warehouse.Shipment.Release.', 'BIFROST Whse - Full ori', true);
+        Parts.WriteEffect(Effect, 'Sets the warehouse shipment status to Open and reopens its pick request. Release it again with Warehouse.Shipment.Release.', 'BIFROST Full ori', true);
         exit(true);
     end;
 
@@ -221,7 +221,7 @@ codeunit 10078434 "Whse Shipment Reopen Impl ori" implements "Msg Interface ori"
             'Reopening a shipment that is already open is not an error: the call answers success with changed false and writes nothing. ' +
             'The call is refused as PreconditionFailed, with nothing written, while the shipment still has pick lines (activity type Pick) or lines in a pick worksheet. Register the picks with Warehouse.Pick.Register or delete them first; Warehouse.Activity.Get with activityType Pick finds them. ' +
             'Reopening is what Business Central does with the Reopen action: the status becomes Open and the pick request is reopened, so lines can be added with Warehouse.Shipment.GetSourceDocuments. Release the shipment again with Warehouse.Shipment.Release before picks are created. ' +
-            'The caller needs write permission on warehouse shipments and pick requests (BIFROST Whse - Full ori). Nothing is posted; the change is committed.';
+            'The caller needs write permission on warehouse shipments and pick requests (BIFROST Full ori). Nothing is posted; the change is committed.';
         exit(true);
     end;
 
@@ -245,7 +245,7 @@ codeunit 10078434 "Whse Shipment Reopen Impl ori" implements "Msg Interface ori"
         IdentifierKey: Text;
         Received: Text;
         DeniedLbl: Label 'You do not have permission to reopen a warehouse shipment.', Comment = 'is-IS=Þú hefur ekki heimild til að opna vöruhúsaafhendingu aftur.';
-        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Whse - Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.';
+        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.';
         ProblemsLbl: Label 'Nothing was reopened.', Comment = 'is-IS=Ekkert var opnað aftur.';
         PicksLbl: Label 'Warehouse shipment %1 has open pick lines or pick worksheet lines.', Comment = '%1 = shipment no., is-IS=Vöruhúsaafhending %1 hefur opnar tínslulínur eða línur í tínsluvinnublaði.';
         PicksNextStepLbl: Label 'Register or delete the picks first.', Comment = 'is-IS=Skráðu eða eyddu tínslunum fyrst.';

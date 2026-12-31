@@ -165,7 +165,7 @@ codeunit 10078463 "Whse ActLine ChgBin Impl ori" implements "Msg Interface ori",
     var
         Parts: Codeunit "Whse Contract Parts ori";
     begin
-        Parts.WriteEffect(Effect, 'Changes Bin Code, and Zone Code when the bin is in another zone, on one activity line.', 'BIFROST Whse - Full ori', true);
+        Parts.WriteEffect(Effect, 'Changes Bin Code, and Zone Code when the bin is in another zone, on one activity line.', 'BIFROST Full ori', true);
         exit(true);
     end;
 
@@ -270,7 +270,7 @@ codeunit 10078463 "Whse ActLine ChgBin Impl ori" implements "Msg Interface ori",
         BinPresent: Boolean;
         Changed: Boolean;
         DeniedLbl: Label 'You do not have permission to change warehouse activity lines.', Comment = 'is-IS=Þú hefur ekki heimild til að breyta línum vöruhúsaaðgerða.';
-        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Whse - Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.';
+        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.';
         ProblemsLbl: Label 'Nothing was written.', Comment = 'is-IS=Ekkert var skrifað.';
         MissingLbl: Label 'binCode is required.', Comment = 'is-IS=binCode er nauðsynlegt.';
         MissingNextStepLbl: Label 'Send the new bin in binCode.', Comment = 'is-IS=Sendu nýja hólfið í binCode.';

@@ -132,7 +132,7 @@ codeunit 97055 "Whse Adjustment Calc Tests ori"
         LibraryLowerPermissions.PushPermissionSetWithoutDefaults('Whse NoRead Test ori');
         MessageTypeInterface := Enum::"Message Type ori"::"Warehouse.Adjustment.Calculate";
         Assert.IsFalse(MessageTypeInterface.IsEnabled(), 'Calculate must be disabled without item journal write permission.');
-        ContractAssert.AssertPermissionNextSteps(MessageTypeInterface, 'Ask an administrator to assign BIFROST Whse - Full ori.', 'Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.');
+        ContractAssert.AssertPermissionNextSteps(MessageTypeInterface, 'Ask an administrator to assign BIFROST Full ori.', 'Biddu stjórnanda um að úthluta BIFROST Full ori.');
     end;
 
     /// <summary>#68 item 1: the empty line Business Central leaves after posting does not block the calculation (1033).</summary>

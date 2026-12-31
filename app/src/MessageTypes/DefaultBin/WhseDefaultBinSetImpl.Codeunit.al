@@ -149,7 +149,7 @@ codeunit 10078420 "Whse DefaultBin Set Impl ori" implements "Msg Interface ori",
         ConflictWhenLbl: Label 'subject and locationCode name different locations.', Comment = 'is-IS=subject og locationCode nefna mismunandi staðsetningar.';
         ConflictNextStepLbl: Label 'Send one location: subject or locationCode.', Comment = 'is-IS=Sendu eina staðsetningu: subject eða locationCode.';
         DeniedWhenLbl: Label 'The caller cannot write bin content.', Comment = 'is-IS=Sá sem kallar getur ekki skrifað innihald hólfs.';
-        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Whse - Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.';
+        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.';
         PlatformWhenLbl: Label 'Business Central rejected the default bin.', Comment = 'is-IS=Business Central hafnaði sjálfgefna hólfinu.';
         PlatformNextStepLbl: Label 'Read the returned text and correct the item, bin or unit of measure.', Comment = 'is-IS=Lestu textann sem kom til baka og leiðréttu vöruna, hólfið eða mælieininguna.';
     begin
@@ -207,7 +207,7 @@ codeunit 10078420 "Whse DefaultBin Set Impl ori" implements "Msg Interface ori",
     var
         Parts: Codeunit "Whse Contract Parts ori";
     begin
-        Parts.WriteEffect(Effect, 'Sets the default bin for an item. Sending the bin that is already the default writes nothing.', 'BIFROST Whse - Full ori', true);
+        Parts.WriteEffect(Effect, 'Sets the default bin for an item. Sending the bin that is already the default writes nothing.', 'BIFROST Full ori', true);
         exit(true);
     end;
 
@@ -266,7 +266,7 @@ codeunit 10078420 "Whse DefaultBin Set Impl ori" implements "Msg Interface ori",
             'The location must have bins and the bin must exist at it. A bin that blocks movement (Inbound, Outbound or All) is refused. ' +
             'On a directed put-away and pick location the bin must have a zone and a bin type that allows both put-away and pick; a basic location has no such check. ' +
             'Missing values are all listed together; a record that is not found (location, item, bin, variant) is answered as soon as it is met. If Business Central rejects the change, nothing is kept. ' +
-            'The caller needs BIFROST Whse - Full ori. Create the bin first with Warehouse.Bin.Create when it does not exist.';
+            'The caller needs BIFROST Full ori. Create the bin first with Warehouse.Bin.Create when it does not exist.';
         exit(true);
     end;
 
@@ -286,7 +286,7 @@ codeunit 10078420 "Whse DefaultBin Set Impl ori" implements "Msg Interface ori",
         RequestJson: JsonObject;
         Payload: JsonObject;
         DeniedLbl: Label 'You do not have permission to set the default bin.', Comment = 'is-IS=Þú hefur ekki heimild til að setja sjálfgefið hólf.';
-        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Whse - Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.';
+        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.';
         ProblemsLbl: Label 'Nothing was written.', Comment = 'is-IS=Ekkert var skrifað.';
     begin
         Context.Reset();

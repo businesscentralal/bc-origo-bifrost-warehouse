@@ -192,7 +192,7 @@ codeunit 10078444 "Whse Rcpt CrossDock Impl ori" implements "Msg Interface ori",
     var
         Parts: Codeunit "Whse Contract Parts ori";
     begin
-        Parts.WriteEffect(Effect, 'Replaces only selected receipt cross-dock working suggestions and quantities. apply false rolls the calculation back. Nothing is posted; expectedCount is not required.', 'BIFROST Whse - Full ori', false);
+        Parts.WriteEffect(Effect, 'Replaces only selected receipt cross-dock working suggestions and quantities. apply false rolls the calculation back. Nothing is posted; expectedCount is not required.', 'BIFROST Full ori', false);
         exit(true);
     end;
 
@@ -452,7 +452,7 @@ codeunit 10078444 "Whse Rcpt CrossDock Impl ori" implements "Msg Interface ori",
 
     local procedure PermissionNextStep(): Text
     var
-        NextStepLbl: Label 'Ask an administrator to assign BIFROST Whse - Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.';
+        NextStepLbl: Label 'Ask an administrator to assign BIFROST Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.';
     begin
         exit(NextStepLbl);
     end;

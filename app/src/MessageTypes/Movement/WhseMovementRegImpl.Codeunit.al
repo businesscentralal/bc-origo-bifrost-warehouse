@@ -176,7 +176,7 @@ codeunit 10078422 "Whse Movement Reg Impl ori" implements "Msg Interface ori", "
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::UnknownParameter, 'The request contains a key this type does not accept.', UnknownParameterNextStepLbl);
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::ConflictingIdentifiers, 'movementNo and systemId name different movements.', 'Send one movement.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::InvalidParameter, 'qtyToHandle is negative or greater than the outstanding quantity.', 'Send a quantity from zero up to the outstanding quantity.');
-        AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot write the warehouse documents, or does not hold the warehouse posting gate.', 'Ask an administrator to assign BIFROST Whse - Full ori and BIFROST WhsePost ori.');
+        AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot write the warehouse documents, or does not hold the warehouse posting gate.', 'Ask an administrator to assign BIFROST Full ori and BIFROST WhsePost ori.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::MultipleErrors, 'More than one value failed validation.', 'Correct every listed value and send the request again. Nothing was registered.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::BusinessCentralError, 'Business Central rejected the registration.', 'Read the returned text and correct the movement.');
         Parts.AddConfirmationErrors(Errors);
@@ -190,7 +190,7 @@ codeunit 10078422 "Whse Movement Reg Impl ori" implements "Msg Interface ori", "
     var
         Parts: Codeunit "Whse Contract Parts ori";
     begin
-        Parts.IrreversibleEffect("Message Type ori"::"Warehouse.Movement.Register", Effect, 'Registers a warehouse movement through the warehouse activity register. Business Central commits the warehouse entries.', 'BIFROST Whse - Full ori and BIFROST WhsePost ori');
+        Parts.IrreversibleEffect("Message Type ori"::"Warehouse.Movement.Register", Effect, 'Registers a warehouse movement through the warehouse activity register. Business Central commits the warehouse entries.', 'BIFROST Full ori and BIFROST WhsePost ori');
         exit(true);
     end;
 
@@ -262,7 +262,7 @@ codeunit 10078422 "Whse Movement Reg Impl ori" implements "Msg Interface ori", "
     /// <returns>True. The notes hold the edge cases of movement registration.</returns>
     procedure GetNotes(var Notes: Text): Boolean
     begin
-        Notes := 'Registration commits. The caller needs both BIFROST Whse - Full ori and BIFROST WhsePost ori; without the posting set the call is refused before the movement is read. ' +
+        Notes := 'Registration commits. The caller needs both BIFROST Full ori and BIFROST WhsePost ori; without the posting set the call is refused before the movement is read. ' +
             'Send no lines to register the quantity to handle already on the movement. Send lines to change the quantity to handle first; a quantity from zero up to the outstanding quantity of that line is accepted, anything else is refused. ' +
             'A movement has a take line and a place line for each piece of work. When the line sent has exactly one other line with the same item, variant, unit of measure and outstanding quantity, that line gets the same quantity to handle. If several lines match or none does, send every line you want to change, take and place alike. ' +
             'The registered quantity is the sum of the quantity to handle on the take lines. If it is zero, or the movement has no lines, the call is refused with PreconditionFailed and nothing is registered. ' +
@@ -291,7 +291,7 @@ codeunit 10078422 "Whse Movement Reg Impl ori" implements "Msg Interface ori", "
         Payload: JsonObject;
         PlannedLines: JsonArray;
         DeniedLbl: Label 'You do not have permission to register a warehouse movement.', Comment = 'is-IS=Þú hefur ekki heimild til að skrá vöruhúsafærslu.';
-        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Whse - Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.';
+        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.';
         ProblemsLbl: Label 'Nothing was registered.', Comment = 'is-IS=Ekkert var skráð.';
         NothingLbl: Label 'Warehouse movement %1 has zero quantity to handle on every line.', Comment = '%1 = movement no., is-IS=Vöruhúsafærsla %1 er með núllmagn til meðhöndlunar á hverri línu.';
         NothingNextStepLbl: Label 'Set Qty. to Handle on at least one movement line.', Comment = 'is-IS=Settu magn til meðhöndlunar á að minnsta kosti eina færslulínu.';

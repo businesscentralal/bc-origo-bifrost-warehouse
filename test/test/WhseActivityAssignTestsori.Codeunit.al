@@ -186,7 +186,7 @@ codeunit 97008 "Whse Activity Assign Tests ori"
         LibraryLowerPermissions.PushPermissionSetWithoutDefaults('Whse NoRead Test ori');
         MessageTypeInterface := Enum::"Message Type ori"::"Warehouse.Activity.Assign";
         Assert.IsFalse(MessageTypeInterface.IsEnabled(), 'Assign must be disabled without activity write permission.');
-        ContractAssert.AssertPermissionNextSteps(MessageTypeInterface, 'Ask an administrator to assign BIFROST Whse - Full ori.', 'Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.');
+        ContractAssert.AssertPermissionNextSteps(MessageTypeInterface, 'Ask an administrator to assign BIFROST Full ori.', 'Biddu stjórnanda um að úthluta BIFROST Full ori.');
     end;
 
     /// <summary>AC07: discovery text and refusals answer in English (1033) and Icelandic (1039).</summary>

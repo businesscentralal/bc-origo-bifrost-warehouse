@@ -102,7 +102,7 @@ codeunit 97058 "Whse ActLine Split Tests ori"
         LibraryLowerPermissions.PushPermissionSetWithoutDefaults('Whse NoRead Test ori');
         MessageTypeInterface := Enum::"Message Type ori"::"Warehouse.ActivityLine.Split";
         Assert.IsFalse(MessageTypeInterface.IsEnabled(), 'Split must be disabled without activity write permission.');
-        ContractAssert.AssertPermissionNextSteps(MessageTypeInterface, 'Ask an administrator to assign BIFROST Whse - Full ori.', 'Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.');
+        ContractAssert.AssertPermissionNextSteps(MessageTypeInterface, 'Ask an administrator to assign BIFROST Full ori.', 'Biddu stjórnanda um að úthluta BIFROST Full ori.');
     end;
 
     local procedure CreateMovement(Quantity: Decimal): Code[20]

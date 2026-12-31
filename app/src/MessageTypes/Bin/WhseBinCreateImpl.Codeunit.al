@@ -194,7 +194,7 @@ codeunit 10078419 "Whse Bin Create Impl ori" implements "Msg Interface ori", "Ms
         ConflictWhenLbl: Label 'subject and locationCode name different locations.', Comment = 'is-IS=subject og locationCode nefna mismunandi staðsetningar.';
         ConflictNextStepLbl: Label 'Send one location: subject or locationCode.', Comment = 'is-IS=Sendu eina staðsetningu: subject eða locationCode.';
         DeniedWhenLbl: Label 'The caller cannot write bins.', Comment = 'is-IS=Sá sem kallar getur ekki skrifað hólf.';
-        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Whse - Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.';
+        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.';
         ManyWhenLbl: Label 'More than one bin failed validation.', Comment = 'is-IS=Fleiri en eitt hólf féll á sannprófun.';
         ManyNextStepLbl: Label 'Correct every listed bin and send the request again. Nothing was written.', Comment = 'is-IS=Leiðréttu hvert skráð hólf og sendu beiðnina aftur. Ekkert var skrifað.';
         PlatformWhenLbl: Label 'Business Central rejected the bin.', Comment = 'is-IS=Business Central hafnaði hólfinu.';
@@ -263,7 +263,7 @@ codeunit 10078419 "Whse Bin Create Impl ori" implements "Msg Interface ori", "Ms
     var
         Parts: Codeunit "Whse Contract Parts ori";
     begin
-        Parts.WriteEffect(Effect, 'Creates bins at a location. The same call is not idempotent: a second call with the same code is refused.', 'BIFROST Whse - Full ori', false);
+        Parts.WriteEffect(Effect, 'Creates bins at a location. The same call is not idempotent: a second call with the same code is refused.', 'BIFROST Full ori', false);
         exit(true);
     end;
 
@@ -325,7 +325,7 @@ codeunit 10078419 "Whse Bin Create Impl ori" implements "Msg Interface ori", "Ms
             'Basic location: zoneCode and binTypeCode must be left out or blank. Directed put-away and pick location: both are required, the zone must exist at the location and the bin type must exist. ' +
             'blockMovement is blank, Inbound, Outbound or All, in any letter case. empty can only be omitted or true; a new bin is always empty until stock is posted, so true is accepted and changes nothing. Empty text and null values are treated as not sent. ' +
             'A key that is not a bin field is refused as UnknownParameter, and the parameter names the bin by position, for example bins[1].code. ' +
-            'Calling the same request again is refused because the codes now exist. Default bins for items are set separately with Warehouse.DefaultBin.Set. The caller needs BIFROST Whse - Full ori. ' +
+            'Calling the same request again is refused because the codes now exist. Default bins for items are set separately with Warehouse.DefaultBin.Set. The caller needs BIFROST Full ori. ' +
             'Staged file: the fields of a record are named as in Business Central (Code, Description, ZoneCode, BinTypeCode, BinRanking, BlockMovement, Dedicated, Empty, MaximumWeight, WarehouseClassCode and every other writable Bin field). Code is required and unique in the file; LocationCode comes from the request and is refused in a record. ZoneCode, BinTypeCode, BinRanking, BlockMovement and Dedicated are applied first, in that order. ' +
             'A staged record writes only the fields it sends: on a directed location BinRanking and the other values Business Central copies from the zone stay when they are left out, while the bins array writes ranking 0 when ranking is left out. ' +
             'Refusals of the bins array name bins[n], n from 0, and several problems answer MultipleErrors. Refusals of a staged record name stagingId[n].fields.<jsonName>, n from 1, and several problems answer InvalidLine; problems in the request itself are answered before the file is read. A refused call can be sent again with the same file. ' +
@@ -351,7 +351,7 @@ codeunit 10078419 "Whse Bin Create Impl ori" implements "Msg Interface ori", "Ms
         Payload: JsonObject;
         LocationCode: Code[10];
         DeniedLbl: Label 'You do not have permission to create bins.', Comment = 'is-IS=Þú hefur ekki heimild til að stofna hólf.';
-        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Whse - Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.';
+        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.';
         ProblemsLbl: Label 'Nothing was written.', Comment = 'is-IS=Ekkert var skrifað.';
     begin
         Context.Reset();

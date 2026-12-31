@@ -28,9 +28,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Table Whse Posting ori - Field Primary Key - Property Caption</note>
         </trans-unit>
         <trans-unit id="Codeunit 3656480819 - Method 69683166 - NamedType 680257497" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask an administrator to assign BIFROST Whse - Full ori.</source>
-          <target>Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</note>
+          <source>Ask an administrator to assign BIFROST Full ori.</source>
+          <target>Biddu stjórnanda um að úthluta BIFROST Full ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Activity Assign Impl ori - Method DeniedNextStep - NamedType NextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3656480819 - Method 3571782927 - NamedType 286034047" size-unit="char" translate="yes" xml:space="preserve">
@@ -160,9 +160,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Activity Get Impl ori - Method ExecuteBifrostTask - NamedType DeniedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3969354362 - Method 3571782927 - NamedType 3389031044" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask an administrator to assign BIFROST Whse - Read ori.</source>
-          <target>Biddu stjórnanda um að úthluta BIFROST Whse - Read ori.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Read ori.</note>
+          <source>Ask an administrator to assign BIFROST Read ori.</source>
+          <target>Biddu stjórnanda um að úthluta BIFROST Read ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Read ori.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Activity Get Impl ori - Method ExecuteBifrostTask - NamedType DeniedNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3969354362 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
@@ -256,9 +256,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse ActLine ChgBin Impl ori - Method ExecuteBifrostTask - NamedType DeniedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3189497968 - Method 3571782927 - NamedType 3389031044" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask an administrator to assign BIFROST Whse - Full ori.</source>
-          <target>Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</note>
+          <source>Ask an administrator to assign BIFROST Full ori.</source>
+          <target>Biddu stjórnanda um að úthluta BIFROST Full ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse ActLine ChgBin Impl ori - Method ExecuteBifrostTask - NamedType DeniedNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3189497968 - Method 3571782927 - NamedType 1300278838" size-unit="char" translate="yes" xml:space="preserve">
@@ -448,9 +448,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse ActLine SetQty Impl ori - Method ExecuteBifrostTask - NamedType DeniedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 504035205 - Method 3571782927 - NamedType 3389031044" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask an administrator to assign BIFROST Whse - Full ori.</source>
-          <target>Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</note>
+          <source>Ask an administrator to assign BIFROST Full ori.</source>
+          <target>Biddu stjórnanda um að úthluta BIFROST Full ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse ActLine SetQty Impl ori - Method ExecuteBifrostTask - NamedType DeniedNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 504035205 - Method 3571782927 - NamedType 1300278838" size-unit="char" translate="yes" xml:space="preserve">
@@ -574,9 +574,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse ActLine Split Impl ori - Method ExecuteBifrostTask - NamedType DeniedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2646369881 - Method 3571782927 - NamedType 3389031044" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask an administrator to assign BIFROST Whse - Full ori.</source>
-          <target>Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</note>
+          <source>Ask an administrator to assign BIFROST Full ori.</source>
+          <target>Biddu stjórnanda um að úthluta BIFROST Full ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse ActLine Split Impl ori - Method ExecuteBifrostTask - NamedType DeniedNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2646369881 - Method 3571782927 - NamedType 1300278838" size-unit="char" translate="yes" xml:space="preserve">
@@ -688,9 +688,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse ActLine Track Impl ori - Method ExecuteBifrostTask - NamedType DeniedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1320428310 - Method 3571782927 - NamedType 3389031044" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask an administrator to assign BIFROST Whse - Full ori.</source>
-          <target>Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</note>
+          <source>Ask an administrator to assign BIFROST Full ori.</source>
+          <target>Biddu stjórnanda um að úthluta BIFROST Full ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse ActLine Track Impl ori - Method ExecuteBifrostTask - NamedType DeniedNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1320428310 - Method 3571782927 - NamedType 1300278838" size-unit="char" translate="yes" xml:space="preserve">
@@ -868,9 +868,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Adjustment Calc Impl ori - Method ExecuteBifrostTask - NamedType DeniedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 4252178793 - Method 3571782927 - NamedType 3389031044" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask an administrator to assign BIFROST Whse - Full ori.</source>
-          <target>Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</note>
+          <source>Ask an administrator to assign BIFROST Full ori.</source>
+          <target>Biddu stjórnanda um að úthluta BIFROST Full ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Adjustment Calc Impl ori - Method ExecuteBifrostTask - NamedType DeniedNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 4252178793 - Method 3571782927 - NamedType 1300278838" size-unit="char" translate="yes" xml:space="preserve">
@@ -1000,9 +1000,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Availability Get Impl ori - Method ExecuteBifrostTask - NamedType DeniedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 323364814 - Method 3571782927 - NamedType 3389031044" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask an administrator to assign BIFROST Whse - Read ori.</source>
-          <target>Biddu stjórnanda um að úthluta BIFROST Whse - Read ori.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Read ori.</note>
+          <source>Ask an administrator to assign BIFROST Read ori.</source>
+          <target>Biddu stjórnanda um að úthluta BIFROST Read ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Read ori.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Availability Get Impl ori - Method ExecuteBifrostTask - NamedType DeniedNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 323364814 - Method 3571782927 - NamedType 1300278838" size-unit="char" translate="yes" xml:space="preserve">
@@ -1186,9 +1186,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Bin Create Impl ori - Method ExecuteBifrostTask - NamedType DeniedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 293481984 - Method 3571782927 - NamedType 3389031044" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask an administrator to assign BIFROST Whse - Full ori.</source>
-          <target>Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</note>
+          <source>Ask an administrator to assign BIFROST Full ori.</source>
+          <target>Biddu stjórnanda um að úthluta BIFROST Full ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Bin Create Impl ori - Method ExecuteBifrostTask - NamedType DeniedNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 293481984 - Method 3571782927 - NamedType 1300278838" size-unit="char" translate="yes" xml:space="preserve">
@@ -1330,9 +1330,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Bin Create Impl ori - Method GetErrors - NamedType DeniedWhenLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 293481984 - Method 1158096087 - NamedType 3389031044" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask an administrator to assign BIFROST Whse - Full ori.</source>
-          <target>Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</note>
+          <source>Ask an administrator to assign BIFROST Full ori.</source>
+          <target>Biddu stjórnanda um að úthluta BIFROST Full ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Bin Create Impl ori - Method GetErrors - NamedType DeniedNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 293481984 - Method 1158096087 - NamedType 205103559" size-unit="char" translate="yes" xml:space="preserve">
@@ -1612,9 +1612,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Bin Get Impl ori - Method CanReadContent - NamedType DeniedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 406652802 - Method 1418349569 - NamedType 3389031044" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask an administrator to assign BIFROST Whse - Read ori.</source>
-          <target>Biddu stjórnanda um að úthluta BIFROST Whse - Read ori.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Read ori.</note>
+          <source>Ask an administrator to assign BIFROST Read ori.</source>
+          <target>Biddu stjórnanda um að úthluta BIFROST Read ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Read ori.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Bin Get Impl ori - Method CanReadContent - NamedType DeniedNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 406652802 - Method 249818101 - NamedType 704880291" size-unit="char" translate="yes" xml:space="preserve">
@@ -1636,9 +1636,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Bin Get Impl ori - Method ExecuteBifrostTask - NamedType DeniedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 406652802 - Method 3571782927 - NamedType 3389031044" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask an administrator to assign BIFROST Whse - Read ori.</source>
-          <target>Biddu stjórnanda um að úthluta BIFROST Whse - Read ori.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Read ori.</note>
+          <source>Ask an administrator to assign BIFROST Read ori.</source>
+          <target>Biddu stjórnanda um að úthluta BIFROST Read ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Read ori.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Bin Get Impl ori - Method ExecuteBifrostTask - NamedType DeniedNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 406652802 - Method 3571782927 - NamedType 1300278838" size-unit="char" translate="yes" xml:space="preserve">
@@ -1720,9 +1720,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Bin Get Impl ori - Method GetErrors - NamedType DeniedWhenLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 406652802 - Method 1158096087 - NamedType 3389031044" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask an administrator to assign BIFROST Whse - Read ori.</source>
-          <target>Biddu stjórnanda um að úthluta BIFROST Whse - Read ori.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Read ori.</note>
+          <source>Ask an administrator to assign BIFROST Read ori.</source>
+          <target>Biddu stjórnanda um að úthluta BIFROST Read ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Read ori.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Bin Get Impl ori - Method GetErrors - NamedType DeniedNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 406652802 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
@@ -1882,9 +1882,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Bin Repl Calc Impl ori - Method ExecuteBifrostTask - NamedType DeniedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 219040042 - Method 3571782927 - NamedType 3389031044" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask an administrator to assign BIFROST Whse - Full ori.</source>
-          <target>Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</note>
+          <source>Ask an administrator to assign BIFROST Full ori.</source>
+          <target>Biddu stjórnanda um að úthluta BIFROST Full ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Bin Repl Calc Impl ori - Method ExecuteBifrostTask - NamedType DeniedNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 219040042 - Method 3571782927 - NamedType 1300278838" size-unit="char" translate="yes" xml:space="preserve">
@@ -2014,9 +2014,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse BinContent Get Impl ori - Method ExecuteBifrostTask - NamedType DeniedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 269741545 - Method 3571782927 - NamedType 3389031044" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask an administrator to assign BIFROST Whse - Read ori.</source>
-          <target>Biddu stjórnanda um að úthluta BIFROST Whse - Read ori.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Read ori.</note>
+          <source>Ask an administrator to assign BIFROST Read ori.</source>
+          <target>Biddu stjórnanda um að úthluta BIFROST Read ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Read ori.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse BinContent Get Impl ori - Method ExecuteBifrostTask - NamedType DeniedNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 269741545 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
@@ -2224,9 +2224,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse DefaultBin Set Impl ori - Method ExecuteBifrostTask - NamedType DeniedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2355567171 - Method 3571782927 - NamedType 3389031044" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask an administrator to assign BIFROST Whse - Full ori.</source>
-          <target>Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</note>
+          <source>Ask an administrator to assign BIFROST Full ori.</source>
+          <target>Biddu stjórnanda um að úthluta BIFROST Full ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse DefaultBin Set Impl ori - Method ExecuteBifrostTask - NamedType DeniedNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2355567171 - Method 3571782927 - NamedType 1300278838" size-unit="char" translate="yes" xml:space="preserve">
@@ -2362,9 +2362,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse DefaultBin Set Impl ori - Method GetErrors - NamedType DeniedWhenLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2355567171 - Method 1158096087 - NamedType 3389031044" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask an administrator to assign BIFROST Whse - Full ori.</source>
-          <target>Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</note>
+          <source>Ask an administrator to assign BIFROST Full ori.</source>
+          <target>Biddu stjórnanda um að úthluta BIFROST Full ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse DefaultBin Set Impl ori - Method GetErrors - NamedType DeniedNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2355567171 - Method 1158096087 - NamedType 3401735083" size-unit="char" translate="yes" xml:space="preserve">
@@ -2626,9 +2626,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Document Get Impl ori - Method ExecuteBifrostTask - NamedType DeniedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1975501152 - Method 3571782927 - NamedType 3389031044" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask an administrator to assign BIFROST Whse - Read ori.</source>
-          <target>Biddu stjórnanda um að úthluta BIFROST Whse - Read ori.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Read ori.</note>
+          <source>Ask an administrator to assign BIFROST Read ori.</source>
+          <target>Biddu stjórnanda um að úthluta BIFROST Read ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Read ori.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Document Get Impl ori - Method ExecuteBifrostTask - NamedType DeniedNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1975501152 - Method 3571782927 - NamedType 1300278838" size-unit="char" translate="yes" xml:space="preserve">
@@ -2734,9 +2734,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Document Print Impl ori - Method ExecuteBifrostTask - NamedType DeniedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1458422141 - Method 3571782927 - NamedType 3389031044" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask an administrator to assign BIFROST Whse - Read ori.</source>
-          <target>Biddu stjórnanda um að úthluta BIFROST Whse - Read ori.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Read ori.</note>
+          <source>Ask an administrator to assign BIFROST Read ori.</source>
+          <target>Biddu stjórnanda um að úthluta BIFROST Read ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Read ori.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Document Print Impl ori - Method ExecuteBifrostTask - NamedType DeniedNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1458422141 - Method 3571782927 - NamedType 1300278838" size-unit="char" translate="yes" xml:space="preserve">
@@ -2896,9 +2896,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Document Update Impl ori - Method ConflictNextStep - NamedType NextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 232874797 - Method 69683166 - NamedType 680257497" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask an administrator to assign BIFROST Whse - Full ori, or leave out a field that is closed to writes.</source>
-          <target>Biddu stjórnanda um að úthluta BIFROST Whse - Full ori, eða slepptu reit sem lokað er fyrir skrif í.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori, eða slepptu reit sem lokað er fyrir skrif í.</note>
+          <source>Ask an administrator to assign BIFROST Full ori, or leave out a field that is closed to writes.</source>
+          <target>Biddu stjórnanda um að úthluta BIFROST Full ori, eða slepptu reit sem lokað er fyrir skrif í.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori, eða slepptu reit sem lokað er fyrir skrif í.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Document Update Impl ori - Method DeniedNextStep - NamedType NextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 232874797 - Method 2574997702 - NamedType 680257497" size-unit="char" translate="yes" xml:space="preserve">
@@ -3346,9 +3346,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse IntPick Create Impl ori - Method ExecuteBifrostTask - NamedType DeniedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 4088920829 - Method 3571782927 - NamedType 3389031044" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask an administrator to assign BIFROST Whse - Full ori.</source>
-          <target>Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</note>
+          <source>Ask an administrator to assign BIFROST Full ori.</source>
+          <target>Biddu stjórnanda um að úthluta BIFROST Full ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse IntPick Create Impl ori - Method ExecuteBifrostTask - NamedType DeniedNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 4088920829 - Method 3571782927 - NamedType 1300278838" size-unit="char" translate="yes" xml:space="preserve">
@@ -3400,9 +3400,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse IntPutAw Create Impl ori - Method ExecuteBifrostTask - NamedType DeniedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 768031591 - Method 3571782927 - NamedType 3389031044" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask an administrator to assign BIFROST Whse - Full ori.</source>
-          <target>Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</note>
+          <source>Ask an administrator to assign BIFROST Full ori.</source>
+          <target>Biddu stjórnanda um að úthluta BIFROST Full ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse IntPutAw Create Impl ori - Method ExecuteBifrostTask - NamedType DeniedNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 768031591 - Method 3571782927 - NamedType 1300278838" size-unit="char" translate="yes" xml:space="preserve">
@@ -3502,9 +3502,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse InvtMove Create Impl ori - Method ExecuteBifrostTask - NamedType DeniedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 301136191 - Method 3571782927 - NamedType 3389031044" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask an administrator to assign BIFROST Whse - Full ori.</source>
-          <target>Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</note>
+          <source>Ask an administrator to assign BIFROST Full ori.</source>
+          <target>Biddu stjórnanda um að úthluta BIFROST Full ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse InvtMove Create Impl ori - Method ExecuteBifrostTask - NamedType DeniedNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 301136191 - Method 3571782927 - NamedType 1300278838" size-unit="char" translate="yes" xml:space="preserve">
@@ -3808,9 +3808,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse InvtMove Reg Impl ori - Method ExecuteBifrostTask - NamedType DeniedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3229165659 - Method 3571782927 - NamedType 3389031044" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask an administrator to assign BIFROST Whse - Full ori.</source>
-          <target>Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</note>
+          <source>Ask an administrator to assign BIFROST Full ori.</source>
+          <target>Biddu stjórnanda um að úthluta BIFROST Full ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse InvtMove Reg Impl ori - Method ExecuteBifrostTask - NamedType DeniedNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3229165659 - Method 3571782927 - NamedType 1300278838" size-unit="char" translate="yes" xml:space="preserve">
@@ -4054,9 +4054,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse InvtPick Create Impl ori - Method ExecuteBifrostTask - NamedType DeniedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 656571471 - Method 3571782927 - NamedType 3389031044" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask an administrator to assign BIFROST Whse - Full ori.</source>
-          <target>Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</note>
+          <source>Ask an administrator to assign BIFROST Full ori.</source>
+          <target>Biddu stjórnanda um að úthluta BIFROST Full ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse InvtPick Create Impl ori - Method ExecuteBifrostTask - NamedType DeniedNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 656571471 - Method 3571782927 - NamedType 1300278838" size-unit="char" translate="yes" xml:space="preserve">
@@ -4264,9 +4264,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse InvtPick Post Impl ori - Method ExecuteBifrostTask - NamedType DeniedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3579358707 - Method 3571782927 - NamedType 3389031044" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask an administrator to assign BIFROST Whse - Full ori.</source>
-          <target>Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</note>
+          <source>Ask an administrator to assign BIFROST Full ori.</source>
+          <target>Biddu stjórnanda um að úthluta BIFROST Full ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse InvtPick Post Impl ori - Method ExecuteBifrostTask - NamedType DeniedNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3579358707 - Method 3571782927 - NamedType 1300278838" size-unit="char" translate="yes" xml:space="preserve">
@@ -4558,9 +4558,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse InvtPut Create Impl ori - Method ExecuteBifrostTask - NamedType DeniedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3890069751 - Method 3571782927 - NamedType 3389031044" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask an administrator to assign BIFROST Whse - Full ori.</source>
-          <target>Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</note>
+          <source>Ask an administrator to assign BIFROST Full ori.</source>
+          <target>Biddu stjórnanda um að úthluta BIFROST Full ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse InvtPut Create Impl ori - Method ExecuteBifrostTask - NamedType DeniedNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3890069751 - Method 3571782927 - NamedType 1300278838" size-unit="char" translate="yes" xml:space="preserve">
@@ -4810,9 +4810,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse InvtPut Post Impl ori - Method ExecuteBifrostTask - NamedType DeniedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1222428267 - Method 3571782927 - NamedType 3389031044" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask an administrator to assign BIFROST Whse - Full ori.</source>
-          <target>Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</note>
+          <source>Ask an administrator to assign BIFROST Full ori.</source>
+          <target>Biddu stjórnanda um að úthluta BIFROST Full ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse InvtPut Post Impl ori - Method ExecuteBifrostTask - NamedType DeniedNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1222428267 - Method 3571782927 - NamedType 1300278838" size-unit="char" translate="yes" xml:space="preserve">
@@ -5146,9 +5146,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Journal Create Impl ori - Method ExecuteBifrostTask - NamedType DeniedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 693199292 - Method 3571782927 - NamedType 3389031044" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask an administrator to assign BIFROST Whse - Full ori.</source>
-          <target>Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</note>
+          <source>Ask an administrator to assign BIFROST Full ori.</source>
+          <target>Biddu stjórnanda um að úthluta BIFROST Full ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Journal Create Impl ori - Method ExecuteBifrostTask - NamedType DeniedNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 693199292 - Method 3571782927 - NamedType 1300278838" size-unit="char" translate="yes" xml:space="preserve">
@@ -5476,9 +5476,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Journal Reg Impl ori - Method ExecuteBifrostTask - NamedType DeniedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3917713592 - Method 3571782927 - NamedType 3389031044" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask an administrator to assign BIFROST Whse - Full ori.</source>
-          <target>Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</note>
+          <source>Ask an administrator to assign BIFROST Full ori.</source>
+          <target>Biddu stjórnanda um að úthluta BIFROST Full ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Journal Reg Impl ori - Method ExecuteBifrostTask - NamedType DeniedNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3917713592 - Method 3571782927 - NamedType 1300278838" size-unit="char" translate="yes" xml:space="preserve">
@@ -5548,9 +5548,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Location Get Impl ori - Method ExecuteBifrostTask - NamedType DeniedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 909635202 - Method 3571782927 - NamedType 3389031044" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask an administrator to assign location read permission and BIFROST Whse - Read ori.</source>
-          <target>Biddu stjórnanda um að úthluta lesheimild á birgðastaði og BIFROST Whse - Read ori.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta lesheimild á birgðastaði og BIFROST Whse - Read ori.</note>
+          <source>Ask an administrator to assign location read permission and BIFROST Read ori.</source>
+          <target>Biddu stjórnanda um að úthluta lesheimild á birgðastaði og BIFROST Read ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta lesheimild á birgðastaði og BIFROST Read ori.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Location Get Impl ori - Method ExecuteBifrostTask - NamedType DeniedNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 909635202 - Method 3571782927 - NamedType 1531890835" size-unit="char" translate="yes" xml:space="preserve">
@@ -5656,9 +5656,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Movement Create Impl ori - Method ExecuteBifrostTask - NamedType DeniedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 296295310 - Method 3571782927 - NamedType 3389031044" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask an administrator to assign BIFROST Whse - Full ori.</source>
-          <target>Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</note>
+          <source>Ask an administrator to assign BIFROST Full ori.</source>
+          <target>Biddu stjórnanda um að úthluta BIFROST Full ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Movement Create Impl ori - Method ExecuteBifrostTask - NamedType DeniedNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 296295310 - Method 3571782927 - NamedType 1300278838" size-unit="char" translate="yes" xml:space="preserve">
@@ -5920,9 +5920,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Movement Reg Impl ori - Method ExecuteBifrostTask - NamedType DeniedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3363668634 - Method 3571782927 - NamedType 3389031044" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask an administrator to assign BIFROST Whse - Full ori.</source>
-          <target>Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</note>
+          <source>Ask an administrator to assign BIFROST Full ori.</source>
+          <target>Biddu stjórnanda um að úthluta BIFROST Full ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Movement Reg Impl ori - Method ExecuteBifrostTask - NamedType DeniedNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3363668634 - Method 3571782927 - NamedType 1300278838" size-unit="char" translate="yes" xml:space="preserve">
@@ -6244,9 +6244,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse PhysInvt Calc Impl ori - Method ExecuteBifrostTask - NamedType DeniedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 35908569 - Method 3571782927 - NamedType 3389031044" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask an administrator to assign BIFROST Whse - Full ori.</source>
-          <target>Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</note>
+          <source>Ask an administrator to assign BIFROST Full ori.</source>
+          <target>Biddu stjórnanda um að úthluta BIFROST Full ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse PhysInvt Calc Impl ori - Method ExecuteBifrostTask - NamedType DeniedNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 35908569 - Method 3571782927 - NamedType 1300278838" size-unit="char" translate="yes" xml:space="preserve">
@@ -6304,9 +6304,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse PhysInvt Reg Impl ori - Method ExecuteBifrostTask - NamedType DeniedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3419876046 - Method 3571782927 - NamedType 3389031044" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask an administrator to assign BIFROST Whse - Full ori.</source>
-          <target>Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</note>
+          <source>Ask an administrator to assign BIFROST Full ori.</source>
+          <target>Biddu stjórnanda um að úthluta BIFROST Full ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse PhysInvt Reg Impl ori - Method ExecuteBifrostTask - NamedType DeniedNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3419876046 - Method 3571782927 - NamedType 1300278838" size-unit="char" translate="yes" xml:space="preserve">
@@ -6460,9 +6460,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Pick Create Impl ori - Method ExecuteBifrostTask - NamedType DeniedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2230900036 - Method 3571782927 - NamedType 3389031044" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask an administrator to assign BIFROST Whse - Full ori.</source>
-          <target>Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</note>
+          <source>Ask an administrator to assign BIFROST Full ori.</source>
+          <target>Biddu stjórnanda um að úthluta BIFROST Full ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Pick Create Impl ori - Method ExecuteBifrostTask - NamedType DeniedNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2230900036 - Method 78037220 - NamedType 3113765364" size-unit="char" translate="yes" xml:space="preserve">
@@ -6640,9 +6640,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse PostedDoc Get Impl ori - Method ExecuteBifrostTask - NamedType DeniedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3794917806 - Method 3571782927 - NamedType 3389031044" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask an administrator to assign BIFROST Whse - Read ori.</source>
-          <target>Biddu stjórnanda um að úthluta BIFROST Whse - Read ori.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Read ori.</note>
+          <source>Ask an administrator to assign BIFROST Read ori.</source>
+          <target>Biddu stjórnanda um að úthluta BIFROST Read ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Read ori.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse PostedDoc Get Impl ori - Method ExecuteBifrostTask - NamedType DeniedNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3794917806 - Method 3571782927 - NamedType 1300278838" size-unit="char" translate="yes" xml:space="preserve">
@@ -6808,9 +6808,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Putaway Create Impl ori - Method ExecuteBifrostTask - NamedType DeniedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 344402154 - Method 3571782927 - NamedType 3389031044" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask an administrator to assign BIFROST Whse - Full ori.</source>
-          <target>Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</note>
+          <source>Ask an administrator to assign BIFROST Full ori.</source>
+          <target>Biddu stjórnanda um að úthluta BIFROST Full ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Putaway Create Impl ori - Method ExecuteBifrostTask - NamedType DeniedNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 344402154 - Method 576162228 - NamedType 680257497" size-unit="char" translate="yes" xml:space="preserve">
@@ -6958,9 +6958,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Rcpt CrossDock Impl ori - Method GetSelectionDescription - NamedType SelectionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1365322439 - Method 726736690 - NamedType 680257497" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask an administrator to assign BIFROST Whse - Full ori.</source>
-          <target>Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</note>
+          <source>Ask an administrator to assign BIFROST Full ori.</source>
+          <target>Biddu stjórnanda um að úthluta BIFROST Full ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Rcpt CrossDock Impl ori - Method PermissionNextStep - NamedType NextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1365322439 - Method 3760188529 - NamedType 1066607173" size-unit="char" translate="yes" xml:space="preserve">
@@ -7048,9 +7048,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Rcpt GetSrcDocs Impl ori - Method ExecuteBifrostTask - NamedType DeniedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3318992449 - Method 3571782927 - NamedType 3389031044" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask an administrator to assign BIFROST Whse - Full ori.</source>
-          <target>Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</note>
+          <source>Ask an administrator to assign BIFROST Full ori.</source>
+          <target>Biddu stjórnanda um að úthluta BIFROST Full ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Rcpt GetSrcDocs Impl ori - Method ExecuteBifrostTask - NamedType DeniedNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3318992449 - Method 3571782927 - NamedType 1300278838" size-unit="char" translate="yes" xml:space="preserve">
@@ -7228,9 +7228,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Rcpt Post Prev. Impl ori - Method ExecuteBifrostTask - NamedType DeniedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3353061649 - Method 3571782927 - NamedType 3389031044" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask an administrator to assign BIFROST Whse - Full ori.</source>
-          <target>Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</note>
+          <source>Ask an administrator to assign BIFROST Full ori.</source>
+          <target>Biddu stjórnanda um að úthluta BIFROST Full ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Rcpt Post Prev. Impl ori - Method ExecuteBifrostTask - NamedType DeniedNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3353061649 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
@@ -7324,9 +7324,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Receipt Create Impl ori - Method ExecuteBifrostTask - NamedType DeniedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2572656007 - Method 3571782927 - NamedType 3389031044" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask an administrator to assign BIFROST Whse - Full ori.</source>
-          <target>Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</note>
+          <source>Ask an administrator to assign BIFROST Full ori.</source>
+          <target>Biddu stjórnanda um að úthluta BIFROST Full ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Receipt Create Impl ori - Method ExecuteBifrostTask - NamedType DeniedNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2572656007 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
@@ -7552,9 +7552,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse RegActivity Get Impl ori - Method ExecuteBifrostTask - NamedType DeniedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2572066034 - Method 3571782927 - NamedType 3389031044" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask an administrator to assign BIFROST Whse - Read ori.</source>
-          <target>Biddu stjórnanda um að úthluta BIFROST Whse - Read ori.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Read ori.</note>
+          <source>Ask an administrator to assign BIFROST Read ori.</source>
+          <target>Biddu stjórnanda um að úthluta BIFROST Read ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Read ori.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse RegActivity Get Impl ori - Method ExecuteBifrostTask - NamedType DeniedNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2572066034 - Method 3571782927 - NamedType 1300278838" size-unit="char" translate="yes" xml:space="preserve">
@@ -7696,9 +7696,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Request Get Impl ori - Method ExecuteBifrostTask - NamedType DeniedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 916876614 - Method 3571782927 - NamedType 3389031044" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask an administrator to assign BIFROST Whse - Read ori.</source>
-          <target>Biddu stjórnanda um að úthluta BIFROST Whse - Read ori.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Read ori.</note>
+          <source>Ask an administrator to assign BIFROST Read ori.</source>
+          <target>Biddu stjórnanda um að úthluta BIFROST Read ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Read ori.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Request Get Impl ori - Method ExecuteBifrostTask - NamedType DeniedNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 916876614 - Method 3571782927 - NamedType 1300278838" size-unit="char" translate="yes" xml:space="preserve">
@@ -7864,9 +7864,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Ship GetSrcDocs Impl ori - Method ExecuteBifrostTask - NamedType DeniedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2400538300 - Method 3571782927 - NamedType 3389031044" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask an administrator to assign BIFROST Whse - Full ori.</source>
-          <target>Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</note>
+          <source>Ask an administrator to assign BIFROST Full ori.</source>
+          <target>Biddu stjórnanda um að úthluta BIFROST Full ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Ship GetSrcDocs Impl ori - Method ExecuteBifrostTask - NamedType DeniedNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2400538300 - Method 3571782927 - NamedType 1300278838" size-unit="char" translate="yes" xml:space="preserve">
@@ -8056,9 +8056,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Ship. Prev. Post Impl ori - Method ExecuteBifrostTask - NamedType DeniedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3796601114 - Method 3571782927 - NamedType 3389031044" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask an administrator to assign BIFROST Whse - Full ori.</source>
-          <target>Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</note>
+          <source>Ask an administrator to assign BIFROST Full ori.</source>
+          <target>Biddu stjórnanda um að úthluta BIFROST Full ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Ship. Prev. Post Impl ori - Method ExecuteBifrostTask - NamedType DeniedNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3796601114 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
@@ -8158,9 +8158,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Shipment Create Impl ori - Method ExecuteBifrostTask - NamedType DeniedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2578593995 - Method 3571782927 - NamedType 3389031044" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask an administrator to assign BIFROST Whse - Full ori.</source>
-          <target>Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</note>
+          <source>Ask an administrator to assign BIFROST Full ori.</source>
+          <target>Biddu stjórnanda um að úthluta BIFROST Full ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Shipment Create Impl ori - Method ExecuteBifrostTask - NamedType DeniedNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2578593995 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
@@ -8272,9 +8272,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Shipment Release Impl ori - Method ExecuteBifrostTask - NamedType DeniedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3470883688 - Method 3571782927 - NamedType 3389031044" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask an administrator to assign BIFROST Whse - Full ori.</source>
-          <target>Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</note>
+          <source>Ask an administrator to assign BIFROST Full ori.</source>
+          <target>Biddu stjórnanda um að úthluta BIFROST Full ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Shipment Release Impl ori - Method ExecuteBifrostTask - NamedType DeniedNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3470883688 - Method 3571782927 - NamedType 1300278838" size-unit="char" translate="yes" xml:space="preserve">
@@ -8350,9 +8350,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Shipment Reopen Impl ori - Method ExecuteBifrostTask - NamedType DeniedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 4174471194 - Method 3571782927 - NamedType 3389031044" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask an administrator to assign BIFROST Whse - Full ori.</source>
-          <target>Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</note>
+          <source>Ask an administrator to assign BIFROST Full ori.</source>
+          <target>Biddu stjórnanda um að úthluta BIFROST Full ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Shipment Reopen Impl ori - Method ExecuteBifrostTask - NamedType DeniedNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 4174471194 - Method 3571782927 - NamedType 1300278838" size-unit="char" translate="yes" xml:space="preserve">
@@ -8482,9 +8482,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Wksh CreateAct Impl ori - Method ExecuteBifrostTask - NamedType DeniedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3297616556 - Method 3571782927 - NamedType 3389031044" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask an administrator to assign BIFROST Whse - Full ori.</source>
-          <target>Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</note>
+          <source>Ask an administrator to assign BIFROST Full ori.</source>
+          <target>Biddu stjórnanda um að úthluta BIFROST Full ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Wksh CreateAct Impl ori - Method ExecuteBifrostTask - NamedType DeniedNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3297616556 - Method 3571782927 - NamedType 1300278838" size-unit="char" translate="yes" xml:space="preserve">
@@ -8596,9 +8596,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Wksh GetDocs Impl ori - Method ExecuteBifrostTask - NamedType DeniedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1247752009 - Method 3571782927 - NamedType 3389031044" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask an administrator to assign BIFROST Whse - Full ori.</source>
-          <target>Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.</note>
+          <source>Ask an administrator to assign BIFROST Full ori.</source>
+          <target>Biddu stjórnanda um að úthluta BIFROST Full ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Wksh GetDocs Impl ori - Method ExecuteBifrostTask - NamedType DeniedNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1247752009 - Method 3571782927 - NamedType 1300278838" size-unit="char" translate="yes" xml:space="preserve">

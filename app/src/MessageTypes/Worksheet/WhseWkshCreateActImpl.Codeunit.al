@@ -255,7 +255,7 @@ codeunit 10078461 "Whse Wksh CreateAct Impl ori" implements "Msg Interface ori",
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::InvalidParameter, 'sortingMethod is not a warehouse activity sorting method.', 'Send one of "None", "Item", "Document", "Shelf or Bin", "Due Date", "Ship-To", "Bin Ranking" or "Action Type".');
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::UnknownParameter, 'The request or a line contains a key this type does not accept.', UnknownParameterNextStepLbl);
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::ConflictingIdentifiers, 'subject and locationCode name different locations.', 'Send one location: subject or locationCode.');
-        Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot write worksheet lines and warehouse activities.', 'Ask an administrator to assign BIFROST Whse - Full ori.');
+        Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot write worksheet lines and warehouse activities.', 'Ask an administrator to assign BIFROST Full ori.');
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::MultipleErrors, 'More than one value failed validation.', 'Correct every listed value and send the request again. Nothing was written.');
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::BusinessCentralError, 'Business Central created nothing, for example when no bin holds the item.', 'Read the returned text and correct the stock or the worksheet. Nothing was written.');
         exit(true);
@@ -268,7 +268,7 @@ codeunit 10078461 "Whse Wksh CreateAct Impl ori" implements "Msg Interface ori",
     var
         Parts: Codeunit "Whse Contract Parts ori";
     begin
-        Parts.WriteEffect(Effect, 'Writes quantities to handle on worksheet lines, creates warehouse pick or put-away documents and reduces or deletes the handled worksheet lines. Business Central commits the documents it creates.', 'BIFROST Whse - Full ori', false);
+        Parts.WriteEffect(Effect, 'Writes quantities to handle on worksheet lines, creates warehouse pick or put-away documents and reduces or deletes the handled worksheet lines. Business Central commits the documents it creates.', 'BIFROST Full ori', false);
         exit(true);
     end;
 
@@ -373,7 +373,7 @@ codeunit 10078461 "Whse Wksh CreateAct Impl ori" implements "Msg Interface ori",
         Present: Boolean;
         Flag: Boolean;
         DeniedLbl: Label 'You do not have permission to create picks or put-aways from a worksheet.', Comment = 'is-IS=Þú hefur ekki heimild til að stofna tínslur eða frágang úr vinnublaði.';
-        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Whse - Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.';
+        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.';
         ProblemsLbl: Label 'Nothing was written.', Comment = 'is-IS=Ekkert var skrifað.';
         PickOnlyLbl: Label '%1 applies to a pick worksheet only.', Comment = '%1 = parameter, is-IS=%1 á aðeins við tínsluvinnublað.';
         PickOnlyNextStepLbl: Label 'Remove the grouping option, or use a pick worksheet.', Comment = 'is-IS=Fjarlægðu flokkunarvalið, eða notaðu tínsluvinnublað.';

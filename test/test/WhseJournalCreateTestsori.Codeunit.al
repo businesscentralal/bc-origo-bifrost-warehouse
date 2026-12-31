@@ -257,7 +257,7 @@ codeunit 97051 "Whse Journal Create Tests ori"
         LibraryLowerPermissions.PushPermissionSetWithoutDefaults('Whse NoRead Test ori');
         MessageTypeInterface := Enum::"Message Type ori"::"Warehouse.Journal.Create";
         Assert.IsFalse(MessageTypeInterface.IsEnabled(), 'Create must be disabled without journal write permission.');
-        ContractAssert.AssertPermissionNextSteps(MessageTypeInterface, 'Ask an administrator to assign BIFROST Whse - Full ori.', 'Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.');
+        ContractAssert.AssertPermissionNextSteps(MessageTypeInterface, 'Ask an administrator to assign BIFROST Full ori.', 'Biddu stjórnanda um að úthluta BIFROST Full ori.');
     end;
 
     /// <summary>#68 item 2: the answer echoes the lot that went on the warehouse item tracking line (1033).</summary>

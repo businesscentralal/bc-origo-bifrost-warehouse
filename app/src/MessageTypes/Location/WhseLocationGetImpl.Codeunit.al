@@ -151,7 +151,7 @@ codeunit 10078475 "Whse Location Get Impl ori" implements "Msg Interface ori", "
         Parts: Codeunit "Whse Contract Parts ori";
         UnknownNextStepLbl: Label 'Remove this key or consult Help.Implementation.Get for the declared parameters.', Comment = 'is-IS=Fjarlægðu þennan lykil eða skoðaðu Help.Implementation.Get til að sjá skilgreind viðföng.';
     begin
-        AddDeclaredError(Errors, ContractMgt, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot read locations.', 'Ask an administrator to assign location read permission and BIFROST Whse - Read ori.');
+        AddDeclaredError(Errors, ContractMgt, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot read locations.', 'Ask an administrator to assign location read permission and BIFROST Read ori.');
         AddDeclaredError(Errors, ContractMgt, "Bifrost Error Code ori"::RecordNotFound, 'The location code does not exist.', 'Use an existing locationCode or omit it to list locations.');
         AddDeclaredError(Errors, ContractMgt, "Bifrost Error Code ori"::InvalidParameter, 'locationCode is combined with directed or binMandatory.', 'Send locationCode alone or use directed and binMandatory filters without it.');
         AddDeclaredError(Errors, ContractMgt, "Bifrost Error Code ori"::InvalidParameterFormat, 'directed or binMandatory is not a boolean.', 'Send true or false.');
@@ -169,7 +169,7 @@ codeunit 10078475 "Whse Location Get Impl ori" implements "Msg Interface ori", "
     var
         Parts: Codeunit "Whse Contract Parts ori";
     begin
-        Parts.ReadEffect(Effect, 'Reads location warehouse setup and accessible warehouse employees. Nothing is written.', 'BIFROST Whse - Read ori');
+        Parts.ReadEffect(Effect, 'Reads location warehouse setup and accessible warehouse employees. Nothing is written.', 'BIFROST Read ori');
         exit(true);
     end;
 
@@ -254,7 +254,7 @@ codeunit 10078475 "Whse Location Get Impl ori" implements "Msg Interface ori", "
         Take: Integer;
         NoOfRecords: Integer;
         DeniedLbl: Label 'You do not have permission to read locations.', Comment = 'is-IS=Þú hefur ekki heimild til að lesa birgðastaði.';
-        DeniedNextStepLbl: Label 'Ask an administrator to assign location read permission and BIFROST Whse - Read ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta lesheimild á birgðastaði og BIFROST Whse - Read ori.';
+        DeniedNextStepLbl: Label 'Ask an administrator to assign location read permission and BIFROST Read ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta lesheimild á birgðastaði og BIFROST Read ori.';
         NullLbl: Label 'Parameter %1 cannot be null.', Comment = '%1 = parameter, is-IS=Viðfangið %1 má ekki vera null.';
         NullNextStepLbl: Label 'Omit optional parameters or send a value of the declared type.', Comment = 'is-IS=Slepptu valfrjálsum viðföngum eða sendu gildi af skilgreindri gerð.';
         ProblemsLbl: Label 'The request has invalid values.', Comment = 'is-IS=Beiðnin hefur ógild gildi.';

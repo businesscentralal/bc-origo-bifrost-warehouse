@@ -183,7 +183,7 @@ codeunit 10078484 "Whse IntPick Create Impl ori" implements "Msg Interface ori",
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::InvalidParameterFormat, 'A value has the wrong JSON type or is too long.', 'Send text for codes, numbers for quantities and true or false for switches.');
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::UnknownParameter, 'The request contains a key this type does not accept.', UnknownParameterNextStepLbl);
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::ConflictingIdentifiers, 'subject and locationCode name different locations, or toBinCode is not in toZoneCode.', 'Send one location, and a zone that holds the bin.');
-        Parts.AddPermissionError(Errors, 'BIFROST Whse - Full ori');
+        Parts.AddPermissionError(Errors, 'BIFROST Full ori');
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::MultipleErrors, 'More than one problem was found.', 'Correct every listed problem and send the request again. Nothing was written.');
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::BusinessCentralError, 'Business Central rejected the internal pick or the pick.', 'Read the returned text, correct the bin, the bin content or the quantity, and send the request again. Nothing was written.');
         exit(true);
@@ -196,7 +196,7 @@ codeunit 10078484 "Whse IntPick Create Impl ori" implements "Msg Interface ori",
     var
         Parts: Codeunit "Whse Contract Parts ori";
     begin
-        Parts.WriteEffect(Effect, 'Creates and by default releases an internal pick, and with createActivity also creates the pick. Nothing is registered; registering is a separate step.', 'BIFROST Whse - Full ori', false);
+        Parts.WriteEffect(Effect, 'Creates and by default releases an internal pick, and with createActivity also creates the pick. Nothing is registered; registering is a separate step.', 'BIFROST Full ori', false);
         exit(true);
     end;
 
@@ -291,7 +291,7 @@ codeunit 10078484 "Whse IntPick Create Impl ori" implements "Msg Interface ori",
         Result: JsonObject;
         ErrorText: Text;
         DeniedLbl: Label 'You do not have permission to create an internal pick.', Comment = 'is-IS=Þú hefur ekki heimild til að stofna innri tínslu.';
-        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Whse - Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.';
+        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.';
         ProblemsLbl: Label 'Nothing was written.', Comment = 'is-IS=Ekkert var skrifað.';
     begin
         Context.Reset();

@@ -249,7 +249,7 @@ codeunit 10078459 "Whse Contract Parts ori"
             UnknownParameterNextStepLbl));
         Errors.Add(NextStepEntry("Bifrost Error Code ori"::PermissionDenied,
             'The caller cannot preview the posting: write permission on the ' + DocumentName + ' header and lines is missing. The preview runs the posting and rolls it back.',
-            'Ask an administrator to assign BIFROST Whse - Full ori.'));
+            'Ask an administrator to assign BIFROST Full ori.'));
         AddBusinessCentralError(Errors, 'invalid quantities, posting setup or source-document state');
     end;
 

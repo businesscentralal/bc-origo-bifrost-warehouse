@@ -154,7 +154,7 @@ codeunit 10078435 "Whse Request Get Impl ori" implements "Msg Interface ori", "M
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::InvalidParameter, 'type, sourceDocument or status is not one of the listed values, or a date range ends before it starts.', 'Use one of the values listed in the help.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::InvalidParameterFormat, 'A value has the wrong JSON type or a date is not YYYY-MM-DD.', 'Send text for codes and values, and dates as YYYY-MM-DD.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::UnknownParameter, 'The request contains a key this type does not accept.', UnknownParameterNextStepLbl);
-        AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot read warehouse requests.', 'Ask an administrator to assign BIFROST Whse - Read ori.');
+        AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot read warehouse requests.', 'Ask an administrator to assign BIFROST Read ori.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::MultipleErrors, 'More than one value failed validation.', 'Correct every listed value and send the request again.');
         Parts.AddDateErrors(Errors, 'expectedReceiptDateFrom, expectedReceiptDateTo, shipmentDateFrom, shipmentDateTo', Context.TextDateNextStep());
         Parts.AddDateRangeError(Errors, 'expectedReceiptDateFrom and expectedReceiptDateTo, or shipmentDateFrom and shipmentDateTo');
@@ -169,7 +169,7 @@ codeunit 10078435 "Whse Request Get Impl ori" implements "Msg Interface ori", "M
     var
         Parts: Codeunit "Whse Contract Parts ori";
     begin
-        Parts.ReadEffect(Effect, 'Reads warehouse requests. Nothing is written.', 'BIFROST Whse - Read ori');
+        Parts.ReadEffect(Effect, 'Reads warehouse requests. Nothing is written.', 'BIFROST Read ori');
         exit(true);
     end;
 
@@ -281,7 +281,7 @@ codeunit 10078435 "Whse Request Get Impl ori" implements "Msg Interface ori", "M
         Skip: Integer;
         Take: Integer;
         DeniedLbl: Label 'You do not have permission to read warehouse requests.', Comment = 'is-IS=Þú hefur ekki heimild til að lesa vöruhúsabeiðnir.';
-        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Whse - Read ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Read ori.';
+        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Read ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Read ori.';
         ProblemsLbl: Label 'The request has invalid values.', Comment = 'is-IS=Beiðnin hefur ógild gildi.';
     begin
         if not IsEnabled() then begin

@@ -159,7 +159,7 @@ codeunit 10078462 "Whse ActLine Split Impl ori" implements "Msg Interface ori", 
     var
         Parts: Codeunit "Whse Contract Parts ori";
     begin
-        Parts.WriteEffect(Effect, 'Reduces the activity line to its quantity to handle and inserts a new line for the rest.', 'BIFROST Whse - Full ori', false);
+        Parts.WriteEffect(Effect, 'Reduces the activity line to its quantity to handle and inserts a new line for the rest.', 'BIFROST Full ori', false);
         exit(true);
     end;
 
@@ -253,7 +253,7 @@ codeunit 10078462 "Whse ActLine Split Impl ori" implements "Msg Interface ori", 
         Token: JsonToken;
         AllowedKeys: List of [Text];
         DeniedLbl: Label 'You do not have permission to change warehouse activity lines.', Comment = 'is-IS=Þú hefur ekki heimild til að breyta línum vöruhúsaaðgerða.';
-        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Whse - Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.';
+        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.';
         ProblemsLbl: Label 'Nothing was written.', Comment = 'is-IS=Ekkert var skrifað.';
     begin
         Context.Reset();

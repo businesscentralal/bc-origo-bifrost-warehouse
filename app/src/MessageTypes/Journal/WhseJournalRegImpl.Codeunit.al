@@ -156,7 +156,7 @@ codeunit 10078447 "Whse Journal Reg Impl ori" implements "Msg Interface ori", "M
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::InvalidParameter, 'The template is a physical inventory template.', 'Use Warehouse.PhysInventory.Calculate and Warehouse.PhysInventory.Register for a physical inventory journal.');
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::UnknownParameter, 'The request contains a key this type does not accept.', UnknownParameterNextStepLbl);
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::ConflictingIdentifiers, 'subject and locationCode name different locations.', 'Send one location: subject or locationCode.');
-        Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot write the warehouse journal and register, or does not hold the warehouse posting gate.', 'Ask an administrator to assign BIFROST Whse - Full ori and BIFROST WhsePost ori.');
+        Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot write the warehouse journal and register, or does not hold the warehouse posting gate.', 'Ask an administrator to assign BIFROST Full ori and BIFROST WhsePost ori.');
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::MultipleErrors, 'More than one value failed validation.', 'Correct every listed value and send the request again. Nothing was registered.');
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::BusinessCentralError, 'Business Central rejected the registration, for example a negative adjustment above the bin content or missing item tracking.', 'Read the returned text, correct the lines with Warehouse.Journal.Create or Data.Records.Get, and register again. Nothing was registered.');
         Parts.AddConfirmationErrors(Errors);
@@ -170,7 +170,7 @@ codeunit 10078447 "Whse Journal Reg Impl ori" implements "Msg Interface ori", "M
     var
         Parts: Codeunit "Whse Contract Parts ori";
     begin
-        Parts.IrreversibleEffect("Message Type ori"::"Warehouse.Journal.Register", Effect, 'Registers the warehouse journal batch: writes warehouse entries and a warehouse register, posts the item ledger for reclassification lines and deletes the registered lines. Business Central commits the registration.', 'BIFROST Whse - Full ori and BIFROST WhsePost ori');
+        Parts.IrreversibleEffect("Message Type ori"::"Warehouse.Journal.Register", Effect, 'Registers the warehouse journal batch: writes warehouse entries and a warehouse register, posts the item ledger for reclassification lines and deletes the registered lines. Business Central commits the registration.', 'BIFROST Full ori and BIFROST WhsePost ori');
         exit(true);
     end;
 
@@ -267,7 +267,7 @@ codeunit 10078447 "Whse Journal Reg Impl ori" implements "Msg Interface ori", "M
         LocationCode: Code[10];
         LineCount: Integer;
         DeniedLbl: Label 'You do not have permission to register a warehouse journal.', Comment = 'is-IS=Þú hefur ekki heimild til að skrá birgðabók vöruhúss.';
-        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Whse - Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.';
+        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.';
         ProblemsLbl: Label 'Nothing was registered.', Comment = 'is-IS=Ekkert var skráð.';
         DirectedNextStepLbl: Label 'Use Inventory.ItemJournal.* or Inventory.Reclassification.* for basic locations.', Comment = 'is-IS=Notaðu Inventory.ItemJournal.* eða Inventory.Reclassification.* fyrir einfaldar staðsetningar.';
         EmptyLbl: Label 'Warehouse journal batch %1 %2 has no lines.', Comment = '%1 = template, %2 = batch, is-IS=Bókarkeyrsla vöruhúss %1 %2 hefur engar línur.';

@@ -159,7 +159,7 @@ codeunit 10078442 "Whse Activity Assign Impl ori" implements "Msg Interface ori"
     var
         Parts: Codeunit "Whse Contract Parts ori";
     begin
-        Parts.WriteEffect(Effect, 'Sets the assigned user, assignment date and optionally the sorting method and line due date of the named warehouse activities. Another assignment changes them back.', 'BIFROST Whse - Full ori', true);
+        Parts.WriteEffect(Effect, 'Sets the assigned user, assignment date and optionally the sorting method and line due date of the named warehouse activities. Another assignment changes them back.', 'BIFROST Full ori', true);
         exit(true);
     end;
 
@@ -230,7 +230,7 @@ codeunit 10078442 "Whse Activity Assign Impl ori" implements "Msg Interface ori"
             'sortingMethod re-sorts the lines the same way as changing it on the activity. dueDate is set on every line of each activity. ' +
             'Each activity is named with activityType and activityNo, or with systemId. Problems found before anything is written are answered together as MultipleErrors. ' +
             'All or nothing: when Business Central refuses a value for one activity, no activity is changed. ' +
-            'The caller needs BIFROST Whse - Full ori. A field closed to writes in this company is refused as PermissionDenied. Nothing is registered; the change is committed.';
+            'The caller needs BIFROST Full ori. A field closed to writes in this company is refused as PermissionDenied. Nothing is registered; the change is committed.';
         exit(true);
     end;
 
@@ -489,7 +489,7 @@ codeunit 10078442 "Whse Activity Assign Impl ori" implements "Msg Interface ori"
 
     local procedure DeniedNextStep(): Text
     var
-        NextStepLbl: Label 'Ask an administrator to assign BIFROST Whse - Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.';
+        NextStepLbl: Label 'Ask an administrator to assign BIFROST Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.';
     begin
         exit(NextStepLbl);
     end;

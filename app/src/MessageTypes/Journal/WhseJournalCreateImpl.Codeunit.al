@@ -220,7 +220,7 @@ codeunit 10078446 "Whse Journal Create Impl ori" implements "Msg Interface ori",
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::InvalidParameter, 'The template is a physical inventory template, a quantity is zero, a reclassification quantity is negative, or a line sends the bin keys of the other journal type.', 'Use Warehouse.PhysInventory.* for physical inventory, a non-zero quantity, and the bin keys of the journal type.');
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::UnknownParameter, 'The request or a line contains a key this type does not accept.', UnknownParameterNextStepLbl);
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::ConflictingIdentifiers, 'subject and locationCode name different locations, or zoneCode is not the zone of binCode.', 'Send one location, and a zone that holds the bin.');
-        Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot write warehouse journal lines.', 'Ask an administrator to assign BIFROST Whse - Full ori.');
+        Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot write warehouse journal lines.', 'Ask an administrator to assign BIFROST Full ori.');
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::MultipleErrors, 'More than one value failed validation.', 'Correct every listed value and send the request again. Nothing was written.');
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::BusinessCentralError, 'Business Central rejected a line.', 'Read the returned text and correct the line. Nothing was written.');
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::InvalidParameter, 'A staged record sends a field it cannot set: RegisteringDate or Whse_DocumentNo_ (they come from registeringDate and documentNo), a field Business Central sets itself, a New... tracking field or WarrantyDate, or an empty UnitofMeasureCode.', 'Remove the field from the record; the notes list the refused fields.');
@@ -236,7 +236,7 @@ codeunit 10078446 "Whse Journal Create Impl ori" implements "Msg Interface ori",
     var
         Parts: Codeunit "Whse Contract Parts ori";
     begin
-        Parts.WriteEffect(Effect, 'Inserts warehouse journal lines and their warehouse item tracking lines, all or nothing. Nothing is registered and no entry is written until Warehouse.Journal.Register runs. With stagingId the staged file is used up in the same transaction.', 'BIFROST Whse - Full ori', false);
+        Parts.WriteEffect(Effect, 'Inserts warehouse journal lines and their warehouse item tracking lines, all or nothing. Nothing is registered and no entry is written until Warehouse.Journal.Register runs. With stagingId the staged file is used up in the same transaction.', 'BIFROST Full ori', false);
         exit(true);
     end;
 
@@ -348,7 +348,7 @@ codeunit 10078446 "Whse Journal Create Impl ori" implements "Msg Interface ori",
         TemplateFound: Boolean;
         BatchUsable: Boolean;
         DeniedLbl: Label 'You do not have permission to write warehouse journal lines.', Comment = 'is-IS=Þú hefur ekki heimild til að skrifa línur í birgðabók vöruhúss.';
-        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Whse - Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Full ori.';
+        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Full ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori.';
         ProblemsLbl: Label 'Nothing was written.', Comment = 'is-IS=Ekkert var skrifað.';
         LinesMissingLbl: Label 'lines is required and must hold at least one line.', Comment = 'is-IS=lines er nauðsynlegt og verður að innihalda að minnsta kosti eina línu.';
         LinesMissingNextStepLbl: Label 'Send at least one line.', Comment = 'is-IS=Sendu að minnsta kosti eina línu.';

@@ -152,7 +152,7 @@ codeunit 10078472 "Whse Document Print Impl ori" implements "Msg Interface ori",
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::ConflictingIdentifiers, 'The supplied identifiers name different documents.', 'Send only identifiers for the same document.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::InvalidParameterFormat, 'A value has the wrong JSON type (output must be a string) or is not a valid identifier.', 'Send text for every parameter.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::UnknownParameter, 'The request contains a key this type does not accept.', UnknownNextStep);
-        AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot read the document table or the warehouse report selection, or the report chosen for a pick, put-away or movement (also inventory) attempts to write the activity and the caller has no write access (insert, modify and delete) on Warehouse Activity Header.', 'Ask an administrator to assign BIFROST Whse - Read ori. For a report that writes, choose a report that does not write, or get write access (insert, modify and delete) on Warehouse Activity Header from the user''s own Business Central warehouse role.');
+        AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot read the document table or the warehouse report selection, or the report chosen for a pick, put-away or movement (also inventory) attempts to write the activity and the caller has no write access (insert, modify and delete) on Warehouse Activity Header.', 'Ask an administrator to assign BIFROST Read ori. For a report that writes, choose a report that does not write, or get write access (insert, modify and delete) on Warehouse Activity Header from the user''s own Business Central warehouse role.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PreconditionFailed, 'The warehouse report selection has no report for the document type, or the report failed to render. The message carries Business Central''s own text.', 'Set up the report in Warehouse Report Selections for that document type, or fix the cause named in the text, then send the request again.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::MultipleErrors, 'More than one value failed validation.', 'Correct every listed value and send the request again.');
         Parts.AddLookupErrors(Errors, 'warehouse document', 'documentNo, systemId');
@@ -167,7 +167,7 @@ codeunit 10078472 "Whse Document Print Impl ori" implements "Msg Interface ori",
     var
         Parts: Codeunit "Whse Contract Parts ori";
     begin
-        Parts.ReadEffect(Effect, 'Renders the document as PDF. Nothing in Business Central changes and No. Printed stays as it was; output staged stores the PDF as a new staged file on each call.', 'BIFROST Whse - Read ori', false);
+        Parts.ReadEffect(Effect, 'Renders the document as PDF. Nothing in Business Central changes and No. Printed stays as it was; output staged stores the PDF as a new staged file on each call.', 'BIFROST Read ori', false);
         exit(true);
     end;
 
@@ -282,7 +282,7 @@ codeunit 10078472 "Whse Document Print Impl ori" implements "Msg Interface ori",
         Rendered: Boolean;
         Staged: Boolean;
         DeniedLbl: Label 'You do not have permission to print this warehouse document.', Comment = 'is-IS=Þú hefur ekki heimild til að prenta þetta vöruhúsaskjal.';
-        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Whse - Read ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Whse - Read ori.';
+        DeniedNextStepLbl: Label 'Ask an administrator to assign BIFROST Read ori.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Read ori.';
         ProblemsLbl: Label 'The request has invalid values.', Comment = 'is-IS=Beiðnin hefur ógild gildi.';
         MissingLbl: Label 'documentType is required.', Comment = 'is-IS=documentType er nauðsynlegt.';
         MissingNextStepLbl: Label 'Send documentType pick, putAway, movement, inventoryPick, inventoryPutAway, inventoryMovement, receipt, shipment, postedReceipt or postedShipment.', Comment = 'is-IS=Sendu documentType pick, putAway, movement, inventoryPick, inventoryPutAway, inventoryMovement, receipt, shipment, postedReceipt eða postedShipment.';

@@ -54,8 +54,8 @@ codeunit 97047 "Whse DocFlow Help Tests ori"
         AssertErrorEntry("Message Type ori"::"Warehouse.RegisteredActivity.Get", 'RecordNotFound', 'Search with filters instead of a no.');
         AssertErrorEntry("Message Type ori"::"Warehouse.Receipt.Post", 'InvalidLine', 'Read the lines first');
         AssertErrorEntry("Message Type ori"::"Warehouse.Shipment.Post", 'PreconditionFailed', 'register the pick first');
-        AssertErrorEntry("Message Type ori"::"Warehouse.Request.Get", 'PermissionDenied', 'BIFROST Whse - Read ori');
-        AssertErrorEntry("Message Type ori"::"Warehouse.Shipment.Release", 'PermissionDenied', 'BIFROST Whse - Full ori');
+        AssertErrorEntry("Message Type ori"::"Warehouse.Request.Get", 'PermissionDenied', 'BIFROST Read ori');
+        AssertErrorEntry("Message Type ori"::"Warehouse.Shipment.Release", 'PermissionDenied', 'BIFROST Full ori');
     end;
 
     /// <summary>A runtime refusal answers in the caller's language: en-US and is-IS.</summary>

@@ -609,6 +609,10 @@ codeunit 10078459 "Whse Contract Parts ori"
         Errors.Add(NextStepEntry("Bifrost Error Code ori"::PreconditionFailed, 'A source document is not Released.', ReleaseSourceNextStep()));
         Errors.Add(NextStepEntry("Bifrost Error Code ori"::PreconditionFailed, 'locationCode is not the location of the source document. expected holds that location.', SourceLocationNextStep()));
         Errors.Add(NextStepEntry("Bifrost Error Code ori"::PreconditionFailed, 'No location of the order requires warehouse handling (sales, purchase, service or transfer order). The error names the location, or Warehouse Setup for lines without one.', RoutingNextStep));
+        if IsShipment then
+            Errors.Add(NextStepEntry("Bifrost Error Code ori"::PreconditionFailed, 'Lines without a location, and Require Shipment is off in Warehouse Setup.', 'Turn on Require Shipment in Warehouse Setup, or set a location on the lines, and send the request again.'))
+        else
+            Errors.Add(NextStepEntry("Bifrost Error Code ori"::PreconditionFailed, 'Lines without a location, and Require Receive is off in Warehouse Setup.', 'Turn on Require Receive in Warehouse Setup, or set a location on the lines, and send the request again.'));
         Errors.Add(NextStepEntry("Bifrost Error Code ori"::PreconditionFailed, 'No warehouse document holds lines for the source and none was created.', NothingCreatedNextStep));
         Errors.Add(NextStepEntry("Bifrost Error Code ori"::PermissionDenied, 'locationCode was sent and that field is closed to writes in this company.', ClosedFieldNextStep()));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, 'Business Central rejected source document creation.', 'Read the returned error text and correct the source document or setup.'));

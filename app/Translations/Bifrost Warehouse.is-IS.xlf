@@ -2853,12 +2853,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Sendu eitt auðkenni, eða auðkenni sem nefna sama skjal.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Document Update Impl ori - Method ConflictNextStep - NamedType NextStepLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 232874797 - Method 69683166 - NamedType 680257497" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask an administrator to assign BIFROST Full ori, or leave out a field that is closed to writes.</source>
-          <target>Biddu stjórnanda um að úthluta BIFROST Full ori, eða slepptu reit sem lokað er fyrir skrif í.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori, eða slepptu reit sem lokað er fyrir skrif í.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Document Update Impl ori - Method DeniedNextStep - NamedType NextStepLbl</note>
-        </trans-unit>
         <trans-unit id="Codeunit 232874797 - Method 2574997702 - NamedType 680257497" size-unit="char" translate="yes" xml:space="preserve">
           <source>Send one of the values listed in expected.</source>
           <target>Sendu eitt af gildunum sem talin eru upp í expected.</target>

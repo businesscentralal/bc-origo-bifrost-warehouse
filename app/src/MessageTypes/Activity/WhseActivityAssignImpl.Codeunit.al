@@ -146,7 +146,8 @@ codeunit 10078442 "Whse Activity Assign Impl ori" implements "Msg Interface ori"
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::RecordNotFound, 'A named activity was not found.', 'Check the activity with Warehouse.Activity.Get.');
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::ConflictingIdentifiers, 'The identifiers of an activity name different activities.', 'Use the activity no. answered by Warehouse.Activity.Get.');
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::PreconditionFailed, 'Business Central refused a value, for example a user who is not a warehouse employee at the location. Nothing is changed.', RefusedNextStep());
-        Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot change warehouse activities, or the assigned user or sorting method field is closed to writes in this company.', Parts.HelpRightsNextStep());
+        Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot change warehouse activities.', Parts.HelpRightsNextStep());
+        Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::PermissionDenied, 'assignedUserId, sortingMethod or dueDate was sent and that field is closed to writes in this company. The parameter names the key.', Parts.ClosedFieldNextStep());
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::MultipleErrors, 'More than one problem was found before anything was written.', 'Correct every listed problem and send the request again.');
         Parts.AddBusinessCentralError(Errors, 'a subscriber that refuses the change');
         exit(true);

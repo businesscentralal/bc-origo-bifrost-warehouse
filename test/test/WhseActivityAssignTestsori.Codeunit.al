@@ -112,6 +112,7 @@ codeunit 97008 "Whse Activity Assign Tests ori"
     var
         ActivityHeader: Record "Warehouse Activity Header";
         ActivityLine: Record "Warehouse Activity Line";
+        ContractAssert: Codeunit "Whse Contract Assert ori";
         ResponseJson: JsonObject;
         PickNo: Code[20];
         Employee: Code[50];
@@ -125,7 +126,9 @@ codeunit 97008 "Whse Activity Assign Tests ori"
 
         ResponseJson := Send(StrSubstNo(AssignRequest10Lbl, PickNo, Employee, Format(CalcDate('<+5D>', WorkDate()), 0, 9)));
         Helper.OpenFieldForWrite(Database::"Warehouse Activity Line", ActivityLine.FieldNo("Due Date"));
-        Helper.ExpectError(ResponseJson, 'PermissionDenied', '');
+        Helper.ExpectError(ResponseJson, 'PermissionDenied', 'Leave the field out; an administrator has closed it to writes.');
+        Assert.AreEqual('dueDate', Helper.TextValue(ResponseJson, 'parameter'), 'The parameter names the closed field.');
+        ContractAssert.AssertAnswerDeclared(Enum::"Message Type ori"::"Warehouse.Activity.Assign", ResponseJson);
 
         ActivityHeader.Get(ActivityHeader.Type::Pick, PickNo);
         Assert.AreEqual('', ActivityHeader."Assigned User ID", 'The assignment is not written.');

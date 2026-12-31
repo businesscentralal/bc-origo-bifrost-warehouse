@@ -167,7 +167,8 @@ codeunit 10078441 "Whse Document Update Impl ori" implements "Msg Interface ori"
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::RecordNotFound, 'The document or a named line was not found.', NotFoundNextStep());
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::ConflictingIdentifiers, 'The identifiers name different documents.', ConflictNextStep());
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::PreconditionFailed, 'The shipment is released, or Business Central refused a value (for example a bin that does not exist or is blocked, or a user who is not a warehouse employee at the location). Nothing is changed.', ReopenNextStep());
-        Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot change warehouse receipts and shipments, or a sent field is closed to writes in this company.', Parts.HelpUpdateNextStep());
+        Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot change warehouse receipts and shipments.', Parts.HelpRightsNextStep());
+        Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::PermissionDenied, 'A header field, zoneCode or binCode was sent and that field is closed to writes in this company. The parameter names the key.', Parts.ClosedFieldNextStep());
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::MultipleErrors, 'More than one problem was found before anything was written.', 'Correct every listed problem and send the request again.');
         Parts.AddBusinessCentralError(Errors, 'a subscriber that refuses the change');
         exit(true);
@@ -471,6 +472,7 @@ codeunit 10078441 "Whse Document Update Impl ori" implements "Msg Interface ori"
     var
         Context: Codeunit "Whse Write Context ori";
         RequestValueReader: Codeunit "Request Value Reader ori";
+        Parts: Codeunit "Whse Contract Parts ori";
         FieldReference: FieldRef;
         KeyName: Text;
         TextValue: Text;
@@ -489,7 +491,7 @@ codeunit 10078441 "Whse Document Update Impl ori" implements "Msg Interface ori"
             else begin
                 FieldReference := DocumentRef.Field(FieldNo);
                 if RequestValueReader.IsFieldWriteRestricted(DocumentRef.Number(), FieldNo) then
-                    Argument.AddError("Bifrost Error Code ori"::PermissionDenied, StrSubstNo(RestrictedLbl, FieldReference.Caption(), DocumentRef.Caption()), 'header.' + KeyName, '', '', DeniedNextStep())
+                    Argument.AddError("Bifrost Error Code ori"::PermissionDenied, StrSubstNo(RestrictedLbl, FieldReference.Caption(), DocumentRef.Caption()), 'header.' + KeyName, '', '', Parts.ClosedFieldNextStep())
                 else
                     case FieldReference.Type() of
                         FieldType::Date:
@@ -515,6 +517,7 @@ codeunit 10078441 "Whse Document Update Impl ori" implements "Msg Interface ori"
         Context: Codeunit "Whse Write Context ori";
         Values: Codeunit "Whse Msg Values ori";
         RequestValueReader: Codeunit "Request Value Reader ori";
+        Parts: Codeunit "Whse Contract Parts ori";
         LineRef: RecordRef;
         LineJson: JsonObject;
         PayloadLine: JsonObject;
@@ -546,10 +549,10 @@ codeunit 10078441 "Whse Document Update Impl ori" implements "Msg Interface ori"
                 // Company Field Access applies to every supplied line field, before anything is validated or written.
                 if LineJson.Contains('zoneCode') then
                     if RequestValueReader.IsFieldWriteRestricted(LineRef.Number(), 13) then
-                        Argument.AddError("Bifrost Error Code ori"::PermissionDenied, StrSubstNo(LineRestrictedLbl, LineRef.Field(13).Caption(), LineRef.Caption()), Values.LineParameter('lines', Index, 'zoneCode'), '', '', DeniedNextStep());
+                        Argument.AddError("Bifrost Error Code ori"::PermissionDenied, StrSubstNo(LineRestrictedLbl, LineRef.Field(13).Caption(), LineRef.Caption()), Values.LineParameter('lines', Index, 'zoneCode'), '', '', Parts.ClosedFieldNextStep());
                 if LineJson.Contains('binCode') then
                     if RequestValueReader.IsFieldWriteRestricted(LineRef.Number(), 12) then
-                        Argument.AddError("Bifrost Error Code ori"::PermissionDenied, StrSubstNo(LineRestrictedLbl, LineRef.Field(12).Caption(), LineRef.Caption()), Values.LineParameter('lines', Index, 'binCode'), '', '', DeniedNextStep());
+                        Argument.AddError("Bifrost Error Code ori"::PermissionDenied, StrSubstNo(LineRestrictedLbl, LineRef.Field(12).Caption(), LineRef.Caption()), Values.LineParameter('lines', Index, 'binCode'), '', '', Parts.ClosedFieldNextStep());
                 if not LinePresent then
                     Argument.AddError("Bifrost Error Code ori"::MissingParameter, LineMissingLbl, Values.LineParameter('lines', Index, 'lineNo'), '', '', MissingNextStep())
                 else
@@ -869,13 +872,6 @@ codeunit 10078441 "Whse Document Update Impl ori" implements "Msg Interface ori"
     local procedure RefusedNextStep(): Text
     var
         NextStepLbl: Label 'Correct the value Business Central refused and send the request again; nothing was changed.', Comment = 'is-IS=Leiðréttu gildið sem Business Central hafnaði og sendu beiðnina aftur; engu var breytt.';
-    begin
-        exit(NextStepLbl);
-    end;
-
-    local procedure DeniedNextStep(): Text
-    var
-        NextStepLbl: Label 'Ask an administrator to assign BIFROST Full ori, or leave out a field that is closed to writes.', Comment = 'is-IS=Biddu stjórnanda um að úthluta BIFROST Full ori, eða slepptu reit sem lokað er fyrir skrif í.';
     begin
         exit(NextStepLbl);
     end;

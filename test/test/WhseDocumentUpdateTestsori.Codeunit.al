@@ -36,6 +36,8 @@ codeunit 97009 "Whse Document Update Tests ori"
         UpdateRequest8Lbl: Label '{"documentType":"receipt","documentNo":"%1","lines":[{"lineNo":999999}]}', Locked = true;
         UpdateRequest9Lbl: Label '{"documentType":"receipt","documentNo":"%1","systemId":"%2","header":{"vendorShipmentNo":"X"}}', Locked = true;
         UpdateRequest10Lbl: Label '{"documentType":"shipment","documentNo":"%1","header":{"shipmentDate":"%2"}}', Locked = true;
+        UpdateRequest11Lbl: Label '{"documentType":"receipt","documentNo":"%1","header":{"vendorShipmentNo":"VS-225"}}', Locked = true;
+        UpdateRequest12Lbl: Label '{"documentType":"shipment","documentNo":"%1","lines":[{"lineNo":%2,"zoneCode":"Z225"}]}', Locked = true;
 
     /// <summary>AC04: posting date, vendor shipment no. and a line bin are validated and stored on a receipt.</summary>
     [Test]
@@ -85,27 +87,81 @@ codeunit 97009 "Whse Document Update Tests ori"
         until ShipmentLine.Next() = 0;
     end;
 
-    /// <summary>A line bin that company Field Access closes is refused with PermissionDenied before anything is written.</summary>
+    /// <summary>#225: a line bin that Field Access closes is refused, also next to open fields, before anything is written.</summary>
     [Test]
     procedure Update_ClosedLineBin_PermissionDenied_NothingChanged()
     var
         ReceiptHeader: Record "Warehouse Receipt Header";
         ReceiptLine: Record "Warehouse Receipt Line";
-        ResponseJson: JsonObject;
         BinBefore: Code[20];
     begin
         CreateReceipt(ReceiptHeader, ReceiptLine);
         BinBefore := ReceiptLine."Bin Code";
-        Helper.CloseFieldForWrite(Database::"Warehouse Receipt Line", ReceiptLine.FieldNo("Bin Code"));
 
-        ResponseJson := Send(StrSubstNo(UpdateRequest1Lbl, ReceiptHeader."No.", Format(CalcDate('<+3D>', WorkDate()), 0, 9), ReceiptLine."Line No.", LineBin.Code));
-        Helper.OpenFieldForWrite(Database::"Warehouse Receipt Line", ReceiptLine.FieldNo("Bin Code"));
-        Helper.ExpectError(ResponseJson, 'PermissionDenied', '');
+        AssertClosedFieldRefused(
+            Database::"Warehouse Receipt Line", ReceiptLine.FieldNo("Bin Code"), 'lines[0].binCode',
+            StrSubstNo(UpdateRequest1Lbl, ReceiptHeader."No.", Format(CalcDate('<+3D>', WorkDate()), 0, 9), ReceiptLine."Line No.", LineBin.Code));
 
         ReceiptHeader.Get(ReceiptHeader."No.");
         Assert.AreEqual('', ReceiptHeader."Vendor Shipment No.", 'The header is unchanged.');
         ReceiptLine.Get(ReceiptLine."No.", ReceiptLine."Line No.");
         Assert.AreEqual(BinBefore, ReceiptLine."Bin Code", 'The line bin is unchanged.');
+    end;
+
+    /// <summary>#225: a receipt header field that Field Access closes is refused with the closed-field next step.</summary>
+    [Test]
+    procedure Update_ClosedReceiptHeaderField_PermissionDenied_NothingChanged()
+    var
+        ReceiptHeader: Record "Warehouse Receipt Header";
+        ReceiptLine: Record "Warehouse Receipt Line";
+    begin
+        CreateReceipt(ReceiptHeader, ReceiptLine);
+
+        AssertClosedFieldRefused(
+            Database::"Warehouse Receipt Header", ReceiptHeader.FieldNo("Vendor Shipment No."), 'header.vendorShipmentNo',
+            StrSubstNo(UpdateRequest11Lbl, ReceiptHeader."No."));
+
+        ReceiptHeader.Get(ReceiptHeader."No.");
+        Assert.AreEqual('', ReceiptHeader."Vendor Shipment No.", 'The header is unchanged.');
+    end;
+
+    /// <summary>#225: a shipment header field that Field Access closes is refused with the closed-field next step.</summary>
+    [Test]
+    procedure Update_ClosedShipmentHeaderField_PermissionDenied_NothingChanged()
+    var
+        ShipmentHeader: Record "Warehouse Shipment Header";
+        ExternalDocumentNo: Code[35];
+    begin
+        CreateOpenShipment(ShipmentHeader);
+        ExternalDocumentNo := ShipmentHeader."External Document No.";
+
+        AssertClosedFieldRefused(
+            Database::"Warehouse Shipment Header", ShipmentHeader.FieldNo("External Document No."), 'header.externalDocumentNo',
+            StrSubstNo(UpdateRequest3Lbl, ShipmentHeader."No."));
+
+        ShipmentHeader.Get(ShipmentHeader."No.");
+        Assert.AreEqual(ExternalDocumentNo, ShipmentHeader."External Document No.", 'The header is unchanged.');
+    end;
+
+    /// <summary>#225: a shipment line zone that Field Access closes is refused with the closed-field next step.</summary>
+    [Test]
+    procedure Update_ClosedShipmentLineZone_PermissionDenied_NothingChanged()
+    var
+        ShipmentHeader: Record "Warehouse Shipment Header";
+        ShipmentLine: Record "Warehouse Shipment Line";
+        ZoneBefore: Code[10];
+    begin
+        CreateOpenShipment(ShipmentHeader);
+        ShipmentLine.SetRange("No.", ShipmentHeader."No.");
+        ShipmentLine.FindFirst();
+        ZoneBefore := ShipmentLine."Zone Code";
+
+        AssertClosedFieldRefused(
+            Database::"Warehouse Shipment Line", ShipmentLine.FieldNo("Zone Code"), 'lines[0].zoneCode',
+            StrSubstNo(UpdateRequest12Lbl, ShipmentHeader."No.", ShipmentLine."Line No."));
+
+        ShipmentLine.Get(ShipmentLine."No.", ShipmentLine."Line No.");
+        Assert.AreEqual(ZoneBefore, ShipmentLine."Zone Code", 'The line zone is unchanged.');
     end;
 
     /// <summary>AC05: a bin that does not exist leaves the header unchanged although its fields were valid.</summary>
@@ -233,6 +289,41 @@ codeunit 97009 "Whse Document Update Tests ori"
         ShipmentHelper.SetupPickLocationAndItem(Location, Item, 20);
         ShipmentHelper.CreateReleasedSalesOrder(SalesHeader, Item."No.", Location.Code, 1);
         ShipmentHelper.CreateWhseShipmentFromSalesOrder(ShipmentHeader, SalesHeader);
+    end;
+
+    local procedure AssertClosedFieldRefused(TableNo: Integer; FieldNo: Integer; ExpectedParameter: Text; RequestText: Text)
+    var
+        ContractAssert: Codeunit "Whse Contract Assert ori";
+        English: JsonObject;
+        Icelandic: JsonObject;
+    begin
+        Helper.CloseFieldForWrite(TableNo, FieldNo);
+        English := Helper.RunTypeInLanguage(Enum::"Message Type ori"::"Warehouse.Document.Update", '', RequestText, 1033);
+        Icelandic := Helper.RunTypeInLanguage(Enum::"Message Type ori"::"Warehouse.Document.Update", '', RequestText, 1039);
+        Helper.OpenFieldForWrite(TableNo, FieldNo);
+        // Committed, because the dispatch committed the closed field: a failed assert would otherwise close it for the next test.
+        Commit();
+
+        AssertClosedFieldAnswer(English, 1033, TableNo, FieldNo, ExpectedParameter, 'Field %1 is restricted for write on table %2.', 'Leave the field out; an administrator has closed it to writes.');
+        AssertClosedFieldAnswer(Icelandic, 1039, TableNo, FieldNo, ExpectedParameter, 'Ekki er heimilt að skrifa í reitinn %1 í töflunni %2.', 'Slepptu reitnum; stjórnandi hefur lokað fyrir skrif í hann.');
+        ContractAssert.AssertAnswerDeclared(Enum::"Message Type ori"::"Warehouse.Document.Update", English);
+    end;
+
+    local procedure AssertClosedFieldAnswer(ResponseJson: JsonObject; LanguageId: Integer; TableNo: Integer; FieldNo: Integer; ExpectedParameter: Text; ErrorPattern: Text; ExpectedNextStep: Text)
+    var
+        TableRef: RecordRef;
+        ExpectedError: Text;
+        OriginalLanguage: Integer;
+    begin
+        OriginalLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        TableRef.Open(TableNo);
+        ExpectedError := StrSubstNo(ErrorPattern, TableRef.Field(FieldNo).Caption(), TableRef.Caption());
+        GlobalLanguage(OriginalLanguage);
+
+        Helper.ExpectError(ResponseJson, 'PermissionDenied', ExpectedNextStep);
+        Assert.AreEqual(ExpectedParameter, Helper.TextValue(ResponseJson, 'parameter'), 'The parameter names the closed field.');
+        Assert.AreEqual(ExpectedError, Helper.TextValue(ResponseJson, 'error'), 'The error names the field and the table.');
     end;
 
     local procedure Send(RequestText: Text): JsonObject

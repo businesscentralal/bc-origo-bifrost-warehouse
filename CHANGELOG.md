@@ -2,6 +2,8 @@
 
 ## [28.3.6.0] - Unreleased
 
+- #225: `Warehouse.Document.Update` tells the caller to leave a field out when an administrator has closed it to writes. It no longer asks for `BIFROST Full ori`, which does not open the field. The help of `Warehouse.Document.Update` and `Warehouse.Activity.Assign` now lists a closed field and missing table rights as two errors, each with its own next step. No new object IDs.
+
 - #223: A refusal for missing rights now names the tables and the kind of right that is missing, and tells the administrator to give the user a permission set with those rights. It no longer asks for `BIFROST Read ori` or `BIFROST Full ori`, which give no rights to the warehouse tables. Creating a warehouse receipt or shipment for a location that does not require receipt or shipment now names the location (or Warehouse Setup for lines without one) and the setting. A `documentNo` longer than 20 characters in `Warehouse.Receipt.Create` and `Warehouse.Shipment.Create` is refused as `InvalidParameterFormat` and nothing is created; before, it was cut to 20 characters and could match another document.
 
 - #221: When a user lacks a right, the refusals and the help now name permission sets that an administrator can find and assign: `BIFROST Read ori` and `BIFROST Full ori`. Until now they named two permission set extensions that are not in the list. The permission sets themselves are unchanged.

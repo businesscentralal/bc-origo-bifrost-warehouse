@@ -419,14 +419,6 @@ codeunit 10078459 "Whse Contract Parts ori"
         exit(HelpOnlyTok);
     end;
 
-    /// <summary>The help nextStep of Warehouse.Document.Update, which also refuses closed fields.</summary>
-    internal procedure HelpUpdateNextStep(): Text
-    var
-        HelpOnlyTok: Label 'Ask an administrator to give you a permission set with the missing rights, or leave out a field that is closed to writes.', Locked = true;
-    begin
-        exit(HelpOnlyTok);
-    end;
-
     /// <summary>
     /// Refuses when the outstanding inventory lines of the source document exist and none is at a location that
     /// requires receipt (inbound) or shipment (outbound). Call only when no warehouse document holds lines for it (#223).
@@ -782,7 +774,7 @@ codeunit 10078459 "Whse Contract Parts ori"
         exit(NextStepLbl);
     end;
 
-    /// <summary>The nextStep of an activity field that is closed to writes.</summary>
+    /// <summary>The nextStep of a field that is closed to writes.</summary>
     /// <returns>The nextStep text in the session language.</returns>
     internal procedure ClosedFieldNextStep(): Text
     var

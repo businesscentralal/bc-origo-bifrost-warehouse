@@ -399,7 +399,8 @@ codeunit 97063 "Whse Refusal Text Tests ori"
         AssertComplexRefused(MessageType, Prefix + '"locationCode":%1}', 'locationCode', TextEnglishTxt, TextIcelandicTxt, ValueNextStepEnglishTxt, ValueNextStepIcelandicTxt);
         AssertComplexRefused(MessageType, Prefix + '"assignedUserId":%1}', 'assignedUserId', TextEnglishTxt, TextIcelandicTxt, ValueNextStepEnglishTxt, ValueNextStepIcelandicTxt);
         AssertDeclared(MessageType, Prefix + '"locationCode":[]}');
-        AssertMultipleErrors(MessageType, Prefix + '"locationCode":{},"assignedUserId":[]}');
+        // These types answer the first problem only.
+        AssertCode(MessageType, Prefix + '"locationCode":{},"assignedUserId":[]}', 'InvalidParameterFormat', 'locationCode');
     end;
 
     local procedure AssertMultipleErrors(MessageType: Enum "Message Type ori"; RequestText: Text)

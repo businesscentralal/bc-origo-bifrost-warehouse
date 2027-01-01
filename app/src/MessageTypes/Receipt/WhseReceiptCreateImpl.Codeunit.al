@@ -237,7 +237,10 @@ codeunit 10078409 "Whse Receipt Create Impl ori" implements "Msg Interface ori",
         if not Values.ReadSourceDocuments(RequestJson, Argument, 'SalesReturnOrder, PurchaseOrder, TransferOrder', SourcesArray) then
             exit;
 
+        // These types answer the first problem they find.
         Context.RefuseComplexText(RequestJson, 'locationCode', Argument);
+        if Context.RespondCollectedErrors(Argument) then
+            exit;
         Context.RefuseComplexText(RequestJson, 'assignedUserId', Argument);
         if Context.RespondCollectedErrors(Argument) then
             exit;

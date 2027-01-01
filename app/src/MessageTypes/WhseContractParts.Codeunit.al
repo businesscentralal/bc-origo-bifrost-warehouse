@@ -769,9 +769,6 @@ codeunit 10078459 "Whse Contract Parts ori"
             Errors.Add(NextStepEntry("Bifrost Error Code ori"::InvalidParameterFormat,
                 BooleanKeys + ' is an array or an object. Nothing is created.',
                 'Send true or false.'));
-        Errors.Add(NextStepEntry("Bifrost Error Code ori"::MultipleErrors,
-            'Several of these values are an array or an object. errors[] lists each with its parameter and nextStep.',
-            'Correct every listed value and send the request again.'));
     end;
 
     /// <summary>The nextStep of an unknown sortingMethod.</summary>

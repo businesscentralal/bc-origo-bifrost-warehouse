@@ -249,7 +249,11 @@ codeunit 10078415 "Whse Putaway Create Impl ori" implements "Msg Interface ori",
         if not FindPostedWhseReceiptHeader(Argument, PostedWhseReceiptHeader) then
             exit;
 
-        if Context.RefuseComplexValues(RequestJson, 'assignedUserId,sortingMethod', 'setBreakbulkFilter,doNotFillQtyToHandle', Argument) then
+        Context.RefuseComplexText(RequestJson, 'assignedUserId', Argument);
+        Context.RefuseComplexText(RequestJson, 'sortingMethod', Argument);
+        Context.RefuseComplexBoolean(RequestJson, 'setBreakbulkFilter', Argument);
+        Context.RefuseComplexBoolean(RequestJson, 'doNotFillQtyToHandle', Argument);
+        if Context.RespondCollectedErrors(Argument) then
             exit;
 
         // Optional assignedUserId — written to Warehouse Activity Header after creation; honour write restriction.

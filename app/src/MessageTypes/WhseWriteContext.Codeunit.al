@@ -268,29 +268,39 @@ codeunit 10078430 "Whse Write Context ori"
         exit(true);
     end;
 
-    /// <summary>
-    /// Refuses a request whose optional single values hold an array or an object, before the caller reads them (#227).
-    /// Every such value is listed. Other values, null included, are left to the caller.
-    /// </summary>
+    /// <summary>Collects an error when an optional text parameter holds an array or an object (#227). Other values, null included, are left to the caller.</summary>
     /// <param name="RequestJson">Request object.</param>
-    /// <param name="TextKeys">Keys of text parameters, separated by a comma.</param>
-    /// <param name="BooleanKeys">Keys of boolean parameters, separated by a comma, or empty.</param>
-    /// <param name="Argument">Receives the refusal.</param>
-    /// <returns>True when the request was refused.</returns>
-    internal procedure RefuseComplexValues(RequestJson: JsonObject; TextKeys: Text; BooleanKeys: Text; var Argument: Record "Message Argument ori"): Boolean
+    /// <param name="KeyName">Parameter name.</param>
+    /// <param name="Argument">Collects the format error.</param>
+    internal procedure RefuseComplexText(RequestJson: JsonObject; KeyName: Text; var Argument: Record "Message Argument ori")
     var
-        KeyName: Text;
-        TextRead: Text;
-        BooleanRead: Boolean;
+        Value: Text;
         Present: Boolean;
+    begin
+        if IsComplexValue(RequestJson, KeyName) then
+            ReadText(RequestJson, KeyName, 0, Argument, Value, Present, KeyName);
+    end;
+
+    /// <summary>Collects an error when an optional boolean parameter holds an array or an object (#227). Other values, null included, are left to the caller.</summary>
+    /// <param name="RequestJson">Request object.</param>
+    /// <param name="KeyName">Parameter name.</param>
+    /// <param name="Argument">Collects the format error.</param>
+    internal procedure RefuseComplexBoolean(RequestJson: JsonObject; KeyName: Text; var Argument: Record "Message Argument ori")
+    var
+        Value: Boolean;
+        Present: Boolean;
+    begin
+        if IsComplexValue(RequestJson, KeyName) then
+            ReadBoolean(RequestJson, KeyName, Argument, Value, Present, KeyName);
+    end;
+
+    /// <summary>Answers the collected errors, if any: one directly, several as MultipleErrors.</summary>
+    /// <param name="Argument">Holds the collected errors and receives the refusal.</param>
+    /// <returns>True when the request was refused.</returns>
+    internal procedure RespondCollectedErrors(var Argument: Record "Message Argument ori"): Boolean
+    var
         ProblemsLbl: Label 'The request has invalid values.', Comment = 'is-IS=Beiðnin hefur ógild gildi.';
     begin
-        foreach KeyName in TextKeys.Split(',') do
-            if IsComplexValue(RequestJson, KeyName) then
-                ReadText(RequestJson, KeyName, 0, Argument, TextRead, Present, KeyName);
-        foreach KeyName in BooleanKeys.Split(',') do
-            if IsComplexValue(RequestJson, KeyName) then
-                ReadBoolean(RequestJson, KeyName, Argument, BooleanRead, Present, KeyName);
         if not Argument.HasCollectedErrors() then
             exit(false);
         Argument.RespondWithCollectedErrors("Bifrost Error Code ori"::MultipleErrors, ProblemsLbl);

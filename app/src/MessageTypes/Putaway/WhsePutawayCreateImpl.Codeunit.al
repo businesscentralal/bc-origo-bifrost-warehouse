@@ -132,6 +132,7 @@ codeunit 10078415 "Whse Putaway Create Impl ori" implements "Msg Interface ori",
         Parts.AddNextStepError(Errors, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot create a warehouse put-away: write permission on warehouse activity headers and lines is missing.', Parts.HelpRightsNextStep());
         Parts.AddLookupErrors(Errors, 'Posted Whse. Receipt Header', 'systemId, recordSystemId, id, postedWhseReceiptNo, receiptNo, no');
         Parts.AddActivityOptionErrors(Errors);
+        Parts.AddComplexValueErrors(Errors, 'assignedUserId or sortingMethod', 'setBreakbulkFilter or doNotFillQtyToHandle');
         Parts.AddNextStepError(Errors, "Bifrost Error Code ori"::PreconditionFailed, 'Business Central created no put-away for the posted receipt and none is open: there is nothing to put away, the location does not require put-away, or every line is already put away.', NoPutawayCreatedNextStep());
         Parts.AddNextStepError(Errors, "Bifrost Error Code ori"::PreconditionFailed, 'Everything on the posted receipt is already put away.', FullyPutAwayNextStep(ParameterTok));
         Parts.AddBusinessCentralError(Errors, 'missing warehouse setup, no quantities to put away or a validation failure');
@@ -215,6 +216,7 @@ codeunit 10078415 "Whse Putaway Create Impl ori" implements "Msg Interface ori",
         PostedWhseReceiptHeader: Record "Posted Whse. Receipt Header";
         WarehouseActivityHeader: Record "Warehouse Activity Header";
         WhseRecordLookup: Codeunit "Whse Record Lookup ori";
+        Context: Codeunit "Whse Write Context ori";
         RequestValueReader: Codeunit "Request Value Reader ori";
         Parts: Codeunit "Whse Contract Parts ori";
         RequestJson: JsonObject;
@@ -245,6 +247,9 @@ codeunit 10078415 "Whse Putaway Create Impl ori" implements "Msg Interface ori",
             exit;
 
         if not FindPostedWhseReceiptHeader(Argument, PostedWhseReceiptHeader) then
+            exit;
+
+        if Context.RefuseComplexValues(RequestJson, 'assignedUserId,sortingMethod', 'setBreakbulkFilter,doNotFillQtyToHandle', Argument) then
             exit;
 
         // Optional assignedUserId — written to Warehouse Activity Header after creation; honour write restriction.

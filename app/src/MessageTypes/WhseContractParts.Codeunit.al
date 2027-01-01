@@ -756,6 +756,24 @@ codeunit 10078459 "Whse Contract Parts ori"
             ClosedFieldNextStep()));
     end;
 
+    /// <summary>Adds the errors of optional single values sent as an array or an object (#227).</summary>
+    /// <param name="Errors">The errors chapter.</param>
+    /// <param name="TextKeys">The text parameters, as written in the help.</param>
+    /// <param name="BooleanKeys">The boolean parameters, as written in the help, or empty.</param>
+    internal procedure AddComplexValueErrors(var Errors: JsonArray; TextKeys: Text; BooleanKeys: Text)
+    begin
+        Errors.Add(NextStepEntry("Bifrost Error Code ori"::InvalidParameterFormat,
+            TextKeys + ' is an array or an object. Nothing is created.',
+            'Send text for codes, numbers for quantities and true or false for options.'));
+        if BooleanKeys <> '' then
+            Errors.Add(NextStepEntry("Bifrost Error Code ori"::InvalidParameterFormat,
+                BooleanKeys + ' is an array or an object. Nothing is created.',
+                'Send true or false.'));
+        Errors.Add(NextStepEntry("Bifrost Error Code ori"::MultipleErrors,
+            'Several of these values are an array or an object. errors[] lists each with its parameter and nextStep.',
+            'Correct every listed value and send the request again.'));
+    end;
+
     /// <summary>The nextStep of an unknown sortingMethod.</summary>
     /// <returns>The nextStep text in the session language.</returns>
     internal procedure SortingMethodNextStep(): Text

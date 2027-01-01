@@ -524,8 +524,9 @@ codeunit 10078418 "Whse Bin Get Impl ori" implements "Msg Interface ori", "Msg C
         Present := false;
         if not RequestJson.Get(KeyName, Token) then
             exit(true);
-        if Token.IsValue() and Token.AsValue().IsNull() then
-            exit(true);
+        if Token.IsValue() then
+            if Token.AsValue().IsNull() then
+                exit(true);
         if ValueKind(Token) <> 'boolean' then begin
             Argument.AddError("Bifrost Error Code ori"::InvalidParameterFormat, StrSubstNo(FormatLbl, KeyName), KeyName, ReceivedText(Token), 'boolean', FormatNextStepLbl);
             exit(false);

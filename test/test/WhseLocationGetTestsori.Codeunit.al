@@ -2,6 +2,7 @@ namespace Origo.Bifrost.Warehouse.Test;
 
 using Microsoft.Inventory.Location;
 using Microsoft.Warehouse.Setup;
+using Microsoft.Warehouse.Structure;
 using Origo.Bifrost;
 using Origo.Bifrost.Warehouse;
 using System.TestLibraries.Utilities;
@@ -465,6 +466,94 @@ codeunit 97065 "Whse Location Get Tests ori"
         Refusal('{"directed":null}', 'InvalidParameterFormat');
         Refusal('{"locationCode":"TOO-LONG-CODE"}', 'InvalidParameterFormat');
         Refusal('{"locationCode":"X109-NONE","binMandatory":false}', 'InvalidParameter');
+    end;
+
+    /// <summary>#227: an array or object sent for a boolean filter is refused in both languages and changes no location or bin.</summary>
+    [Test]
+    procedure BooleanFilters_ArrayOrObject_AreRefused()
+    var
+        Location: Record Location;
+        Bin: Record Bin;
+        LocationBefore: Text;
+        BinBefore: Text;
+        FilterName: Text;
+        ComplexValue: Text;
+        Response: JsonObject;
+    begin
+        // Issue #227, AC1 and AC2 | Time: independent of Today and WorkDate | Risk: isolated self-created data.
+        CreateLocation(Location);
+        Location."Bin Mandatory" := true;
+        Location.Modify();
+        Bin."Location Code" := Location.Code;
+        Bin.Code := 'A-01';
+        Bin.Insert();
+        LocationBefore := Format(Location);
+        BinBefore := Format(Bin);
+
+        foreach FilterName in 'directed,binMandatory'.Split(',') do
+            foreach ComplexValue in '[]|{}|[true]'.Split('|') do begin
+                Refusal('{"' + FilterName + '":' + ComplexValue + '}', 'InvalidParameterFormat');
+                AssertBooleanRefusal(FilterName, ComplexValue, 1033, 'Parameter ' + FilterName + ' must be true or false.', 'Send true or false.');
+                AssertBooleanRefusal(FilterName, ComplexValue, 1039, 'Viðfangið ' + FilterName + ' verður að vera true eða false.', 'Sendu true eða false.');
+            end;
+        Run('{"directed":[],"binMandatory":{}}', 1033, Response);
+        Assert.AreEqual('MultipleErrors', TextOf(Response, 'code'), JsonText(Response));
+        Assert.AreEqual(2, ArrayOf(Response, 'errors').Count(), 'Both filters are listed.');
+        Location.Get(Location.Code);
+        Bin.Get(Bin."Location Code", Bin.Code);
+        Assert.AreEqual(LocationBefore, Format(Location), 'The location is unchanged.');
+        Assert.AreEqual(BinBefore, Format(Bin), 'The bin is unchanged.');
+
+        // null keeps its own refusal; true, false and an omitted filter keep their meaning.
+        Run('{"binMandatory":null}', 1033, Response);
+        Assert.AreEqual('InvalidParameterFormat', TextOf(Response, 'code'), JsonText(Response));
+        Assert.AreEqual('Parameter binMandatory cannot be null.', TextOf(Response, 'error'), JsonText(Response));
+        Assert.AreEqual('Omit optional parameters or send a value of the declared type.', TextOf(Response, 'nextStep'), JsonText(Response));
+        Assert.AreEqual(CountLocations(true), CountAnswered('{"binMandatory":true}'), 'true selects the locations with mandatory bins.');
+        Assert.AreEqual(CountLocations(false), CountAnswered('{"binMandatory":false}'), 'false selects the locations without mandatory bins.');
+        Assert.AreEqual(CountLocations(true) + CountLocations(false), CountAnswered('{}'), 'An omitted filter selects every location.');
+    end;
+
+    /// <summary>#227: a reader with plain read access gets the same refusal.</summary>
+    [Test]
+    [TestPermissions(TestPermissions::Restrictive)]
+    procedure BooleanFilter_ArrayAsReader_IsRefused()
+    var
+        LowerPermissions: Codeunit "Library - Lower Permissions";
+    begin
+        // Issue #227, AC1 | Time: independent | Risk: read only.
+        LowerPermissions.PushPermissionSetWithoutDefaults('BIFROST Read ori');
+        LowerPermissions.AddPermissionSet('Whse LocRead Tst ori');
+        LowerPermissions.AddPermissionSet('Whse Gate Test ori');
+        AssertBooleanRefusal('binMandatory', '[]', 1033, 'Parameter binMandatory must be true or false.', 'Send true or false.');
+    end;
+
+    local procedure AssertBooleanRefusal(FilterName: Text; ComplexValue: Text; LanguageId: Integer; ExpectedError: Text; ExpectedNextStep: Text)
+    var
+        Response: JsonObject;
+    begin
+        Run('{"' + FilterName + '":' + ComplexValue + '}', LanguageId, Response);
+        Assert.AreEqual('InvalidParameterFormat', TextOf(Response, 'code'), JsonText(Response));
+        Assert.AreEqual(FilterName, TextOf(Response, 'parameter'), JsonText(Response));
+        Assert.AreEqual(ExpectedError, TextOf(Response, 'error'), JsonText(Response));
+        Assert.AreEqual(ExpectedNextStep, TextOf(Response, 'nextStep'), JsonText(Response));
+    end;
+
+    local procedure CountLocations(BinMandatory: Boolean): Integer
+    var
+        Location: Record Location;
+    begin
+        Location.SetRange("Bin Mandatory", BinMandatory);
+        exit(Location.Count());
+    end;
+
+    local procedure CountAnswered(RequestText: Text): Integer
+    var
+        Response: JsonObject;
+    begin
+        Run(RequestText, 1033, Response);
+        Success(Response);
+        exit(IntegerOf(Response, 'noOfRecords'));
     end;
 
     local procedure CreateLocation(var Location: Record Location)

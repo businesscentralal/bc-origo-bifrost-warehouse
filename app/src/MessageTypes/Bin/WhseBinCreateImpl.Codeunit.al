@@ -1041,8 +1041,9 @@ codeunit 10078419 "Whse Bin Create Impl ori" implements "Msg Interface ori", "Ms
         Present := false;
         if not SourceJson.Get(KeyName, Token) then
             exit(true);
-        if Token.IsValue() and Token.AsValue().IsNull() then
-            exit(true);
+        if Token.IsValue() then
+            if Token.AsValue().IsNull() then
+                exit(true);
         if ValueKind(Token) <> 'boolean' then begin
             Argument.AddError("Bifrost Error Code ori"::InvalidParameterFormat, StrSubstNo(FormatLbl, KeyName), BinParameter(Index, KeyName), ReceivedText(Token), 'boolean', FormatNextStepLbl);
             exit(false);
@@ -1063,8 +1064,9 @@ codeunit 10078419 "Whse Bin Create Impl ori" implements "Msg Interface ori", "Ms
         Present := false;
         if not SourceJson.Get(KeyName, Token) then
             exit(true);
-        if Token.IsValue() and Token.AsValue().IsNull() then
-            exit(true);
+        if Token.IsValue() then
+            if Token.AsValue().IsNull() then
+                exit(true);
         if ValueKind(Token) <> 'number' then begin
             Argument.AddError("Bifrost Error Code ori"::InvalidParameterFormat, StrSubstNo(FormatLbl, KeyName), BinParameter(Index, KeyName), ReceivedText(Token), 'integer', FormatNextStepLbl);
             exit(false);

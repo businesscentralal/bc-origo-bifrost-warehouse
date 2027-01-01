@@ -11,6 +11,7 @@ using System.TestLibraries.Utilities;
 /// <summary>
 /// Tests the refusals of #185 in English and Icelandic: the next step of an unknown zone or bin type, the value checks of
 /// Warehouse.Activity.Get and Warehouse.BinContent.Get, values that are too long or negative, status on a receipt, and a request left out by the date filter.
+/// Also tests that an array or object sent for a single value is refused and writes nothing (#227).
 /// </summary>
 codeunit 97063 "Whse Refusal Text Tests ori"
 {
@@ -20,11 +21,26 @@ codeunit 97063 "Whse Refusal Text Tests ori"
     var
         Assert: Codeunit "Library Assert";
         LibraryWarehouse: Codeunit "Library - Warehouse";
+        ContractAssert: Codeunit "Whse Contract Assert ori";
         ReceiptHelper: Codeunit "Whse Receipt Test Helper ori";
         ShipmentHelper: Codeunit "Whse Shipment Test Helper ori";
         TooLongEnglishTxt: Label 'Parameter %1 is longer than %2 characters.', Comment = '%1 = parameter, %2 = maximum', Locked = true;
         TooLongIcelandicTxt: Label 'Viðfangið %1 er lengra en %2 stafir.', Comment = '%1 = parameter, %2 = maximum', Locked = true;
         ActivityTypesTxt: Label 'Put-away, Pick, Movement, Invt. Put-away, Invt. Pick, Invt. Movement', Locked = true;
+        BooleanEnglishTxt: Label 'Parameter %1 must be true or false.', Comment = '%1 = parameter', Locked = true;
+        BooleanIcelandicTxt: Label 'Viðfangið %1 verður að vera true eða false.', Comment = '%1 = parameter', Locked = true;
+        IntegerEnglishTxt: Label 'Parameter %1 must be an integer.', Comment = '%1 = parameter', Locked = true;
+        IntegerIcelandicTxt: Label 'Viðfangið %1 verður að vera heiltala.', Comment = '%1 = parameter', Locked = true;
+        DecimalEnglishTxt: Label 'Parameter %1 must be a number.', Comment = '%1 = parameter', Locked = true;
+        DecimalIcelandicTxt: Label 'Viðfangið %1 verður að vera tala.', Comment = '%1 = parameter', Locked = true;
+        TextEnglishTxt: Label 'Parameter %1 must be text.', Comment = '%1 = parameter', Locked = true;
+        TextIcelandicTxt: Label 'Viðfangið %1 verður að vera texti.', Comment = '%1 = parameter', Locked = true;
+        ValueNextStepEnglishTxt: Label 'Send text for codes, numbers for quantities and true or false for options.', Locked = true;
+        ValueNextStepIcelandicTxt: Label 'Sendu texta fyrir kóða, tölur fyrir magn og true eða false fyrir val.', Locked = true;
+        BinNextStepEnglishTxt: Label 'Send text for codes, an integer for ranking, and true or false for dedicated and empty.', Locked = true;
+        BinNextStepIcelandicTxt: Label 'Sendu texta fyrir kóða, heiltölu fyrir ranking og true eða false fyrir dedicated og empty.', Locked = true;
+        ActivityNullsTxt: Label '"assignedUserId":null,"sortingMethod":null,"setBreakbulkFilter":null,"doNotFillQtyToHandle":"other"}', Locked = true;
+        HeaderNullsTxt: Label '"locationCode":null,"assignedUserId":null}', Locked = true;
 
     /// <summary>An unknown zone or bin type on a directed location is told to use one that exists.</summary>
     [Test]
@@ -184,6 +200,151 @@ codeunit 97063 "Whse Refusal Text Tests ori"
             'Release the source documents first.');
     end;
 
+    /// <summary>#227: an array or object sent for a boolean, integer or decimal is refused by every reader with its own next step.</summary>
+    [Test]
+    procedure ComplexValues_Readers_AreRefused()
+    var
+        Location: Record Location;
+        Item: Record Item;
+        Bin: Record Microsoft.Warehouse.Structure.Bin;
+        SalesHeader: Record "Sales Header";
+        ShipmentHeader: Record Microsoft.Warehouse.Document."Warehouse Shipment Header";
+        ShipmentLine: Record Microsoft.Warehouse.Document."Warehouse Shipment Line";
+        ResponseJson: JsonObject;
+        MessageType: Enum "Message Type ori";
+        Prefix: Text;
+    begin
+        // Issue #227, AC1 and AC3 | Time: helpers use WorkDate | Risk: none, every request is refused.
+        AssertComplexRefused(MessageType::"Warehouse.Activity.Get", '{"includeLines":%1}', 'includeLines', BooleanEnglishTxt, BooleanIcelandicTxt, 'Send true or false.', 'Sendu true eða false.');
+        AssertComplexRefused(MessageType::"Warehouse.Document.Get", '{"documentType":"Shipment","includeLines":%1}', 'includeLines', BooleanEnglishTxt, BooleanIcelandicTxt, 'Send true or false.', 'Sendu true eða false.');
+        AssertComplexRefused(MessageType::"Warehouse.Document.Get", '{"documentType":"Shipment","sourceType":%1}', 'sourceType', IntegerEnglishTxt, IntegerIcelandicTxt, ValueNextStepEnglishTxt, ValueNextStepIcelandicTxt);
+
+        LibraryWarehouse.CreateLocationWMS(Location, true, false, false, false, false);
+        AssertComplexRefused(MessageType::"Warehouse.Bin.Get", '{"locationCode":"' + Location.Code + '","empty":%1}', 'empty', BooleanEnglishTxt, BooleanIcelandicTxt, 'Send text for codes and true or false for empty and includeContent.', 'Sendu texta fyrir kóða og true eða false fyrir empty og includeContent.');
+        Prefix := '{"locationCode":"' + Location.Code + '","bins":[{"code":"X-01","';
+        AssertComplexRefused(MessageType::"Warehouse.Bin.Create", Prefix + 'dedicated":%1}]}', 'bins[0].dedicated', BooleanEnglishTxt, BooleanIcelandicTxt, BinNextStepEnglishTxt, BinNextStepIcelandicTxt);
+        AssertComplexRefused(MessageType::"Warehouse.Bin.Create", Prefix + 'ranking":%1}]}', 'bins[0].ranking', IntegerEnglishTxt, IntegerIcelandicTxt, BinNextStepEnglishTxt, BinNextStepIcelandicTxt);
+        Bin.SetRange("Location Code", Location.Code);
+        Assert.IsTrue(Bin.IsEmpty(), 'A refused request creates no bin.');
+
+        ShipmentHelper.SetupLocationAndItem(Location, Item, 10);
+        ShipmentHelper.CreateReleasedSalesOrder(SalesHeader, Item."No.", Location.Code, 5);
+        ShipmentHelper.CreateWhseShipmentFromSalesOrder(ShipmentHeader, SalesHeader);
+        ShipmentLine.SetRange("No.", ShipmentHeader."No.");
+        ShipmentLine.FindFirst();
+        Prefix := '{"shipmentNo":"' + ShipmentHeader."No." + '","lines":[{"lineNo":';
+        AssertComplexRefused(MessageType::"Warehouse.Shipment.PreviewPost", Prefix + Format(ShipmentLine."Line No.", 0, 9) + ',"qtyToShip":%1}]}', 'lines[0].qtyToShip', DecimalEnglishTxt, DecimalIcelandicTxt, ValueNextStepEnglishTxt, ValueNextStepIcelandicTxt);
+        AssertComplexRefused(MessageType::"Warehouse.Shipment.PreviewPost", Prefix + '%1,"qtyToShip":1}]}', 'lines[0].lineNo', IntegerEnglishTxt, IntegerIcelandicTxt, ValueNextStepEnglishTxt, ValueNextStepIcelandicTxt);
+
+        // Two bad values are answered together; null still reads as omitted.
+        Run(MessageType::"Warehouse.Document.Get", '{"documentType":"Shipment","sourceType":[],"includeLines":{}}', 1033, ResponseJson);
+        Assert.AreEqual('MultipleErrors', TextValue(ResponseJson, 'code'), ResponseText(ResponseJson));
+        Run(MessageType::"Warehouse.Document.Get", '{"documentType":"Shipment","sourceType":null,"includeLines":null}', 1033, ResponseJson);
+        Assert.AreEqual('Success', TextValue(ResponseJson, 'status'), ResponseText(ResponseJson));
+    end;
+
+    /// <summary>#227: Pick.Create refuses arrays and objects before it creates a pick; null and other scalars read as before.</summary>
+    [Test]
+    procedure PickCreate_ComplexValues_CreateNothing()
+    var
+        Location: Record Location;
+        Item: Record Item;
+        SalesHeader: Record "Sales Header";
+        ShipmentHeader: Record Microsoft.Warehouse.Document."Warehouse Shipment Header";
+        ActivityHeader: Record Microsoft.Warehouse.Activity."Warehouse Activity Header";
+        MessageType: Enum "Message Type ori";
+        Prefix: Text;
+    begin
+        // Issue #227, AC1 to AC3 | Time: helpers use WorkDate | Risk: none.
+        ShipmentHelper.SetupPickLocationAndItem(Location, Item, 100);
+        ShipmentHelper.CreateReleasedSalesOrder(SalesHeader, Item."No.", Location.Code, 5);
+        ShipmentHelper.CreateWhseShipmentFromSalesOrder(ShipmentHeader, SalesHeader);
+        Prefix := '{"whseShipmentNo":"' + ShipmentHeader."No." + '",';
+
+        AssertActivityOptions(MessageType::"Warehouse.Pick.Create", Prefix);
+        Assert.IsFalse(ShipmentHelper.FindPickForShipment(ShipmentHeader."No.", ActivityHeader), 'A refused request creates no pick.');
+
+        AssertNullIsOmitted(MessageType::"Warehouse.Pick.Create", Prefix + ActivityNullsTxt);
+        Assert.IsTrue(ShipmentHelper.FindPickForShipment(ShipmentHeader."No.", ActivityHeader), 'The pick is created.');
+    end;
+
+    /// <summary>#227: Putaway.Create refuses arrays and objects before it creates a put-away; null and other scalars read as before.</summary>
+    [Test]
+    procedure PutawayCreate_ComplexValues_CreateNothing()
+    var
+        Location: Record Location;
+        Item: Record Item;
+        PurchaseHeader: Record "Purchase Header";
+        ReceiptHeader: Record Microsoft.Warehouse.Document."Warehouse Receipt Header";
+        PostedHeader: Record Microsoft.Warehouse.History."Posted Whse. Receipt Header";
+        ActivityHeader: Record Microsoft.Warehouse.Activity."Warehouse Activity Header";
+        MessageType: Enum "Message Type ori";
+        Prefix: Text;
+    begin
+        // Issue #227, AC1 to AC3 | Time: helpers use WorkDate | Risk: none.
+        ReceiptHelper.SetupReceivePutawayLocationAndItem(Location, Item, 0);
+        ReceiptHelper.CreateReleasedPurchaseOrder(PurchaseHeader, Item."No.", Location.Code, 5);
+        ReceiptHelper.CreateWhseReceiptFromPurchaseOrder(ReceiptHeader, PurchaseHeader);
+        ReceiptHelper.PostWhseReceipt(ReceiptHeader, PostedHeader);
+        Prefix := '{"postedWhseReceiptNo":"' + PostedHeader."No." + '",';
+
+        AssertActivityOptions(MessageType::"Warehouse.Putaway.Create", Prefix);
+        Assert.IsFalse(ReceiptHelper.FindPutawayForPostedReceipt(PostedHeader."No.", ActivityHeader), 'A refused request creates no put-away.');
+
+        AssertNullIsOmitted(MessageType::"Warehouse.Putaway.Create", Prefix + ActivityNullsTxt);
+        Assert.IsTrue(ReceiptHelper.FindPutawayForPostedReceipt(PostedHeader."No.", ActivityHeader), 'The put-away is created.');
+    end;
+
+    /// <summary>#227: Receipt.Create refuses arrays and objects before it creates a receipt; null reads as omitted.</summary>
+    [Test]
+    procedure ReceiptCreate_ComplexValues_CreateNothing()
+    var
+        Location: Record Location;
+        Item: Record Item;
+        PurchaseHeader: Record "Purchase Header";
+        ReceiptLine: Record Microsoft.Warehouse.Document."Warehouse Receipt Line";
+        MessageType: Enum "Message Type ori";
+        Prefix: Text;
+    begin
+        // Issue #227, AC1 to AC3 | Time: helpers use WorkDate | Risk: none.
+        ReceiptHelper.SetupLocationAndItem(Location, Item, 0);
+        ReceiptHelper.CreateReleasedPurchaseOrder(PurchaseHeader, Item."No.", Location.Code, 5);
+        Prefix := '{"sourceDocuments":[{"sourceType":"PurchaseOrder","documentNo":"' + PurchaseHeader."No." + '"}],';
+        ReceiptLine.SetRange("Source Type", Database::"Purchase Line");
+        ReceiptLine.SetRange("Source No.", PurchaseHeader."No.");
+
+        AssertHeaderOptions(MessageType::"Warehouse.Receipt.Create", Prefix);
+        Assert.IsTrue(ReceiptLine.IsEmpty(), 'A refused request creates no receipt.');
+
+        AssertNullIsOmitted(MessageType::"Warehouse.Receipt.Create", Prefix + HeaderNullsTxt);
+        Assert.IsFalse(ReceiptLine.IsEmpty(), 'The receipt is created.');
+    end;
+
+    /// <summary>#227: Shipment.Create refuses arrays and objects before it creates a shipment; null reads as omitted.</summary>
+    [Test]
+    procedure ShipmentCreate_ComplexValues_CreateNothing()
+    var
+        Location: Record Location;
+        Item: Record Item;
+        SalesHeader: Record "Sales Header";
+        ShipmentLine: Record Microsoft.Warehouse.Document."Warehouse Shipment Line";
+        MessageType: Enum "Message Type ori";
+        Prefix: Text;
+    begin
+        // Issue #227, AC1 to AC3 | Time: helpers use WorkDate | Risk: none.
+        ShipmentHelper.SetupLocationAndItem(Location, Item, 10);
+        ShipmentHelper.CreateReleasedSalesOrder(SalesHeader, Item."No.", Location.Code, 5);
+        Prefix := '{"sourceDocuments":[{"sourceType":"SalesOrder","documentNo":"' + SalesHeader."No." + '"}],';
+        ShipmentLine.SetRange("Source Type", Database::"Sales Line");
+        ShipmentLine.SetRange("Source No.", SalesHeader."No.");
+
+        AssertHeaderOptions(MessageType::"Warehouse.Shipment.Create", Prefix);
+        Assert.IsTrue(ShipmentLine.IsEmpty(), 'A refused request creates no shipment.');
+
+        AssertNullIsOmitted(MessageType::"Warehouse.Shipment.Create", Prefix + HeaderNullsTxt);
+        Assert.IsFalse(ShipmentLine.IsEmpty(), 'The shipment is created.');
+    end;
+
     local procedure ExistingZone(LocationCode: Code[10]): Text
     var
         Zone: Record Microsoft.Warehouse.Structure.Zone;
@@ -215,6 +376,83 @@ codeunit 97063 "Whse Refusal Text Tests ori"
         Assert.AreEqual(ExpectedCode, TextValue(ResponseJson, 'code'), ResponseText(ResponseJson));
         Assert.AreEqual(ExpectedError, TextValue(ResponseJson, 'error'), ResponseText(ResponseJson));
         Assert.AreEqual(ExpectedNextStep, TextValue(ResponseJson, 'nextStep'), ResponseText(ResponseJson));
+    end;
+
+    local procedure AssertActivityOptions(MessageType: Enum "Message Type ori"; Prefix: Text)
+    var
+        ResponseJson: JsonObject;
+    begin
+        AssertComplexRefused(MessageType, Prefix + '"assignedUserId":%1}', 'assignedUserId', TextEnglishTxt, TextIcelandicTxt, ValueNextStepEnglishTxt, ValueNextStepIcelandicTxt);
+        AssertComplexRefused(MessageType, Prefix + '"sortingMethod":%1}', 'sortingMethod', TextEnglishTxt, TextIcelandicTxt, ValueNextStepEnglishTxt, ValueNextStepIcelandicTxt);
+        AssertComplexRefused(MessageType, Prefix + '"setBreakbulkFilter":%1}', 'setBreakbulkFilter', BooleanEnglishTxt, BooleanIcelandicTxt, 'Send true or false.', 'Sendu true eða false.');
+        AssertComplexRefused(MessageType, Prefix + '"doNotFillQtyToHandle":%1}', 'doNotFillQtyToHandle', BooleanEnglishTxt, BooleanIcelandicTxt, 'Send true or false.', 'Sendu true eða false.');
+        AssertDeclared(MessageType, Prefix + '"assignedUserId":[]}');
+        AssertDeclared(MessageType, Prefix + '"setBreakbulkFilter":[]}');
+        AssertMultipleErrors(MessageType, Prefix + '"assignedUserId":{},"setBreakbulkFilter":[]}');
+        // The text "true" is still read as true.
+        Run(MessageType, Prefix + '"setBreakbulkFilter":"true"}', 1033, ResponseJson);
+        Assert.AreEqual('InvalidParameter', TextValue(ResponseJson, 'code'), ResponseText(ResponseJson));
+    end;
+
+    local procedure AssertHeaderOptions(MessageType: Enum "Message Type ori"; Prefix: Text)
+    begin
+        AssertComplexRefused(MessageType, Prefix + '"locationCode":%1}', 'locationCode', TextEnglishTxt, TextIcelandicTxt, ValueNextStepEnglishTxt, ValueNextStepIcelandicTxt);
+        AssertComplexRefused(MessageType, Prefix + '"assignedUserId":%1}', 'assignedUserId', TextEnglishTxt, TextIcelandicTxt, ValueNextStepEnglishTxt, ValueNextStepIcelandicTxt);
+        AssertDeclared(MessageType, Prefix + '"locationCode":[]}');
+        AssertMultipleErrors(MessageType, Prefix + '"locationCode":{},"assignedUserId":[]}');
+    end;
+
+    local procedure AssertMultipleErrors(MessageType: Enum "Message Type ori"; RequestText: Text)
+    var
+        ResponseJson: JsonObject;
+        Errors: JsonToken;
+    begin
+        Run(MessageType, RequestText, 1039, ResponseJson);
+        Assert.AreEqual('Beiðnin hefur ógild gildi.', TextValue(ResponseJson, 'error'), ResponseText(ResponseJson));
+        Run(MessageType, RequestText, 1033, ResponseJson);
+        Assert.AreEqual('MultipleErrors', TextValue(ResponseJson, 'code'), ResponseText(ResponseJson));
+        Assert.AreEqual('The request has invalid values.', TextValue(ResponseJson, 'error'), ResponseText(ResponseJson));
+        Assert.IsTrue(ResponseJson.Get('errors', Errors), 'errors[] is missing.');
+        Assert.AreEqual(2, Errors.AsArray().Count(), 'Both values are listed.');
+        ContractAssert.AssertAnswerAndErrorsDeclared(MessageType, ResponseJson);
+    end;
+
+    local procedure AssertNullIsOmitted(MessageType: Enum "Message Type ori"; RequestText: Text)
+    var
+        ResponseJson: JsonObject;
+    begin
+        Run(MessageType, RequestText, 1033, ResponseJson);
+        Assert.AreEqual('Success', TextValue(ResponseJson, 'status'), ResponseText(ResponseJson));
+    end;
+
+    local procedure AssertComplexRefused(MessageType: Enum "Message Type ori"; RequestTemplate: Text; ParameterName: Text; EnglishError: Text; IcelandicError: Text; EnglishNextStep: Text; IcelandicNextStep: Text)
+    var
+        ResponseJson: JsonObject;
+        ComplexValue: Text;
+        KeyName: Text;
+    begin
+        KeyName := ParameterName.Substring(ParameterName.LastIndexOf('.') + 1);
+        foreach ComplexValue in '[]|{}'.Split('|') do begin
+            Run(MessageType, StrSubstNo(RequestTemplate, ComplexValue), 1039, ResponseJson);
+            Assert.AreEqual('InvalidParameterFormat', TextValue(ResponseJson, 'code'), ResponseText(ResponseJson));
+            Assert.AreEqual(ParameterName, TextValue(ResponseJson, 'parameter'), ResponseText(ResponseJson));
+            Assert.AreEqual(StrSubstNo(IcelandicError, KeyName), TextValue(ResponseJson, 'error'), ResponseText(ResponseJson));
+            Assert.AreEqual(IcelandicNextStep, TextValue(ResponseJson, 'nextStep'), ResponseText(ResponseJson));
+            Run(MessageType, StrSubstNo(RequestTemplate, ComplexValue), 1033, ResponseJson);
+            Assert.AreEqual('Error', TextValue(ResponseJson, 'status'), ResponseText(ResponseJson));
+            Assert.AreEqual('InvalidParameterFormat', TextValue(ResponseJson, 'code'), ResponseText(ResponseJson));
+            Assert.AreEqual(ParameterName, TextValue(ResponseJson, 'parameter'), ResponseText(ResponseJson));
+            Assert.AreEqual(StrSubstNo(EnglishError, KeyName), TextValue(ResponseJson, 'error'), ResponseText(ResponseJson));
+            Assert.AreEqual(EnglishNextStep, TextValue(ResponseJson, 'nextStep'), ResponseText(ResponseJson));
+        end;
+    end;
+
+    local procedure AssertDeclared(MessageType: Enum "Message Type ori"; RequestText: Text)
+    var
+        ResponseJson: JsonObject;
+    begin
+        Run(MessageType, RequestText, 1033, ResponseJson);
+        ContractAssert.AssertAnswerDeclared(MessageType, ResponseJson);
     end;
 
     local procedure AssertTooLong(MessageType: Enum "Message Type ori"; RequestText: Text; ParameterName: Text; MaxLength: Integer)

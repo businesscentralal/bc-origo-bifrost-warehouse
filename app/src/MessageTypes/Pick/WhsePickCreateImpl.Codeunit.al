@@ -153,6 +153,7 @@ codeunit 10078412 "Whse Pick Create Impl ori" implements "Msg Interface ori", "M
         Parts.AddNextStepError(Errors, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot create a warehouse pick: write permission on warehouse activity headers and lines is missing.', Parts.HelpRightsNextStep());
         Parts.AddLookupErrors(Errors, 'Warehouse Shipment Header', 'systemId, recordSystemId, id, whseShipmentNo, shipmentNo, no');
         Parts.AddActivityOptionErrors(Errors);
+        Parts.AddComplexValueErrors(Errors, 'assignedUserId or sortingMethod', 'setBreakbulkFilter or doNotFillQtyToHandle');
         Parts.AddNextStepError(Errors, "Bifrost Error Code ori"::PreconditionFailed, 'Business Central created no pick for the shipment: there is nothing to pick, the location does not require pick, or the lines are already on a pick.', NoPickCreatedNextStep());
         Parts.AddNextStepError(Errors, "Bifrost Error Code ori"::PreconditionFailed, 'Business Central finds nothing to pick and a pick already exists for the shipment or order.', PickExistsNextStep(ParameterTok));
         Parts.AddNextStepError(Errors, "Bifrost Error Code ori"::PreconditionFailed, 'Business Central finds nothing to pick and no pick exists for the shipment or order.', NoStockNextStep());
@@ -243,6 +244,7 @@ codeunit 10078412 "Whse Pick Create Impl ori" implements "Msg Interface ori", "M
         WarehouseActivityHeader: Record "Warehouse Activity Header";
         NothingHandled: Codeunit "Whse Nothing Handled ori";
         WhseRecordLookup: Codeunit "Whse Record Lookup ori";
+        Context: Codeunit "Whse Write Context ori";
         RequestValueReader: Codeunit "Request Value Reader ori";
         Parts: Codeunit "Whse Contract Parts ori";
         RequestJson: JsonObject;
@@ -278,6 +280,9 @@ codeunit 10078412 "Whse Pick Create Impl ori" implements "Msg Interface ori", "M
         if not IsOrderSource then
             if not FindWhseShipmentHeader(Argument, WhseShipmentHeader) then
                 exit;
+
+        if Context.RefuseComplexValues(RequestJson, 'assignedUserId,sortingMethod', 'setBreakbulkFilter,doNotFillQtyToHandle', Argument) then
+            exit;
 
         // Optional assignedUserId — written to Warehouse Activity Header after creation; honour write restriction.
         AssignedUserIdValue := ReadCode50(RequestJson, 'assignedUserId');

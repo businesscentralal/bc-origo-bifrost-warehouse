@@ -8637,6 +8637,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Sendu styttra gildi.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Write Context ori - Method ReadText - NamedType TooLongNextStepLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 4206461129 - Method 2987895094 - NamedType 1300278838" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The request has invalid values.</source>
+          <target>Beiðnin hefur ógild gildi.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Beiðnin hefur ógild gildi.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Write Context ori - Method RefuseComplexValues - NamedType ProblemsLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 4206461129 - Method 887328441 - NamedType 2653651339" size-unit="char" translate="yes" xml:space="preserve">
           <source>Resend %1 as %2.</source>
           <target>Sendu %1 aftur sem %2.</target>

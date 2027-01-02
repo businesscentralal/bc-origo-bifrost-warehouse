@@ -186,6 +186,7 @@ codeunit 10078426 "Whse InvtPut Post Impl ori" implements "Msg Interface ori", "
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::MultipleErrors, 'More than one line failed validation.', 'Correct every listed line and send the request again. Nothing was written.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::BusinessCentralError, 'Business Central rejected the post.', 'Read the returned text and correct the put-away or the inventory.');
         Parts.AddConfirmationErrors(Errors);
+        Parts.AddIntegerRangeError(Errors, 'lineNo');
         exit(true);
     end;
 
@@ -556,6 +557,7 @@ codeunit 10078426 "Whse InvtPut Post Impl ori" implements "Msg Interface ori", "
         LineNo: Integer;
         Quantity: Decimal;
         BinText: Text;
+        LineFormatOk: Boolean;
         LinePresent: Boolean;
         QuantityPresent: Boolean;
         BinPresent: Boolean;
@@ -572,11 +574,12 @@ codeunit 10078426 "Whse InvtPut Post Impl ori" implements "Msg Interface ori", "
         end;
         LineObject := Token.AsObject();
         RefuseUnknownLineKeys(LineObject, Index, Argument);
-        Context.ReadInteger(LineObject, 'lineNo', Argument, LineNo, LinePresent, LineParameter(Index, 'lineNo'));
+        LineFormatOk := Context.ReadInteger(LineObject, 'lineNo', Argument, LineNo, LinePresent, LineParameter(Index, 'lineNo'));
         Context.ReadDecimal(LineObject, 'qtyToHandle', Argument, Quantity, QuantityPresent, LineParameter(Index, 'qtyToHandle'));
         if not Context.ReadText(LineObject, 'binCode', 20, Argument, BinText, BinPresent, LineParameter(Index, 'binCode')) then
             exit;
-        if not LinePresent then
+        // A value of the wrong type is already answered as InvalidParameterFormat; only an absent key is missing.
+        if LineFormatOk and not LinePresent then
             Argument.AddError("Bifrost Error Code ori"::MissingParameter, StrSubstNo(MissingLbl, Index + 1, 'lineNo'), LineParameter(Index, 'lineNo'), '', '', MissingNextStepLbl);
         if not QuantityPresent then
             Argument.AddError("Bifrost Error Code ori"::MissingParameter, StrSubstNo(MissingLbl, Index + 1, 'qtyToHandle'), LineParameter(Index, 'qtyToHandle'), '', '', MissingNextStepLbl);

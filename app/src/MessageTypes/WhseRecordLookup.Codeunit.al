@@ -233,7 +233,7 @@ codeunit 10078455 "Whse Record Lookup ori"
                 end;
 
         if not TriedKey then begin
-            LookupErrors.Add(BuildErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, StrSubstNo(InvalidIdentifierFormatErr, Value, GuidTok, IdentifierSource), IdentifierSource, Value, GuidTok, ''));
+            LookupErrors.Add(BuildErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, StrSubstNo(InvalidIdentifierFormatErr, Value, GuidTok, IdentifierSource), IdentifierSource, Value, GuidTok, GuidNextStep()));
             exit;
         end;
         case Matches of
@@ -253,6 +253,15 @@ codeunit 10078455 "Whse Record Lookup ori"
             else
                 LookupErrors.Add(BuildErrorEntry("Bifrost Error Code ori"::AmbiguousRecord, StrSubstNo(IdentifierAmbiguousErr, RecordReference.Caption(), Value, MatchKeys.ToText()), IdentifierSource, Value, '', StrSubstNo(IdentifierAmbiguousNextStepTxt, MatchKeys.ToText())));
         end;
+    end;
+
+    /// <summary>The nextStep of a SystemId that is not a GUID (#230).</summary>
+    /// <returns>The nextStep text in the session language.</returns>
+    internal procedure GuidNextStep(): Text
+    var
+        NextStepLbl: Label 'Send the SystemId as a GUID, or send the number in a number key.', Comment = 'is-IS=Sendu SystemId sem GUID eða sendu númerið í lykli fyrir númer.';
+    begin
+        exit(NextStepLbl);
     end;
 
     local procedure TopLevelCode(LookupCode: Enum "Bifrost Error Code ori"; CollectedBefore: Boolean): Enum "Bifrost Error Code ori"

@@ -172,11 +172,13 @@ codeunit 10078464 "Whse ActLine SetQty Impl ori" implements "Msg Interface ori",
     /// <returns>True when errors are declared.</returns>
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
+        Parts: Codeunit "Whse Contract Parts ori";
         Values: Codeunit "Whse Msg Values ori";
         Helper: Codeunit "Whse ActLine Helper ori";
     begin
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::InvalidParameter, 'activityType is not a warehouse activity type, qtyToHandle is negative or above the outstanding quantity, or more than one of lines, all: true and none: true is sent.', 'Send exactly one of lines, all: true or none: true, with quantities from zero up to the outstanding quantity.');
         Helper.AddActivityErrors(Errors);
+        Parts.AddIntegerRangeError(Errors, 'lineNo');
         exit(true);
     end;
 

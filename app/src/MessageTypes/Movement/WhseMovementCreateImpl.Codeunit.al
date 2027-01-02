@@ -190,6 +190,7 @@ codeunit 10078421 "Whse Movement Create Impl ori" implements "Msg Interface ori"
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::InvalidLine, 'A line asks for more than the bin content in fromBin.', 'Read Warehouse.BinContent.Get for the bin and lower the quantity.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::RecordNotFound, 'The item, unit or variant was not found.', 'Check the identifier with Warehouse.Activity.Get (activityType Movement).');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::RecordNotFound, 'A fromBin or toBin was not found at the location.', 'Check the bin with Warehouse.Bin.Get (locationCode, binCode).');
+        AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::RecordNotFound, 'worksheetName is not a movement worksheet at the location and no lines were sent.', WorksheetNameNextStep());
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::MissingParameter, 'locationCode, or a worksheet, or the lines array is missing.', 'Send locationCode and either a movement worksheet or at least one line.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::InvalidParameter, 'worksheetTemplateName is not a movement worksheet template.', 'Send a movement worksheet template.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::InvalidParameter, 'A line quantity is zero or negative.', 'Send a quantity greater than zero.');
@@ -281,7 +282,7 @@ codeunit 10078421 "Whse Movement Create Impl ori" implements "Msg Interface ori"
     procedure GetNotes(var Notes: Text): Boolean
     begin
         Notes := 'Only a location with directed put-away and pick is accepted. A basic location is refused with PreconditionFailed and nothing else is checked; use Warehouse.InventoryMovement.Create there. ' +
-            'Send lines to have them written to a movement worksheet, or name worksheetTemplateName and worksheetName together to use a worksheet that already holds lines. Naming only one of the two is refused. ' +
+            'Send lines to have them written to a movement worksheet, or name worksheetTemplateName and worksheetName together to use a worksheet that already holds lines. Naming only one of the two is refused, and without lines so is a worksheetName that does not exist at the location. ' +
             'When lines are sent without a worksheet, a temporary worksheet name is created on the first movement worksheet template and removed again once the movement exists, so no worksheet is left behind. ' +
             'When a worksheet is named together with lines, the new lines are added after the lines already in that worksheet, and every worksheet line with a quantity above zero is used for the movement. ' +
             'Lines are checked before anything is written: item, variant, unit of measure, both bins and the quantity in the from-bin (counted in base units, across the bin content of that item and variant). Every failing line is reported together in one MultipleErrors answer and nothing is written. ' +
@@ -333,7 +334,7 @@ codeunit 10078421 "Whse Movement Create Impl ori" implements "Msg Interface ori"
             EnsureDirected(Argument, LocationCode);
         // A basic location is the whole answer. Further line errors would hide the required next step.
         if Directed then begin
-            ResolveWorksheet(RequestJson, Argument, TemplateName, BatchName);
+            ResolveWorksheet(RequestJson, Argument, LocationCode, TemplateName, BatchName);
             ReadLines(RequestJson, Argument, LocationCode, Payload);
             if (TemplateName <> '') and (BatchName <> '') and (LocationCode <> '') then
                 CheckExistingLines(Argument, TemplateName, BatchName, LocationCode);
@@ -490,9 +491,10 @@ codeunit 10078421 "Whse Movement Create Impl ori" implements "Msg Interface ori"
         exit(false);
     end;
 
-    local procedure ResolveWorksheet(RequestJson: JsonObject; var Argument: Record "Message Argument ori"; var TemplateName: Code[10]; var BatchName: Code[10])
+    local procedure ResolveWorksheet(RequestJson: JsonObject; var Argument: Record "Message Argument ori"; LocationCode: Code[10]; var TemplateName: Code[10]; var BatchName: Code[10])
     var
         WorksheetTemplate: Record "Whse. Worksheet Template";
+        WorksheetName: Record "Whse. Worksheet Name";
         Context: Codeunit "Whse Write Context ori";
         TemplateText: Text;
         BatchText: Text;
@@ -507,6 +509,7 @@ codeunit 10078421 "Whse Movement Create Impl ori" implements "Msg Interface ori"
         NotFoundNextStepLbl: Label 'Check the identifier with Warehouse.Activity.Get (activityType Movement).', Comment = 'is-IS=Athugaðu auðkennið með Warehouse.Activity.Get (activityType Movement).';
         NoTemplateNextStepLbl: Label 'Inline lines need a Whse. Worksheet Template of type Movement in the company. Create one with a worksheet name, then send worksheetTemplateName and worksheetName or repeat the request.', Comment = 'is-IS=Beinar línur þurfa vöruhúsablaðssniðmát af gerðinni Færsla í fyrirtækinu. Stofnaðu það ásamt blaðsheiti og sendu worksheetTemplateName og worksheetName eða endurtaktu beiðnina.';
         TypeLbl: Label 'Worksheet template %1 is not a movement template.', Comment = '%1 = template, is-IS=Blaðssniðmát %1 er ekki færslusniðmát.';
+        NameNotFoundLbl: Label 'Movement worksheet %1 was not found at location %2.', Comment = '%1 = worksheet name, %2 = location, is-IS=Færslublað %1 fannst ekki á staðsetningu %2.';
         TypeNextStepLbl: Label 'Send a movement worksheet template.', Comment = 'is-IS=Sendu sniðmát fyrir færslublað.';
     begin
         Clear(TemplateName);
@@ -544,8 +547,21 @@ codeunit 10078421 "Whse Movement Create Impl ori" implements "Msg Interface ori"
             Argument.AddError("Bifrost Error Code ori"::RecordNotFound, StrSubstNo(NotFoundLbl, TemplateName), 'worksheetTemplateName', TemplateName, '', NotFoundNextStepLbl);
             exit;
         end;
-        if WorksheetTemplate.Type <> WorksheetTemplate.Type::Movement then
+        if WorksheetTemplate.Type <> WorksheetTemplate.Type::Movement then begin
             Argument.AddError("Bifrost Error Code ori"::InvalidParameter, StrSubstNo(TypeLbl, TemplateName), 'worksheetTemplateName', TemplateName, '', TypeNextStepLbl);
+            exit;
+        end;
+        // Without lines the worksheet must already exist; with lines a missing worksheet is created for the call (#241).
+        if not HasLines then
+            if not WorksheetName.Get(TemplateName, BatchName, LocationCode) then
+                Argument.AddError("Bifrost Error Code ori"::RecordNotFound, StrSubstNo(NameNotFoundLbl, BatchName, LocationCode), 'worksheetName', BatchName, '', WorksheetNameNextStep());
+    end;
+
+    local procedure WorksheetNameNextStep(): Text
+    var
+        NextStepLbl: Label 'Check the worksheet names of the location with Data.Records.Get on table Whse. Worksheet Name, or send lines.', Comment = 'is-IS=Athugaðu blaðaheiti staðsetningarinnar með Data.Records.Get á töflunni Whse. Worksheet Name, eða sendu línur.';
+    begin
+        exit(NextStepLbl);
     end;
 
     local procedure ReadLines(RequestJson: JsonObject; var Argument: Record "Message Argument ori"; LocationCode: Code[10]; var Payload: JsonObject)

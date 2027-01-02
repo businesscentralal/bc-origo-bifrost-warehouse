@@ -274,6 +274,7 @@ codeunit 10078419 "Whse Bin Create Impl ori" implements "Msg Interface ori", "Ms
         Entry.Add('nextStep', PlatformNextStepLbl);
         Errors.Add(Entry);
         AddStagedErrors(Errors);
+        Parts.AddIntegerRangeError(Errors, 'ranking');
         exit(true);
     end;
 
@@ -1055,6 +1056,7 @@ codeunit 10078419 "Whse Bin Create Impl ori" implements "Msg Interface ori", "Ms
 
     local procedure ReadInteger(SourceJson: JsonObject; KeyName: Text; var Argument: Record "Message Argument ori"; var Value: Integer; var Present: Boolean; Index: Integer): Boolean
     var
+        Context: Codeunit "Whse Write Context ori";
         Token: JsonToken;
         Number: Decimal;
         FormatLbl: Label 'Parameter %1 must be an integer.', Comment = '%1 = parameter, is-IS=Viðfangið %1 verður að vera heiltala.';
@@ -1071,7 +1073,10 @@ codeunit 10078419 "Whse Bin Create Impl ori" implements "Msg Interface ori", "Ms
             Argument.AddError("Bifrost Error Code ori"::InvalidParameterFormat, StrSubstNo(FormatLbl, KeyName), BinParameter(Index, KeyName), ReceivedText(Token), 'integer', FormatNextStepLbl);
             exit(false);
         end;
-        Number := Token.AsValue().AsDecimal();
+        if not Context.IsInIntegerRange(Token, Number) then begin
+            Argument.AddError("Bifrost Error Code ori"::InvalidParameterFormat, Context.IntegerRangeText(KeyName), BinParameter(Index, KeyName), ReceivedText(Token), 'integer', Context.IntegerRangeNextStep());
+            exit(false);
+        end;
         if Number <> Round(Number, 1) then begin
             Argument.AddError("Bifrost Error Code ori"::InvalidParameterFormat, StrSubstNo(FormatLbl, KeyName), BinParameter(Index, KeyName), ReceivedText(Token), 'integer', FormatNextStepLbl);
             exit(false);

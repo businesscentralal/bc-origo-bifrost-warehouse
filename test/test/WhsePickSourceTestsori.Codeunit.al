@@ -149,6 +149,56 @@ codeunit 97094 "Whse Pick Source Tests ori"
         Assert.AreEqual(ComponentItem."No.", ActivityLine."Item No.", 'The pick should take the planned item.');
     end;
 
+    /// <summary>An assigned user that is no warehouse employee is refused before a production pick is created (#241).</summary>
+    [Test]
+    procedure Create_ProductionOrderUnknownUser_LeavesNoPick()
+    var
+        ProductionOrder: Record "Production Order";
+        ComponentItem: Record Item;
+    begin
+        PrepareProductionOrder(ProductionOrder, ComponentItem, true);
+        AssertUnknownUserRefused('productionOrder', ProductionOrder."No.");
+    end;
+
+    /// <summary>An assigned user that is no warehouse employee is refused before an assembly pick is created (#241).</summary>
+    [Test]
+    procedure Create_AssemblyOrderUnknownUser_LeavesNoPick()
+    var
+        AssemblyHeader: Record "Assembly Header";
+        ComponentItem: Record Item;
+    begin
+        PrepareAssemblyOrder(AssemblyHeader, ComponentItem);
+        AssertUnknownUserRefused('assemblyOrder', AssemblyHeader."No.");
+    end;
+
+    /// <summary>An assigned user that is no warehouse employee is refused before a project pick is created (#241).</summary>
+    [Test]
+    procedure Create_ProjectUnknownUser_LeavesNoPick()
+    var
+        Job: Record Job;
+        ComponentItem: Record Item;
+    begin
+        PrepareProject(Job, ComponentItem);
+        AssertUnknownUserRefused('project', Job."No.");
+    end;
+
+    local procedure AssertUnknownUserRefused(SourceType: Text; SourceNo: Code[20])
+    var
+        ActivityLine: Record "Warehouse Activity Line";
+        ResponseJson: JsonObject;
+        RequestText: Text;
+    begin
+        RequestText := '{"sourceType":"' + SourceType + '","sourceNo":"' + SourceNo + '","assignedUserId":"W230NONE"}';
+        Helper.RunMessage(Enum::"Message Type ori"::"Warehouse.Pick.Create", '', RequestText, ResponseJson, false);
+        Assert.AreEqual('RecordNotFound', TextValue(ResponseJson, 'code'), ResponseText(ResponseJson));
+        Assert.AreEqual('assignedUserId', TextValue(ResponseJson, 'parameter'), ResponseText(ResponseJson));
+        ActivityLine.SetRange("Activity Type", ActivityLine."Activity Type"::Pick);
+        ActivityLine.SetRange("Whse. Document No.", SourceNo);
+        Assert.RecordIsEmpty(ActivityLine);
+        Helper.RunMessage(Enum::"Message Type ori"::"Warehouse.Pick.Create", '', SourceRequest(SourceType, SourceNo), ResponseJson, false);
+        Assert.AreEqual('Success', TextValue(ResponseJson, 'status'), ResponseText(ResponseJson));
+    end;
+
     /// <summary>A second call creates nothing new and is refused with PreconditionFailed instead of returning the older pick.</summary>
     [Test]
     procedure Create_ProductionOrderTwice_SecondIsRefused()

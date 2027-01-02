@@ -278,6 +278,7 @@ codeunit 10078461 "Whse Wksh CreateAct Impl ori" implements "Msg Interface ori",
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot write worksheet lines and warehouse activities.', Parts.HelpRightsNextStep());
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::MultipleErrors, 'More than one value failed validation.', 'Correct every listed value and send the request again. Nothing was written.');
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::BusinessCentralError, 'Business Central created nothing, for example when no bin holds the item.', 'Read the returned text and correct the stock or the worksheet. Nothing was written.');
+        Parts.AddIntegerRangeError(Errors, 'lineNo');
         exit(true);
     end;
 

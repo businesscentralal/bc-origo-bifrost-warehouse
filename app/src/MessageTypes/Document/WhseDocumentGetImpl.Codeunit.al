@@ -226,6 +226,7 @@ codeunit 10078439 "Whse Document Get Impl ori" implements "Msg Interface ori", "
         Parts.AddPagingErrors(Errors, true);
         Parts.AddLookupErrors(Errors, 'open warehouse document', 'documentNo, systemId, id');
         GlobalLanguage(OriginalLanguage);
+        Parts.AddIntegerRangeError(Errors, 'sourceType');
         exit(true);
     end;
 

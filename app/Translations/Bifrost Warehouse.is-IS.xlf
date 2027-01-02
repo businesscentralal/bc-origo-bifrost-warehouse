@@ -933,6 +933,30 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Uppsetning með leiðsögn, Setja upp Bifröst vöruhús, fer yfir aðgang notenda. Vöruhús sendir engar eigin HTTP-beiðnir út á við.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse App Status ori - NamedType WizardNoteLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 2175627736 - Method 1366553957 - NamedType 1481985999" size-unit="char" translate="yes" xml:space="preserve">
+          <source>User %1 is not a warehouse employee of location %2.</source>
+          <target>Notandi %1 er ekki vöruhússtarfsmaður staðsetningar %2.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = user, %2 = location, is-IS=Notandi %1 er ekki vöruhússtarfsmaður staðsetningar %2.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Assigned User ori - Method CheckLocation - NamedType NotEmployeeLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2175627736 - Method 1366553957 - NamedType 3525536818" size-unit="char" translate="yes" xml:space="preserve">
+          <source>User %1 is not a warehouse employee for documents without a location.</source>
+          <target>Notandi %1 er ekki vöruhússtarfsmaður fyrir skjöl án staðsetningar.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = user, is-IS=Notandi %1 er ekki vöruhússtarfsmaður fyrir skjöl án staðsetningar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Assigned User ori - Method CheckLocation - NamedType NoLocationLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2175627736 - Method 1366553957 - NamedType 286034047" size-unit="char" translate="yes" xml:space="preserve">
+          <source>You do not have permission to assign a warehouse employee.</source>
+          <target>Þú hefur ekki heimild til að úthluta á vöruhússtarfsmann.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Þú hefur ekki heimild til að úthluta á vöruhússtarfsmann.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Assigned User ori - Method CheckLocation - NamedType DeniedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2175627736 - Method 3930467406 - NamedType 680257497" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send a warehouse employee of the location, or omit assignedUserId.</source>
+          <target>Sendu vöruhússtarfsmann staðsetningarinnar, eða slepptu assignedUserId.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu vöruhússtarfsmann staðsetningarinnar, eða slepptu assignedUserId.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Assigned User ori - Method NotEmployeeNextStep - NamedType NextStepLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 323364814 - Method 2658456857 - NamedType 3351566181" size-unit="char" translate="yes" xml:space="preserve">
           <source>locationCode is required.</source>
           <target>locationCode er nauðsynlegt.</target>
@@ -5709,6 +5733,12 @@
           <note from="Developer" annotates="general" priority="2">%1 = template, is-IS=Blaðssniðmát %1 er ekki færslusniðmát.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Movement Create Impl ori - Method ResolveWorksheet - NamedType TypeLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 296295310 - Method 528680182 - NamedType 2067689722" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Movement worksheet %1 was not found at location %2.</source>
+          <target>Færslublað %1 fannst ekki á staðsetningu %2.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = worksheet name, %2 = location, is-IS=Færslublað %1 fannst ekki á staðsetningu %2.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Movement Create Impl ori - Method ResolveWorksheet - NamedType NameNotFoundLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 296295310 - Method 528680182 - NamedType 1246002417" size-unit="char" translate="yes" xml:space="preserve">
           <source>Send a movement worksheet template.</source>
           <target>Sendu sniðmát fyrir færslublað.</target>
@@ -5780,6 +5810,12 @@
           <target>Lestu Warehouse.BinContent.Get fyrir hólfið og lækkaðu magnið.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Lestu Warehouse.BinContent.Get fyrir hólfið og lækkaðu magnið.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Movement Create Impl ori - Method ValidateLineAgainstLocation - NamedType ShortNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 296295310 - Method 3358655808 - NamedType 680257497" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Check the worksheet names of the location with Data.Records.Get on table Whse. Worksheet Name, or send lines.</source>
+          <target>Athugaðu blaðaheiti staðsetningarinnar með Data.Records.Get á töflunni Whse. Worksheet Name, eða sendu línur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Athugaðu blaðaheiti staðsetningarinnar með Data.Records.Get á töflunni Whse. Worksheet Name, eða sendu línur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Movement Create Impl ori - Method WorksheetNameNextStep - NamedType NextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 296295310 - Method 3199667842 - NamedType 3528737996" size-unit="char" translate="yes" xml:space="preserve">
           <source>The movement was created but its number was not returned.</source>
@@ -6465,6 +6501,12 @@
           <note from="Developer" annotates="general" priority="2">%1 = pick no., is-IS=Vöruhúsatínsla %1 hefur engar línur.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Pick Register Impl ori - Method ExecuteBifrostTask - NamedType NoLinesErr</note>
         </trans-unit>
+        <trans-unit id="Codeunit 662601231 - Method 3571782927 - NamedType 1000175713" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Warehouse pick %1 has zero quantity to handle on every line.</source>
+          <target>Vöruhúsatínsla %1 er með núllmagn til meðhöndlunar á hverri línu.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = pick no., is-IS=Vöruhúsatínsla %1 er með núllmagn til meðhöndlunar á hverri línu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Pick Register Impl ori - Method ExecuteBifrostTask - NamedType NothingLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 662601231 - Method 3204241699 - NamedType 706540587" size-unit="char" translate="yes" xml:space="preserve">
           <source>Warehouse Activity %1 is not of Type Pick.</source>
           <target>Vöruhúsavirkni %1 er ekki af tegundinni tínsla.</target>
@@ -6500,6 +6542,12 @@
           <target>Sendu númer eða SystemId vöruhúsatínslu.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Sendu númer eða SystemId vöruhúsatínslu.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Pick Register Impl ori - Method NotActivityNextStep - NamedType NextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 662601231 - Method 1553442668 - NamedType 680257497" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Set Qty. to Handle on at least one pick line.</source>
+          <target>Settu magn til meðhöndlunar á að minnsta kosti eina tínslulínu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Settu magn til meðhöndlunar á að minnsta kosti eina tínslulínu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Pick Register Impl ori - Method NothingNextStep - NamedType NextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3794917806 - Method 3571782927 - NamedType 286034047" size-unit="char" translate="yes" xml:space="preserve">
           <source>You do not have permission to read posted warehouse receipts and shipments.</source>
@@ -6717,6 +6765,12 @@
           <note from="Developer" annotates="general" priority="2">%1 = put-away no., is-IS=Vöruhúsafrágangur %1 hefur engar línur.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Putaway Register Impl ori - Method ExecuteBifrostTask - NamedType NoLinesErr</note>
         </trans-unit>
+        <trans-unit id="Codeunit 4263884365 - Method 3571782927 - NamedType 1000175713" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Warehouse put-away %1 has zero quantity to handle on every line.</source>
+          <target>Vöruhúsafrágangur %1 er með núllmagn til meðhöndlunar á hverri línu.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = put-away no., is-IS=Vöruhúsafrágangur %1 er með núllmagn til meðhöndlunar á hverri línu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Putaway Register Impl ori - Method ExecuteBifrostTask - NamedType NothingLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 4263884365 - Method 2621188593 - NamedType 2087987041" size-unit="char" translate="yes" xml:space="preserve">
           <source>Warehouse Activity %1 is not of Type Put-away.</source>
           <target>Vöruhúsavirkni %1 er ekki af tegundinni frágangur.</target>
@@ -6752,6 +6806,12 @@
           <target>Sendu númer eða SystemId vöruhúsafrágangs.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Sendu númer eða SystemId vöruhúsafrágangs.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Putaway Register Impl ori - Method NotActivityNextStep - NamedType NextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4263884365 - Method 1553442668 - NamedType 680257497" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Set Qty. to Handle on at least one put-away line.</source>
+          <target>Settu magn til meðhöndlunar á að minnsta kosti eina frágangslínu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Settu magn til meðhöndlunar á að minnsta kosti eina frágangslínu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Putaway Register Impl ori - Method NothingNextStep - NamedType NextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1365322439 - Method 3571782927 - NamedType 1773691126" size-unit="char" translate="yes" xml:space="preserve">
           <source>Unknown parameter %1.</source>
@@ -7334,6 +7394,12 @@
           <target>Athugaðu SystemId með Data.Records.Get á töflunni %1.</target>
           <note from="Developer" annotates="general" priority="2">%1 = table caption, is-IS=Athugaðu SystemId með Data.Records.Get á töflunni %1.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Record Lookup ori - NamedType SystemIdNotFoundNextStepTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1135528022 - Method 1183052062 - NamedType 680257497" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send the SystemId as a GUID, or send the number in a number key.</source>
+          <target>Sendu SystemId sem GUID eða sendu númerið í lykli fyrir númer.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu SystemId sem GUID eða sendu númerið í lykli fyrir númer.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Record Lookup ori - Method GuidNextStep - NamedType NextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1135528022 - Method 2166945456 - NamedType 374054433" size-unit="char" translate="yes" xml:space="preserve">
           <source>The request has several problems; errors lists each one.</source>
@@ -8552,6 +8618,18 @@
           <target>Sendu texta fyrir kóða, tölur fyrir magn og true eða false fyrir val.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Sendu texta fyrir kóða, tölur fyrir magn og true eða false fyrir val.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Write Context ori - Method FormatNextStep - NamedType FormatNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4206461129 - Method 147491736 - NamedType 680257497" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send a whole number from %1 to %2.</source>
+          <target>Sendu heiltölu frá %1 til %2.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = lowest number, %2 = highest number, is-IS=Sendu heiltölu frá %1 til %2.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Write Context ori - Method IntegerRangeNextStep - NamedType NextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4206461129 - Method 1267205392 - NamedType 2666638023" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Parameter %1 is outside the range of whole numbers that Business Central accepts.</source>
+          <target>Viðfangið %1 er utan þess bils heiltalna sem Business Central tekur við.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter, is-IS=Viðfangið %1 er utan þess bils heiltalna sem Business Central tekur við.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Write Context ori - Method IntegerRangeText - NamedType RangeLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 4206461129 - Method 3800755328 - NamedType 26043952" size-unit="char" translate="yes" xml:space="preserve">
           <source>Send the date as YYYY-MM-DD.</source>

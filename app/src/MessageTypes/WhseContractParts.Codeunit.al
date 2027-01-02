@@ -184,9 +184,14 @@ codeunit 10078459 "Whse Contract Parts ori"
             'Check the SystemId with Data.Records.Get on table ' + RecordName + '.'));
     end;
 
+    local procedure AddGuidFormatError(var Errors: JsonArray)
+    begin
+        Errors.Add(NextStepEntry("Bifrost Error Code ori"::InvalidParameterFormat,
+            'A SystemId key holds a value that is not a GUID. The parameter names the key and expected says GUID.',
+            'Send the SystemId as a GUID, or send the number in a number key.'));
+    end;
+
     local procedure AddIdentifierFormatErrors(var Errors: JsonArray)
-    var
-        ContractMgt: Codeunit "Msg Contract Mgt ori";
     begin
         Errors.Add(NextStepEntry("Bifrost Error Code ori"::InvalidParameterFormat,
             'data is not a JSON object.',
@@ -194,9 +199,7 @@ codeunit 10078459 "Whse Contract Parts ori"
         Errors.Add(NextStepEntry("Bifrost Error Code ori"::InvalidParameterFormat,
             'An identifier key under data is not a JSON string. The parameter names the offending key.',
             'Send the value as a JSON string.'));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat,
-            'A SystemId key holds a value that is not a GUID. The parameter names the key and expected says GUID.',
-            'Send the SystemId as a GUID, or send the number in a number key.'));
+        AddGuidFormatError(Errors);
         Errors.Add(NextStepEntry("Bifrost Error Code ori"::MultipleErrors,
             'More than one value failed validation, for example several identifiers of the wrong type, or an unknown key together with an identifier that matches nothing. errors[] lists each one with its own code.',
             'Correct every listed value and send the request again.'));
@@ -284,8 +287,9 @@ codeunit 10078459 "Whse Contract Parts ori"
         Errors.Add(NextStepEntry("Bifrost Error Code ori"::ConflictingIdentifiers,
             'Two identifiers point to different records.',
             'Send only one identifier, or identifiers for the same record.'));
+        AddGuidFormatError(Errors);
         Errors.Add(NextStepEntry("Bifrost Error Code ori"::InvalidParameterFormat,
-            'data is not a JSON object, an identifier key under data is not a JSON string, a SystemId is not a GUID, lines is not an array of objects, or a line value has the wrong JSON type: lineNo must be an integer and ' + QtyKey + ' a number. The parameter names the offending key, e.g. lines[0].' + QtyKey + '.',
+            'data is not a JSON object, an identifier key under data is not a JSON string, lines is not an array of objects, or a line value has the wrong JSON type: lineNo must be an integer and ' + QtyKey + ' a number. The parameter names the offending key, e.g. lines[0].' + QtyKey + '.',
             'Send data as an object with the identifier keys as strings, and each line as an object with lineNo as an integer and ' + QtyKey + ' as a number.'));
         Errors.Add(NextStepEntry("Bifrost Error Code ori"::MultipleErrors,
             'More than one value failed validation, for example an unknown key together with problems in the lines. errors[] lists each one with its own code.',
@@ -759,7 +763,7 @@ codeunit 10078459 "Whse Contract Parts ori"
     /// <summary>Adds the errors of optional single values sent as an array or an object (#227).</summary>
     /// <param name="Errors">The errors chapter.</param>
     /// <param name="TextKeys">The text parameters, as written in the help.</param>
-    /// <param name="BooleanKeys">The boolean parameters, as written in the help, or empty.</param>
+    /// <param name="BooleanKeys">The boolean parameters, as written in the help, or empty. They refuse every value but true, false and null (#242).</param>
     internal procedure AddComplexValueErrors(var Errors: JsonArray; TextKeys: Text; BooleanKeys: Text)
     begin
         Errors.Add(NextStepEntry("Bifrost Error Code ori"::InvalidParameterFormat,
@@ -767,8 +771,35 @@ codeunit 10078459 "Whse Contract Parts ori"
             'Send text for codes, numbers for quantities and true or false for options.'));
         if BooleanKeys <> '' then
             Errors.Add(NextStepEntry("Bifrost Error Code ori"::InvalidParameterFormat,
-                BooleanKeys + ' is an array or an object. Nothing is created.',
+                BooleanKeys + ' is not true, false or null. Nothing is created.',
                 'Send true or false.'));
+    end;
+
+    /// <summary>Lists the refusal of a whole number outside the range of Business Central (#240).</summary>
+    /// <param name="Errors">Receives the entry.</param>
+    /// <param name="KeyName">The whole-number parameter, as written in the help.</param>
+    internal procedure AddIntegerRangeError(var Errors: JsonArray; KeyName: Text)
+    var
+        Context: Codeunit "Whse Write Context ori";
+    begin
+        Errors.Add(NextStepEntry("Bifrost Error Code ori"::InvalidParameterFormat,
+            KeyName + ' is a whole number outside the range that Business Central accepts. The parameter names the value.',
+            Context.IntegerRangeNextStep()));
+    end;
+
+    /// <summary>Lists the refusals of an assignedUserId that cannot be assigned (#241).</summary>
+    /// <param name="Errors">Receives the entries.</param>
+    /// <param name="DocumentName">The document the user is assigned to, e.g. pick.</param>
+    internal procedure AddAssignedUserErrors(var Errors: JsonArray; DocumentName: Text)
+    var
+        AssignedUser: Codeunit "Whse Assigned User ori";
+    begin
+        Errors.Add(NextStepEntry("Bifrost Error Code ori"::RecordNotFound,
+            'assignedUserId is not a warehouse employee at the location of the ' + DocumentName + '. With several locations the user must be an employee at each of them. Nothing is created.',
+            AssignedUser.NotEmployeeNextStep()));
+        Errors.Add(NextStepEntry("Bifrost Error Code ori"::PermissionDenied,
+            'assignedUserId was sent and the caller cannot read the warehouse employees. Nothing is created.',
+            HelpRightsNextStep()));
     end;
 
     /// <summary>The nextStep of an unknown sortingMethod.</summary>

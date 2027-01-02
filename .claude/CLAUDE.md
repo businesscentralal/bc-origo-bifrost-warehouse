@@ -97,7 +97,8 @@ App range: `10078385–10078484` (private block, 100 IDs).
 | 10078472 | `Whse Document Print Impl ori` and enum value `Warehouse.Document.Print` (#110) |
 | 10078396 | codeunit `Whse Print Render ori` (render helper of Warehouse.Document.Print, #110) |
 | 10078473 | `Whse Nothing Handled ori` (#181) |
-| 10078474, 10078476–10078482 | Free (10078470 is the Bifröst page extension) |
+| 10078482 | `Whse Assigned User ori` (assignedUserId check before creation, #241) |
+| 10078474, 10078476–10078481 | Free (10078470 is the Bifröst page extension) |
 | 10078475 | `Whse Location Get Impl ori` and enum value `Warehouse.Location.Get` (#109) |
 
 Test range: `97000–97099`.
@@ -158,6 +159,7 @@ Test range: `97000–97099`.
 | 97067 | `Whse Document Print Tests ori` (#110) |
 | 97068 | permission set `Whse PrtRead Tst ori` (#110) |
 | 97068 | codeunit `Whse Bin Staged Tests ori` (#198, moved from 97025 on merge) |
+| 97069 | codeunit `Whse Refusal Step Tests ori` and permission set `Whse LineWr Tst ori` (#230, #240, #241, #242, #244; separate from report 97069) |
 | 97069–97072 | test reports `Whse Print Change Tst ori`, `Whse Print Fail Tst ori`, `Whse Print Commit Tst ori`, `Whse Print CommitFail Tst ori` (#110) |
 | 97073 | permission set `Whse PrtMod Tst ori` (#110, stands for the user's own BC warehouse role) |
 | 97074 | `Whse Setup Action Tests ori` and internal permission set `Whse Page Tst ori` (#165) |

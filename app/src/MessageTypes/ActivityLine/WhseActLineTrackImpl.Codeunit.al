@@ -163,6 +163,7 @@ codeunit 10078465 "Whse ActLine Track Impl ori" implements "Msg Interface ori", 
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::InvalidParameter, 'activityType is not valid, an entry has no tracking number, a quantity is zero or negative, the entries of a line exceed its outstanding quantity, or a line with several entries misses a quantity.', 'Send a lot, serial or package number and a positive quantity on every entry, at most the outstanding quantity per line.');
         Helper.AddActivityErrors(Errors);
         Parts.AddDateErrors(Errors, 'entries[n].expirationDate', Context.IsoDateNextStep());
+        Parts.AddIntegerRangeError(Errors, 'lineNo');
         exit(true);
     end;
 

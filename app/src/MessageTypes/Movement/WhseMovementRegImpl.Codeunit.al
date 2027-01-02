@@ -505,6 +505,7 @@ codeunit 10078422 "Whse Movement Reg Impl ori" implements "Msg Interface ori", "
         LineObject: JsonObject;
         Planned: JsonObject;
         LineNo: Integer;
+        LineFormatOk: Boolean;
         LinePresent: Boolean;
         Quantity: Decimal;
         QuantityPresent: Boolean;
@@ -523,9 +524,10 @@ codeunit 10078422 "Whse Movement Reg Impl ori" implements "Msg Interface ori", "
         end;
         LineObject := Token.AsObject();
         RefuseUnknownLineKeys(LineObject, Index, Argument);
-        Context.ReadInteger(LineObject, 'lineNo', Argument, LineNo, LinePresent, LineParameter(Index, 'lineNo'));
+        LineFormatOk := Context.ReadInteger(LineObject, 'lineNo', Argument, LineNo, LinePresent, LineParameter(Index, 'lineNo'));
         Context.ReadDecimal(LineObject, 'qtyToHandle', Argument, Quantity, QuantityPresent, LineParameter(Index, 'qtyToHandle'));
-        if not LinePresent then
+        // A value of the wrong type is already answered as InvalidParameterFormat; only an absent key is missing.
+        if LineFormatOk and not LinePresent then
             Argument.AddError("Bifrost Error Code ori"::MissingParameter, StrSubstNo(MissingLbl, Index + 1, 'lineNo'), LineParameter(Index, 'lineNo'), '', '', MissingNextStepLbl);
         if not QuantityPresent then
             Argument.AddError("Bifrost Error Code ori"::MissingParameter, StrSubstNo(MissingLbl, Index + 1, 'qtyToHandle'), LineParameter(Index, 'qtyToHandle'), '', '', MissingNextStepLbl);

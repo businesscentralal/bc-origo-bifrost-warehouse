@@ -557,6 +557,7 @@ codeunit 10078426 "Whse InvtPut Post Impl ori" implements "Msg Interface ori", "
         LineNo: Integer;
         Quantity: Decimal;
         BinText: Text;
+        LineFormatOk: Boolean;
         LinePresent: Boolean;
         QuantityPresent: Boolean;
         BinPresent: Boolean;
@@ -573,11 +574,12 @@ codeunit 10078426 "Whse InvtPut Post Impl ori" implements "Msg Interface ori", "
         end;
         LineObject := Token.AsObject();
         RefuseUnknownLineKeys(LineObject, Index, Argument);
-        Context.ReadInteger(LineObject, 'lineNo', Argument, LineNo, LinePresent, LineParameter(Index, 'lineNo'));
+        LineFormatOk := Context.ReadInteger(LineObject, 'lineNo', Argument, LineNo, LinePresent, LineParameter(Index, 'lineNo'));
         Context.ReadDecimal(LineObject, 'qtyToHandle', Argument, Quantity, QuantityPresent, LineParameter(Index, 'qtyToHandle'));
         if not Context.ReadText(LineObject, 'binCode', 20, Argument, BinText, BinPresent, LineParameter(Index, 'binCode')) then
             exit;
-        if not LinePresent then
+        // A value of the wrong type is already answered as InvalidParameterFormat; only an absent key is missing.
+        if LineFormatOk and not LinePresent then
             Argument.AddError("Bifrost Error Code ori"::MissingParameter, StrSubstNo(MissingLbl, Index + 1, 'lineNo'), LineParameter(Index, 'lineNo'), '', '', MissingNextStepLbl);
         if not QuantityPresent then
             Argument.AddError("Bifrost Error Code ori"::MissingParameter, StrSubstNo(MissingLbl, Index + 1, 'qtyToHandle'), LineParameter(Index, 'qtyToHandle'), '', '', MissingNextStepLbl);

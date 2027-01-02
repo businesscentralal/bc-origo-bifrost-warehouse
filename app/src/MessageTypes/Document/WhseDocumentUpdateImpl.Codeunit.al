@@ -525,6 +525,7 @@ codeunit 10078441 "Whse Document Update Impl ori" implements "Msg Interface ori"
         AllowedKeys: List of [Text];
         Index: Integer;
         LineNo: Integer;
+        LineFormatOk: Boolean;
         LinePresent: Boolean;
         ZoneText: Text;
         BinText: Text;
@@ -544,7 +545,7 @@ codeunit 10078441 "Whse Document Update Impl ori" implements "Msg Interface ori"
         for Index := 0 to Lines.Count() - 1 do
             if Values.TryGetLineObject(Lines, Index, 'lines', Argument, LineJson) then begin
                 Values.RefuseUnknownKeys(LineJson, AllowedKeys, Argument, 'lines', Index);
-                Context.ReadInteger(LineJson, 'lineNo', Argument, LineNo, LinePresent, Values.LineParameter('lines', Index, 'lineNo'));
+                LineFormatOk := Context.ReadInteger(LineJson, 'lineNo', Argument, LineNo, LinePresent, Values.LineParameter('lines', Index, 'lineNo'));
                 Context.ReadText(LineJson, 'zoneCode', 10, Argument, ZoneText, ZonePresent, Values.LineParameter('lines', Index, 'zoneCode'));
                 Context.ReadText(LineJson, 'binCode', 20, Argument, BinText, BinPresent, Values.LineParameter('lines', Index, 'binCode'));
                 // Company Field Access applies to every supplied line field, before anything is validated or written.
@@ -554,20 +555,22 @@ codeunit 10078441 "Whse Document Update Impl ori" implements "Msg Interface ori"
                 if LineJson.Contains('binCode') then
                     if RequestValueReader.IsFieldWriteRestricted(LineRef.Number(), 12) then
                         Argument.AddError("Bifrost Error Code ori"::PermissionDenied, StrSubstNo(LineRestrictedLbl, LineRef.Field(12).Caption(), LineRef.Caption()), Values.LineParameter('lines', Index, 'binCode'), '', '', Parts.ClosedFieldNextStep());
-                if not LinePresent then
-                    Argument.AddError("Bifrost Error Code ori"::MissingParameter, LineMissingLbl, Values.LineParameter('lines', Index, 'lineNo'), '', '', MissingNextStep())
-                else
-                    if not LineExists(LineRef, Format(DocumentRef.Field(1).Value()), LineNo) then
-                        Argument.AddError("Bifrost Error Code ori"::RecordNotFound, StrSubstNo(LineNotFoundLbl, LineNo, Format(DocumentRef.Field(1).Value())), Values.LineParameter('lines', Index, 'lineNo'), Format(LineNo), '', NotFoundNextStep())
-                    else begin
-                        Clear(PayloadLine);
-                        PayloadLine.Add('lineNo', LineNo);
-                        if ZonePresent or LineJson.Contains('zoneCode') then
-                            PayloadLine.Add('zoneCode', ZoneText);
-                        if BinPresent or LineJson.Contains('binCode') then
-                            PayloadLine.Add('binCode', BinText);
-                        PayloadLines.Add(PayloadLine);
-                    end;
+                // A value of the wrong type is already answered as InvalidParameterFormat; only an absent key is missing.
+                if LineFormatOk then
+                    if not LinePresent then
+                        Argument.AddError("Bifrost Error Code ori"::MissingParameter, LineMissingLbl, Values.LineParameter('lines', Index, 'lineNo'), '', '', MissingNextStep())
+                    else
+                        if not LineExists(LineRef, Format(DocumentRef.Field(1).Value()), LineNo) then
+                            Argument.AddError("Bifrost Error Code ori"::RecordNotFound, StrSubstNo(LineNotFoundLbl, LineNo, Format(DocumentRef.Field(1).Value())), Values.LineParameter('lines', Index, 'lineNo'), Format(LineNo), '', NotFoundNextStep())
+                        else begin
+                            Clear(PayloadLine);
+                            PayloadLine.Add('lineNo', LineNo);
+                            if ZonePresent or LineJson.Contains('zoneCode') then
+                                PayloadLine.Add('zoneCode', ZoneText);
+                            if BinPresent or LineJson.Contains('binCode') then
+                                PayloadLine.Add('binCode', BinText);
+                            PayloadLines.Add(PayloadLine);
+                        end;
             end;
     end;
 

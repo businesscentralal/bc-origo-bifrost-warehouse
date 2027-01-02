@@ -71,7 +71,6 @@ codeunit 97069 "Whse Refusal Step Tests ori"
         MessageTypes: List of [Enum "Message Type ori"];
     begin
         MessageTypes.Add("Message Type ori"::"Warehouse.ActivityLine.Split");
-        MessageTypes.Add("Message Type ori"::"Warehouse.InventoryMovement.Create");
         MessageTypes.Add("Message Type ori"::"Warehouse.InventoryMovement.Register");
         MessageTypes.Add("Message Type ori"::"Warehouse.InventoryPick.Create");
         MessageTypes.Add("Message Type ori"::"Warehouse.InventoryPick.Post");
@@ -84,6 +83,7 @@ codeunit 97069 "Whse Refusal Step Tests ori"
         RequestText := '{"systemId":"not-a-guid"}';
         foreach MessageType in MessageTypes do
             AssertOwnGuidRefusal(MessageType, RequestText);
+        AssertOwnGuidRefusal("Message Type ori"::"Warehouse.InventoryMovement.Create", '{"sourceDocument":"Assembly Consumption","systemId":"not-a-guid"}');
         AssertOwnGuidRefusal("Message Type ori"::"Warehouse.Document.Get", '{"documentType":"receipt","systemId":"not-a-guid"}');
         AssertOwnGuidRefusal("Message Type ori"::"Warehouse.Document.Update", '{"documentType":"receipt","systemId":"not-a-guid","header":{"assignedUserId":""}}');
     end;
@@ -140,14 +140,26 @@ codeunit 97069 "Whse Refusal Step Tests ori"
     var
         Location: Record Location;
         JournalBatch: Record "Warehouse Journal Batch";
+        JournalLine: Record "Warehouse Journal Line";
         WorksheetName: Record "Whse. Worksheet Name";
+        WorksheetLine: Record "Whse. Worksheet Line";
         Bin: Record Bin;
         BinCode: Code[20];
     begin
         JnlHelper.CreateDirectedLocation(Location);
         JnlHelper.CreateWhseJournalBatch("Warehouse Journal Template Type"::"Physical Inventory", Location.Code, JournalBatch);
+        JournalLine."Journal Template Name" := JournalBatch."Journal Template Name";
+        JournalLine."Journal Batch Name" := JournalBatch.Name;
+        JournalLine."Location Code" := Location.Code;
+        JournalLine."Line No." := 10000;
+        JournalLine.Insert(false);
         AssertRange("Message Type ori"::"Warehouse.PhysInventory.Register", '{"journalTemplateName":"' + JournalBatch."Journal Template Name" + '","journalBatchName":"' + JournalBatch.Name + '","locationCode":"' + Location.Code + '","lines":[{"lineNo":%1,"qtyPhysInventory":1}]}', 'lines[0].lineNo');
         JnlHelper.CreateWorksheetName("Warehouse Worksheet Template Type"::Pick, Location.Code, WorksheetName);
+        WorksheetLine."Worksheet Template Name" := WorksheetName."Worksheet Template Name";
+        WorksheetLine.Name := WorksheetName.Name;
+        WorksheetLine."Location Code" := Location.Code;
+        WorksheetLine."Line No." := 10000;
+        WorksheetLine.Insert(false);
         AssertRange("Message Type ori"::"Warehouse.Worksheet.CreateActivities", JnlHelper.WorksheetRequest('pick', WorksheetName, ',"lines":[{"lineNo":%1,"qtyToHandle":1}]'), 'lines[0].lineNo');
         BinCode := JnlHelper.NewCode();
         LibraryWarehouse.CreateLocationWMS(Location, true, false, false, false, false);

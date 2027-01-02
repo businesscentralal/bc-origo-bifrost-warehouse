@@ -184,6 +184,13 @@ codeunit 10078459 "Whse Contract Parts ori"
             'Check the SystemId with Data.Records.Get on table ' + RecordName + '.'));
     end;
 
+    local procedure AddGuidFormatError(var Errors: JsonArray)
+    begin
+        Errors.Add(NextStepEntry("Bifrost Error Code ori"::InvalidParameterFormat,
+            'A SystemId key holds a value that is not a GUID. The parameter names the key and expected says GUID.',
+            'Send the SystemId as a GUID, or send the number in a number key.'));
+    end;
+
     local procedure AddIdentifierFormatErrors(var Errors: JsonArray)
     begin
         Errors.Add(NextStepEntry("Bifrost Error Code ori"::InvalidParameterFormat,
@@ -192,9 +199,7 @@ codeunit 10078459 "Whse Contract Parts ori"
         Errors.Add(NextStepEntry("Bifrost Error Code ori"::InvalidParameterFormat,
             'An identifier key under data is not a JSON string. The parameter names the offending key.',
             'Send the value as a JSON string.'));
-        Errors.Add(NextStepEntry("Bifrost Error Code ori"::InvalidParameterFormat,
-            'A SystemId key holds a value that is not a GUID. The parameter names the key and expected says GUID.',
-            'Send the SystemId as a GUID, or send the number in a number key.'));
+        AddGuidFormatError(Errors);
         Errors.Add(NextStepEntry("Bifrost Error Code ori"::MultipleErrors,
             'More than one value failed validation, for example several identifiers of the wrong type, or an unknown key together with an identifier that matches nothing. errors[] lists each one with its own code.',
             'Correct every listed value and send the request again.'));
@@ -283,8 +288,9 @@ codeunit 10078459 "Whse Contract Parts ori"
             'Two identifiers point to different records.',
             'Send only one identifier, or identifiers for the same record.'));
         Errors.Add(NextStepEntry("Bifrost Error Code ori"::InvalidParameterFormat,
-            'data is not a JSON object, an identifier key under data is not a JSON string, a SystemId is not a GUID, lines is not an array of objects, or a line value has the wrong JSON type: lineNo must be an integer and ' + QtyKey + ' a number. The parameter names the offending key, e.g. lines[0].' + QtyKey + '.',
+            'data is not a JSON object, an identifier key under data is not a JSON string, lines is not an array of objects, or a line value has the wrong JSON type: lineNo must be an integer and ' + QtyKey + ' a number. The parameter names the offending key, e.g. lines[0].' + QtyKey + '.',
             'Send data as an object with the identifier keys as strings, and each line as an object with lineNo as an integer and ' + QtyKey + ' as a number.'));
+        AddGuidFormatError(Errors);
         Errors.Add(NextStepEntry("Bifrost Error Code ori"::MultipleErrors,
             'More than one value failed validation, for example an unknown key together with problems in the lines. errors[] lists each one with its own code.',
             'Correct every listed value and send the request again. Nothing was posted.'));

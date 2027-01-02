@@ -230,7 +230,6 @@ codeunit 10078415 "Whse Putaway Create Impl ori" implements "Msg Interface ori",
         HasSortingMethod: Boolean;
         PutawayWasCreated: Boolean;
         AlreadyExisted: Boolean;
-        ReportErrorText: Text;
         FieldWriteRestrictedErr: Label 'Field %1 is restricted for write on table %2.', Comment = '%1 = field caption, %2 = table caption, is-IS=Ekki er heimilt að skrifa í reitinn %1 í töflunni %2.';
         UnsupportedOptionErr: Label '%1 = true is not supported by this API version. Only the BC defaults (false) are honoured.', Comment = '%1 = option name, is-IS=%1 = true er ekki stutt í þessari útgáfu API. Aðeins sjálfgefin gildi BC (false) eru notuð.';
         SourceNo: Code[20];
@@ -307,10 +306,8 @@ codeunit 10078415 "Whse Putaway Create Impl ori" implements "Msg Interface ori",
                 Codeunit.Run(Codeunit::"Whse Putaway Create Proc. ori", PostedWhseReceiptHeader);
                 PutawayWasCreated := true;
             end;
-        end else begin
+        end else
             PutawayWasCreated := Codeunit.Run(Codeunit::"Whse Putaway Create Proc. ori", PostedWhseReceiptHeader);
-            ReportErrorText := GetLastErrorText();
-        end;
 
         // Locate the put-away for this Posted Whse. Receipt. A put-away may already exist even
         // when the report failed: on a Require Put-away location that is NOT a "Use Put-away
@@ -323,7 +320,7 @@ codeunit 10078415 "Whse Putaway Create Impl ori" implements "Msg Interface ori",
             if PutawayWasCreated then
                 Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(NoPutawayCreatedErr(), PostedWhseReceiptHeader."No."), '', '', '', NoPutawayCreatedNextStep())
             else
-                Argument.RespondWithError("Bifrost Error Code ori"::BusinessCentralError, ReportErrorText, '', '', '', '');
+                Argument.RespondWithLastError();
             exit;
         end;
         AlreadyExisted := not PutawayWasCreated;

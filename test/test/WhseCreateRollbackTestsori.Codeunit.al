@@ -9,17 +9,22 @@ using Microsoft.Inventory.Ledger;
 using Microsoft.Inventory.Location;
 using Microsoft.Inventory.Setup;
 using Microsoft.Purchases.Document;
+using Microsoft.Purchases.History;
 using Microsoft.Purchases.Vendor;
 using Microsoft.Sales.Customer;
 using Microsoft.Sales.Document;
+using Microsoft.Sales.History;
 using Microsoft.Warehouse.Activity;
+using Microsoft.Warehouse.Activity.History;
+using Microsoft.Warehouse.Document;
+using Microsoft.Warehouse.History;
 using Microsoft.Warehouse.Setup;
 using Microsoft.Warehouse.Structure;
 using Origo.Bifrost;
 using System.Security.User;
 using System.TestLibraries.Utilities;
 
-/// <summary>Proves inventory creation rolls back failures after header insertion (#186).</summary>
+/// <summary>Proves inventory creation rolls back failures after header insertion (#186), and that a lock answers Retryable (#232).</summary>
 codeunit 97049 "Whse Create Rollback Tests ori"
 {
     Subtype = Test;
@@ -98,6 +103,174 @@ codeunit 97049 "Whse Create Rollback Tests ori"
         AssertRollbackHelp("Message Type ori"::"Warehouse.InventoryPick.Create");
         AssertRollbackHelp("Message Type ori"::"Warehouse.InventoryPutAway.Create");
         AssertRollbackHelp("Message Type ori"::"Warehouse.InventoryMovement.Create");
+    end;
+
+    /// <summary>#232 AC1: a lock while the pick is created answers Retryable.</summary>
+    [Test]
+    procedure PickCreate_Lock_IsRetryable()
+    var
+        Location: Record Location;
+        ShipmentHeader: Record "Warehouse Shipment Header";
+        ContractAssert: Codeunit "Whse Contract Assert ori";
+        JnlHelper: Codeunit "Whse Jnl Test Helper ori";
+    begin
+        OpenPostingDates();
+        JnlHelper.CreateReleasedShipment(Location, ShipmentHeader, 5);
+        ContractAssert.AssertLockIsRetryable("Message Type ori"::"Warehouse.Pick.Create", '{"whseShipmentNo":"' + ShipmentHeader."No." + '"}', Database::"Warehouse Activity Header", true);
+    end;
+
+    /// <summary>#232 AC1: a lock while the put-away is created answers Retryable.</summary>
+    [Test]
+    procedure PutawayCreate_Lock_IsRetryable()
+    var
+        Location: Record Location;
+        PostedReceiptHeader: Record "Posted Whse. Receipt Header";
+        ContractAssert: Codeunit "Whse Contract Assert ori";
+        JnlHelper: Codeunit "Whse Jnl Test Helper ori";
+    begin
+        OpenPostingDates();
+        JnlHelper.CreatePostedReceipt(Location, PostedReceiptHeader, 5);
+        ContractAssert.AssertLockIsRetryable("Message Type ori"::"Warehouse.Putaway.Create", '{"postedWhseReceiptNo":"' + PostedReceiptHeader."No." + '"}', Database::"Warehouse Activity Header", true);
+    end;
+
+    /// <summary>#232: an error that is not a lock keeps its code and gets no advice to retry.</summary>
+    [Test]
+    procedure PickCreate_OtherError_IsNotRetryable()
+    var
+        Location: Record Location;
+        ShipmentHeader: Record "Warehouse Shipment Header";
+        Fault: Codeunit "Whse Create Fault ori";
+        Confirmation: Codeunit "Whse Test Confirmation ori";
+        JnlHelper: Codeunit "Whse Jnl Test Helper ori";
+        Response: JsonObject;
+    begin
+        OpenPostingDates();
+        JnlHelper.CreateReleasedShipment(Location, ShipmentHeader, 5);
+        Commit();
+        Fault.ArmLock(Database::"Warehouse Activity Header", 'X232 another error.');
+        BindSubscription(Fault);
+        Assert.IsTrue(Confirmation.RunMessageInLanguage("Message Type ori"::"Warehouse.Pick.Create", '', '{"whseShipmentNo":"' + ShipmentHeader."No." + '"}', Response, 1033), 'The public response must be JSON.');
+        UnbindSubscription(Fault);
+        Assert.AreEqual('BusinessCentralError', TextValue(Response, 'code'), ResponseText(Response));
+        Assert.AreEqual('X232 another error.', TextValue(Response, 'error'), ResponseText(Response));
+        Assert.AreEqual('', TextValue(Response, 'nextStep'), ResponseText(Response));
+    end;
+
+    /// <summary>#232 AC2: a lock while a pick is registered answers Retryable.</summary>
+    [Test]
+    procedure PickRegister_Lock_IsRetryable()
+    var
+        Location: Record Location;
+        ShipmentHeader: Record "Warehouse Shipment Header";
+        ActivityHeader: Record "Warehouse Activity Header";
+        ContractAssert: Codeunit "Whse Contract Assert ori";
+        JnlHelper: Codeunit "Whse Jnl Test Helper ori";
+        ShipmentHelper: Codeunit "Whse Shipment Test Helper ori";
+        Response: JsonObject;
+    begin
+        OpenPostingDates();
+        JnlHelper.CreateReleasedShipment(Location, ShipmentHeader, 5);
+        Assert.IsTrue(ShipmentHelper.RunMessage("Message Type ori"::"Warehouse.Pick.Create", ShipmentHeader."No.", '', Response), 'The public response must be JSON.');
+        Assert.IsTrue(ShipmentHelper.FindPickForShipment(ShipmentHeader."No.", ActivityHeader), ResponseText(Response));
+        ContractAssert.AssertLockIsRetryable("Message Type ori"::"Warehouse.Pick.Register", '{"pickNo":"' + ActivityHeader."No." + '"}', Database::"Registered Whse. Activity Hdr.", true);
+    end;
+
+    /// <summary>#232 AC2: a lock while a put-away is registered answers Retryable.</summary>
+    [Test]
+    procedure PutawayRegister_Lock_IsRetryable()
+    var
+        Location: Record Location;
+        PostedReceiptHeader: Record "Posted Whse. Receipt Header";
+        ActivityHeader: Record "Warehouse Activity Header";
+        ContractAssert: Codeunit "Whse Contract Assert ori";
+        JnlHelper: Codeunit "Whse Jnl Test Helper ori";
+        ReceiptHelper: Codeunit "Whse Receipt Test Helper ori";
+        Response: JsonObject;
+    begin
+        OpenPostingDates();
+        JnlHelper.CreatePostedReceipt(Location, PostedReceiptHeader, 5);
+        Assert.IsTrue(ReceiptHelper.RunMessage("Message Type ori"::"Warehouse.Putaway.Create", PostedReceiptHeader."No.", '', Response), 'The public response must be JSON.');
+        Assert.IsTrue(ReceiptHelper.FindPutawayForPostedReceipt(PostedReceiptHeader."No.", ActivityHeader), ResponseText(Response));
+        ContractAssert.AssertLockIsRetryable("Message Type ori"::"Warehouse.Putaway.Register", '{"putawayNo":"' + ActivityHeader."No." + '"}', Database::"Registered Whse. Activity Hdr.", true);
+    end;
+
+    /// <summary>#232 AC2: a lock while a receipt is previewed or posted answers Retryable.</summary>
+    [Test]
+    procedure ReceiptPreviewAndPost_Lock_IsRetryable()
+    var
+        Location: Record Location;
+        Item: Record Item;
+        PurchaseHeader: Record "Purchase Header";
+        ReceiptHeader: Record "Warehouse Receipt Header";
+        ContractAssert: Codeunit "Whse Contract Assert ori";
+        ReceiptHelper: Codeunit "Whse Receipt Test Helper ori";
+    begin
+        OpenPostingDates();
+        ReceiptHelper.SetupLocationAndItem(Location, Item, 0);
+        ReceiptHelper.CreateReleasedPurchaseOrder(PurchaseHeader, Item."No.", Location.Code, 5);
+        ReceiptHelper.CreateWhseReceiptFromPurchaseOrder(ReceiptHeader, PurchaseHeader);
+        ContractAssert.AssertLockIsRetryable("Message Type ori"::"Warehouse.Receipt.PreviewPost", '{"receiptNo":"' + ReceiptHeader."No." + '"}', Database::"Purch. Rcpt. Header", true);
+        ContractAssert.AssertLockIsRetryable("Message Type ori"::"Warehouse.Receipt.Post", '{"receiptNo":"' + ReceiptHeader."No." + '"}', Database::"Purch. Rcpt. Header", true);
+    end;
+
+    /// <summary>#232 AC2: a lock while a shipment is previewed or posted answers Retryable.</summary>
+    [Test]
+    procedure ShipmentPreviewAndPost_Lock_IsRetryable()
+    var
+        Location: Record Location;
+        Item: Record Item;
+        SalesHeader: Record "Sales Header";
+        ShipmentHeader: Record "Warehouse Shipment Header";
+        ContractAssert: Codeunit "Whse Contract Assert ori";
+        ShipmentHelper: Codeunit "Whse Shipment Test Helper ori";
+    begin
+        OpenPostingDates();
+        ShipmentHelper.SetupLocationAndItem(Location, Item, 20);
+        ShipmentHelper.CreateReleasedSalesOrder(SalesHeader, Item."No.", Location.Code, 5);
+        ShipmentHelper.CreateWhseShipmentFromSalesOrder(ShipmentHeader, SalesHeader);
+        ContractAssert.AssertLockIsRetryable("Message Type ori"::"Warehouse.Shipment.PreviewPost", '{"shipmentNo":"' + ShipmentHeader."No." + '"}', Database::"Sales Shipment Header", true);
+        ContractAssert.AssertLockIsRetryable("Message Type ori"::"Warehouse.Shipment.Post", '{"shipmentNo":"' + ShipmentHeader."No." + '"}', Database::"Sales Shipment Header", true);
+    end;
+
+    /// <summary>#232 AC2: the help declares Retryable once for every type that writes, posts, registers, previews or prints, and for no other.</summary>
+    [Test]
+    procedure Help_DeclaresRetryableWhereAnswered()
+    var
+        ContractAssert: Codeunit "Whse Contract Assert ori";
+        ContractMgt: Codeunit "Msg Contract Mgt ori";
+        MessageType: Enum "Message Type ori";
+        Contract: JsonObject;
+        Token: JsonToken;
+        ErrorToken: JsonToken;
+        EffectToken: JsonToken;
+        Answering: List of [Text];
+        Ordinal: Integer;
+        Found: Integer;
+        Expected: Integer;
+        TypeName: Text;
+    begin
+        Answering.AddRange('Warehouse.Receipt.PreviewPost', 'Warehouse.Shipment.PreviewPost', 'Warehouse.Document.Print');
+        foreach Ordinal in ContractAssert.WarehouseTypes() do begin
+            MessageType := Enum::"Message Type ori".FromInteger(Ordinal);
+            TypeName := ContractAssert.TypeName(MessageType);
+            Clear(Contract);
+            ContractMgt.GetContract(MessageType, Contract);
+            Contract.Get('effect', EffectToken);
+            Expected := 0;
+            if (TextValue(EffectToken.AsObject(), 'effect') in ['write', 'irreversible']) or Answering.Contains(TypeName) then
+                Expected := 1;
+            Found := 0;
+            if Contract.Get('errors', Token) then
+                foreach ErrorToken in Token.AsArray() do
+                    if TextValue(ErrorToken.AsObject(), 'code') = 'Retryable' then begin
+                        Found += 1;
+                        Assert.AreEqual('Retry the same call after a few seconds; nothing was changed.', TextValue(ErrorToken.AsObject(), 'fix'), TypeName);
+                        // Foundation adds the entry of the write types; the entries of this app carry the next step as well.
+                        if TextValue(EffectToken.AsObject(), 'effect') <> 'write' then
+                            Assert.AreEqual('Retry the same call after a few seconds; nothing was changed.', TextValue(ErrorToken.AsObject(), 'nextStep'), TypeName);
+                    end;
+            Assert.AreEqual(Expected, Found, 'Retryable entries in the help of ' + TypeName);
+        end;
     end;
 
     local procedure AssertRollbackHelp(MessageType: Enum "Message Type ori")

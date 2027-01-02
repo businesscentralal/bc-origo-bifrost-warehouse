@@ -202,6 +202,7 @@ codeunit 10078408 "Whse Ship. Prev. Post Impl ori" implements "Msg Interface ori
         PostingPreviewEventHandler: Codeunit "Posting Preview Event Handler";
         PostingPreviewHelper: Codeunit "Posting Preview Helper ori";
         DocLineQty: Codeunit "Whse Doc Line Qty ori";
+        Parts: Codeunit "Whse Contract Parts ori";
         PlannedLines: JsonArray;
         RequestJson: JsonObject;
         ResponseJson: JsonObject;
@@ -268,6 +269,9 @@ codeunit 10078408 "Whse Ship. Prev. Post Impl ori" implements "Msg Interface ori
         LCYCode := GLSetup."LCY Code";
 
         if not PreviewWhseShipment(WhseShipmentLine, PlannedLines, PostingPreviewEventHandler, PreviewErrorText) then begin
+            // The preview always rolls back, so a lock inside it changed nothing.
+            if Parts.RespondRetryable(Argument) then
+                exit;
             if PreviewErrorText = '' then
                 PreviewErrorText := PreviewFailedErr;
             PostingPreviewHelper.RespondWithPreviewError(Argument, PreviewErrorText, NothingToPostNextStep());

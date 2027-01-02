@@ -85,6 +85,18 @@ codeunit 97008 "Whse Activity Assign Tests ori"
         Assert.AreEqual('', ActivityHeader."Assigned User ID", 'Nothing is changed.');
     end;
 
+    /// <summary>#232 AC2: a lock while an activity is assigned answers Retryable, not a user who cannot be assigned.</summary>
+    [Test]
+    procedure Assign_Lock_IsRetryable()
+    var
+        ContractAssert: Codeunit "Whse Contract Assert ori";
+        PickNo: Code[20];
+    begin
+        PickNo := CreatePick();
+
+        ContractAssert.AssertLockIsRetryable(Enum::"Message Type ori"::"Warehouse.Activity.Assign", AssignRequest(PickNo, CreateEmployee(Location.Code), ''), Database::"Warehouse Activity Header", true);
+    end;
+
     /// <summary>AC05: one refused activity leaves every named activity unchanged.</summary>
     [Test]
     procedure Assign_OneActivityRefused_NoActivityChanged()

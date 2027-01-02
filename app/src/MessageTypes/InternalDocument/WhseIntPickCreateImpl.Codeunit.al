@@ -305,10 +305,12 @@ codeunit 10078484 "Whse IntPick Create Impl ori" implements "Msg Interface ori",
         WhseRecordLookup: Codeunit "Whse Record Lookup ori";
         Context: Codeunit "Whse Write Context ori";
         Helper: Codeunit "Whse Internal Doc Helper ori";
+        Parts: Codeunit "Whse Contract Parts ori";
         RequestJson: JsonObject;
         Payload: JsonObject;
         Result: JsonObject;
         ErrorText: Text;
+        Retryable: Boolean;
         DeniedLbl: Label 'You do not have permission to create an internal pick.', Comment = 'is-IS=Þú hefur ekki heimild til að stofna innri tínslu.';
         ProblemsLbl: Label 'Nothing was written.', Comment = 'is-IS=Ekkert var skrifað.';
     begin
@@ -335,10 +337,13 @@ codeunit 10078484 "Whse IntPick Create Impl ori" implements "Msg Interface ori",
         else
             if not Codeunit.Run(Codeunit::"Whse IntPick Create Impl ori") then begin
                 ErrorText := GetLastErrorText();
+                // Answered before the clean-up, which can replace the last error.
+                Retryable := Parts.RespondRetryable(Argument);
                 // Business Central commits parts of the work before it can refuse; remove them so nothing is left behind.
                 Helper.RemovePendingDocument(true);
                 Context.Reset();
-                Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, ErrorText, '', '', '', Helper.RefusedNextStep());
+                if not Retryable then
+                    Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, ErrorText, '', '', '', Helper.RefusedNextStep());
                 exit;
             end;
         if not Context.TryGetResult(Result) then begin

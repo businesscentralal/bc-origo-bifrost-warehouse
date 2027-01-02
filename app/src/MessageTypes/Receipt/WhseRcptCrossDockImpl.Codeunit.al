@@ -295,6 +295,7 @@ codeunit 10078444 "Whse Rcpt CrossDock Impl ori" implements "Msg Interface ori",
         Context: Codeunit "Whse Write Context ori";
         Lookup: Codeunit "Whse Record Lookup ori";
         Values: Codeunit "Whse Msg Values ori";
+        Parts: Codeunit "Whse Contract Parts ori";
         Payload: JsonObject;
         Request: JsonObject;
         Result: JsonObject;
@@ -373,6 +374,9 @@ codeunit 10078444 "Whse Rcpt CrossDock Impl ori" implements "Msg Interface ori",
             exit;
         end;
         Context.Reset();
+        if not Ran then
+            if Parts.RespondRetryable(Argument) then
+                exit;
         Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, Failure, '', '', '', SetupNextStep());
     end;
 

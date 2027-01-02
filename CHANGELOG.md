@@ -2,6 +2,8 @@
 
 ## [28.3.6.0] - Unreleased
 
+- #232: A call that meets a record another session is changing (a lock, a deadlock or a record changed in the meantime) is answered as `Retryable` with the next step to send the same call again. `Warehouse.Pick.Create`, `Warehouse.Putaway.Create`, `Warehouse.Pick.Register`, `Warehouse.Putaway.Register`, `Warehouse.Receipt.Post`, `Warehouse.Shipment.Post` and both `PreviewPost` types answered `BusinessCentralError` or an error without a code. `Warehouse.Activity.Assign`, `Warehouse.Document.Update`, `Warehouse.Document.Print`, `Warehouse.InternalPick.Create`, `Warehouse.InternalPutaway.Create`, `Warehouse.Receipt.CalculateCrossDock` and a pick for an order answered `PreconditionFailed` with advice that did not fit. The help of every type that posts, registers, previews or prints now lists `Retryable`. Other errors keep their codes. No new object IDs.
+
 - #236: `Warehouse.Adjustment.Calculate` no longer fails with `BusinessCentralError` when a directed location has no adjustment bin. Without `locationCode` that location is skipped and listed in `warnings` with a next step, and the other locations are calculated. Named in `locationCode` or `subject` it is refused with `PreconditionFailed` and a next step. No new object IDs.
 - #239: `Warehouse.PhysInventory.Register` refuses a `lineNo` that is sent twice with `InvalidLine`, and nothing is registered. Until now the last quantity was registered without a word. No new object IDs.
 - #243: `Warehouse.InventoryPutAway.Post` posts a line sent without `binCode`, with an empty one or with null with the bin that is on the line, also at a location without bins. Until now the call was refused with `InvalidLine` for a bin with no name.

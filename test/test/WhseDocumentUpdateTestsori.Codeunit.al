@@ -64,6 +64,19 @@ codeunit 97009 "Whse Document Update Tests ori"
         Assert.AreEqual(LineBin.Code, ReceiptLine."Bin Code", 'The line bin is stored.');
     end;
 
+    /// <summary>#232 AC2: a lock while a receipt is updated answers Retryable.</summary>
+    [Test]
+    procedure Update_Receipt_Lock_IsRetryable()
+    var
+        ReceiptHeader: Record "Warehouse Receipt Header";
+        ReceiptLine: Record "Warehouse Receipt Line";
+        ContractAssert: Codeunit "Whse Contract Assert ori";
+    begin
+        CreateReceipt(ReceiptHeader, ReceiptLine);
+
+        ContractAssert.AssertLockIsRetryable(Enum::"Message Type ori"::"Warehouse.Document.Update", StrSubstNo(UpdateRequest1Lbl, ReceiptHeader."No.", Format(WorkDate(), 0, 9), ReceiptLine."Line No.", LineBin.Code), Database::"Warehouse Receipt Header", true);
+    end;
+
     /// <summary>The shipment date of an open shipment with lines changes without a dialog and is copied to the lines in the write.</summary>
     [Test]
     procedure Update_OpenShipmentWithLines_ShipmentDate_CopiedToLines()

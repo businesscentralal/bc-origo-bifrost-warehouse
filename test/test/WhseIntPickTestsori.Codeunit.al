@@ -55,6 +55,20 @@ codeunit 97099 "Whse IntPick Tests ori"
         Assert.IsTrue(ActivityLine.IsEmpty(), 'The registered pick should be gone.');
     end;
 
+    /// <summary>#232 AC2: a lock while the internal pick is created answers Retryable.</summary>
+    [Test]
+    procedure Create_Lock_IsRetryable()
+    var
+        Location: Record Location;
+        Item: Record Item;
+        ToBin: Record Bin;
+        ContractAssert: Codeunit "Whse Contract Assert ori";
+    begin
+        PreparePickStock(Location, Item, ToBin, 5);
+
+        ContractAssert.AssertLockIsRetryable(Enum::"Message Type ori"::"Warehouse.InternalPick.Create", '{"locationCode":"' + Location.Code + '","toBinCode":"' + ToBin.Code + '","lines":[{"itemNo":"' + Item."No." + '","quantity":2}]}', Database::"Whse. Internal Pick Header", true);
+    end;
+
     /// <summary>AC03: without createActivity the released internal pick is offered to the pick worksheet.</summary>
     [Test]
     procedure Create_WithoutActivity_IsAPickWorksheetSource()

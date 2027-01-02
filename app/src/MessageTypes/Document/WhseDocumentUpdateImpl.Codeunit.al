@@ -271,6 +271,7 @@ codeunit 10078441 "Whse Document Update Impl ori" implements "Msg Interface ori"
         Context: Codeunit "Whse Write Context ori";
         Values: Codeunit "Whse Msg Values ori";
         WhseRecordLookup: Codeunit "Whse Record Lookup ori";
+        Parts: Codeunit "Whse Contract Parts ori";
         DocumentRef: RecordRef;
         RequestJson: JsonObject;
         HeaderJson: JsonObject;
@@ -361,7 +362,8 @@ codeunit 10078441 "Whse Document Update Impl ori" implements "Msg Interface ori"
         Payload.Add('lines', PayloadLines);
         // Business Central's own checks run first without writing, so a refusal never depends on a rollback.
         if not TryPrevalidate(Payload) then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, GetLastErrorText(), '', '', '', RefusedNextStep());
+            if not Parts.RespondRetryable(Argument) then
+                Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, GetLastErrorText(), '', '', '', RefusedNextStep());
             exit;
         end;
         Context.SetPayload(Payload);
@@ -371,7 +373,8 @@ codeunit 10078441 "Whse Document Update Impl ori" implements "Msg Interface ori"
         else
             if not Codeunit.Run(Codeunit::"Whse Document Update Impl ori") then begin
                 Context.Reset();
-                Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, GetLastErrorText(), '', '', '', RefusedNextStep());
+                if not Parts.RespondRetryable(Argument) then
+                    Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, GetLastErrorText(), '', '', '', RefusedNextStep());
                 exit;
             end;
         Context.TryGetResult(Result);

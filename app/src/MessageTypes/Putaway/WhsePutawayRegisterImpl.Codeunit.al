@@ -119,6 +119,7 @@ codeunit 10078417 "Whse Putaway Register Impl ori" implements "Msg Interface ori
         Parts.AddNextStepError(Errors, "Bifrost Error Code ori"::PreconditionFailed, 'The identified warehouse activity is not a put-away.', NotActivityNextStep());
         Parts.AddNextStepError(Errors, "Bifrost Error Code ori"::PreconditionFailed, 'The warehouse put-away has no lines.', NoLinesNextStep());
         Parts.AddBusinessCentralError(Errors, 'invalid quantities or warehouse activity state');
+        Parts.AddRetryableError(Errors);
         Parts.AddConfirmationErrors(Errors);
         exit(true);
     end;
@@ -240,7 +241,7 @@ codeunit 10078417 "Whse Putaway Register Impl ori" implements "Msg Interface ori
             Codeunit.Run(Codeunit::"Whse.-Activity-Register", WarehouseActivityLine)
         else
             if not Codeunit.Run(Codeunit::"Whse.-Activity-Register", WarehouseActivityLine) then begin
-                Argument.RespondWithError("Bifrost Error Code ori"::BusinessCentralError, GetLastErrorText(), '', '', '', '');
+                Argument.RespondWithLastError();
                 exit;
             end;
 

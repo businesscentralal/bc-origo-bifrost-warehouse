@@ -478,7 +478,7 @@ codeunit 10078390 "Whse Activity Get Impl ori" implements "Msg Interface ori", "
                     SingleLookup := true;
                     if (IdentifierKey <> 'no') and (IdentifierKey <> 'activityNo') then
                         if not Evaluate(ParsedSystemId, IdentifierValue, 9) then begin
-                            Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameterFormat, StrSubstNo(InvalidFormatErr, IdentifierValue, GuidTok, IdentifierKey), IdentifierKey, IdentifierValue, GuidTok, '');
+                            Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameterFormat, StrSubstNo(InvalidFormatErr, IdentifierValue, GuidTok, IdentifierKey), IdentifierKey, IdentifierValue, GuidTok, WhseRecordLookup.GuidNextStep());
                             exit(false);
                         end;
                 end;

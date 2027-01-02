@@ -140,6 +140,7 @@ codeunit 10078410 "Whse Receipt Post Impl ori" implements "Msg Interface ori", "
     begin
         Parts.AddDocumentPostErrors(Errors, 'Warehouse Receipt Header', 'systemId, recordSystemId, id, receiptNo, no', 'qtyToReceive', false);
         Parts.AddConfirmationErrors(Errors);
+        Parts.AddIntegerRangeError(Errors, 'lineNo');
         exit(true);
     end;
 

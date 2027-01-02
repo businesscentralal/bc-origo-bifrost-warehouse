@@ -121,6 +121,7 @@ codeunit 10078408 "Whse Ship. Prev. Post Impl ori" implements "Msg Interface ori
         Parts: Codeunit "Whse Contract Parts ori";
     begin
         Parts.AddDocumentPreviewErrors(Errors, 'Warehouse Shipment Header', 'systemId, recordSystemId, id, shipmentNo, no', 'qtyToShip', true, OmitCommitNextStep(), NothingToPostNextStep());
+        Parts.AddIntegerRangeError(Errors, 'lineNo');
         exit(true);
     end;
 

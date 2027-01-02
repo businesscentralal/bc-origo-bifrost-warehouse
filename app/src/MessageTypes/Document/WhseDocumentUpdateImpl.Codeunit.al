@@ -171,6 +171,7 @@ codeunit 10078441 "Whse Document Update Impl ori" implements "Msg Interface ori"
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::PermissionDenied, 'A header field, zoneCode or binCode was sent and that field is closed to writes in this company. The parameter names the key.', Parts.ClosedFieldNextStep());
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::MultipleErrors, 'More than one problem was found before anything was written.', 'Correct every listed problem and send the request again.');
         Parts.AddBusinessCentralError(Errors, 'a subscriber that refuses the change');
+        Parts.AddIntegerRangeError(Errors, 'lineNo');
         exit(true);
     end;
 

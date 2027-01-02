@@ -162,6 +162,7 @@ codeunit 10078412 "Whse Pick Create Impl ori" implements "Msg Interface ori", "M
         Parts.AddNextStepError(Errors, "Bifrost Error Code ori"::MissingParameter, 'sourceType names an order or project and sourceNo is missing, or sourceNo was sent without sourceType.', SourceNoNextStep());
         Parts.AddNextStepError(Errors, "Bifrost Error Code ori"::RecordNotFound, 'sourceType names an order or project and no order or project has that sourceNo.', OrderNotFoundNextStep());
         Parts.AddBusinessCentralError(Errors, 'missing warehouse setup, no quantities to pick or a validation failure');
+        Parts.AddAssignedUserErrors(Errors, 'pick');
         exit(true);
     end;
 
@@ -224,7 +225,8 @@ codeunit 10078412 "Whse Pick Create Impl ori" implements "Msg Interface ori", "M
             'The pick returned is the latest pick that has lines for this shipment. If Business Central creates nothing and the shipment has no pick at all, the answer is PreconditionFailed; check that the shipment is released, that its location requires pick and that there is quantity left to pick. ' +
             'If Business Central finds nothing to pick, the answer is PreconditionFailed for a shipment and for an order or project: the nextStep names Warehouse.Activity.Get when a pick already exists and Warehouse.Availability.Get when none does. ' +
             'assignedUserId and sortingMethod are applied to the pick after it is created. assignedUserId is upper-cased and sortingMethod is matched without regard to case. An unknown sortingMethod is refused with its valid values in expected, and a field an administrator has closed to writes is refused with PermissionDenied; both are checked before the pick is created. ' +
-            'setBreakbulkFilter and doNotFillQtyToHandle can only be false or left out; true is refused. ' +
+            'assignedUserId must be a warehouse employee at the location of the pick, and at every pick location of an order or project; anyone else is refused with RecordNotFound before anything is created. ' +
+            'setBreakbulkFilter and doNotFillQtyToHandle can only be false or left out; true is refused, and so is any value that is not a boolean. ' +
             'Outside Omit Commit the pick is created and committed in its own transaction, so a later problem does not remove it. ' +
             'totalQtyToHandle is the quantity to handle that Business Central filled on the pick lines. Register the pick with Warehouse.Pick.Register once the goods are picked. ' +
             'sourceType productionOrder, assemblyOrder or project picks the components of a released production order, the lines of a released assembly order or the item planning lines of a project, the same as the Create Warehouse Pick action on that order; no pick worksheet is needed. Send sourceNo with it and no shipment identifier or subject. ' +
@@ -246,6 +248,7 @@ codeunit 10078412 "Whse Pick Create Impl ori" implements "Msg Interface ori", "M
         WhseRecordLookup: Codeunit "Whse Record Lookup ori";
         Context: Codeunit "Whse Write Context ori";
         RequestValueReader: Codeunit "Request Value Reader ori";
+        AssignedUser: Codeunit "Whse Assigned User ori";
         Parts: Codeunit "Whse Contract Parts ori";
         RequestJson: JsonObject;
         ResponseJson: JsonObject;
@@ -254,6 +257,7 @@ codeunit 10078412 "Whse Pick Create Impl ori" implements "Msg Interface ori", "M
         SortingMethodValue: Enum "Whse. Activity Sorting Method";
         SetBreakbulkFilter: Boolean;
         DoNotFillQtyToHandle: Boolean;
+        Present: Boolean;
         HasAssignedUserId: Boolean;
         HasSortingMethod: Boolean;
         IsOrderSource: Boolean;
@@ -283,8 +287,8 @@ codeunit 10078412 "Whse Pick Create Impl ori" implements "Msg Interface ori", "M
 
         Context.RefuseComplexText(RequestJson, 'assignedUserId', Argument);
         Context.RefuseComplexText(RequestJson, 'sortingMethod', Argument);
-        Context.RefuseComplexBoolean(RequestJson, 'setBreakbulkFilter', Argument);
-        Context.RefuseComplexBoolean(RequestJson, 'doNotFillQtyToHandle', Argument);
+        Context.ReadBoolean(RequestJson, 'setBreakbulkFilter', Argument, SetBreakbulkFilter, Present, 'setBreakbulkFilter');
+        Context.ReadBoolean(RequestJson, 'doNotFillQtyToHandle', Argument, DoNotFillQtyToHandle, Present, 'doNotFillQtyToHandle');
         if Context.RespondCollectedErrors(Argument) then
             exit;
 
@@ -313,12 +317,10 @@ codeunit 10078412 "Whse Pick Create Impl ori" implements "Msg Interface ori", "M
 
         // setBreakbulkFilter / doNotFillQtyToHandle are request-page-only options of the Create Pick report.
         // We accept the defaults silently; non-default values are rejected to avoid silent loss.
-        SetBreakbulkFilter := ReadBoolean(RequestJson, 'setBreakbulkFilter');
         if SetBreakbulkFilter then begin
             Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, StrSubstNo(UnsupportedOptionErr, 'setBreakbulkFilter'), 'setBreakbulkFilter', 'true', 'false', Parts.UnsupportedOptionNextStep());
             exit;
         end;
-        DoNotFillQtyToHandle := ReadBoolean(RequestJson, 'doNotFillQtyToHandle');
         if DoNotFillQtyToHandle then begin
             Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, StrSubstNo(UnsupportedOptionErr, 'doNotFillQtyToHandle'), 'doNotFillQtyToHandle', 'true', 'false', Parts.UnsupportedOptionNextStep());
             exit;
@@ -328,6 +330,11 @@ codeunit 10078412 "Whse Pick Create Impl ori" implements "Msg Interface ori", "M
             ExecuteOrderPick(Argument, SourceType, SourceNo, HasAssignedUserId, AssignedUserIdValue, HasSortingMethod, SortingMethodValue);
             exit;
         end;
+
+        // Business Central commits the pick before the user is assigned, so the user is checked first (#241).
+        if HasAssignedUserId then
+            if not AssignedUser.CheckLocation(Argument, AssignedUserIdValue, WhseShipmentHeader."Location Code") then
+                exit;
 
         // Delegate the report invocation to an isolated codeunit so report-time errors are
         // caught here without aborting the outer message-task transaction.
@@ -471,6 +478,7 @@ codeunit 10078412 "Whse Pick Create Impl ori" implements "Msg Interface ori", "M
     var
         WarehouseActivityHeader: Record "Warehouse Activity Header";
         Context: Codeunit "Whse Write Context ori";
+        AssignedUser: Codeunit "Whse Assigned User ori";
         NothingHandled: Codeunit "Whse Nothing Handled ori";
         Payload: JsonObject;
         Result: JsonObject;
@@ -482,6 +490,9 @@ codeunit 10078412 "Whse Pick Create Impl ori" implements "Msg Interface ori", "M
     begin
         if not CheckOrderSource(Argument, SourceType, SourceNo) then
             exit;
+        if HasAssignedUserId then
+            if not AssignedUser.CheckOrder(Argument, AssignedUserIdValue, ActivityDocumentType(SourceType), SourceNo) then
+                exit;
         Context.Reset();
         Payload.Add('sourceType', SourceType);
         Payload.Add('sourceNo', SourceNo);
@@ -927,17 +938,5 @@ codeunit 10078412 "Whse Pick Create Impl ori" implements "Msg Interface ori", "M
         exit(CopyStr(UpperCase(ReadString(JObject, PropertyName)), 1, 50));
     end;
 
-    local procedure ReadBoolean(JObject: JsonObject; PropertyName: Text): Boolean
-    var
-        Token: JsonToken;
-        Value: Boolean;
-    begin
-        if not JObject.Get(PropertyName, Token) then
-            exit(false);
-        if Token.AsValue().IsNull() then
-            exit(false);
-        if not Evaluate(Value, Token.AsValue().AsText(), 9) then
-            exit(false);
-        exit(Value);
-    end;
+
 }

@@ -136,6 +136,7 @@ codeunit 10078415 "Whse Putaway Create Impl ori" implements "Msg Interface ori",
         Parts.AddNextStepError(Errors, "Bifrost Error Code ori"::PreconditionFailed, 'Business Central created no put-away for the posted receipt and none is open: there is nothing to put away, the location does not require put-away, or every line is already put away.', NoPutawayCreatedNextStep());
         Parts.AddNextStepError(Errors, "Bifrost Error Code ori"::PreconditionFailed, 'Everything on the posted receipt is already put away.', FullyPutAwayNextStep(ParameterTok));
         Parts.AddBusinessCentralError(Errors, 'missing warehouse setup, no quantities to put away or a validation failure');
+        Parts.AddAssignedUserErrors(Errors, 'put-away');
         exit(true);
     end;
 
@@ -199,7 +200,8 @@ codeunit 10078415 "Whse Putaway Create Impl ori" implements "Msg Interface ori",
             'The put-away returned is the latest one that has lines for this posted receipt. ' +
             'The posted receipt is found from subject or from any of the identifier keys; identifiers that point at different receipts are refused. ' +
             'assignedUserId and sortingMethod are applied after the put-away is found or created, also when it already existed. assignedUserId is upper-cased and sortingMethod is matched without regard to case. An unknown sortingMethod is refused with its valid values in expected, and a field an administrator has closed to writes is refused with PermissionDenied; both are checked before anything is created. ' +
-            'setBreakbulkFilter and doNotFillQtyToHandle can only be false or left out; true is refused. ' +
+            'assignedUserId must be a warehouse employee at the location of the put-away; anyone else is refused with RecordNotFound before anything is created. ' +
+            'setBreakbulkFilter and doNotFillQtyToHandle can only be false or left out; true is refused, and so is any value that is not a boolean. ' +
             'If everything on the posted receipt is already put away and registered, the answer is PreconditionFailed and the nextStep names Warehouse.RegisteredActivity.Get. ' +
             'If no put-away exists and Business Central creates none, the answer is PreconditionFailed; check that the location requires put-away and that the receipt has quantity not yet put away. If the report itself fails and no put-away exists, the answer is BusinessCentralError with its text. ' +
             'Business Central commits each put-away it creates. Post the receipt first with Warehouse.Receipt.Post, and register the put-away with Warehouse.Putaway.Register once the goods are placed.';
@@ -218,6 +220,7 @@ codeunit 10078415 "Whse Putaway Create Impl ori" implements "Msg Interface ori",
         WhseRecordLookup: Codeunit "Whse Record Lookup ori";
         Context: Codeunit "Whse Write Context ori";
         RequestValueReader: Codeunit "Request Value Reader ori";
+        AssignedUser: Codeunit "Whse Assigned User ori";
         Parts: Codeunit "Whse Contract Parts ori";
         RequestJson: JsonObject;
         ResponseJson: JsonObject;
@@ -226,6 +229,7 @@ codeunit 10078415 "Whse Putaway Create Impl ori" implements "Msg Interface ori",
         SortingMethodValue: Enum "Whse. Activity Sorting Method";
         SetBreakbulkFilter: Boolean;
         DoNotFillQtyToHandle: Boolean;
+        Present: Boolean;
         HasAssignedUserId: Boolean;
         HasSortingMethod: Boolean;
         PutawayWasCreated: Boolean;
@@ -251,8 +255,8 @@ codeunit 10078415 "Whse Putaway Create Impl ori" implements "Msg Interface ori",
 
         Context.RefuseComplexText(RequestJson, 'assignedUserId', Argument);
         Context.RefuseComplexText(RequestJson, 'sortingMethod', Argument);
-        Context.RefuseComplexBoolean(RequestJson, 'setBreakbulkFilter', Argument);
-        Context.RefuseComplexBoolean(RequestJson, 'doNotFillQtyToHandle', Argument);
+        Context.ReadBoolean(RequestJson, 'setBreakbulkFilter', Argument, SetBreakbulkFilter, Present, 'setBreakbulkFilter');
+        Context.ReadBoolean(RequestJson, 'doNotFillQtyToHandle', Argument, DoNotFillQtyToHandle, Present, 'doNotFillQtyToHandle');
         if Context.RespondCollectedErrors(Argument) then
             exit;
 
@@ -281,12 +285,10 @@ codeunit 10078415 "Whse Putaway Create Impl ori" implements "Msg Interface ori",
 
         // setBreakbulkFilter / doNotFillQtyToHandle are request-page-only options of the Create Document report.
         // We accept the defaults silently; non-default values are rejected to avoid silent loss.
-        SetBreakbulkFilter := ReadBoolean(RequestJson, 'setBreakbulkFilter');
         if SetBreakbulkFilter then begin
             Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, StrSubstNo(UnsupportedOptionErr, 'setBreakbulkFilter'), 'setBreakbulkFilter', 'true', 'false', Parts.UnsupportedOptionNextStep());
             exit;
         end;
-        DoNotFillQtyToHandle := ReadBoolean(RequestJson, 'doNotFillQtyToHandle');
         if DoNotFillQtyToHandle then begin
             Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, StrSubstNo(UnsupportedOptionErr, 'doNotFillQtyToHandle'), 'doNotFillQtyToHandle', 'true', 'false', Parts.UnsupportedOptionNextStep());
             exit;
@@ -298,6 +300,11 @@ codeunit 10078415 "Whse Putaway Create Impl ori" implements "Msg Interface ori",
                 Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(FullyPutAwayLbl, PostedWhseReceiptHeader."No."), '', '', '', FullyPutAwayNextStep(SourceNo));
                 exit;
             end;
+
+        // Business Central commits the put-away before the user is assigned, so the user is checked first (#241).
+        if HasAssignedUserId then
+            if not AssignedUser.CheckLocation(Argument, AssignedUserIdValue, PostedWhseReceiptHeader."Location Code") then
+                exit;
 
         // Delegate the report invocation to an isolated codeunit so report-time errors are
         // caught here without aborting the outer message-task transaction.
@@ -529,17 +536,5 @@ codeunit 10078415 "Whse Putaway Create Impl ori" implements "Msg Interface ori",
         exit(CopyStr(UpperCase(ReadString(JObject, PropertyName)), 1, 50));
     end;
 
-    local procedure ReadBoolean(JObject: JsonObject; PropertyName: Text): Boolean
-    var
-        Token: JsonToken;
-        Value: Boolean;
-    begin
-        if not JObject.Get(PropertyName, Token) then
-            exit(false);
-        if Token.AsValue().IsNull() then
-            exit(false);
-        if not Evaluate(Value, Token.AsValue().AsText(), 9) then
-            exit(false);
-        exit(Value);
-    end;
+
 }

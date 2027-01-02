@@ -115,6 +115,7 @@ codeunit 10078411 "Whse Rcpt Post Prev. Impl ori" implements "Msg Interface ori"
         Parts: Codeunit "Whse Contract Parts ori";
     begin
         Parts.AddDocumentPreviewErrors(Errors, 'Warehouse Receipt Header', 'systemId, recordSystemId, id, receiptNo, no', 'qtyToReceive', false, OmitCommitNextStep(), NothingToPostNextStep());
+        Parts.AddIntegerRangeError(Errors, 'lineNo');
         exit(true);
     end;
 

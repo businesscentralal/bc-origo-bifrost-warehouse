@@ -130,6 +130,7 @@ codeunit 10078409 "Whse Receipt Create Impl ori" implements "Msg Interface ori",
         Parts.AddSourceDocumentErrors(Errors, 'SalesReturnOrder, PurchaseOrder, TransferOrder', false);
         Parts.AddComplexValueErrors(Errors, 'locationCode or assignedUserId', '');
         Parts.AddDateErrors(Errors, 'postingDate', Context.IsoDateNextStep());
+        Parts.AddAssignedUserErrors(Errors, 'receipt');
         exit(true);
     end;
 
@@ -260,6 +261,12 @@ codeunit 10078409 "Whse Receipt Create Impl ori" implements "Msg Interface ori",
             exit;
         HasPostingDate := PostingDateValue <> 0D;
 
+        // Business Central commits what it creates, so the user is checked at every location of every source first (#241).
+        if HasAssignedUserId then
+            for I := 0 to SourcesArray.Count() - 1 do
+                if not CheckAssignedUser(Argument, SourcesArray, I, AssignedUserIdValue) then
+                    exit;
+
         // Process each source
         for I := 0 to SourcesArray.Count() - 1 do
             if not ProcessSource(Argument, SourcesArray, I, LocationFilter, AssignedUserIdValue, HasAssignedUserId, PostingDateValue, HasPostingDate, ResultArray) then
@@ -271,6 +278,17 @@ codeunit 10078409 "Whse Receipt Create Impl ori" implements "Msg Interface ori",
 
         Argument.SetResponseJson(ResponseJson);
         Argument."Content Type" := Argument.GetContentTypeJson();
+    end;
+
+    local procedure CheckAssignedUser(var Argument: Record "Message Argument ori"; SourcesArray: JsonArray; Index: Integer; AssignedUserIdValue: Code[50]): Boolean
+    var
+        AssignedUser: Codeunit "Whse Assigned User ori";
+        SourceToken: JsonToken;
+        SourceObject: JsonObject;
+    begin
+        SourcesArray.Get(Index, SourceToken);
+        SourceObject := SourceToken.AsObject();
+        exit(AssignedUser.CheckSource(Argument, AssignedUserIdValue, true, ReadString(SourceObject, 'sourceType'), ReadCode20Direct(SourceObject, 'documentNo')));
     end;
 
     local procedure ProcessSource(var Argument: Record "Message Argument ori"; SourcesArray: JsonArray; Index: Integer; LocationFilter: Code[10]; AssignedUserIdValue: Code[50]; HasAssignedUserId: Boolean; PostingDateValue: Date; HasPostingDate: Boolean; var ResultArray: JsonArray): Boolean

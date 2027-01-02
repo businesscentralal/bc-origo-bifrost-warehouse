@@ -141,6 +141,7 @@ codeunit 10078407 "Whse Shipment Post Impl ori" implements "Msg Interface ori", 
     begin
         Parts.AddDocumentPostErrors(Errors, 'Warehouse Shipment Header', 'systemId, recordSystemId, id, shipmentNo, no', 'qtyToShip', true);
         Parts.AddConfirmationErrors(Errors);
+        Parts.AddIntegerRangeError(Errors, 'lineNo');
         exit(true);
     end;
 

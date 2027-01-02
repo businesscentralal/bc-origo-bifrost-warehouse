@@ -106,6 +106,7 @@ codeunit 10078414 "Whse Pick Register Impl ori" implements "Msg Interface ori", 
         Parts.AddNextStepError(Errors, "Bifrost Error Code ori"::PreconditionFailed, 'The warehouse pick has no lines.', NoLinesNextStep());
         Parts.AddBusinessCentralError(Errors, 'invalid quantities or warehouse activity state');
         Parts.AddConfirmationErrors(Errors);
+        Parts.AddNextStepError(Errors, "Bifrost Error Code ori"::PreconditionFailed, 'Every line has zero quantity to handle.', NothingNextStep());
         exit(true);
     end;
 
@@ -191,6 +192,7 @@ codeunit 10078414 "Whse Pick Register Impl ori" implements "Msg Interface ori", 
         LinesInPickBeforeRun: Integer;
         TotalQtyToHandleBeforeRun: Decimal;
         NoLinesErr: Label 'Warehouse Pick %1 has no lines.', Comment = '%1 = pick no., is-IS=Vöruhúsatínsla %1 hefur engar línur.';
+        NothingLbl: Label 'Warehouse pick %1 has zero quantity to handle on every line.', Comment = '%1 = pick no., is-IS=Vöruhúsatínsla %1 er með núllmagn til meðhöndlunar á hverri línu.';
     begin
         Argument.AssertIsLicensed();
         Argument.AssertVersion1();
@@ -212,6 +214,13 @@ codeunit 10078414 "Whse Pick Register Impl ori" implements "Msg Interface ori", 
             Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(NoLinesErr, PickNoBeforeRun), '', '', '', NoLinesNextStep());
             exit;
         end;
+        // The same filter as the registration: without a quantity Business Central only says there is nothing to register (#244).
+        WarehouseActivityLine.SetFilter("Qty. to Handle (Base)", '<>0');
+        if WarehouseActivityLine.IsEmpty() then begin
+            Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(NothingLbl, PickNoBeforeRun), 'qtyToHandle', '0', '', NothingNextStep());
+            exit;
+        end;
+        WarehouseActivityLine.SetRange("Qty. to Handle (Base)");
         LinesInPickBeforeRun := WarehouseActivityLine.Count();
         WarehouseActivityLine.CalcSums("Qty. to Handle");
         TotalQtyToHandleBeforeRun := WarehouseActivityLine."Qty. to Handle";
@@ -309,6 +318,13 @@ codeunit 10078414 "Whse Pick Register Impl ori" implements "Msg Interface ori", 
         if SourceShipmentNo <> '' then
             exit(StrSubstNo(FromShipmentMsg, PickNo, LinesRegistered, SourceShipmentNo));
         exit(StrSubstNo(StandaloneMsg, PickNo, LinesRegistered));
+    end;
+
+    local procedure NothingNextStep(): Text
+    var
+        NextStepLbl: Label 'Set Qty. to Handle on at least one pick line.', Comment = 'is-IS=Settu magn til meðhöndlunar á að minnsta kosti eina tínslulínu.';
+    begin
+        exit(NextStepLbl);
     end;
 
     local procedure NoLinesNextStep(): Text

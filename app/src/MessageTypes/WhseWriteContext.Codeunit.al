@@ -228,7 +228,10 @@ codeunit 10078430 "Whse Write Context ori"
             Argument.AddError("Bifrost Error Code ori"::InvalidParameterFormat, StrSubstNo(FormatLbl, KeyName), ParameterName, ReceivedText(Token), 'integer', FormatNextStep());
             exit(false);
         end;
-        Number := Token.AsValue().AsDecimal();
+        if not IsInIntegerRange(Token, Number) then begin
+            Argument.AddError("Bifrost Error Code ori"::InvalidParameterFormat, IntegerRangeText(KeyName), ParameterName, ReceivedText(Token), 'integer', IntegerRangeNextStep());
+            exit(false);
+        end;
         if Number <> Round(Number, 1) then begin
             Argument.AddError("Bifrost Error Code ori"::InvalidParameterFormat, StrSubstNo(FormatLbl, KeyName), ParameterName, ReceivedText(Token), 'integer', FormatNextStep());
             exit(false);
@@ -236,6 +239,49 @@ codeunit 10078430 "Whse Write Context ori"
         Present := true;
         Value := Token.AsValue().AsInteger();
         exit(true);
+    end;
+
+    /// <summary>Reads a JSON number and tells whether an integer field can hold it (#240).</summary>
+    /// <param name="Token">A JSON number.</param>
+    /// <param name="Number">Receives the number when it is in the range.</param>
+    /// <returns>False when the number is outside the range of a Business Central integer.</returns>
+    internal procedure IsInIntegerRange(Token: JsonToken; var Number: Decimal): Boolean
+    begin
+        if not TryReadDecimal(Token, Number) then begin
+            ClearLastError();
+            exit(false);
+        end;
+        exit((Number >= -MaxInteger()) and (Number <= MaxInteger()));
+    end;
+
+    [TryFunction]
+    local procedure TryReadDecimal(Token: JsonToken; var Number: Decimal)
+    begin
+        Number := Token.AsValue().AsDecimal();
+    end;
+
+    local procedure MaxInteger(): Integer
+    begin
+        exit(2147483647);
+    end;
+
+    /// <summary>The refusal of a whole number outside the range of a Business Central integer (#240).</summary>
+    /// <param name="KeyName">Parameter name.</param>
+    /// <returns>The refusal in the session language.</returns>
+    internal procedure IntegerRangeText(KeyName: Text): Text
+    var
+        RangeLbl: Label 'Parameter %1 is outside the range of whole numbers that Business Central accepts.', Comment = '%1 = parameter, is-IS=Viðfangið %1 er utan þess bils heiltalna sem Business Central tekur við.';
+    begin
+        exit(StrSubstNo(RangeLbl, KeyName));
+    end;
+
+    /// <summary>The nextStep of a whole number outside the range of a Business Central integer (#240).</summary>
+    /// <returns>The nextStep text in the session language.</returns>
+    internal procedure IntegerRangeNextStep(): Text
+    var
+        NextStepLbl: Label 'Send a whole number from %1 to %2.', Comment = '%1 = lowest number, %2 = highest number, is-IS=Sendu heiltölu frá %1 til %2.';
+    begin
+        exit(StrSubstNo(NextStepLbl, Format(-MaxInteger(), 0, 9), Format(MaxInteger(), 0, 9)));
     end;
 
     /// <summary>Reads a boolean parameter from a request object.</summary>
@@ -279,19 +325,6 @@ codeunit 10078430 "Whse Write Context ori"
     begin
         if IsComplexValue(RequestJson, KeyName) then
             ReadText(RequestJson, KeyName, 0, Argument, Value, Present, KeyName);
-    end;
-
-    /// <summary>Collects an error when an optional boolean parameter holds an array or an object (#227). Other values, null included, are left to the caller.</summary>
-    /// <param name="RequestJson">Request object.</param>
-    /// <param name="KeyName">Parameter name.</param>
-    /// <param name="Argument">Collects the format error.</param>
-    internal procedure RefuseComplexBoolean(RequestJson: JsonObject; KeyName: Text; var Argument: Record "Message Argument ori")
-    var
-        Value: Boolean;
-        Present: Boolean;
-    begin
-        if IsComplexValue(RequestJson, KeyName) then
-            ReadBoolean(RequestJson, KeyName, Argument, Value, Present, KeyName);
     end;
 
     /// <summary>Answers the collected errors, if any: one directly, several as MultipleErrors.</summary>

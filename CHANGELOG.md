@@ -2,6 +2,14 @@
 
 ## [28.3.6.0] - Unreleased
 
+- #230, #240, #241, #242, #244: small faults from the full test. Every refusal names the parameter and the next step, in English and Icelandic.
+  - #230: A SystemId that is not a GUID is refused with a next step in every type that reads one.
+  - #240: A whole number outside the range of Business Central (`lineNo`, `ranking` of `Warehouse.Bin.Create`, `sourceType` of `Warehouse.Document.Get`) is refused with `InvalidParameterFormat` instead of a raw conversion error.
+  - #241: `Warehouse.Pick.Create`, `Warehouse.Putaway.Create`, `Warehouse.Receipt.Create` and `Warehouse.Shipment.Create` check `assignedUserId` before anything is created and answer `RecordNotFound`; before, the document was left behind without a user. The user must be a warehouse employee at every location where the call creates a document. `Warehouse.Movement.Create` without lines answers `RecordNotFound` for an unknown `worksheetName`.
+  - #242: `setBreakbulkFilter` and `doNotFillQtyToHandle` in `Warehouse.Pick.Create` and `Warehouse.Putaway.Create` refuse every value but true, false and null; before, text was read as false.
+  - #244: `Warehouse.Pick.Register` and `Warehouse.Putaway.Register` answer `PreconditionFailed` when every line has zero to handle.
+  - New codeunit 10078482 `Whse Assigned User ori`. Test objects: codeunit 97069 `Whse Refusal Step Tests ori`, permission set 97069 `Whse LineWr Tst ori`.
+
 - #227: An array or an object sent where a message type expects true or false, a number or text is refused with `InvalidParameterFormat`, the parameter name and a next step, and nothing is written. Until now `Warehouse.Location.Get` and the other types that share its value readers, `Warehouse.Bin.Get` and `Warehouse.Bin.Create`, and the optional values of `Warehouse.Pick.Create`, `Warehouse.Putaway.Create`, `Warehouse.Receipt.Create` and `Warehouse.Shipment.Create` answered a raw conversion error. Omitted values, null, true and false work as before. No new object IDs.
 
 - #225: `Warehouse.Document.Update` tells the caller to leave a field out when an administrator has closed it to writes. It no longer asks for `BIFROST Full ori`, which does not open the field. The help of `Warehouse.Document.Update` and `Warehouse.Activity.Assign` now lists a closed field and missing table rights as two errors, each with its own next step. No new object IDs.

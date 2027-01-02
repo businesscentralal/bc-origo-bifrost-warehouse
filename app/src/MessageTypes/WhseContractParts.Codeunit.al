@@ -338,7 +338,10 @@ codeunit 10078459 "Whse Contract Parts ori"
         CodeToken: JsonToken;
     begin
         // The classification is Foundation's; a separate record keeps its answer out of Argument for every other error.
+        // Its answer can only be read back from an inserted row.
+        TempProbe.ID := Argument.ID;
         TempProbe.Type := Argument.Type;
+        TempProbe.Insert();
         TempProbe.RespondWithLastError();
         if not TempProbe.GetResponseJson().Get('code', CodeToken) then
             exit(false);

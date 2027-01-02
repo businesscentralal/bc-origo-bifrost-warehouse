@@ -93,6 +93,29 @@ codeunit 97054 "Whse PhysInvt Reg Tests ori"
         Assert.AreEqual(5, JournalLine."Qty. (Phys. Inventory)", 'The count is not written.');
     end;
 
+    /// <summary>#239: a line sent twice is refused, also in Icelandic, and nothing is registered.</summary>
+    [Test]
+    procedure Register_SameLineTwice_InvalidLine()
+    var
+        Location: Record Location;
+        Item: Record Item;
+        Bin: Record Bin;
+        JournalBatch: Record "Warehouse Journal Batch";
+        JournalLine: Record "Warehouse Journal Line";
+        RequestText: Text;
+        LineNo: Integer;
+        LinesTok: Label ',"lines":[{"lineNo":%1,"qtyPhysInventory":1},{"lineNo":%1,"qtyPhysInventory":2}],"expectedCount":2', Locked = true;
+    begin
+        LineNo := CalculateCount(Location, Item, Bin, JournalBatch);
+        RequestText := BatchKeys(JournalBatch, StrSubstNo(LinesTok, Format(LineNo, 0, 9)));
+
+        Helper.ExpectError(Send(RequestText), 'InvalidLine', 'Send each line once, with the total counted quantity.');
+        Helper.ExpectError(Helper.RunTypeInLanguage(Enum::"Message Type ori"::"Warehouse.PhysInventory.Register", '', RequestText, 1039), 'InvalidLine', 'Sendu hverja línu einu sinni, með töldu magni samtals.');
+
+        JournalLine.Get(JournalBatch."Journal Template Name", JournalBatch.Name, Location.Code, LineNo);
+        Assert.AreEqual(5, JournalLine."Qty. (Phys. Inventory)", 'Nothing is registered and no count is written.');
+    end;
+
     /// <summary>AC03: a basic location is PreconditionFailed.</summary>
     [Test]
     procedure Register_BasicLocation_PreconditionFailed()

@@ -2,6 +2,9 @@
 
 ## [28.3.6.0] - Unreleased
 
+- #236: `Warehouse.Adjustment.Calculate` no longer fails with `BusinessCentralError` when a directed location has no adjustment bin. Without `locationCode` that location is skipped and listed in `warnings` with a next step, and the other locations are calculated. Named in `locationCode` or `subject` it is refused with `PreconditionFailed` and a next step. No new object IDs.
+- #239: `Warehouse.PhysInventory.Register` refuses a `lineNo` that is sent twice with `InvalidLine`, and nothing is registered. Until now the last quantity was registered without a word. No new object IDs.
+
 - #227: An array or an object sent where a message type expects true or false, a number or text is refused with `InvalidParameterFormat`, the parameter name and a next step, and nothing is written. Until now `Warehouse.Location.Get` and the other types that share its value readers, `Warehouse.Bin.Get` and `Warehouse.Bin.Create`, and the optional values of `Warehouse.Pick.Create`, `Warehouse.Putaway.Create`, `Warehouse.Receipt.Create` and `Warehouse.Shipment.Create` answered a raw conversion error. Omitted values, null, true and false work as before. No new object IDs.
 
 - #225: `Warehouse.Document.Update` tells the caller to leave a field out when an administrator has closed it to writes. It no longer asks for `BIFROST Full ori`, which does not open the field. The help of `Warehouse.Document.Update` and `Warehouse.Activity.Assign` now lists a closed field and missing table rights as two errors, each with its own next step. No new object IDs.

@@ -183,6 +183,117 @@ codeunit 97055 "Whse Adjustment Calc Tests ori"
         AssertIndependentProblems(1039, 'Ekkert var skrifað.');
     end;
 
+    /// <summary>#236: a directed location without an adjustment bin is skipped with a warning; the others are calculated.</summary>
+    [Test]
+    procedure Calculate_OtherLocationWithoutAdjustmentBin_IsSkippedWithWarning()
+    var
+        Location: Record Location;
+        Unfinished: Record Location;
+        Item: Record Item;
+        Bin: Record Bin;
+        ItemJournalBatch: Record "Item Journal Batch";
+        ResponseJson: JsonObject;
+    begin
+        Helper.CreateDirectedLocation(Location);
+        CreateLocationWithoutAdjustmentBin(Unfinished);
+        Helper.CreateItem(Item);
+        Helper.FindPickBin(Location.Code, 1, Bin);
+        Helper.RegisterWarehouseStock(Bin, Item."No.", 5);
+        CreateItemJournalBatch(ItemJournalBatch);
+
+        ResponseJson := Send(Request(ItemJournalBatch, ',"itemNo":"' + Item."No." + '","documentNo":"ADJ-236"'));
+
+        RestoreAdjustmentBin(Unfinished);
+
+        Helper.AssertSuccess(ResponseJson);
+        Assert.AreEqual(1, Helper.IntegerValue(ResponseJson, 'lineCount'), Helper.ResponseText(ResponseJson));
+        Assert.AreEqual(Location.Code, Helper.TextValue(Helper.ItemAt(Helper.ArrayValue(ResponseJson, 'lines'), 0), 'locationCode'), 'Location.');
+        AssertSkippedWarning(ResponseJson, Unfinished.Code, 'Set ');
+        ContractAssert.AssertAnswerDeclared(Enum::"Message Type ori"::"Warehouse.Adjustment.Calculate", ResponseJson);
+    end;
+
+    /// <summary>#236: the warning and its next step are in the caller's language, also when nothing needs adjusting.</summary>
+    [Test]
+    procedure Calculate_LocationWithoutAdjustmentBin_WarningInIcelandic()
+    var
+        Unfinished: Record Location;
+        Item: Record Item;
+        ItemJournalBatch: Record "Item Journal Batch";
+        ResponseJson: JsonObject;
+    begin
+        CreateLocationWithoutAdjustmentBin(Unfinished);
+        Helper.CreateItem(Item);
+        CreateItemJournalBatch(ItemJournalBatch);
+
+        ResponseJson := Helper.RunTypeInLanguage(Enum::"Message Type ori"::"Warehouse.Adjustment.Calculate", '', Request(ItemJournalBatch, ',"itemNo":"' + Item."No." + '","documentNo":"ADJ-236"'), 1039);
+        RestoreAdjustmentBin(Unfinished);
+
+        Helper.AssertSuccess(ResponseJson);
+        Assert.AreEqual(0, Helper.IntegerValue(ResponseJson, 'lineCount'), Helper.ResponseText(ResponseJson));
+        AssertSkippedWarning(ResponseJson, Unfinished.Code, 'Settu gildi í ');
+    end;
+
+    /// <summary>#236: a named location without an adjustment bin is refused with a next step that works.</summary>
+    [Test]
+    procedure Calculate_NamedLocationWithoutAdjustmentBin_PreconditionFailed()
+    var
+        Unfinished: Record Location;
+        ItemJournalBatch: Record "Item Journal Batch";
+        ResponseJson: JsonObject;
+        RequestText: Text;
+        FieldCaption: Text;
+        NextStepTok: Label 'Set %2 on the location card of %1, or send another directed location.', Locked = true;
+    begin
+        CreateLocationWithoutAdjustmentBin(Unfinished);
+        CreateItemJournalBatch(ItemJournalBatch);
+        RequestText := Request(ItemJournalBatch, ',"documentNo":"X","locationCode":"' + Unfinished.Code + '"');
+        FieldCaption := Unfinished.FieldCaption("Adjustment Bin Code");
+
+        ResponseJson := Send(RequestText);
+        Helper.ExpectError(ResponseJson, 'PreconditionFailed', StrSubstNo(NextStepTok, Unfinished.Code, FieldCaption));
+        Assert.AreNotEqual(0, StrPos(Helper.TextValue(ResponseJson, 'error'), Unfinished.Code), 'The error names the location.');
+        ResponseJson := Helper.RunTypeInLanguage(Enum::"Message Type ori"::"Warehouse.Adjustment.Calculate", '', RequestText, 1039);
+        RestoreAdjustmentBin(Unfinished);
+        Assert.AreEqual('PreconditionFailed', Helper.TextValue(ResponseJson, 'code'), Helper.ResponseText(ResponseJson));
+        Assert.AreNotEqual(0, StrPos(Helper.TextValue(ResponseJson, 'nextStep'), 'á staðsetningarspjaldi ' + Unfinished.Code), Helper.ResponseText(ResponseJson));
+    end;
+
+    local procedure CreateLocationWithoutAdjustmentBin(var Location: Record Location)
+    begin
+        Helper.CreateDirectedLocation(Location);
+        Location."Adjustment Bin Code" := '';
+        Location.Modify(false);
+    end;
+
+    local procedure RestoreAdjustmentBin(var Location: Record Location)
+    var
+        Bin: Record Bin;
+    begin
+        Bin.SetRange("Location Code", Location.Code);
+        Bin.SetRange("Zone Code", 'ADJUSTMENT');
+        Bin.FindFirst();
+        Location."Adjustment Bin Code" := Bin.Code;
+        Location.Modify(false);
+    end;
+
+    // The tenant may hold other unfinished locations, so the warning of this one is searched for.
+    local procedure AssertSkippedWarning(ResponseJson: JsonObject; LocationCode: Code[10]; NextStepStart: Text)
+    var
+        Warning: JsonObject;
+        Warnings: JsonArray;
+        Index: Integer;
+    begin
+        Warnings := Helper.ArrayValue(ResponseJson, 'warnings');
+        for Index := 0 to Warnings.Count() - 1 do begin
+            Warning := Helper.ItemAt(Warnings, Index);
+            if Helper.TextValue(Warning, 'locationCode') = LocationCode then begin
+                Assert.AreEqual(1, StrPos(Helper.TextValue(Warning, 'nextStep'), NextStepStart), Helper.ResponseText(ResponseJson));
+                exit;
+            end;
+        end;
+        Assert.Fail('No warning for ' + LocationCode + ': ' + Helper.ResponseText(ResponseJson));
+    end;
+
     local procedure AssertEmptyLineIgnored(LanguageId: Integer)
     var
         Location: Record Location;

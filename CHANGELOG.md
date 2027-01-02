@@ -2,6 +2,8 @@
 
 ## [28.3.6.0] - Unreleased
 
+- #236: `Warehouse.Adjustment.Calculate` no longer fails with `BusinessCentralError` when a directed location has no adjustment bin. Without `locationCode` that location is skipped and listed in `warnings` with a next step, and the other locations are calculated. Named in `locationCode` or `subject` it is refused with `PreconditionFailed` and a next step. No new object IDs.
+- #239: `Warehouse.PhysInventory.Register` refuses a `lineNo` that is sent twice with `InvalidLine`, and nothing is registered. Until now the last quantity was registered without a word. No new object IDs.
 - #243: `Warehouse.InventoryPutAway.Post` posts a line sent without `binCode`, with an empty one or with null with the bin that is on the line, also at a location without bins. Until now the call was refused with `InvalidLine` for a bin with no name.
 - #231: `Warehouse.InventoryMovement.Create` refuses `lines` together with `sourceNo` or `systemId` with `ConflictingIdentifiers`. Until now the identifier was ignored and a movement was created from the lines.
 - #234: `Warehouse.Movement.Create` refuses a line with the same bin in `fromBin` and `toBin` with `InvalidLine`, as `Warehouse.InventoryMovement.Create` does. Until now it created a movement that moved nothing.

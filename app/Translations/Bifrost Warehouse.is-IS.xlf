@@ -747,6 +747,18 @@
           <note from="Developer" annotates="general" priority="2">%1 = package no., is-IS=pakka %1</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse ActLine Track Impl ori - Method TrackingText - NamedType PackageLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 4252178793 - Method 3810051815 - NamedType 3306272166" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Location %1 was skipped because it has no value in %2.</source>
+          <target>Staðsetningu %1 var sleppt því hún hefur ekkert gildi í %2.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = location, %2 = field caption, is-IS=Staðsetningu %1 var sleppt því hún hefur ekkert gildi í %2.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Adjustment Calc Impl ori - Method AddSkippedLocationWarnings - NamedType SkippedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4252178793 - Method 3810051815 - NamedType 2984324513" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Set %2 on the location card of %1 and calculate again.</source>
+          <target>Settu gildi í %2 á staðsetningarspjaldi %1 og reiknaðu aftur.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = location, %2 = field caption, is-IS=Settu gildi í %2 á staðsetningarspjaldi %1 og reiknaðu aftur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Adjustment Calc Impl ori - Method AddSkippedLocationWarnings - NamedType SkippedNextStepLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 4252178793 - Method 2666466422 - NamedType 2763212475" size-unit="char" translate="yes" xml:space="preserve">
           <source>Item journal template %1 was not found.</source>
           <target>Birgðabókarsniðmát %1 fannst ekki.</target>
@@ -824,6 +836,18 @@
           <target>Sendu beina staðsetningu, eða slepptu locationCode.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Sendu beina staðsetningu, eða slepptu locationCode.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Adjustment Calc Impl ori - Method CheckFilters - NamedType DirectedNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4252178793 - Method 1673206391 - NamedType 2848800955" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Location %1 has no value in %2, so its warehouse adjustment cannot be calculated.</source>
+          <target>Staðsetning %1 hefur ekkert gildi í %2, svo ekki er hægt að reikna leiðréttingu vöruhúss fyrir hana.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = location, %2 = field caption, is-IS=Staðsetning %1 hefur ekkert gildi í %2, svo ekki er hægt að reikna leiðréttingu vöruhúss fyrir hana.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Adjustment Calc Impl ori - Method CheckFilters - NamedType NoAdjustmentBinLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4252178793 - Method 1673206391 - NamedType 1741730008" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Set %2 on the location card of %1, or send another directed location.</source>
+          <target>Settu gildi í %2 á staðsetningarspjaldi %1, eða sendu aðra beina staðsetningu.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = location, %2 = field caption, is-IS=Settu gildi í %2 á staðsetningarspjaldi %1, eða sendu aðra beina staðsetningu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Adjustment Calc Impl ori - Method CheckFilters - NamedType NoAdjustmentBinNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 4252178793 - Method 3571782927 - NamedType 286034047" size-unit="char" translate="yes" xml:space="preserve">
           <source>You do not have permission to calculate the warehouse adjustment.</source>
@@ -6308,6 +6332,18 @@
           <target>Sendu talið magn, núll eða meira.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Sendu talið magn, núll eða meira.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse PhysInvt Reg Impl ori - Method ReadLines - NamedType NegativeNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3419876046 - Method 3760188529 - NamedType 4071748223" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Line %1 is listed more than once.</source>
+          <target>Lína %1 er talin oftar en einu sinni.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = line no., is-IS=Lína %1 er talin oftar en einu sinni.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse PhysInvt Reg Impl ori - Method ReadLines - NamedType DuplicateLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3419876046 - Method 3760188529 - NamedType 3268701316" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send each line once, with the total counted quantity.</source>
+          <target>Sendu hverja línu einu sinni, með töldu magni samtals.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu hverja línu einu sinni, með töldu magni samtals.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse PhysInvt Reg Impl ori - Method ReadLines - NamedType DuplicateNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2230900036 - Method 2526119521 - NamedType 3177803720" size-unit="char" translate="yes" xml:space="preserve">
           <source>sortingMethod '%1' is not valid. Expected one of: %2.</source>

@@ -39,7 +39,9 @@ codeunit 10078450 "Whse Adjustment Calc Impl ori" implements "Msg Interface ori"
         if Values.TextValue(Payload, 'itemNo') <> '' then
             Item.SetRange("No.", CopyStr(Values.TextValue(Payload, 'itemNo'), 1, MaxStrLen(Item."No.")));
         if Values.TextValue(Payload, 'locationCode') <> '' then
-            Item.SetRange("Location Filter", CopyStr(Values.TextValue(Payload, 'locationCode'), 1, 10));
+            Item.SetRange("Location Filter", CopyStr(Values.TextValue(Payload, 'locationCode'), 1, 10))
+        else
+            ExcludeLocationsWithoutAdjustmentBin(Item);
         CalculateAdjustment.SetItemJnlLine(ItemJournalLine);
         CalculateAdjustment.InitializeRequest(PostingDate, CopyStr(Values.TextValue(Payload, 'documentNo'), 1, 20));
         CalculateAdjustment.SetHideValidationDialog(true);
@@ -160,7 +162,9 @@ codeunit 10078450 "Whse Adjustment Calc Impl ori" implements "Msg Interface ori"
         Parts: Codeunit "Whse Contract Parts ori";
         Fields: JsonArray;
         LineFields: JsonArray;
+        WarningFields: JsonArray;
         Lines: JsonObject;
+        Warnings: JsonObject;
     begin
         Parts.AddStatusField(Fields);
         Fields.Add(ContractMgt.ResponseField('journalTemplateName', 'string', 'Item journal template.'));
@@ -180,6 +184,16 @@ codeunit 10078450 "Whse Adjustment Calc Impl ori" implements "Msg Interface ori"
         Lines.Add('description', 'Item journal lines written by this call.');
         Lines.Add('children', LineFields);
         Fields.Add(Lines);
+        WarningFields.Add(ContractMgt.ResponseField('code', 'string', 'PreconditionFailed.'));
+        WarningFields.Add(ContractMgt.ResponseField('message', 'string', 'Names a directed location that was skipped because it has no adjustment bin.'));
+        WarningFields.Add(ContractMgt.ResponseField('parameter', 'string', 'locationCode.'));
+        WarningFields.Add(ContractMgt.ResponseField('locationCode', 'string', 'The skipped location.'));
+        WarningFields.Add(ContractMgt.ResponseField('nextStep', 'string', 'Set the adjustment bin on the location card and calculate again.'));
+        Warnings.Add('name', 'warnings');
+        Warnings.Add('type', 'array');
+        Warnings.Add('description', 'Present when directed locations without an adjustment bin were skipped, one warning for each location.');
+        Warnings.Add('children', WarningFields);
+        Fields.Add(Warnings);
         Parts.Response(Response, Fields);
         exit(true);
     end;
@@ -198,6 +212,7 @@ codeunit 10078450 "Whse Adjustment Calc Impl ori" implements "Msg Interface ori"
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::RecordNotFound, 'The item or location was not found.', 'Check the value and send the request again.');
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::PreconditionFailed, 'The batch already has lines with an item. The empty line Business Central leaves after posting does not count.', 'Post the lines with Inventory.ItemJournal.Post (templateName, batchName), or delete them first.');
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::PreconditionFailed, 'The location does not use directed put-away and pick, so it has no warehouse adjustment.', 'Send a directed location, or omit locationCode.');
+        Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::PreconditionFailed, 'The location named in locationCode or subject has no adjustment bin.', 'Set the adjustment bin on the location card, or send another directed location.');
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::MissingParameter, 'journalTemplateName or journalBatchName is missing, or documentNo is missing for a batch without a number series.', 'Send the batch keys, and documentNo when the batch has no number series.');
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::InvalidParameterFormat, 'A value has the wrong JSON type, is too long, or a date is not YYYY-MM-DD.', 'Send text for codes and dates.');
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::InvalidParameter, 'The item journal template is not of type Item.', 'Use an item journal template of type Item.');
@@ -286,6 +301,7 @@ codeunit 10078450 "Whse Adjustment Calc Impl ori" implements "Msg Interface ori"
         Notes := 'Nothing is posted: the call only writes item journal lines, and the item ledger changes when you post the batch with Inventory.ItemJournal.Post. ';
         Notes := Notes + 'The batch must hold no line with an item; the empty line Business Central leaves after posting is deleted first, so a batch that was just posted can be reused. A batch that still has lines is refused and nothing is written. ';
         Notes := Notes + 'The lines hold the quantity in the adjustment bins of directed put-away and pick locations, so run it after Warehouse.Journal.Register or Warehouse.PhysInventory.Register. Without locationCode (or a subject) all directed locations are included; a location that is not directed is refused. ';
+        Notes := Notes + 'A directed location without an adjustment bin is skipped and listed in warnings, and the other locations are calculated; named in locationCode or subject it is refused. ';
         Notes := Notes + 'When nothing needs adjusting the call succeeds with lineCount 0 and an empty list. Calling it again on a batch that already has lines is refused, so it is not applied twice. ';
         Notes := Notes + 'postingDate defaults to the work date. documentNo is needed only when the batch has no number series. The template must be a non-recurring item journal template.';
         exit(true);
@@ -391,11 +407,11 @@ codeunit 10078450 "Whse Adjustment Calc Impl ori" implements "Msg Interface ori"
                 Argument.RespondWithLastError();
                 exit;
             end;
-        WriteResponse(Argument, CopyStr(TemplateText, 1, 10), CopyStr(BatchText, 1, 10));
+        WriteResponse(Argument, CopyStr(TemplateText, 1, 10), CopyStr(BatchText, 1, 10), LocationText);
         Context.Reset();
     end;
 
-    local procedure WriteResponse(var Argument: Record "Message Argument ori"; TemplateName: Code[10]; BatchName: Code[10])
+    local procedure WriteResponse(var Argument: Record "Message Argument ori"; TemplateName: Code[10]; BatchName: Code[10]; LocationText: Text)
     var
         ItemJournalLine: Record "Item Journal Line";
         Values: Codeunit "Whse Msg Values ori";
@@ -425,6 +441,8 @@ codeunit 10078450 "Whse Adjustment Calc Impl ori" implements "Msg Interface ori"
         ResponseJson.Add('journalBatchName', BatchName);
         ResponseJson.Add('lineCount', Lines.Count());
         ResponseJson.Add('lines', Lines);
+        if LocationText = '' then
+            AddSkippedLocationWarnings(ResponseJson);
         Argument.SetResponseJson(ResponseJson);
         Argument."Content Type" := Argument.GetContentTypeJson();
     end;
@@ -488,6 +506,8 @@ codeunit 10078450 "Whse Adjustment Calc Impl ori" implements "Msg Interface ori"
         NotFoundNextStepLbl: Label 'Check the value and send the request again.', Comment = 'is-IS=Athugaðu gildið og sendu beiðnina aftur.';
         DirectedLbl: Label 'Location %1 does not use directed put-away and pick, so it has no warehouse adjustment.', Comment = '%1 = location, is-IS=Staðsetning %1 er ekki með kveikt á Beinn frágangur og tínsla, svo hún hefur enga leiðréttingu vöruhúss.';
         DirectedNextStepLbl: Label 'Send a directed location, or omit locationCode.', Comment = 'is-IS=Sendu beina staðsetningu, eða slepptu locationCode.';
+        NoAdjustmentBinLbl: Label 'Location %1 has no value in %2, so its warehouse adjustment cannot be calculated.', Comment = '%1 = location, %2 = field caption, is-IS=Staðsetning %1 hefur ekkert gildi í %2, svo ekki er hægt að reikna leiðréttingu vöruhúss fyrir hana.';
+        NoAdjustmentBinNextStepLbl: Label 'Set %2 on the location card of %1, or send another directed location.', Comment = '%1 = location, %2 = field caption, is-IS=Settu gildi í %2 á staðsetningarspjaldi %1, eða sendu aðra beina staðsetningu.';
     begin
         if ItemText <> '' then begin
             Item.SetLoadFields("No.");
@@ -495,14 +515,63 @@ codeunit 10078450 "Whse Adjustment Calc Impl ori" implements "Msg Interface ori"
                 Argument.AddError("Bifrost Error Code ori"::RecordNotFound, StrSubstNo(NotFoundLbl, Item.TableCaption(), ItemText), 'itemNo', ItemText, '', NotFoundNextStepLbl);
         end;
         if LocationText <> '' then begin
-            Location.SetLoadFields(Code, "Directed Put-away and Pick");
+            Location.SetLoadFields(Code, "Directed Put-away and Pick", "Adjustment Bin Code");
             if not Location.Get(CopyStr(LocationText, 1, MaxStrLen(Location.Code))) then begin
                 Argument.AddError("Bifrost Error Code ori"::RecordNotFound, StrSubstNo(NotFoundLbl, Location.TableCaption(), LocationText), 'locationCode', LocationText, '', NotFoundNextStepLbl);
                 exit;
             end;
             if not Location."Directed Put-away and Pick" then
-                Argument.AddError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(DirectedLbl, LocationText), 'locationCode', LocationText, '', DirectedNextStepLbl);
+                Argument.AddError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(DirectedLbl, LocationText), 'locationCode', LocationText, '', DirectedNextStepLbl)
+            else
+                if Location."Adjustment Bin Code" = '' then
+                    Argument.AddError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(NoAdjustmentBinLbl, Location.Code, Location.FieldCaption("Adjustment Bin Code")), 'locationCode', LocationText, '', StrSubstNo(NoAdjustmentBinNextStepLbl, Location.Code, Location.FieldCaption("Adjustment Bin Code")));
         end;
+    end;
+
+    local procedure FindLocationsWithoutAdjustmentBin(var Location: Record Location): Boolean
+    begin
+        Location.SetLoadFields(Code);
+        Location.SetRange("Directed Put-away and Pick", true);
+        Location.SetRange("Adjustment Bin Code", '');
+        exit(Location.FindSet());
+    end;
+
+    // Report 7315 stops on a directed location without an adjustment bin, even one that does not hold the item.
+    local procedure ExcludeLocationsWithoutAdjustmentBin(var Item: Record Item)
+    var
+        Location: Record Location;
+        LocationFilter: Text;
+    begin
+        if not FindLocationsWithoutAdjustmentBin(Location) then
+            exit;
+        repeat
+            if LocationFilter <> '' then
+                LocationFilter += '&';
+            LocationFilter += '<>''' + Format(Location.Code).Replace('''', '''''') + '''';
+        until Location.Next() = 0;
+        Item.SetFilter("Location Filter", LocationFilter);
+    end;
+
+    local procedure AddSkippedLocationWarnings(var ResponseJson: JsonObject)
+    var
+        Location: Record Location;
+        Warning: JsonObject;
+        Warnings: JsonArray;
+        SkippedLbl: Label 'Location %1 was skipped because it has no value in %2.', Comment = '%1 = location, %2 = field caption, is-IS=Staðsetningu %1 var sleppt því hún hefur ekkert gildi í %2.';
+        SkippedNextStepLbl: Label 'Set %2 on the location card of %1 and calculate again.', Comment = '%1 = location, %2 = field caption, is-IS=Settu gildi í %2 á staðsetningarspjaldi %1 og reiknaðu aftur.';
+    begin
+        if not FindLocationsWithoutAdjustmentBin(Location) then
+            exit;
+        repeat
+            Clear(Warning);
+            Warning.Add('code', 'PreconditionFailed');
+            Warning.Add('message', StrSubstNo(SkippedLbl, Location.Code, Location.FieldCaption("Adjustment Bin Code")));
+            Warning.Add('parameter', 'locationCode');
+            Warning.Add('locationCode', Location.Code);
+            Warning.Add('nextStep', StrSubstNo(SkippedNextStepLbl, Location.Code, Location.FieldCaption("Adjustment Bin Code")));
+            Warnings.Add(Warning);
+        until Location.Next() = 0;
+        ResponseJson.Add('warnings', Warnings);
     end;
 
     local procedure EntryTypeName(EntryType: Enum "Item Ledger Entry Type"): Text

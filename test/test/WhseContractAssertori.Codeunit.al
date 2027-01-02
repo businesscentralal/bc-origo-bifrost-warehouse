@@ -57,6 +57,69 @@ codeunit 97030 "Whse Contract Assert ori"
     end;
 
     /// <summary>
+    /// Asserts that the help describes every field of a success answer (#237): each key, and each key inside an object or
+    /// an array of objects. The captured rows of preview.entries are ledger records and are described by their array.
+    /// </summary>
+    /// <param name="MessageType">The message type that answered.</param>
+    /// <param name="ResponseJson">The success answer.</param>
+    /// <param name="ArraysWithRows">Comma-separated arrays that must hold a row, so that their fields are compared.</param>
+    internal procedure AssertAnswerFieldsDescribed(MessageType: Enum "Message Type ori"; ResponseJson: JsonObject; ArraysWithRows: Text)
+    var
+        ContractMgt: Codeunit "Msg Contract Mgt ori";
+        Contract: JsonObject;
+        Token: JsonToken;
+        ArrayName: Text;
+    begin
+        Assert.AreEqual('Success', TextValue(ResponseJson, 'status'), ResponseText(ResponseJson));
+        foreach ArrayName in ArraysWithRows.Split(',') do begin
+            Assert.IsTrue(ResponseJson.Get(ArrayName, Token), 'The answer holds ' + ArrayName + ': ' + ResponseText(ResponseJson));
+            Assert.IsTrue(Token.AsArray().Count() > 0, ArrayName + ' has a row: ' + ResponseText(ResponseJson));
+        end;
+        Assert.IsTrue(ContractMgt.GetContract(MessageType, Contract), TypeName(MessageType) + ' has a contract.');
+        Contract.Get('response', Token);
+        Token.AsObject().Get('fields', Token);
+        AssertObjectDescribed(ResponseJson, Token.AsArray(), '', TypeName(MessageType));
+    end;
+
+    local procedure AssertObjectDescribed(Answer: JsonObject; Fields: JsonArray; Path: Text; Context: Text)
+    var
+        Field: JsonToken;
+        Value: JsonToken;
+        Row: JsonToken;
+        KeyName: Text;
+        Described: Boolean;
+    begin
+        foreach KeyName in Answer.Keys() do begin
+            Described := false;
+            foreach Field in Fields do
+                if TextValue(Field.AsObject(), 'name') = KeyName then begin
+                    Described := true;
+                    Assert.AreNotEqual('', TextValue(Field.AsObject(), 'description'), Context + ' ' + Path + KeyName + ' has a description.');
+                    Answer.Get(KeyName, Value);
+                    if Path + KeyName <> 'preview.entries' then begin
+                        if Value.IsObject() then
+                            AssertObjectDescribed(Value.AsObject(), ChildrenOf(Field.AsObject()), Path + KeyName + '.', Context);
+                        if Value.IsArray() then
+                            foreach Row in Value.AsArray() do
+                                if Row.IsObject() then
+                                    AssertObjectDescribed(Row.AsObject(), ChildrenOf(Field.AsObject()), Path + KeyName + '.', Context);
+                    end;
+                end;
+            Assert.IsTrue(Described, Context + ' describes the answered field ' + Path + KeyName);
+        end;
+    end;
+
+    local procedure ChildrenOf(Field: JsonObject): JsonArray
+    var
+        Children: JsonToken;
+        None: JsonArray;
+    begin
+        if Field.Get('children', Children) then
+            exit(Children.AsArray());
+        exit(None);
+    end;
+
+    /// <summary>
     /// Returns whether the errors chapter of the type has an entry with the code and, when given, the nextStep. A declared
     /// nextStep with the placeholders &lt;parameter&gt; and YYYY-MM-DD matches an answer that fills them in (#74).
     /// </summary>

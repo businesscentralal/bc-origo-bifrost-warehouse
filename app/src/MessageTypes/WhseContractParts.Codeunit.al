@@ -1007,6 +1007,41 @@ codeunit 10078459 "Whse Contract Parts ori"
         Fields.Add(ContractMgt.ResponseField('status', 'string', 'Success on a successful call; Error responses use the standard error envelope.'));
     end;
 
+    /// <summary>Adds postedDocuments of a warehouse posting, with the fields of each entry (#237).</summary>
+    /// <param name="Fields">Receives the response field.</param>
+    internal procedure AddPostedDocumentsField(var Fields: JsonArray)
+    var
+        ContractMgt: Codeunit "Msg Contract Mgt ori";
+        Children: JsonArray;
+        Field: JsonObject;
+    begin
+        Children.Add(ContractMgt.ResponseField('postedSourceDocument', 'string', 'Type of the posted source document, for example Posted Receipt or Posted Shipment, as Business Central captions it in the session language.'));
+        Children.Add(ContractMgt.ResponseField('postedSourceNo', 'string', 'Number of the posted source document.'));
+        Children.Add(ContractMgt.ResponseField('sourceDocument', 'string', 'Type of the source document, for example Purchase Order or Sales Order, as Business Central captions it in the session language.'));
+        Children.Add(ContractMgt.ResponseField('sourceNo', 'string', 'Number of the source document.'));
+        Field := ContractMgt.ResponseField('postedDocuments', 'array', 'Distinct posted source-document summaries.');
+        Field.Add('children', Children);
+        Fields.Add(Field);
+    end;
+
+    /// <summary>Adds lines of a warehouse posting, with the fields of each entry (#237).</summary>
+    /// <param name="Fields">Receives the response field.</param>
+    /// <param name="Description">The description of the array.</param>
+    internal procedure AddPostedLinesField(var Fields: JsonArray; Description: Text)
+    var
+        ContractMgt: Codeunit "Msg Contract Mgt ori";
+        Children: JsonArray;
+        Field: JsonObject;
+    begin
+        Children.Add(ContractMgt.ResponseField('lineNo', 'integer', 'Warehouse document line number.'));
+        Children.Add(ContractMgt.ResponseField('itemNo', 'string', 'Item number of the line.'));
+        Children.Add(ContractMgt.ResponseField('quantityPosted', 'number', 'Quantity the post handles on the line.'));
+        Children.Add(ContractMgt.ResponseField('quantityRemaining', 'number', 'Outstanding quantity of the line less the posted quantity.'));
+        Field := ContractMgt.ResponseField('lines', 'array', Description);
+        Field.Add('children', Children);
+        Fields.Add(Field);
+    end;
+
     /// <summary>
     /// The inbound warehouse flow: receipt, receive posting, put-away.
     /// </summary>

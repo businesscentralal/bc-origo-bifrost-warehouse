@@ -128,8 +128,8 @@ codeunit 10078410 "Whse Receipt Post Impl ori" implements "Msg Interface ori", "
         Fields.Add(ContractMgt.ResponseField('receiptNo', 'string', 'The posted Warehouse Receipt source number.'));
         Fields.Add(ContractMgt.ResponseField('postedWhseReceiptNo', 'string', 'Posted Warehouse Receipt number when available.'));
         Fields.Add(ContractMgt.ResponseField('postedWhseReceiptSystemId', 'string', 'Posted Warehouse Receipt SystemId when available.'));
-        Fields.Add(ContractMgt.ResponseField('postedDocuments', 'array', 'Distinct posted source-document summaries.'));
-        Fields.Add(ContractMgt.ResponseField('lines', 'array', 'Per receipt line: lineNo, itemNo, quantityPosted and quantityRemaining on the receipt after the post.'));
+        Parts.AddPostedDocumentsField(Fields);
+        Parts.AddPostedLinesField(Fields, 'Per receipt line: what was posted and what remains on the receipt after the post.');
         Parts.Response(Response, Fields);
         exit(true);
     end;

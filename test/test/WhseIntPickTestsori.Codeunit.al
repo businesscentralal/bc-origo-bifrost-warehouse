@@ -233,6 +233,29 @@ codeunit 97099 "Whse IntPick Tests ori"
         Assert.IsTrue(Header.IsEmpty(), 'A refusal must not leave an internal pick.');
     end;
 
+    /// <summary>#238: an Icelandic call answers the English status and activity type, and Warehouse.Activity.Get accepts the type.</summary>
+    [Test]
+    procedure Create_Icelandic_AnswersEnglishNames()
+    var
+        Location: Record Location;
+        Item: Record Item;
+        Bin: Record Bin;
+        Helper: Codeunit "Whse Receipt Test Helper ori";
+        ResponseJson: JsonObject;
+        ActivityJson: JsonObject;
+    begin
+        PreparePickStock(Location, Item, Bin, 5);
+
+        Assert.IsTrue(Helper.RunMessageInLanguage(Enum::"Message Type ori"::"Warehouse.InternalPick.Create", '', '{"locationCode":"' + Location.Code + '","toBinCode":"' + Bin.Code + '","dueDate":"' + Format(WorkDate(), 0, 9) + '","lines":[{"itemNo":"' + Item."No." + '","quantity":2}],"createActivity":true}', ResponseJson, 1039), 'The response should be JSON.');
+
+        Assert.AreEqual('Success', TextValue(ResponseJson, 'status'), ResponseText(ResponseJson));
+        Assert.AreEqual('Released', TextValue(ResponseJson, 'documentStatus'), 'documentStatus is the English value name.');
+        Assert.AreEqual('Pick', TextValue(ResponseJson, 'activityType'), 'activityType is the English value name.');
+        Assert.IsTrue(Helper.RunMessageInLanguage(Enum::"Message Type ori"::"Warehouse.Activity.Get", '', '{"activityType":"' + TextValue(ResponseJson, 'activityType') + '","activityNo":"' + TextValue(ResponseJson, 'activityNo') + '"}', ActivityJson, 1039), 'The activity response should be JSON.');
+        Assert.AreEqual('Success', TextValue(ActivityJson, 'status'), ResponseText(ActivityJson));
+        Assert.IsTrue(ResponseText(ActivityJson).Contains(TextValue(ResponseJson, 'activityNo')), 'The created activity is found: ' + ResponseText(ActivityJson));
+    end;
+
     local procedure Run(RequestText: Text; var ResponseJson: JsonObject)
     begin
         RunWithSubject(RequestText, '', ResponseJson);

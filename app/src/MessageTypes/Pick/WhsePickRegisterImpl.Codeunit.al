@@ -80,7 +80,9 @@ codeunit 10078414 "Whse Pick Register Impl ori" implements "Msg Interface ori", 
     var
         ContractMgt: Codeunit "Msg Contract Mgt ori";
         Parts: Codeunit "Whse Contract Parts ori";
+        ShipmentLineChildren: JsonArray;
         Fields: JsonArray;
+        ShipmentLineField: JsonObject;
     begin
         Parts.AddStatusField(Fields);
         Fields.Add(ContractMgt.ResponseField('pickNo', 'string', 'Registered pick number.'));
@@ -88,7 +90,19 @@ codeunit 10078414 "Whse Pick Register Impl ori" implements "Msg Interface ori", 
         Fields.Add(ContractMgt.ResponseField('totalQtyRegistered', 'number', 'Total quantity registered.'));
         Fields.Add(ContractMgt.ResponseField('shipmentNo', 'string', 'Source Warehouse Shipment number when available.'));
         Fields.Add(ContractMgt.ResponseField('shipmentSystemId', 'string', 'Source Warehouse Shipment SystemId when available.'));
-        Fields.Add(ContractMgt.ResponseField('shipmentLines', 'array', 'Source shipment line summaries.'));
+        ShipmentLineChildren.Add(ContractMgt.ResponseField('shipmentNo', 'string', 'Warehouse Shipment number.'));
+        ShipmentLineChildren.Add(ContractMgt.ResponseField('lineNo', 'integer', 'Warehouse shipment line number.'));
+        ShipmentLineChildren.Add(ContractMgt.ResponseField('sourceDocument', 'string', 'Type of the source document, for example Sales Order, as Business Central captions it in the session language.'));
+        ShipmentLineChildren.Add(ContractMgt.ResponseField('sourceNo', 'string', 'Number of the source document.'));
+        ShipmentLineChildren.Add(ContractMgt.ResponseField('sourceLineNo', 'integer', 'Line number on the source document.'));
+        ShipmentLineChildren.Add(ContractMgt.ResponseField('itemNo', 'string', 'Item number of the line.'));
+        ShipmentLineChildren.Add(ContractMgt.ResponseField('qty', 'number', 'Quantity of the shipment line.'));
+        ShipmentLineChildren.Add(ContractMgt.ResponseField('qtyPicked', 'number', 'Quantity picked on the line after the registration.'));
+        ShipmentLineChildren.Add(ContractMgt.ResponseField('qtyToShip', 'number', 'Quantity to ship on the line.'));
+        ShipmentLineChildren.Add(ContractMgt.ResponseField('qtyOutstanding', 'number', 'Quantity not yet shipped.'));
+        ShipmentLineField := ContractMgt.ResponseField('shipmentLines', 'array', 'Source shipment line summaries.');
+        ShipmentLineField.Add('children', ShipmentLineChildren);
+        Fields.Add(ShipmentLineField);
         Fields.Add(ContractMgt.ResponseField('registeredPickNo', 'string', 'Registered activity number when available.'));
         Fields.Add(ContractMgt.ResponseField('registeredPickSystemId', 'string', 'Registered activity SystemId when available.'));
         Fields.Add(ContractMgt.ResponseField('message', 'string', 'Human-readable result.'));

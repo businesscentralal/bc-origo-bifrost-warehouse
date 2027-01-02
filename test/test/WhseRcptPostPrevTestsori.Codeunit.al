@@ -33,6 +33,7 @@ codeunit 97016 "Whse Rcpt Post Prev Tests ori"
         Item: Record Item;
         PurchaseHeader: Record "Purchase Header";
         WhseReceiptHeader, AfterWhseReceiptHeader : Record "Warehouse Receipt Header";
+        ContractAssert: Codeunit "Whse Contract Assert ori";
         RequestJson, ResponseJson : JsonObject;
         StatusToken, PredictedToken : JsonToken;
         RequestText: Text;
@@ -60,6 +61,8 @@ codeunit 97016 "Whse Rcpt Post Prev Tests ori"
 
         // [THEN] Warehouse Receipt Header should still exist (preview rolled back — post would have deleted it)
         Assert.IsTrue(AfterWhseReceiptHeader.Get(ReceiptNoBefore), 'Preview should not have consumed the Warehouse Receipt Header');
+        // #237: every answered field is described in the help.
+        ContractAssert.AssertAnswerFieldsDescribed(Enum::"Message Type ori"::"Warehouse.Receipt.PreviewPost", ResponseJson, 'sourceDocuments,preview');
     end;
 
     [Test]

@@ -2,6 +2,10 @@
 
 ## [28.3.6.0] - Unreleased
 
+- #237: The help of `Warehouse.Receipt.Post`, `Warehouse.Shipment.Post`, `Warehouse.Receipt.PreviewPost`, `Warehouse.Pick.Register` and `Warehouse.Putaway.Register` describes the fields inside `postedDocuments`, `lines`, `sourceDocuments`, `predictedNumbers`, `shipmentLines` and `receiptLines`. The answers are unchanged. No new object IDs.
+
+- #238: `Warehouse.InternalPick.Create` and `Warehouse.InternalPutaway.Create` answer `documentStatus` and `activityType` as English names in every language, so `activityType` can be sent on to `Warehouse.Activity.Get`. No new object IDs.
+
 - #227: An array or an object sent where a message type expects true or false, a number or text is refused with `InvalidParameterFormat`, the parameter name and a next step, and nothing is written. Until now `Warehouse.Location.Get` and the other types that share its value readers, `Warehouse.Bin.Get` and `Warehouse.Bin.Create`, and the optional values of `Warehouse.Pick.Create`, `Warehouse.Putaway.Create`, `Warehouse.Receipt.Create` and `Warehouse.Shipment.Create` answered a raw conversion error. Omitted values, null, true and false work as before. No new object IDs.
 
 - #225: `Warehouse.Document.Update` tells the caller to leave a field out when an administrator has closed it to writes. It no longer asks for `BIFROST Full ori`, which does not open the field. The help of `Warehouse.Document.Update` and `Warehouse.Activity.Assign` now lists a closed field and missing table rights as two errors, each with its own next step. No new object IDs.

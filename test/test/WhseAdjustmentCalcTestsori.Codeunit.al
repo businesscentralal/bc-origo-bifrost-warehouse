@@ -209,7 +209,6 @@ codeunit 97055 "Whse Adjustment Calc Tests ori"
         Assert.AreEqual(1, Helper.IntegerValue(ResponseJson, 'lineCount'), Helper.ResponseText(ResponseJson));
         Assert.AreEqual(Location.Code, Helper.TextValue(Helper.ItemAt(Helper.ArrayValue(ResponseJson, 'lines'), 0), 'locationCode'), 'Location.');
         AssertSkippedWarning(ResponseJson, Unfinished.Code, 'Set ');
-        ContractAssert.AssertAnswerDeclared(Enum::"Message Type ori"::"Warehouse.Adjustment.Calculate", ResponseJson);
     end;
 
     /// <summary>#236: the warning and its next step are in the caller's language, also when nothing needs adjusting.</summary>

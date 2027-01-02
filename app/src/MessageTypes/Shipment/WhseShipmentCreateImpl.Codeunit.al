@@ -134,6 +134,7 @@ codeunit 10078406 "Whse Shipment Create Impl ori" implements "Msg Interface ori"
         Parts.AddSourceDocumentErrors(Errors, 'SalesOrder, TransferOrder, ServiceOrder', true);
         Parts.AddNextStepError(Errors, "Bifrost Error Code ori"::PreconditionFailed, 'A service order is not Released to Ship.', Parts.ServiceReleaseNextStep());
         Parts.AddNextStepError(Errors, "Bifrost Error Code ori"::PreconditionFailed, 'The location of a service order does not require shipment.', Parts.ServiceLocationNextStep());
+        Parts.AddComplexValueErrors(Errors, 'locationCode or assignedUserId', '');
         Parts.AddDateErrors(Errors, 'postingDate', Context.IsoDateNextStep());
         exit(true);
     end;
@@ -216,6 +217,7 @@ codeunit 10078406 "Whse Shipment Create Impl ori" implements "Msg Interface ori"
         WhseShipmentHeader: Record "Warehouse Shipment Header";
         RequestValueReader: Codeunit "Request Value Reader ori";
         Parts: Codeunit "Whse Contract Parts ori";
+        Context: Codeunit "Whse Write Context ori";
         Values: Codeunit "Whse Msg Values ori";
         RequestJson: JsonObject;
         ResponseJson: JsonObject;
@@ -239,6 +241,14 @@ codeunit 10078406 "Whse Shipment Create Impl ori" implements "Msg Interface ori"
         RequestJson := Argument.GetRequestJson();
 
         if not Values.ReadSourceDocuments(RequestJson, Argument, 'SalesOrder, TransferOrder, ServiceOrder', SourcesArray) then
+            exit;
+
+        // These types answer the first problem they find.
+        Context.RefuseComplexText(RequestJson, 'locationCode', Argument);
+        if Context.RespondCollectedErrors(Argument) then
+            exit;
+        Context.RefuseComplexText(RequestJson, 'assignedUserId', Argument);
+        if Context.RespondCollectedErrors(Argument) then
             exit;
 
         // Optional locationCode — used only to validate sources match (no override on the header).

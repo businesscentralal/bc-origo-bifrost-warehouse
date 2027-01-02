@@ -191,8 +191,9 @@ codeunit 10078430 "Whse Write Context ori"
         Present := false;
         if not SourceJson.Get(KeyName, Token) then
             exit(true);
-        if Token.IsValue() and Token.AsValue().IsNull() then
-            exit(true);
+        if Token.IsValue() then
+            if Token.AsValue().IsNull() then
+                exit(true);
         if ValueKind(Token) <> 'number' then begin
             Argument.AddError("Bifrost Error Code ori"::InvalidParameterFormat, StrSubstNo(FormatLbl, KeyName), ParameterName, ReceivedText(Token), 'number', FormatNextStep());
             exit(false);
@@ -220,8 +221,9 @@ codeunit 10078430 "Whse Write Context ori"
         Present := false;
         if not SourceJson.Get(KeyName, Token) then
             exit(true);
-        if Token.IsValue() and Token.AsValue().IsNull() then
-            exit(true);
+        if Token.IsValue() then
+            if Token.AsValue().IsNull() then
+                exit(true);
         if ValueKind(Token) <> 'number' then begin
             Argument.AddError("Bifrost Error Code ori"::InvalidParameterFormat, StrSubstNo(FormatLbl, KeyName), ParameterName, ReceivedText(Token), 'integer', FormatNextStep());
             exit(false);
@@ -254,8 +256,9 @@ codeunit 10078430 "Whse Write Context ori"
         Present := false;
         if not SourceJson.Get(KeyName, Token) then
             exit(true);
-        if Token.IsValue() and Token.AsValue().IsNull() then
-            exit(true);
+        if Token.IsValue() then
+            if Token.AsValue().IsNull() then
+                exit(true);
         if ValueKind(Token) <> 'boolean' then begin
             Argument.AddError("Bifrost Error Code ori"::InvalidParameterFormat, StrSubstNo(FormatLbl, KeyName), ParameterName, ReceivedText(Token), 'boolean', FormatNextStepLbl);
             exit(false);
@@ -263,6 +266,54 @@ codeunit 10078430 "Whse Write Context ori"
         Present := true;
         Value := Token.AsValue().AsBoolean();
         exit(true);
+    end;
+
+    /// <summary>Collects an error when an optional text parameter holds an array or an object (#227). Other values, null included, are left to the caller.</summary>
+    /// <param name="RequestJson">Request object.</param>
+    /// <param name="KeyName">Parameter name.</param>
+    /// <param name="Argument">Collects the format error.</param>
+    internal procedure RefuseComplexText(RequestJson: JsonObject; KeyName: Text; var Argument: Record "Message Argument ori")
+    var
+        Value: Text;
+        Present: Boolean;
+    begin
+        if IsComplexValue(RequestJson, KeyName) then
+            ReadText(RequestJson, KeyName, 0, Argument, Value, Present, KeyName);
+    end;
+
+    /// <summary>Collects an error when an optional boolean parameter holds an array or an object (#227). Other values, null included, are left to the caller.</summary>
+    /// <param name="RequestJson">Request object.</param>
+    /// <param name="KeyName">Parameter name.</param>
+    /// <param name="Argument">Collects the format error.</param>
+    internal procedure RefuseComplexBoolean(RequestJson: JsonObject; KeyName: Text; var Argument: Record "Message Argument ori")
+    var
+        Value: Boolean;
+        Present: Boolean;
+    begin
+        if IsComplexValue(RequestJson, KeyName) then
+            ReadBoolean(RequestJson, KeyName, Argument, Value, Present, KeyName);
+    end;
+
+    /// <summary>Answers the collected errors, if any: one directly, several as MultipleErrors.</summary>
+    /// <param name="Argument">Holds the collected errors and receives the refusal.</param>
+    /// <returns>True when the request was refused.</returns>
+    internal procedure RespondCollectedErrors(var Argument: Record "Message Argument ori"): Boolean
+    var
+        ProblemsLbl: Label 'The request has invalid values.', Comment = 'is-IS=Beiðnin hefur ógild gildi.';
+    begin
+        if not Argument.HasCollectedErrors() then
+            exit(false);
+        Argument.RespondWithCollectedErrors("Bifrost Error Code ori"::MultipleErrors, ProblemsLbl);
+        exit(true);
+    end;
+
+    local procedure IsComplexValue(SourceJson: JsonObject; KeyName: Text): Boolean
+    var
+        Token: JsonToken;
+    begin
+        if not SourceJson.Get(KeyName, Token) then
+            exit(false);
+        exit(not Token.IsValue());
     end;
 
     /// <summary>Returns true only when the key holds the JSON boolean true. Format errors are left to the readers.</summary>

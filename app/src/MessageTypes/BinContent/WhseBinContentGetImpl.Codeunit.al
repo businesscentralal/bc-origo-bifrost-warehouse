@@ -335,7 +335,9 @@ codeunit 10078388 "Whse BinContent Get Impl ori" implements "Msg Interface ori",
         Clear(Value);
         if not RequestJson.Get(PropertyName, Token) then
             exit(false);
-        if not Token.IsValue() or Token.AsValue().IsNull() then
+        if not Token.IsValue() then
+            exit(false);
+        if Token.AsValue().IsNull() then
             exit(false);
         Value := Token.AsValue().AsText();
         exit(true);

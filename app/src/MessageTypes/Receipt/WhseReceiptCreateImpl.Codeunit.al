@@ -128,6 +128,7 @@ codeunit 10078409 "Whse Receipt Create Impl ori" implements "Msg Interface ori",
     begin
         Parts.AddNextStepError(Errors, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot create a warehouse receipt: write permission on warehouse receipt headers and lines is missing.', Parts.HelpRightsNextStep());
         Parts.AddSourceDocumentErrors(Errors, 'SalesReturnOrder, PurchaseOrder, TransferOrder', false);
+        Parts.AddComplexValueErrors(Errors, 'locationCode or assignedUserId', '');
         Parts.AddDateErrors(Errors, 'postingDate', Context.IsoDateNextStep());
         exit(true);
     end;
@@ -210,6 +211,7 @@ codeunit 10078409 "Whse Receipt Create Impl ori" implements "Msg Interface ori",
         WhseReceiptHeader: Record "Warehouse Receipt Header";
         RequestValueReader: Codeunit "Request Value Reader ori";
         Parts: Codeunit "Whse Contract Parts ori";
+        Context: Codeunit "Whse Write Context ori";
         Values: Codeunit "Whse Msg Values ori";
         RequestJson: JsonObject;
         ResponseJson: JsonObject;
@@ -233,6 +235,14 @@ codeunit 10078409 "Whse Receipt Create Impl ori" implements "Msg Interface ori",
         RequestJson := Argument.GetRequestJson();
 
         if not Values.ReadSourceDocuments(RequestJson, Argument, 'SalesReturnOrder, PurchaseOrder, TransferOrder', SourcesArray) then
+            exit;
+
+        // These types answer the first problem they find.
+        Context.RefuseComplexText(RequestJson, 'locationCode', Argument);
+        if Context.RespondCollectedErrors(Argument) then
+            exit;
+        Context.RefuseComplexText(RequestJson, 'assignedUserId', Argument);
+        if Context.RespondCollectedErrors(Argument) then
             exit;
 
         // Optional locationCode — used only to validate sources match (no override on the header).

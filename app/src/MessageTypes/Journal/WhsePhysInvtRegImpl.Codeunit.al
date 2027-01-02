@@ -136,7 +136,7 @@ codeunit 10078449 "Whse PhysInvt Reg Impl ori" implements "Msg Interface ori", "
         Parameters.Add(ContractMgt.Parameter('journalTemplateName', 'string', true, 'Warehouse journal template of type Physical Inventory.'));
         Parameters.Add(ContractMgt.Parameter('journalBatchName', 'string', true, 'Warehouse physical inventory journal batch name.'));
         Parameters.Add(ContractMgt.Parameter('locationCode', 'string', false, 'Directed location of the batch. Required when subject is empty.'));
-        LinesParameter := ContractMgt.Parameter('lines', 'array', false, 'Optional counted quantities. A line that is not sent keeps the quantity it has (the calculated quantity unless it was changed).');
+        LinesParameter := ContractMgt.Parameter('lines', 'array', false, 'Optional counted quantities, each lineNo once; a repeated lineNo is refused. A line that is not sent keeps the quantity it has (the calculated quantity unless it was changed).');
         LineChildren.Add(ContractMgt.Parameter('lineNo', 'integer', true, 'Line number answered by Warehouse.PhysInventory.Calculate.'));
         LineChildren.Add(ContractMgt.Parameter('qtyPhysInventory', 'number', true, 'Counted quantity in the line unit of measure, zero or more.'));
         LinesParameter.Add('children', LineChildren);
@@ -204,6 +204,7 @@ codeunit 10078449 "Whse PhysInvt Reg Impl ori" implements "Msg Interface ori", "
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::PreconditionFailed, 'The location does not use directed put-away and pick.', 'Use Inventory.PhysInventory.* for basic locations.');
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::PreconditionFailed, 'The batch has no lines.', 'Write the lines with Warehouse.PhysInventory.Calculate first.');
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::InvalidLine, 'A counted line number is not in the batch.', 'Read the lines answered by Calculate.');
+        Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::InvalidLine, 'A line number is listed more than once. Nothing is registered.', 'Send each line once, with the total counted quantity.');
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::RecordNotFound, 'The journal template or batch was not found at the location.', 'Create the batch first.');
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::RecordNotFound, 'The location was not found.', 'Check the location code and send the request again.');
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::MissingParameter, 'A batch key is missing, or a line misses lineNo or qtyPhysInventory.', 'Send the batch keys, and lineNo and qtyPhysInventory on every line.');
@@ -414,6 +415,7 @@ codeunit 10078449 "Whse PhysInvt Reg Impl ori" implements "Msg Interface ori", "
         LineObject: JsonObject;
         Planned: JsonObject;
         AllowedKeys: List of [Text];
+        Seen: List of [Integer];
         Index: Integer;
         ErrorCount: Integer;
         LineNo: Integer;
@@ -426,6 +428,8 @@ codeunit 10078449 "Whse PhysInvt Reg Impl ori" implements "Msg Interface ori", "
         NotInBatchNextStepLbl: Label 'Read the lines answered by Calculate.', Comment = 'is-IS=Lestu línurnar sem Calculate skilaði.';
         NegativeLbl: Label 'qtyPhysInventory on line %1 must be zero or more.', Comment = '%1 = line no., is-IS=qtyPhysInventory á línu %1 verður að vera núll eða meira.';
         NegativeNextStepLbl: Label 'Send the counted quantity, zero or more.', Comment = 'is-IS=Sendu talið magn, núll eða meira.';
+        DuplicateLbl: Label 'Line %1 is listed more than once.', Comment = '%1 = line no., is-IS=Lína %1 er talin oftar en einu sinni.';
+        DuplicateNextStepLbl: Label 'Send each line once, with the total counted quantity.', Comment = 'is-IS=Sendu hverja línu einu sinni, með töldu magni samtals.';
     begin
         AllowedKeys.Add('lineNo');
         AllowedKeys.Add('qtyPhysInventory');
@@ -435,6 +439,12 @@ codeunit 10078449 "Whse PhysInvt Reg Impl ori" implements "Msg Interface ori", "
                 Values.RefuseUnknownKeys(LineObject, AllowedKeys, Argument, 'lines', Index);
                 Context.ReadInteger(LineObject, 'lineNo', Argument, LineNo, LinePresent, Values.LineParameter('lines', Index, 'lineNo'));
                 Context.ReadDecimal(LineObject, 'qtyPhysInventory', Argument, Quantity, QuantityPresent, Values.LineParameter('lines', Index, 'qtyPhysInventory'));
+                // Checked even when the rest of the line is wrong, so one answer lists every problem.
+                if LinePresent then
+                    if Seen.Contains(LineNo) then
+                        Argument.AddError("Bifrost Error Code ori"::InvalidLine, StrSubstNo(DuplicateLbl, LineNo), Values.LineParameter('lines', Index, 'lineNo'), Format(LineNo, 0, 9), '', DuplicateNextStepLbl)
+                    else
+                        Seen.Add(LineNo);
                 if Argument.GetCollectedErrorsJson().Count() = ErrorCount then begin
                     if not LinePresent then
                         Argument.AddError("Bifrost Error Code ori"::MissingParameter, StrSubstNo(MissingLbl, Index + 1, 'lineNo'), Values.LineParameter('lines', Index, 'lineNo'), '', '', MissingNextStepLbl);

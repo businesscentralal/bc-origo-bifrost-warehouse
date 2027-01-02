@@ -595,8 +595,10 @@ codeunit 10078426 "Whse InvtPut Post Impl ori" implements "Msg Interface ori", "
             RefuseQuantity(Argument, Index, Quantity);
             exit;
         end;
-        if BinPresent and RefuseInvalidBin(Argument, ActivityLine, Index, BinText) then
-            exit;
+        // AL evaluates both sides of "and", so the bin is checked only inside its own block (#243).
+        if BinPresent then
+            if RefuseInvalidBin(Argument, ActivityLine, Index, BinText) then
+                exit;
         if Quantity > 0 then
             if RefuseMissingTracking(Argument, ActivityHeader, ActivityLine, Index) then
                 exit;

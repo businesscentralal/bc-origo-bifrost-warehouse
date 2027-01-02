@@ -356,6 +356,47 @@ codeunit 97083 "Whse Movement Create Tests ori"
         ContractAssert.AssertPermissionNextSteps(MessageTypeInterface, 'Ask an administrator to give you a permission set with these rights.', 'Biddu stjórnanda um að úthluta þér heimildasetti með þessum heimildum.');
     end;
 
+    /// <summary>The same bin in fromBin and toBin is refused in English and Icelandic, with one error and no movement (#234).</summary>
+    [Test]
+    procedure Create_SameBin_IsRefused()
+    var
+        Location: Record Location;
+        Item: Record Item;
+        FromBin: Record Bin;
+        ToBin: Record Bin;
+        ActivityHeader: Record "Warehouse Activity Header";
+        WorksheetLine: Record "Whse. Worksheet Line";
+        Helper: Codeunit "Whse Receipt Test Helper ori";
+        ResponseJson: JsonObject;
+        Request: Text;
+        NextStep: Text;
+        Language: Integer;
+        Index: Integer;
+    begin
+        PrepareDirectedStock(Location, Item, FromBin, ToBin);
+        // The quantity is above the bin content and toBin is in lower case: still only the same-bin refusal.
+        Request := '{"locationCode":"' + Location.Code + '","lines":[{"itemNo":"' + Item."No." + '","quantity":99,"fromBin":"' + FromBin.Code + '","toBin":"' + LowerCase(FromBin.Code) + '"}]}';
+
+        for Index := 1 to 2 do begin
+            Language := 1033;
+            NextStep := 'Send a toBin that is different from fromBin.';
+            if Index = 2 then begin
+                Language := 1039;
+                NextStep := 'Sendu toBin sem er annað en fromBin.';
+            end;
+            Assert.IsTrue(Helper.RunMessageInLanguage(Enum::"Message Type ori"::"Warehouse.Movement.Create", '', Request, ResponseJson, Language), 'The response should be JSON.');
+            Assert.AreEqual('InvalidLine', TextValue(ResponseJson, 'code'), ResponseText(ResponseJson));
+            Assert.AreEqual('lines[0].toBin', TextValue(ResponseJson, 'parameter'), ResponseText(ResponseJson));
+            Assert.AreEqual(NextStep, TextValue(ResponseJson, 'nextStep'), ResponseText(ResponseJson));
+        end;
+
+        ActivityHeader.SetRange(Type, ActivityHeader.Type::Movement);
+        ActivityHeader.SetRange("Location Code", Location.Code);
+        Assert.AreEqual(0, ActivityHeader.Count(), 'No movement is created.');
+        WorksheetLine.SetRange("Location Code", Location.Code);
+        Assert.AreEqual(0, WorksheetLine.Count(), 'No worksheet line is written.');
+    end;
+
     local procedure PrepareDirectedStock(var Location: Record Location; var Item: Record Item; var FromBin: Record Bin; var ToBin: Record Bin)
     var
         Zone: Record Zone;

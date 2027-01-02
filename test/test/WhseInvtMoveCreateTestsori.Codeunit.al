@@ -188,6 +188,77 @@ codeunit 97089 "Whse InvtMove Create Tests ori"
         ContractAssert.AssertPermissionNextSteps(MessageTypeInterface, 'Ask an administrator to give you a permission set with these rights.', 'Biddu stjórnanda um að úthluta þér heimildasetti með þessum heimildum.');
     end;
 
+    /// <summary>Lines with sourceNo, systemId or both are refused in English and Icelandic and create nothing (#231).</summary>
+    [Test]
+    procedure Create_LinesWithSourceIdentifier_IsRefused()
+    var
+        Location: Record Location;
+        Item: Record Item;
+        FromBin: Record Bin;
+        ToBin: Record Bin;
+    begin
+        PrepareBasicStock(Location, Item, FromBin, ToBin, 5);
+
+        AssertIdentifierRefused(Location.Code, Item."No.", FromBin.Code, ToBin.Code, ',"sourceNo":"NOORDER"', 'sourceNo');
+        AssertIdentifierRefused(Location.Code, Item."No.", FromBin.Code, ToBin.Code, ',"systemId":"' + Format(CreateGuid(), 0, 4) + '"', 'systemId');
+        AssertIdentifierRefused(Location.Code, Item."No.", FromBin.Code, ToBin.Code, ',"sourceNo":"NOORDER","systemId":"notaguid"', 'sourceNo');
+    end;
+
+    /// <summary>An empty or null sourceNo and systemId count as not sent (#231).</summary>
+    [Test]
+    procedure Create_LinesWithEmptyIdentifiers_CreatesMovement()
+    var
+        Location: Record Location;
+        Item: Record Item;
+        FromBin: Record Bin;
+        ToBin: Record Bin;
+        ResponseJson: JsonObject;
+    begin
+        PrepareBasicStock(Location, Item, FromBin, ToBin, 5);
+
+        Run(WithKeys(LineRequest(Location.Code, Item."No.", 1, FromBin.Code, ToBin.Code), ',"sourceNo":"","systemId":null'), '', ResponseJson);
+
+        Assert.AreEqual('Success', TextValue(ResponseJson, 'status'), ResponseText(ResponseJson));
+    end;
+
+    local procedure AssertIdentifierRefused(LocationCode: Code[10]; ItemNo: Code[20]; FromBinCode: Code[20]; ToBinCode: Code[20]; Keys: Text; Parameter: Text)
+    var
+        InternalHeader: Record "Internal Movement Header";
+        ActivityHeader: Record "Warehouse Activity Header";
+        Helper: Codeunit "Whse Receipt Test Helper ori";
+        ResponseJson: JsonObject;
+        Request: Text;
+        NextStep: Text;
+        Language: Integer;
+    begin
+        Request := WithKeys(LineRequest(LocationCode, ItemNo, 1, FromBinCode, ToBinCode), Keys);
+        foreach Language in LanguagesToTest() do begin
+            NextStep := 'Send inline lines or one assembly order, not both.';
+            if Language = 1039 then
+                NextStep := 'Sendu línur eða eina samsetningarpöntun, ekki bæði.';
+            Assert.IsTrue(Helper.RunMessageInLanguage(Enum::"Message Type ori"::"Warehouse.InventoryMovement.Create", '', Request, ResponseJson, Language), 'The response should be JSON.');
+            Assert.AreEqual('ConflictingIdentifiers', TextValue(ResponseJson, 'code'), ResponseText(ResponseJson));
+            Assert.AreEqual(Parameter, TextValue(ResponseJson, 'parameter'), ResponseText(ResponseJson));
+            Assert.AreEqual(NextStep, TextValue(ResponseJson, 'nextStep'), ResponseText(ResponseJson));
+        end;
+        InternalHeader.SetRange("Location Code", LocationCode);
+        Assert.AreEqual(0, InternalHeader.Count(), 'No internal movement is created.');
+        ActivityHeader.SetRange(Type, ActivityHeader.Type::"Invt. Movement");
+        ActivityHeader.SetRange("Location Code", LocationCode);
+        Assert.AreEqual(0, ActivityHeader.Count(), 'No inventory movement is created.');
+    end;
+
+    local procedure LanguagesToTest() Languages: List of [Integer]
+    begin
+        Languages.Add(1033);
+        Languages.Add(1039);
+    end;
+
+    local procedure WithKeys(Request: Text; Keys: Text): Text
+    begin
+        exit(CopyStr(Request, 1, StrLen(Request) - 1) + Keys + '}');
+    end;
+
     local procedure PrepareBasicStock(var Location: Record Location; var Item: Record Item; var FromBin: Record Bin; var ToBin: Record Bin; Quantity: Decimal)
     begin
         EnsureInventoryMovementNos();

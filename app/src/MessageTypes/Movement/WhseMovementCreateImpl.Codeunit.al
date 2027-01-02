@@ -137,7 +137,7 @@ codeunit 10078421 "Whse Movement Create Impl ori" implements "Msg Interface ori"
         LineChildren.Add(ContractMgt.Parameter('unitOfMeasureCode', 'string', false, 'Unit of measure. Defaults to the item base unit.'));
         LineChildren.Add(ContractMgt.Parameter('quantity', 'number', true, 'Quantity to move, in the line unit of measure. Must be greater than zero.'));
         LineChildren.Add(ContractMgt.Parameter('fromBin', 'string', true, 'Bin the quantity is taken from.'));
-        LineChildren.Add(ContractMgt.Parameter('toBin', 'string', true, 'Bin the quantity is placed in.'));
+        LineChildren.Add(ContractMgt.Parameter('toBin', 'string', true, 'Bin the quantity is placed in. Must differ from fromBin.'));
         LinesParameter.Add('children', LineChildren);
         Parameters.Add(LinesParameter);
         exit(true);
@@ -188,6 +188,7 @@ codeunit 10078421 "Whse Movement Create Impl ori" implements "Msg Interface ori"
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PreconditionFailed, 'The location does not use directed put-away and pick.', 'Use Warehouse.InventoryMovement.Create for basic warehouse locations.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PreconditionFailed, 'Business Central finds nothing to move.', NothingToMoveNextStep(ParameterTok));
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::InvalidLine, 'A line asks for more than the bin content in fromBin.', 'Read Warehouse.BinContent.Get for the bin and lower the quantity.');
+        AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::InvalidLine, 'fromBin and toBin are the same bin.', 'Send a toBin that is different from fromBin.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::RecordNotFound, 'The item, unit or variant was not found.', 'Check the identifier with Warehouse.Activity.Get (activityType Movement).');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::RecordNotFound, 'A fromBin or toBin was not found at the location.', 'Check the bin with Warehouse.Bin.Get (locationCode, binCode).');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::MissingParameter, 'locationCode, or a worksheet, or the lines array is missing.', 'Send locationCode and either a movement worksheet or at least one line.');
@@ -284,7 +285,7 @@ codeunit 10078421 "Whse Movement Create Impl ori" implements "Msg Interface ori"
             'Send lines to have them written to a movement worksheet, or name worksheetTemplateName and worksheetName together to use a worksheet that already holds lines. Naming only one of the two is refused. ' +
             'When lines are sent without a worksheet, a temporary worksheet name is created on the first movement worksheet template and removed again once the movement exists, so no worksheet is left behind. ' +
             'When a worksheet is named together with lines, the new lines are added after the lines already in that worksheet, and every worksheet line with a quantity above zero is used for the movement. ' +
-            'Lines are checked before anything is written: item, variant, unit of measure, both bins and the quantity in the from-bin (counted in base units, across the bin content of that item and variant). Every failing line is reported together in one MultipleErrors answer and nothing is written. ' +
+            'Lines are checked before anything is written: item, variant, unit of measure, both bins, that fromBin and toBin differ (upper and lower case are the same bin) and the quantity in the from-bin (counted in base units, across the bin content of that item and variant). Every failing line is reported together in one MultipleErrors answer and nothing is written. ' +
             'Existing worksheet lines are checked the same way. Item, variant, unit and bin codes are upper-cased. A line with a quantity of zero or less is refused. ' +
             'The movement is committed when it is created, so a later failure does not roll it back. If Business Central finds nothing to move, the answer is PreconditionFailed and the nextStep names Warehouse.BinContent.Get. If the worksheet has no line with a quantity above zero, the call answers BusinessCentralError. ' +
             'The lines come back as take lines paired with their place bin. Register the movement with Warehouse.Movement.Register; the quantity to handle is read back in the answer.';
@@ -637,6 +638,7 @@ codeunit 10078421 "Whse Movement Create Impl ori" implements "Msg Interface ori"
         Bin: Record Bin;
         BinContent: Record "Bin Content";
         RequestedBase: Decimal;
+        SameBin: Boolean;
         NotFoundLbl: Label '%1 %2 was not found.', Comment = '%1 = table, %2 = value, is-IS=%1 %2 fannst ekki.';
         NotFoundNextStepLbl: Label 'Check the identifier with Warehouse.Activity.Get (activityType Movement).', Comment = 'is-IS=Athugaðu auðkennið með Warehouse.Activity.Get (activityType Movement).';
         BinNextStepLbl: Label 'Check the bin with Warehouse.Bin.Get (locationCode, binCode).', Comment = 'is-IS=Athugaðu hólfið með Warehouse.Bin.Get (locationCode, binCode).';
@@ -644,6 +646,9 @@ codeunit 10078421 "Whse Movement Create Impl ori" implements "Msg Interface ori"
         ShortLbl: Label 'Bin %1 does not contain enough of item %2.', Comment = '%1 = bin, %2 = item, is-IS=Hólf %1 inniheldur ekki nóg af vöru %2.';
         ShortNextStepLbl: Label 'Read Warehouse.BinContent.Get for the bin and lower the quantity.', Comment = 'is-IS=Lestu Warehouse.BinContent.Get fyrir hólfið og lækkaðu magnið.';
     begin
+        SameBin := FromPresent and ToPresent and (UpperCase(FromBin) = UpperCase(ToBin));
+        if SameBin then
+            RefuseSameBin(Argument, Index);
         Bin.SetLoadFields(Code);
         FromBinFound := FromPresent and Bin.Get(LocationCode, CopyStr(FromBin, 1, MaxStrLen(Bin.Code)));
         if ItemPresent then begin
@@ -662,7 +667,7 @@ codeunit 10078421 "Whse Movement Create Impl ori" implements "Msg Interface ori"
                 if not ItemUnit.Get(Item."No.", CopyStr(UnitCode, 1, MaxStrLen(ItemUnit.Code))) then
                     Argument.AddError("Bifrost Error Code ori"::RecordNotFound, StrSubstNo(NotFoundLbl, ItemUnit.TableCaption(), UnitCode), LineParameter(Index, 'unitOfMeasureCode'), UnitCode, '', NotFoundNextStepLbl)
                 else
-                    if QuantityPresent and FromBinFound then begin
+                    if QuantityPresent and FromBinFound and not SameBin then begin
                         RequestedBase := Quantity * ItemUnit."Qty. per Unit of Measure";
                         BinContent.SetRange("Location Code", LocationCode);
                         BinContent.SetRange("Bin Code", CopyStr(FromBin, 1, MaxStrLen(BinContent."Bin Code")));
@@ -675,9 +680,17 @@ codeunit 10078421 "Whse Movement Create Impl ori" implements "Msg Interface ori"
         end;
         if FromPresent and not FromBinFound then
             Argument.AddError("Bifrost Error Code ori"::RecordNotFound, StrSubstNo(NotFoundLbl, Bin.TableCaption(), FromBin), LineParameter(Index, 'fromBin'), FromBin, '', BinNextStepLbl);
-        if ToPresent then
+        if ToPresent and not SameBin then
             if not Bin.Get(LocationCode, CopyStr(ToBin, 1, MaxStrLen(Bin.Code))) then
                 Argument.AddError("Bifrost Error Code ori"::RecordNotFound, StrSubstNo(NotFoundLbl, Bin.TableCaption(), ToBin), LineParameter(Index, 'toBin'), ToBin, '', BinNextStepLbl);
+    end;
+
+    local procedure RefuseSameBin(var Argument: Record "Message Argument ori"; Index: Integer)
+    var
+        SameLbl: Label 'Line %1 uses the same fromBin and toBin.', Comment = '%1 = line position in the request, counted from 1, is-IS=Lína %1 notar sama fromBin og toBin.';
+        SameNextStepLbl: Label 'Send a toBin that is different from fromBin.', Comment = 'is-IS=Sendu toBin sem er annað en fromBin.';
+    begin
+        Argument.AddError("Bifrost Error Code ori"::InvalidLine, StrSubstNo(SameLbl, Index + 1), LineParameter(Index, 'toBin'), '', '', SameNextStepLbl);
     end;
 
     local procedure SumQuantityBase(var BinContent: Record "Bin Content"): Decimal

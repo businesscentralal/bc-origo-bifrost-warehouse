@@ -1,6 +1,5 @@
 namespace Origo.Bifrost.Warehouse;
 
-using Microsoft.Assembly.Document;
 using Microsoft.Inventory.Location;
 using Microsoft.Inventory.Transfer;
 using Microsoft.Manufacturing.Document;
@@ -130,7 +129,7 @@ codeunit 10078423 "Whse InvtPick Create Impl ori" implements "Msg Interface ori"
     var
         ContractMgt: Codeunit "Msg Contract Mgt ori";
     begin
-        Parameters.Add(ContractMgt.Parameter('sourceDocument', 'string', true, 'Sales Order, Purchase Return Order, Outbound Transfer, Assembly Consumption or Prod. Consumption.'));
+        Parameters.Add(ContractMgt.Parameter('sourceDocument', 'string', true, 'Sales Order, Purchase Return Order, Outbound Transfer or Prod. Consumption.'));
         Parameters.Add(ContractMgt.Parameter('sourceNo', 'string', false, 'Source document number. Required when systemId and subject are empty.'));
         Parameters.Add(ContractMgt.Parameter('systemId', 'string', false, 'Source document SystemId. Required when sourceNo and subject are empty.'));
         exit(true);
@@ -201,10 +200,11 @@ codeunit 10078423 "Whse InvtPick Create Impl ori" implements "Msg Interface ori"
     begin
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PreconditionFailed, ServiceSource.InventoryPickRefusalText(), ServiceSource.ShipmentPickNextStepText());
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PreconditionFailed, 'The source document is not released, or the location does not require pick.', 'Release the document with Sales.Document.Release, or post the document directly.');
+        AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PreconditionFailed, 'sourceDocument is Assembly Consumption.', 'Use Warehouse.InventoryMovement.Create.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PreconditionFailed, 'The location uses warehouse shipments.', 'Use Warehouse.Shipment.Create and Warehouse.Pick.Create instead.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::MissingParameter, 'sourceDocument, or a document number or SystemId, is missing.', 'Send sourceDocument and sourceNo or systemId.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::InvalidParameterFormat, 'A value has the wrong JSON type or is too long.', 'Send text for codes and a GUID for systemId.');
-        AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::InvalidParameter, 'sourceDocument is not a supported inventory pick source.', 'Send Sales Order, Purchase Return Order, Outbound Transfer, Assembly Consumption or Prod. Consumption.');
+        AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::InvalidParameter, 'sourceDocument is not a supported inventory pick source.', 'Send Sales Order, Purchase Return Order, Outbound Transfer or Prod. Consumption.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::UnknownParameter, 'The request contains a key this type does not accept.', UnknownParameterNextStepLbl);
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::RecordNotFound, 'The source document was not found.', 'Check sourceDocument and the document number or SystemId.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::ConflictingIdentifiers, 'subject, sourceNo and systemId name different documents.', 'Send one document: subject, sourceNo or systemId.');
@@ -281,7 +281,7 @@ codeunit 10078423 "Whse InvtPick Create Impl ori" implements "Msg Interface ori"
     /// <returns>True when an overview is declared.</returns>
     procedure GetOverview(var Overview: Text): Boolean
     var
-        OverviewLbl: Label 'Creates an inventory pick from a released sales order, purchase return order, outbound transfer, assembly consumption or production consumption at a location that requires pick but not a warehouse shipment. If creation fails, the header and lines are rolled back. An open inventory pick for the same document is returned with a warning.', Locked = true;
+        OverviewLbl: Label 'Creates an inventory pick from a released sales order, purchase return order, outbound transfer or production consumption at a location that requires pick but not a warehouse shipment. If creation fails, the header and lines are rolled back. An open inventory pick for the same document is returned with a warning.', Locked = true;
     begin
         Overview := OverviewLbl;
         exit(true);
@@ -293,7 +293,7 @@ codeunit 10078423 "Whse InvtPick Create Impl ori" implements "Msg Interface ori"
     procedure GetNotes(var Notes: Text): Boolean
     begin
         Notes := 'The source document must be released, and every item line must sit at a location that requires pick. A location that uses warehouse shipments or directed put-away and pick is refused: use Warehouse.Shipment.Create and Warehouse.Pick.Create there. A document with no item line at such a location is refused as not released or not requiring pick. ' +
-            'sourceDocument takes Sales Order, Purchase Return Order, Outbound Transfer, Assembly Consumption or Prod. Consumption. A production order is found by its number, released orders first, and must be released. ' +
+            'sourceDocument takes Sales Order, Purchase Return Order, Outbound Transfer or Prod. Consumption. An assembly order gets no inventory pick: Assembly Consumption is refused with PreconditionFailed, use Warehouse.InventoryMovement.Create. A production order is found by its number, released orders first, and must be released. ' +
             'If an open inventory pick already exists for the document, nothing is created: that pick is returned with a warning, also when the document has lines that pick does not cover. ' +
             'Business Central creates the pick only for stock that is available. When no stock can be picked, no pick is created and the call is refused with the error No inventory pick was created. If creation fails, the header and lines are rolled back. ' +
             'Quantity to handle is set to the outstanding quantity on every line, so the pick can be posted straight away with Warehouse.InventoryPick.Post. ' +
@@ -484,6 +484,11 @@ codeunit 10078423 "Whse InvtPick Create Impl ori" implements "Msg Interface ori"
             RefuseSourceDocument(Argument, SourceText);
             exit;
         end;
+        // Business Central makes no inventory pick for an assembly order, only an inventory movement (#245).
+        if SourceDocument = SourceDocument::"Assembly Consumption" then begin
+            RefuseAssembly(Argument, SourceText);
+            exit;
+        end;
         ApplySubject(Argument, SubjectText, SourceNoText, SourceNoPresent, SystemIdText, SystemPresent);
         if Argument.HasCollectedErrors() then
             exit;
@@ -557,8 +562,6 @@ codeunit 10078423 "Whse InvtPick Create Impl ori" implements "Msg Interface ori"
                 exit(LoadPurchaseReturn(Argument, SourceNoText, SystemIdText, DocumentNo, Released, Locations));
             SourceDocument::"Outbound Transfer":
                 exit(LoadTransfer(Argument, SourceNoText, SystemIdText, DocumentNo, Released, Locations));
-            SourceDocument::"Assembly Consumption":
-                exit(LoadAssembly(Argument, SourceNoText, SystemIdText, DocumentNo, Released, Locations));
             SourceDocument::"Prod. Consumption":
                 exit(LoadProduction(Argument, SourceNoText, SystemIdText, DocumentNo, Released, Locations));
         end;
@@ -687,48 +690,6 @@ codeunit 10078423 "Whse InvtPick Create Impl ori" implements "Msg Interface ori"
             exit(NotFound(Argument, SourceNoText, SystemIdText));
         end;
         if TransferHeader.Get(CopyStr(SourceNoText, 1, MaxStrLen(TransferHeader."No."))) then
-            exit(true);
-        exit(NotFound(Argument, SourceNoText, SystemIdText));
-    end;
-
-    local procedure LoadAssembly(var Argument: Record "Message Argument ori"; SourceNoText: Text; SystemIdText: Text; var DocumentNo: Code[20]; var Released: Boolean; var Locations: List of [Code[10]]): Boolean
-    var
-        AssemblyHeader: Record "Assembly Header";
-        AssemblyLine: Record "Assembly Line";
-    begin
-        if not FindAssemblyHeader(Argument, AssemblyHeader, SourceNoText, SystemIdText) then
-            exit(false);
-        DocumentNo := AssemblyHeader."No.";
-        Released := AssemblyHeader.Status = AssemblyHeader.Status::Released;
-        AddLocation(Locations, AssemblyHeader."Location Code");
-        AssemblyLine.SetRange("Document Type", AssemblyHeader."Document Type");
-        AssemblyLine.SetRange("Document No.", AssemblyHeader."No.");
-        AssemblyLine.SetRange(Type, AssemblyLine.Type::Item);
-        if AssemblyLine.FindSet() then
-            repeat
-                AddLocation(Locations, AssemblyLine."Location Code");
-            until AssemblyLine.Next() = 0;
-        exit(true);
-    end;
-
-    local procedure FindAssemblyHeader(var Argument: Record "Message Argument ori"; var AssemblyHeader: Record "Assembly Header"; SourceNoText: Text; SystemIdText: Text): Boolean
-    var
-        SystemId: Guid;
-        ById: Boolean;
-    begin
-        if not TryReadGuid(Argument, SystemIdText, SystemId, ById) then
-            exit(false);
-        if ById then begin
-            if AssemblyHeader.GetBySystemId(SystemId) and (AssemblyHeader."Document Type" = AssemblyHeader."Document Type"::Order) then begin
-                if (SourceNoText <> '') and (AssemblyHeader."No." <> CopyStr(SourceNoText, 1, MaxStrLen(AssemblyHeader."No."))) then
-                    exit(Conflict(Argument, SourceNoText, SystemIdText));
-                exit(true);
-            end;
-            if (SourceNoText <> '') and AssemblyHeader.Get(AssemblyHeader."Document Type"::Order, CopyStr(SourceNoText, 1, MaxStrLen(AssemblyHeader."No."))) then
-                exit(Conflict(Argument, SourceNoText, SystemIdText));
-            exit(NotFound(Argument, SourceNoText, SystemIdText));
-        end;
-        if AssemblyHeader.Get(AssemblyHeader."Document Type"::Order, CopyStr(SourceNoText, 1, MaxStrLen(AssemblyHeader."No."))) then
             exit(true);
         exit(NotFound(Argument, SourceNoText, SystemIdText));
     end;
@@ -889,6 +850,14 @@ codeunit 10078423 "Whse InvtPick Create Impl ori" implements "Msg Interface ori"
         end;
     end;
 
+    local procedure RefuseAssembly(var Argument: Record "Message Argument ori"; SourceText: Text)
+    var
+        AssemblyLbl: Label 'An inventory pick cannot be created for assembly consumption.', Comment = 'is-IS=Ekki er hægt að stofna birgðatínslu fyrir samsetningarnotkun.';
+        AssemblyNextStepLbl: Label 'Use Warehouse.InventoryMovement.Create.', Comment = 'is-IS=Notaðu Warehouse.InventoryMovement.Create.';
+    begin
+        Argument.AddError("Bifrost Error Code ori"::PreconditionFailed, AssemblyLbl, 'sourceDocument', SourceText, '', AssemblyNextStepLbl);
+    end;
+
     local procedure RequireSourceDocument(var Argument: Record "Message Argument ori")
     var
         MissingLbl: Label 'sourceDocument is required.', Comment = 'is-IS=sourceDocument er nauðsynlegt.';
@@ -908,7 +877,7 @@ codeunit 10078423 "Whse InvtPick Create Impl ori" implements "Msg Interface ori"
     local procedure RefuseSourceDocument(var Argument: Record "Message Argument ori"; SourceText: Text)
     var
         InvalidLbl: Label 'sourceDocument %1 is not a supported inventory pick source.', Comment = '%1 = source document, is-IS=sourceDocument %1 er ekki studd birgðatínsluuppspretta.';
-        InvalidNextStepLbl: Label 'Send Sales Order, Purchase Return Order, Outbound Transfer, Assembly Consumption or Prod. Consumption.', Comment = 'is-IS=Sendu Sales Order, Purchase Return Order, Outbound Transfer, Assembly Consumption eða Prod. Consumption.';
+        InvalidNextStepLbl: Label 'Send Sales Order, Purchase Return Order, Outbound Transfer or Prod. Consumption.', Comment = 'is-IS=Sendu Sales Order, Purchase Return Order, Outbound Transfer eða Prod. Consumption.';
     begin
         Argument.AddError("Bifrost Error Code ori"::InvalidParameter, StrSubstNo(InvalidLbl, SourceText), 'sourceDocument', SourceText, '', InvalidNextStepLbl);
     end;

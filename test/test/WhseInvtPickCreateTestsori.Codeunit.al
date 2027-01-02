@@ -1,11 +1,15 @@
 namespace Origo.Bifrost.Warehouse.Test;
 
+using Microsoft.Assembly.Document;
+using Microsoft.Inventory.Journal;
 using Microsoft.Inventory.Item;
 using Microsoft.Inventory.Location;
 using Microsoft.Inventory.Setup;
 using Microsoft.Sales.Customer;
 using Microsoft.Sales.Document;
 using Microsoft.Warehouse.Activity;
+using Microsoft.Inventory.BOM;
+using Microsoft.Warehouse.Structure;
 using Origo.Bifrost;
 using Origo.Bifrost.Warehouse;
 using System.TestLibraries.Utilities;
@@ -24,6 +28,7 @@ codeunit 97085 "Whse InvtPick Create Tests ori"
         LibrarySales: Codeunit "Library - Sales";
         LibraryUtility: Codeunit "Library - Utility";
         LibraryWarehouse: Codeunit "Library - Warehouse";
+        LibraryAssembly: Codeunit "Library - Assembly";
         NotReleasedNextStepTxt: Label 'Release the document with Sales.Document.Release, or post the document directly.', Locked = true;
         ShipmentNextStepTxt: Label 'Use Warehouse.Shipment.Create and Warehouse.Pick.Create instead.', Locked = true;
         ExistsNextStepTxt: Label 'Use Warehouse.InventoryPick.Post for the existing inventory pick.', Locked = true;
@@ -232,6 +237,73 @@ codeunit 97085 "Whse InvtPick Create Tests ori"
         ResponseJson := TempArgument.GetResponseJson();
         Assert.AreEqual('PermissionDenied', TextValue(ResponseJson, 'code'), 'The denial must use PermissionDenied.');
         ContractAssert.AssertPermissionNextSteps(MessageTypeInterface, 'Ask an administrator to give you a permission set with these rights.', 'Biddu stjórnanda um að úthluta þér heimildasetti með þessum heimildum.');
+    end;
+
+    /// <summary>A released assembly order is refused with the message type to use, in English and Icelandic (#245).</summary>
+    [Test]
+    procedure Create_AssemblyConsumption_IsRefused()
+    var
+        Location: Record Location;
+        ComponentItem: Record Item;
+        AssemblyHeader: Record "Assembly Header";
+        Helper: Codeunit "Whse Receipt Test Helper ori";
+        ResponseJson: JsonObject;
+        Request: Text;
+        NextStep: Text;
+        Language: Integer;
+        Index: Integer;
+    begin
+        PrepareAssemblyOrder(Location, ComponentItem, AssemblyHeader, "Asm. Consump. Whse. Handling"::"Inventory Movement", true);
+        Request := '{"sourceDocument":"Assembly Consumption","sourceNo":"' + AssemblyHeader."No." + '"}';
+
+        for Index := 1 to 2 do begin
+            Language := 1033;
+            NextStep := 'Use Warehouse.InventoryMovement.Create.';
+            if Index = 2 then begin
+                Language := 1039;
+                NextStep := 'Notaðu Warehouse.InventoryMovement.Create.';
+            end;
+            Assert.IsTrue(Helper.RunMessageInLanguage(Enum::"Message Type ori"::"Warehouse.InventoryPick.Create", '', Request, ResponseJson, Language), 'The response should be JSON.');
+            Assert.AreEqual('PreconditionFailed', TextValue(ResponseJson, 'code'), ResponseText(ResponseJson));
+            Assert.AreEqual('sourceDocument', TextValue(ResponseJson, 'parameter'), ResponseText(ResponseJson));
+            Assert.AreEqual(NextStep, TextValue(ResponseJson, 'nextStep'), ResponseText(ResponseJson));
+        end;
+        Assert.AreEqual(0, CountPicks(AssemblyHeader."No."), 'No inventory pick is created.');
+
+        // The refusal comes before the order is looked up.
+        Run('{"sourceDocument":"Assembly Consumption","sourceNo":"NOORDER"}', '', ResponseJson);
+        Assert.AreEqual('PreconditionFailed', TextValue(ResponseJson, 'code'), ResponseText(ResponseJson));
+    end;
+
+    local procedure PrepareAssemblyOrder(var Location: Record Location; var ComponentItem: Record Item; var AssemblyHeader: Record "Assembly Header"; Handling: Enum "Asm. Consump. Whse. Handling"; WithBins: Boolean)
+    var
+        ParentItem: Record Item;
+        Bin: Record Bin;
+        AssemblyLine: Record "Assembly Line";
+        ItemJournalLine: Record "Item Journal Line";
+        ReleaseAssembly: Codeunit "Release Assembly Document";
+        ShipmentHelper: Codeunit "Whse Shipment Test Helper ori";
+    begin
+        LibraryWarehouse.CreateLocationWMS(Location, WithBins, false, true, false, false);
+        EnsureInventoryPickNos();
+        ShipmentHelper.RegisterCurrentUserAsWarehouseEmployee(Location.Code);
+        LibraryInventory.CreateItem(ComponentItem);
+        LibraryInventory.CreateItem(ParentItem);
+        if WithBins then
+            LibraryWarehouse.CreateBin(Bin, Location.Code, 'ASM', '', '');
+        // Set directly so that every combination asked for in #245 can be set up.
+        Location."Asm. Consump. Whse. Handling" := Handling;
+        Location."To-Assembly Bin Code" := Bin.Code;
+        Location.Modify(false);
+        LibraryInventory.CreateItemJournalLineInItemTemplate(ItemJournalLine, ComponentItem."No.", Location.Code, Bin.Code, 5);
+        LibraryInventory.PostItemJournalLine(ItemJournalLine."Journal Template Name", ItemJournalLine."Journal Batch Name");
+        LibraryAssembly.CreateAssemblyHeader(AssemblyHeader, WorkDate() + 1, ParentItem."No.", Location.Code, 1, '');
+        LibraryAssembly.CreateAssemblyLine(AssemblyHeader, AssemblyLine, "BOM Component Type"::Item, ComponentItem."No.", ComponentItem."Base Unit of Measure", 2, 1, '');
+        AssemblyLine.Validate("Location Code", Location.Code);
+        if WithBins then
+            AssemblyLine.Validate("Bin Code", Bin.Code);
+        AssemblyLine.Modify(true);
+        ReleaseAssembly.Run(AssemblyHeader);
     end;
 
     local procedure PrepareSalesOrder(var Location: Record Location; var Item: Record Item; var SalesHeader: Record "Sales Header"; ReleaseDocument: Boolean)

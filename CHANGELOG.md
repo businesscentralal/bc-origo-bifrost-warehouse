@@ -2,6 +2,10 @@
 
 ## [28.3.6.0] - Unreleased
 
+- #243: `Warehouse.InventoryPutAway.Post` posts a line sent without `binCode`, with an empty one or with null with the bin that is on the line, also at a location without bins. Until now the call was refused with `InvalidLine` for a bin with no name.
+- #231: `Warehouse.InventoryMovement.Create` refuses `lines` together with `sourceNo` or `systemId` with `ConflictingIdentifiers`. Until now the identifier was ignored and a movement was created from the lines.
+- #234: `Warehouse.Movement.Create` refuses a line with the same bin in `fromBin` and `toBin` with `InvalidLine`, as `Warehouse.InventoryMovement.Create` does. Until now it created a movement that moved nothing.
+- #245: `Warehouse.InventoryPick.Create` answers `PreconditionFailed` for `Assembly Consumption`, with the next step to use `Warehouse.InventoryMovement.Create`. The value is no longer listed as a supported source; Business Central makes no inventory pick for an assembly order. No new object IDs.
 - #237: The help of `Warehouse.Receipt.Post`, `Warehouse.Shipment.Post`, `Warehouse.Receipt.PreviewPost`, `Warehouse.Pick.Register` and `Warehouse.Putaway.Register` describes the fields inside `postedDocuments`, `lines`, `sourceDocuments`, `predictedNumbers`, `shipmentLines` and `receiptLines`. The answers are unchanged. No new object IDs.
 
 - #238: `Warehouse.InternalPick.Create` and `Warehouse.InternalPutaway.Create` answer `documentStatus` and `activityType` as English names in every language, so `activityType` can be sent on to `Warehouse.Activity.Get`. No new object IDs.

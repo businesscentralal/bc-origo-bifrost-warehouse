@@ -104,7 +104,7 @@ codeunit 97054 "Whse PhysInvt Reg Tests ori"
         JournalLine: Record "Warehouse Journal Line";
         RequestText: Text;
         LineNo: Integer;
-        LinesTok: Label ',"lines":[{"lineNo":%1,"qtyPhysInventory":1},{"lineNo":%1,"qtyPhysInventory":2}],"expectedCount":2', Locked = true;
+        LinesTok: Label ',"lines":[{"lineNo":%1,"qtyPhysInventory":1},{"lineNo":%1,"qtyPhysInventory":2}],"expectedCount":1', Locked = true;
     begin
         LineNo := CalculateCount(Location, Item, Bin, JournalBatch);
         RequestText := BatchKeys(JournalBatch, StrSubstNo(LinesTok, Format(LineNo, 0, 9)));

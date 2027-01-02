@@ -109,7 +109,7 @@ codeunit 10078442 "Whse Activity Assign Impl ori" implements "Msg Interface ori"
         ActivitiesParameter := ContractMgt.Parameter('activities', 'array', true, 'The warehouse activities to assign.');
         ActivitiesParameter.Add('children', Children);
         Parameters.Add(ActivitiesParameter);
-        Parameters.Add(ContractMgt.Parameter('assignedUserId', 'string', true, 'A warehouse employee at the location of each activity. An empty string unassigns.'));
+        Parameters.Add(ContractMgt.Parameter('assignedUserId', 'string', true, 'A warehouse employee at the location of each activity. Only a zero-length string unassigns; null, an omitted value or whitespace-only text is refused.'));
         Parameters.Add(ContractMgt.Parameter('sortingMethod', 'string', false, 'Warehouse activity sorting method. Re-sorts the lines. ' + Parts.ActivitySortingMethods()));
         Parameters.Add(ContractMgt.Parameter('dueDate', 'date', false, 'Due date set on every line of each activity.'));
         exit(true);
@@ -139,7 +139,7 @@ codeunit 10078442 "Whse Activity Assign Impl ori" implements "Msg Interface ori"
         Values: Codeunit "Whse Msg Values ori";
         Parts: Codeunit "Whse Contract Parts ori";
     begin
-        Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::MissingParameter, 'activities, assignedUserId or an activity identifier is missing, or an activity number exists for more than one type.', MissingNextStep());
+        Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::MissingParameter, 'activities, assignedUserId or an activity identifier is missing, assignedUserId is null or whitespace-only text, or an activity number exists for more than one type.', MissingNextStep());
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::InvalidParameter, 'activityType is not a warehouse activity type, or sortingMethod is not a sorting method.', Parts.SortingMethodNextStep());
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::InvalidParameterFormat, 'A value has the wrong JSON type, dueDate is not a date or systemId is not a GUID.', FormatNextStep());
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::UnknownParameter, 'The request or an activity contains a key this type does not accept.', UnknownNextStep());
@@ -227,7 +227,7 @@ codeunit 10078442 "Whse Activity Assign Impl ori" implements "Msg Interface ori"
     procedure GetNotes(var Notes: Text): Boolean
     begin
         Notes := 'Any warehouse employee at the location of the activity can be assigned, not only the caller. The user must have a warehouse employee row for that location; otherwise Business Central refuses the value and the call answers PreconditionFailed with its reason. ' +
-            'An empty assignedUserId unassigns the activities and clears the assignment date. The assignment date is set to today when a user is assigned. ' +
+            'Only a zero-length assignedUserId string unassigns the activities and clears the assignment date. Null, an omitted value or whitespace-only text is refused without changing the activities. Spaces around a user ID are accepted. The assignment date is set to today when a user is assigned. ' +
             'sortingMethod re-sorts the lines the same way as changing it on the activity. dueDate is set on every line of each activity. ' +
             'Each activity is named with activityType and activityNo, or with systemId. Problems found before anything is written are answered together as MultipleErrors. ' +
             'All or nothing: when Business Central refuses a value for one activity, no activity is changed. ' +
@@ -256,6 +256,7 @@ codeunit 10078442 "Whse Activity Assign Impl ori" implements "Msg Interface ori"
         RequestValueReader: Codeunit "Request Value Reader ori";
         RequestJson: JsonObject;
         ActivityJson: JsonObject;
+        UserToken: JsonToken;
         Payload: JsonObject;
         Result: JsonObject;
         Activities: JsonArray;
@@ -297,9 +298,13 @@ codeunit 10078442 "Whse Activity Assign Impl ori" implements "Msg Interface ori"
         Context.ReadText(RequestJson, 'sortingMethod', 50, Argument, SortingText, SortingPresent, 'sortingMethod');
         Context.ReadDate(RequestJson, 'dueDate', Argument, DueDate, DuePresent, 'dueDate');
         Values.ReadArray(RequestJson, 'activities', Argument, Activities, ActivitiesPresent);
-        // An empty string is a value here: it unassigns.
-        if not UserPresent and RequestJson.Contains('assignedUserId') and not Argument.HasCollectedErrors() then
-            UserPresent := true;
+        // Only a zero-length string unassigns; null and whitespace behave like an omitted value.
+        if UserPresent and (UserText.Trim() = '') then
+            UserPresent := false;
+        if not UserPresent and RequestJson.Get('assignedUserId', UserToken) and not Argument.HasCollectedErrors() then
+            if UserToken.IsValue() then
+                if not UserToken.AsValue().IsNull() then
+                    UserPresent := StrLen(UserToken.AsValue().AsText()) = 0;
         if not UserPresent and not Argument.HasCollectedErrors() then
             Argument.AddError("Bifrost Error Code ori"::MissingParameter, UserMissingLbl, 'assignedUserId', '', '', MissingNextStep());
         if UserPresent and RequestValueReader.IsFieldWriteRestricted(Database::"Warehouse Activity Header", ActivityHeader.FieldNo("Assigned User ID")) then

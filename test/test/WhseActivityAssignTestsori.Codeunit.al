@@ -215,6 +215,216 @@ codeunit 97008 "Whse Activity Assign Tests ori"
         Helper.ExpectError(ResponseJson, 'MissingParameter', 'Send the missing value; Help.Implementation.Get lists the parameters.');
     end;
 
+    /// <summary>#235: missing, null and whitespace preserve the assigned user and date in both languages.</summary>
+    [Test]
+    procedure Assign_MissingNullWhitespace_RefusedInBothLanguages()
+    begin
+        AssertMissingAssignment(GlobalLanguage(), false);
+    end;
+
+    /// <summary>#235: a closed assigned-user field does not turn missing or null into PermissionDenied.</summary>
+    [Test]
+    procedure Assign_MissingNullWhitespace_ClosedFieldStillMissing()
+    begin
+        AssertMissingAssignment(GlobalLanguage(), true);
+    end;
+
+    /// <summary>#235: an earlier collected error is the same with the user omitted, null or whitespace.</summary>
+    [Test]
+    procedure Assign_NullWithEarlierError_MatchesOmitted()
+    begin
+        AssertEarlierError(GlobalLanguage());
+    end;
+
+    /// <summary>#235: only a zero-length text unassigns and clears the assignment date, in both languages.</summary>
+    [Test]
+    procedure Assign_EmptyText_UnassignsInBothLanguages()
+    begin
+        AssertEmptyUnassigns(GlobalLanguage());
+    end;
+
+    /// <summary>#235: padded user IDs still assign, and null optional values remain unsent.</summary>
+    [Test]
+    procedure Assign_PaddedUserAndOptionalNulls_WorkInBothLanguages()
+    begin
+        AssertPaddedUser(GlobalLanguage());
+    end;
+
+    /// <summary>#235: invalid JSON user types retain their format refusal rather than becoming unassignments.</summary>
+    [Test]
+    procedure Assign_InvalidUserTypes_RefusedInBothLanguages()
+    begin
+        AssertInvalidUserTypes(GlobalLanguage());
+    end;
+
+    local procedure AssertMissingAssignment(LanguageId: Integer; CloseField: Boolean)
+    var
+        ActivityHeader: Record "Warehouse Activity Header";
+        RequestJson: JsonObject;
+        MissingResponse: JsonObject;
+        ResponseJson: JsonObject;
+        NullValue: JsonValue;
+        PickNo: Code[20];
+        Employee: Code[50];
+        AssignmentDate: Date;
+    begin
+        PrepareAssignedPick(PickNo, Employee, AssignmentDate);
+        if CloseField then
+            Helper.CloseFieldForWrite(Database::"Warehouse Activity Header", ActivityHeader.FieldNo("Assigned User ID"));
+        RequestJson.ReadFrom(StrSubstNo(AssignRequest3Lbl, PickNo));
+        MissingResponse := SendInLanguage(RequestJson, LanguageId);
+        NullValue.SetValueToNull();
+        RequestJson.Add('assignedUserId', NullValue);
+        ResponseJson := SendInLanguage(RequestJson, LanguageId);
+        AssertAssignmentUnchanged(PickNo, Employee, AssignmentDate);
+        AssertSameRefusal(MissingResponse, ResponseJson, 'MissingParameter');
+        RequestJson.Replace('assignedUserId', ' ');
+        ResponseJson := SendInLanguage(RequestJson, LanguageId);
+        if CloseField then
+            Helper.OpenFieldForWrite(Database::"Warehouse Activity Header", ActivityHeader.FieldNo("Assigned User ID"));
+        AssertSameRefusal(MissingResponse, ResponseJson, 'MissingParameter');
+        AssertAssignmentUnchanged(PickNo, Employee, AssignmentDate);
+        Assert.AreEqual('assignedUserId', Helper.TextValue(ResponseJson, 'parameter'), 'The missing parameter is named.');
+        if LanguageId = 1039 then begin
+            Assert.AreEqual('assignedUserId er nauðsynlegt; sendu tóman streng til að afturkalla úthlutun.', Helper.TextValue(ResponseJson, 'error'), 'The existing Icelandic refusal is retained.');
+            Assert.AreEqual('Sendu gildið sem vantar; Help.Implementation.Get sýnir viðföngin.', Helper.TextValue(ResponseJson, 'nextStep'), 'The existing Icelandic next step is retained.');
+        end else begin
+            Assert.AreEqual('assignedUserId is required; send an empty string to unassign.', Helper.TextValue(ResponseJson, 'error'), 'The existing English refusal is retained.');
+            Assert.AreEqual('Send the missing value; Help.Implementation.Get lists the parameters.', Helper.TextValue(ResponseJson, 'nextStep'), 'The existing English next step is retained.');
+        end;
+    end;
+
+    local procedure AssertEarlierError(LanguageId: Integer)
+    var
+        RequestJson: JsonObject;
+        MissingResponse: JsonObject;
+        NullValue: JsonValue;
+        PickNo: Code[20];
+        Employee: Code[50];
+        AssignmentDate: Date;
+    begin
+        PrepareAssignedPick(PickNo, Employee, AssignmentDate);
+        RequestJson.ReadFrom(StrSubstNo(AssignRequest3Lbl, PickNo));
+        RequestJson.Add('colour', 'red');
+        MissingResponse := SendInLanguage(RequestJson, LanguageId);
+        NullValue.SetValueToNull();
+        RequestJson.Add('assignedUserId', NullValue);
+        AssertSameRefusal(MissingResponse, SendInLanguage(RequestJson, LanguageId), 'UnknownParameter');
+        RequestJson.Replace('assignedUserId', ' ');
+        AssertSameRefusal(MissingResponse, SendInLanguage(RequestJson, LanguageId), 'UnknownParameter');
+        AssertAssignmentUnchanged(PickNo, Employee, AssignmentDate);
+    end;
+
+    local procedure AssertEmptyUnassigns(LanguageId: Integer)
+    var
+        ActivityHeader: Record "Warehouse Activity Header";
+        RequestJson: JsonObject;
+        PickNo: Code[20];
+        Employee: Code[50];
+        AssignmentDate: Date;
+    begin
+        PrepareAssignedPick(PickNo, Employee, AssignmentDate);
+        RequestJson.ReadFrom(AssignRequest(PickNo, '', ''));
+        Helper.AssertSuccess(SendInLanguage(RequestJson, LanguageId));
+        ActivityHeader.Get(ActivityHeader.Type::Pick, PickNo);
+        Assert.AreEqual('', ActivityHeader."Assigned User ID", 'An empty text unassigns.');
+        Assert.AreEqual(0D, ActivityHeader."Assignment Date", 'An empty text clears the date.');
+    end;
+
+    local procedure AssertPaddedUser(LanguageId: Integer)
+    var
+        ActivityHeader: Record "Warehouse Activity Header";
+        ActivityLine: Record "Warehouse Activity Line";
+        RequestJson: JsonObject;
+        NullValue: JsonValue;
+        PickNo: Code[20];
+        Employee: Code[50];
+        DueDateBefore: Date;
+        SortingBefore: Enum "Whse. Activity Sorting Method";
+    begin
+        PickNo := CreatePick();
+        Employee := CreateEmployee(Location.Code);
+        ActivityHeader.Get(ActivityHeader.Type::Pick, PickNo);
+        SortingBefore := ActivityHeader."Sorting Method";
+        Helper.FindLine(Enum::"Warehouse Activity Type"::Pick, PickNo, Enum::"Warehouse Action Type"::Take, ActivityLine);
+        DueDateBefore := CalcDate('<+5D>', WorkDate());
+        ActivityLine."Due Date" := DueDateBefore;
+        ActivityLine.Modify(false);
+        RequestJson.ReadFrom(AssignRequest(PickNo, ' ' + Employee + ' ', ''));
+        NullValue.SetValueToNull();
+        RequestJson.Add('sortingMethod', NullValue);
+        RequestJson.Add('dueDate', NullValue);
+        Helper.AssertSuccess(SendInLanguage(RequestJson, LanguageId));
+        ActivityHeader.Get(ActivityHeader.Type::Pick, PickNo);
+        Assert.AreEqual(Employee, ActivityHeader."Assigned User ID", 'Spaces around a valid user are still accepted.');
+        Assert.AreEqual(Today(), ActivityHeader."Assignment Date", 'Assigning sets today.');
+        Assert.AreEqual(SortingBefore, ActivityHeader."Sorting Method", 'Null sorting is not sent.');
+        ActivityLine.Get(ActivityLine."Activity Type", ActivityLine."No.", ActivityLine."Line No.");
+        Assert.AreEqual(DueDateBefore, ActivityLine."Due Date", 'Null due date is not sent.');
+    end;
+
+    local procedure AssertInvalidUserTypes(LanguageId: Integer)
+    var
+        RequestJson: JsonObject;
+        InvalidValues: JsonArray;
+        InvalidValue: JsonToken;
+        ResponseJson: JsonObject;
+        PickNo: Code[20];
+        Employee: Code[50];
+        AssignmentDate: Date;
+    begin
+        PrepareAssignedPick(PickNo, Employee, AssignmentDate);
+        RequestJson.ReadFrom(StrSubstNo(AssignRequest3Lbl, PickNo));
+        InvalidValues.ReadFrom('[1,true,{},[]]');
+        foreach InvalidValue in InvalidValues do begin
+            RequestJson.Remove('assignedUserId');
+            RequestJson.Add('assignedUserId', InvalidValue);
+            ResponseJson := SendInLanguage(RequestJson, LanguageId);
+            Helper.ExpectError(ResponseJson, 'InvalidParameterFormat', '');
+            Assert.AreEqual('assignedUserId', Helper.TextValue(ResponseJson, 'parameter'), 'The invalid user is named.');
+            AssertAssignmentUnchanged(PickNo, Employee, AssignmentDate);
+        end;
+    end;
+
+    local procedure PrepareAssignedPick(var PickNo: Code[20]; var Employee: Code[50]; var AssignmentDate: Date)
+    var
+        ActivityHeader: Record "Warehouse Activity Header";
+    begin
+        PickNo := CreatePick();
+        Employee := CreateEmployee(Location.Code);
+        Helper.AssertSuccess(Send(AssignRequest(PickNo, Employee, '')));
+        ActivityHeader.Get(ActivityHeader.Type::Pick, PickNo);
+        AssignmentDate := CalcDate('<-2D>', Today());
+        ActivityHeader."Assignment Date" := AssignmentDate;
+        ActivityHeader.Modify(false);
+    end;
+
+    local procedure AssertAssignmentUnchanged(PickNo: Code[20]; Employee: Code[50]; AssignmentDate: Date)
+    var
+        ActivityHeader: Record "Warehouse Activity Header";
+    begin
+        ActivityHeader.Get(ActivityHeader.Type::Pick, PickNo);
+        Assert.AreEqual(Employee, ActivityHeader."Assigned User ID", 'The assigned user is unchanged.');
+        Assert.AreEqual(AssignmentDate, ActivityHeader."Assignment Date", 'The assignment date is unchanged.');
+    end;
+
+    local procedure AssertSameRefusal(Expected: JsonObject; Actual: JsonObject; ExpectedCode: Text)
+    begin
+        Helper.ExpectError(Expected, ExpectedCode, '');
+        Helper.ExpectError(Actual, ExpectedCode, '');
+        Assert.AreEqual(Helper.TextValue(Expected, 'error'), Helper.TextValue(Actual, 'error'), 'The refusal text matches omission.');
+        Assert.AreEqual(Helper.TextValue(Expected, 'parameter'), Helper.TextValue(Actual, 'parameter'), 'The parameter matches omission.');
+        Assert.AreEqual(Helper.TextValue(Expected, 'nextStep'), Helper.TextValue(Actual, 'nextStep'), 'The next step matches omission.');
+    end;
+
+    local procedure SendInLanguage(RequestJson: JsonObject; LanguageId: Integer): JsonObject
+    var
+        RequestText: Text;
+    begin
+        RequestJson.WriteTo(RequestText);
+        exit(Helper.RunTypeInLanguage(Enum::"Message Type ori"::"Warehouse.Activity.Assign", '', RequestText, LanguageId));
+    end;
+
     local procedure CreatePick(): Code[20]
     begin
         Helper.SkipCommittedGuidAccounts();

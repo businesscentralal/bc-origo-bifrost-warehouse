@@ -2,6 +2,10 @@
 
 ## [28.3.6.0] - Unreleased
 
+- #243: `Warehouse.InventoryPutAway.Post` posts a line sent without `binCode`, with an empty one or with null with the bin that is on the line, also at a location without bins. Until now the call was refused with `InvalidLine` for a bin with no name.
+- #231: `Warehouse.InventoryMovement.Create` refuses `lines` together with `sourceNo` or `systemId` with `ConflictingIdentifiers`. Until now the identifier was ignored and a movement was created from the lines.
+- #234: `Warehouse.Movement.Create` refuses a line with the same bin in `fromBin` and `toBin` with `InvalidLine`, as `Warehouse.InventoryMovement.Create` does. Until now it created a movement that moved nothing.
+- #245: `Warehouse.InventoryPick.Create` answers `PreconditionFailed` for `Assembly Consumption`, with the next step to use `Warehouse.InventoryMovement.Create`. The value is no longer listed as a supported source; Business Central makes no inventory pick for an assembly order. No new object IDs.
 - #227: An array or an object sent where a message type expects true or false, a number or text is refused with `InvalidParameterFormat`, the parameter name and a next step, and nothing is written. Until now `Warehouse.Location.Get` and the other types that share its value readers, `Warehouse.Bin.Get` and `Warehouse.Bin.Create`, and the optional values of `Warehouse.Pick.Create`, `Warehouse.Putaway.Create`, `Warehouse.Receipt.Create` and `Warehouse.Shipment.Create` answered a raw conversion error. Omitted values, null, true and false work as before. No new object IDs.
 
 - #225: `Warehouse.Document.Update` tells the caller to leave a field out when an administrator has closed it to writes. It no longer asks for `BIFROST Full ori`, which does not open the field. The help of `Warehouse.Document.Update` and `Warehouse.Activity.Assign` now lists a closed field and missing table rights as two errors, each with its own next step. No new object IDs.

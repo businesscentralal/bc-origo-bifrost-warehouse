@@ -3513,6 +3513,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Sendu itemNo, quantity, fromBin og toBin á hverri línu.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse InvtMove Create Impl ori - Method ReadOneLine - NamedType MissingNextStepLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 301136191 - Method 1716073138 - NamedType 3964750511" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send lines or %1, not both.</source>
+          <target>Sendu línur eða %1, ekki bæði.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter name, is-IS=Sendu línur eða %1, ekki bæði.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse InvtMove Create Impl ori - Method RefuseIdentifierWithLines - NamedType WithLinesLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 301136191 - Method 4249134667 - NamedType 2174691427" size-unit="char" translate="yes" xml:space="preserve">
           <source>Quantity must be greater than zero.</source>
           <target>Magn verður að vera stærra en núll.</target>
@@ -4035,6 +4041,18 @@
           <note from="Developer" annotates="general" priority="2">%1 = source document, is-IS=Upprunaskjal %1 er ekki stutt.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse InvtPick Create Impl ori - Method ParseSourceDocument - NamedType UnsupportedErr</note>
         </trans-unit>
+        <trans-unit id="Codeunit 656571471 - Method 857721000 - NamedType 1211671992" size-unit="char" translate="yes" xml:space="preserve">
+          <source>An inventory pick cannot be created for assembly consumption.</source>
+          <target>Ekki er hægt að stofna birgðatínslu fyrir samsetningarnotkun.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Ekki er hægt að stofna birgðatínslu fyrir samsetningarnotkun.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse InvtPick Create Impl ori - Method RefuseAssembly - NamedType AssemblyLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 656571471 - Method 857721000 - NamedType 2881892251" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Use Warehouse.InventoryMovement.Create.</source>
+          <target>Notaðu Warehouse.InventoryMovement.Create.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Notaðu Warehouse.InventoryMovement.Create.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse InvtPick Create Impl ori - Method RefuseAssembly - NamedType AssemblyNextStepLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 656571471 - Method 861914054 - NamedType 3879076534" size-unit="char" translate="yes" xml:space="preserve">
           <source>The source document is not released, or the location does not require pick.</source>
           <target>Upprunaskjalið er ekki staðfest, eða staðsetningin krefst ekki tínslu.</target>
@@ -4066,9 +4084,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse InvtPick Create Impl ori - Method RefuseSourceDocument - NamedType InvalidLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 656571471 - Method 1042629204 - NamedType 1224751234" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Send Sales Order, Purchase Return Order, Outbound Transfer, Assembly Consumption or Prod. Consumption.</source>
-          <target>Sendu Sales Order, Purchase Return Order, Outbound Transfer, Assembly Consumption eða Prod. Consumption.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Sendu Sales Order, Purchase Return Order, Outbound Transfer, Assembly Consumption eða Prod. Consumption.</note>
+          <source>Send Sales Order, Purchase Return Order, Outbound Transfer or Prod. Consumption.</source>
+          <target>Sendu Sales Order, Purchase Return Order, Outbound Transfer eða Prod. Consumption.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu Sales Order, Purchase Return Order, Outbound Transfer eða Prod. Consumption.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse InvtPick Create Impl ori - Method RefuseSourceDocument - NamedType InvalidNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 656571471 - Method 2054439282 - NamedType 1773691126" size-unit="char" translate="yes" xml:space="preserve">
@@ -5642,6 +5660,18 @@
           <target>Sendu magn sem er stærra en núll.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Sendu magn sem er stærra en núll.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Movement Create Impl ori - Method RefuseQuantity - NamedType QuantityNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 296295310 - Method 3001857367 - NamedType 3962046788" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Line %1 uses the same fromBin and toBin.</source>
+          <target>Lína %1 notar sama fromBin og toBin.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = line position in the request, counted from 1, is-IS=Lína %1 notar sama fromBin og toBin.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Movement Create Impl ori - Method RefuseSameBin - NamedType SameLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 296295310 - Method 3001857367 - NamedType 232354367" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send a toBin that is different from fromBin.</source>
+          <target>Sendu toBin sem er annað en fromBin.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu toBin sem er annað en fromBin.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Whse Movement Create Impl ori - Method RefuseSameBin - NamedType SameNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 296295310 - Method 2054439282 - NamedType 1773691126" size-unit="char" translate="yes" xml:space="preserve">
           <source>The key %1 is not a parameter of this message type.</source>

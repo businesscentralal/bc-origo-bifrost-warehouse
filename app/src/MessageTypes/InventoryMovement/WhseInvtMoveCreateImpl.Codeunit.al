@@ -142,8 +142,8 @@ codeunit 10078427 "Whse InvtMove Create Impl ori" implements "Msg Interface ori"
     begin
         Parameters.Add(ContractMgt.Parameter('locationCode', 'string', false, 'Location with bins and without directed put-away and pick. Required for inline lines when subject is empty.'));
         Parameters.Add(ContractMgt.Parameter('sourceDocument', 'string', false, 'Assembly Consumption. Required when lines are omitted.'));
-        Parameters.Add(ContractMgt.Parameter('sourceNo', 'string', false, 'Assembly order number. Required when sourceDocument is sent and systemId and subject are empty.'));
-        Parameters.Add(ContractMgt.Parameter('systemId', 'string', false, 'Assembly order SystemId. Used only with sourceDocument.'));
+        Parameters.Add(ContractMgt.Parameter('sourceNo', 'string', false, 'Assembly order number. Required when sourceDocument is sent and systemId and subject are empty. Refused together with lines.'));
+        Parameters.Add(ContractMgt.Parameter('systemId', 'string', false, 'Assembly order SystemId. Used only with sourceDocument. Refused together with lines.'));
         LinesParameter := ContractMgt.Parameter('lines', 'array', false, 'Inline lines. Required when sourceDocument is omitted.');
         LineChildren.Add(ContractMgt.Parameter('itemNo', 'string', true, 'Item number on an inline line.'));
         LineChildren.Add(ContractMgt.Parameter('variantCode', 'string', false, 'Item variant. Optional.'));
@@ -210,7 +210,7 @@ codeunit 10078427 "Whse InvtMove Create Impl ori" implements "Msg Interface ori"
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::InvalidParameterFormat, 'A value has the wrong JSON type or is too long.', 'Send text for codes and numbers for quantities.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::InvalidParameter, 'sourceDocument is not Assembly Consumption, or a quantity is not greater than zero.', 'Send Assembly Consumption, or a quantity greater than zero.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::UnknownParameter, 'The request contains a key this type does not accept.', UnknownParameterNextStepLbl);
-        AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::ConflictingIdentifiers, 'Two identifiers name different locations or documents, or lines and a source document were both sent.', 'Send inline lines or one assembly order, not both.');
+        AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::ConflictingIdentifiers, 'Two identifiers name different locations or documents, or lines were sent together with sourceDocument, sourceNo or systemId.', 'Send inline lines or one assembly order, not both.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot create an inventory movement.', Parts.HelpRightsNextStep());
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::MultipleErrors, 'More than one line failed validation.', 'Correct every listed line and send the request again. Nothing was written.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::BusinessCentralError, 'Business Central rejected the movement.', 'Read the returned text and correct the bins or the assembly order.');
@@ -296,7 +296,7 @@ codeunit 10078427 "Whse InvtMove Create Impl ori" implements "Msg Interface ori"
     /// <returns>True. The notes hold edge cases for consultants.</returns>
     procedure GetNotes(var Notes: Text): Boolean
     begin
-        Notes := 'Send inline lines or sourceDocument Assembly Consumption, never both. The type works at a location with bins and without directed put-away and pick; a directed location is refused, use Warehouse.Movement.Create there. ' +
+        Notes := 'Send inline lines or sourceDocument Assembly Consumption, never both. lines together with sourceNo or systemId is refused with ConflictingIdentifiers; an empty or null value counts as not sent. The type works at a location with bins and without directed put-away and pick; a directed location is refused, use Warehouse.Movement.Create there. ' +
             'Inline lines are checked together: the item, variant, unit of measure and both bins must exist at the location, quantity must be greater than zero, fromBin and toBin must differ, and the from-bin must hold at least the quantity in the item base unit. ' +
             'If any line fails, every problem is listed and nothing is written. Business Central then creates the movement from the lines. ' +
             'With an assembly order, the order must be released and the location must have assembly consumption warehouse handling set to inventory movement. If locationCode is sent it must be the location of the order. If creation fails, the header and lines are rolled back. ' +
@@ -480,7 +480,8 @@ codeunit 10078427 "Whse InvtMove Create Impl ori" implements "Msg Interface ori"
             exit;
         end;
         if HasLines then begin
-            LinesMode := true;
+            RefuseIdentifierWithLines(RequestJson, Argument, BothNextStepLbl);
+            LinesMode := not Argument.HasCollectedErrors();
             exit;
         end;
         if not IsAssemblyConsumption(SourceText) then begin
@@ -488,6 +489,28 @@ codeunit 10078427 "Whse InvtMove Create Impl ori" implements "Msg Interface ori"
             exit;
         end;
         SourceMode := true;
+    end;
+
+    local procedure RefuseIdentifierWithLines(RequestJson: JsonObject; var Argument: Record "Message Argument ori"; NextStep: Text)
+    var
+        Readers: Codeunit "Whse Write Context ori";
+        SourceNoText: Text;
+        SystemIdText: Text;
+        SourceNoPresent: Boolean;
+        SystemIdPresent: Boolean;
+        WithLinesLbl: Label 'Send lines or %1, not both.', Comment = '%1 = parameter name, is-IS=Sendu línur eða %1, ekki bæði.';
+    begin
+        // The identifiers name an assembly order; lines say what to move, so they would be ignored (#231).
+        if not Readers.ReadText(RequestJson, 'sourceNo', 20, Argument, SourceNoText, SourceNoPresent, 'sourceNo') then
+            exit;
+        if SourceNoPresent then begin
+            Argument.AddError("Bifrost Error Code ori"::ConflictingIdentifiers, StrSubstNo(WithLinesLbl, 'sourceNo'), 'sourceNo', SourceNoText, '', NextStep);
+            exit;
+        end;
+        if not Readers.ReadText(RequestJson, 'systemId', 50, Argument, SystemIdText, SystemIdPresent, 'systemId') then
+            exit;
+        if SystemIdPresent then
+            Argument.AddError("Bifrost Error Code ori"::ConflictingIdentifiers, StrSubstNo(WithLinesLbl, 'systemId'), 'systemId', SystemIdText, '', NextStep);
     end;
 
     local procedure TryResolveLocation(RequestJson: JsonObject; var Argument: Record "Message Argument ori"; var LocationCode: Code[10]): Boolean

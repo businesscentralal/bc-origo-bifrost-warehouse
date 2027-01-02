@@ -129,8 +129,8 @@ codeunit 10078407 "Whse Shipment Post Impl ori" implements "Msg Interface ori", 
         Fields.Add(ContractMgt.ResponseField('invoice', 'boolean', 'Whether the invoice pass was requested.'));
         Fields.Add(ContractMgt.ResponseField('postedWhseShipmentNo', 'string', 'Posted Warehouse Shipment number when available.'));
         Fields.Add(ContractMgt.ResponseField('postedWhseShipmentSystemId', 'string', 'Posted Warehouse Shipment SystemId when available.'));
-        Fields.Add(ContractMgt.ResponseField('postedDocuments', 'array', 'Distinct posted source-document summaries.'));
-        Fields.Add(ContractMgt.ResponseField('lines', 'array', 'Per shipment line: lineNo, itemNo, quantityPosted and quantityRemaining on the shipment after the post.'));
+        Parts.AddPostedDocumentsField(Fields);
+        Parts.AddPostedLinesField(Fields, 'Per shipment line: what was posted and what remains on the shipment after the post.');
         Parts.Response(Response, Fields);
         exit(true);
     end;

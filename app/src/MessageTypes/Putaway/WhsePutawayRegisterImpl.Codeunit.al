@@ -80,7 +80,9 @@ codeunit 10078417 "Whse Putaway Register Impl ori" implements "Msg Interface ori
     var
         ContractMgt: Codeunit "Msg Contract Mgt ori";
         Parts: Codeunit "Whse Contract Parts ori";
+        ReceiptLineChildren: JsonArray;
         Fields: JsonArray;
+        ReceiptLineField: JsonObject;
     begin
         Parts.AddStatusField(Fields);
         Fields.Add(ContractMgt.ResponseField('putawayNo', 'string', 'Registered put-away number.'));
@@ -88,7 +90,19 @@ codeunit 10078417 "Whse Putaway Register Impl ori" implements "Msg Interface ori
         Fields.Add(ContractMgt.ResponseField('totalQtyRegistered', 'number', 'Total quantity registered.'));
         Fields.Add(ContractMgt.ResponseField('postedWhseReceiptNo', 'string', 'Source Posted Warehouse Receipt number when available.'));
         Fields.Add(ContractMgt.ResponseField('postedWhseReceiptSystemId', 'string', 'Source Posted Warehouse Receipt SystemId when available.'));
-        Fields.Add(ContractMgt.ResponseField('receiptLines', 'array', 'Source posted receipt line summaries.'));
+        ReceiptLineChildren.Add(ContractMgt.ResponseField('postedWhseReceiptNo', 'string', 'Posted Warehouse Receipt number.'));
+        ReceiptLineChildren.Add(ContractMgt.ResponseField('lineNo', 'integer', 'Posted warehouse receipt line number.'));
+        ReceiptLineChildren.Add(ContractMgt.ResponseField('sourceDocument', 'string', 'Type of the source document as its English value name, for example Purchase Order.'));
+        ReceiptLineChildren.Add(ContractMgt.ResponseField('sourceNo', 'string', 'Number of the source document.'));
+        ReceiptLineChildren.Add(ContractMgt.ResponseField('sourceLineNo', 'integer', 'Line number on the source document.'));
+        ReceiptLineChildren.Add(ContractMgt.ResponseField('itemNo', 'string', 'Item number of the line.'));
+        ReceiptLineChildren.Add(ContractMgt.ResponseField('qty', 'number', 'Quantity of the posted receipt line.'));
+        ReceiptLineChildren.Add(ContractMgt.ResponseField('qtyPutAway', 'number', 'Quantity put away on the line after the registration.'));
+        ReceiptLineChildren.Add(ContractMgt.ResponseField('qtyOutstanding', 'number', 'Quantity not yet put away.'));
+        ReceiptLineChildren.Add(ContractMgt.ResponseField('status', 'string', 'Put-away status of the posted receipt line, as Business Central captions it in the session language.'));
+        ReceiptLineField := ContractMgt.ResponseField('receiptLines', 'array', 'Source posted receipt line summaries.');
+        ReceiptLineField.Add('children', ReceiptLineChildren);
+        Fields.Add(ReceiptLineField);
         Fields.Add(ContractMgt.ResponseField('registeredPutawayNo', 'string', 'Registered activity number when available.'));
         Fields.Add(ContractMgt.ResponseField('registeredPutawaySystemId', 'string', 'Registered activity SystemId when available.'));
         Fields.Add(ContractMgt.ResponseField('message', 'string', 'Human-readable result.'));

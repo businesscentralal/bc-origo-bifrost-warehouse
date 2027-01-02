@@ -37,6 +37,7 @@ codeunit 97020 "Whse Putaway Reg Tests ori"
         WhseReceiptHeader: Record "Warehouse Receipt Header";
         PostedWhseReceiptHeader: Record "Posted Whse. Receipt Header";
         WarehouseActivityHeader: Record "Warehouse Activity Header";
+        ContractAssert: Codeunit "Whse Contract Assert ori";
         ResponseJson: JsonObject;
         StatusToken, LinesToken, RegisteredNoToken : JsonToken;
     begin
@@ -51,6 +52,8 @@ codeunit 97020 "Whse Putaway Reg Tests ori"
         Assert.IsTrue(LinesToken.AsValue().AsInteger() >= 1, 'linesRegistered should be at least 1');
         Assert.IsTrue(ResponseJson.Get('registeredPutawayNo', RegisteredNoToken), 'registeredPutawayNo missing');
         Assert.AreNotEqual('', RegisteredNoToken.AsValue().AsText(), 'registeredPutawayNo should be populated');
+        // #237: every answered field is described in the help.
+        ContractAssert.AssertAnswerFieldsDescribed(Enum::"Message Type ori"::"Warehouse.Putaway.Register", ResponseJson, 'receiptLines');
     end;
 
     [Test]

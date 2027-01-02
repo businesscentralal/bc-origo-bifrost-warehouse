@@ -81,6 +81,7 @@ codeunit 97018 "Whse Pick Register Tests ori"
         SalesHeader: Record "Sales Header";
         WhseShipmentHeader: Record "Warehouse Shipment Header";
         WarehouseActivityHeader: Record "Warehouse Activity Header";
+        ContractAssert: Codeunit "Whse Contract Assert ori";
         ResponseJson: JsonObject;
         ShipmentLinesToken: JsonToken;
     begin
@@ -92,6 +93,8 @@ codeunit 97018 "Whse Pick Register Tests ori"
         Assert.IsTrue(ResponseJson.Get('shipmentLines', ShipmentLinesToken), 'shipmentLines missing');
         Assert.IsTrue(ShipmentLinesToken.IsArray(), 'shipmentLines should be a JSON array');
         Assert.IsTrue(ShipmentLinesToken.AsArray().Count() >= 1, 'shipmentLines should contain at least one row');
+        // #237: every answered field is described in the help.
+        ContractAssert.AssertAnswerFieldsDescribed(Enum::"Message Type ori"::"Warehouse.Pick.Register", ResponseJson, 'shipmentLines');
     end;
 
     [Test]

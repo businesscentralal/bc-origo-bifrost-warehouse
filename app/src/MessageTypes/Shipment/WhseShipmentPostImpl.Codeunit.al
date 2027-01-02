@@ -140,6 +140,7 @@ codeunit 10078407 "Whse Shipment Post Impl ori" implements "Msg Interface ori", 
         Parts: Codeunit "Whse Contract Parts ori";
     begin
         Parts.AddDocumentPostErrors(Errors, 'Warehouse Shipment Header', 'systemId, recordSystemId, id, shipmentNo, no', 'qtyToShip', true);
+        Parts.AddRetryableError(Errors);
         Parts.AddConfirmationErrors(Errors);
         exit(true);
     end;
@@ -287,7 +288,7 @@ codeunit 10078407 "Whse Shipment Post Impl ori" implements "Msg Interface ori", 
         else
             if not Codeunit.Run(Codeunit::"Whse Shipment Post Impl ori") then begin
                 Context.Reset();
-                Argument.RespondWithError(GetLastErrorText());
+                Argument.RespondWithLastError();
                 exit;
             end;
         Context.Reset();

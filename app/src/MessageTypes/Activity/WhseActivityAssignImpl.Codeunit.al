@@ -338,7 +338,8 @@ codeunit 10078442 "Whse Activity Assign Impl ori" implements "Msg Interface ori"
             Payload.Add('dueDate', Format(DueDate, 0, 9));
         // Business Central's own checks run first without writing, so a refusal never depends on a rollback.
         if not TryPrevalidate(Payload) then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, GetLastErrorText(), 'assignedUserId', UserText, '', RefusedNextStep());
+            if not Parts.RespondRetryable(Argument) then
+                Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, GetLastErrorText(), 'assignedUserId', UserText, '', RefusedNextStep());
             exit;
         end;
         Context.SetPayload(Payload);
@@ -348,7 +349,8 @@ codeunit 10078442 "Whse Activity Assign Impl ori" implements "Msg Interface ori"
         else
             if not Codeunit.Run(Codeunit::"Whse Activity Assign Impl ori") then begin
                 Context.Reset();
-                Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, GetLastErrorText(), 'assignedUserId', UserText, '', RefusedNextStep());
+                if not Parts.RespondRetryable(Argument) then
+                    Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, GetLastErrorText(), 'assignedUserId', UserText, '', RefusedNextStep());
                 exit;
             end;
         Context.TryGetResult(Result);

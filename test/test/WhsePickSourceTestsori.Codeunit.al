@@ -124,6 +124,19 @@ codeunit 97094 "Whse Pick Source Tests ori"
         Assert.AreEqual(ComponentItem."No.", ActivityLine."Item No.", 'The pick should take the component.');
     end;
 
+    /// <summary>#232 AC1: a lock while a pick for an order is created answers Retryable, not a missing stock.</summary>
+    [Test]
+    procedure Create_AssemblyOrder_Lock_IsRetryable()
+    var
+        AssemblyHeader: Record "Assembly Header";
+        ComponentItem: Record Item;
+        ContractAssert: Codeunit "Whse Contract Assert ori";
+    begin
+        PrepareAssemblyOrder(AssemblyHeader, ComponentItem);
+
+        ContractAssert.AssertLockIsRetryable(Enum::"Message Type ori"::"Warehouse.Pick.Create", SourceRequest('assemblyOrder', AssemblyHeader."No."), Database::"Warehouse Activity Header", true);
+    end;
+
     /// <summary>sourceType project creates a pick for the item planning line of a project (#111 AC02).</summary>
     [Test]
     procedure Create_Project_CreatesPick()

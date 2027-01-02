@@ -341,7 +341,7 @@ codeunit 10078412 "Whse Pick Create Impl ori" implements "Msg Interface ori", "M
                 if NothingHandled.WasNothingHandled() then
                     RespondNothingToPick(Argument, "Warehouse Activity Document Type"::Shipment, WhseShipmentHeader."No.", StrSubstNo(NothingOnShipmentLbl, WhseShipmentHeader."No."), '')
                 else
-                    Argument.RespondWithError("Bifrost Error Code ori"::BusinessCentralError, GetLastErrorText(), '', '', '', '');
+                    Argument.RespondWithLastError();
                 exit;
             end;
         end;
@@ -472,6 +472,7 @@ codeunit 10078412 "Whse Pick Create Impl ori" implements "Msg Interface ori", "M
         WarehouseActivityHeader: Record "Warehouse Activity Header";
         Context: Codeunit "Whse Write Context ori";
         NothingHandled: Codeunit "Whse Nothing Handled ori";
+        Parts: Codeunit "Whse Contract Parts ori";
         Payload: JsonObject;
         Result: JsonObject;
         ResponseJson: JsonObject;
@@ -499,7 +500,8 @@ codeunit 10078412 "Whse Pick Create Impl ori" implements "Msg Interface ori", "M
                 if NothingHandled.WasNothingHandled() then
                     RespondNothingToPick(Argument, ActivityDocumentType(SourceType), SourceNo, StrSubstNo(NothingOnOrderLbl, SourceTypeName(SourceType), SourceNo), 'sourceNo')
                 else
-                    Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, GetLastErrorText(), 'sourceNo', SourceNo, '', OrderNoPickNextStep());
+                    if not Parts.RespondRetryable(Argument) then
+                        Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, GetLastErrorText(), 'sourceNo', SourceNo, '', OrderNoPickNextStep());
                 exit;
             end;
         end;

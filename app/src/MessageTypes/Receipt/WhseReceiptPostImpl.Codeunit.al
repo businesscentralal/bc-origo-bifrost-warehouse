@@ -139,6 +139,7 @@ codeunit 10078410 "Whse Receipt Post Impl ori" implements "Msg Interface ori", "
         Parts: Codeunit "Whse Contract Parts ori";
     begin
         Parts.AddDocumentPostErrors(Errors, 'Warehouse Receipt Header', 'systemId, recordSystemId, id, receiptNo, no', 'qtyToReceive', false);
+        Parts.AddRetryableError(Errors);
         Parts.AddConfirmationErrors(Errors);
         exit(true);
     end;
@@ -275,7 +276,7 @@ codeunit 10078410 "Whse Receipt Post Impl ori" implements "Msg Interface ori", "
         else
             if not Codeunit.Run(Codeunit::"Whse Receipt Post Impl ori") then begin
                 Context.Reset();
-                Argument.RespondWithError(GetLastErrorText());
+                Argument.RespondWithLastError();
                 exit;
             end;
         Context.Reset();

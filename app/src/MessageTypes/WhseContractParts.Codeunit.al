@@ -257,6 +257,7 @@ codeunit 10078459 "Whse Contract Parts ori"
         Errors.Add(NextStepEntry("Bifrost Error Code ori"::PermissionDenied,
             'The caller cannot preview the posting: write permission on the ' + DocumentName + ' header and lines is missing. The preview runs the posting and rolls it back.',
             HelpRightsNextStep()));
+        AddRetryableError(Errors);
         AddBusinessCentralError(Errors, 'invalid quantities, posting setup or source-document state');
     end;
 
@@ -323,6 +324,39 @@ codeunit 10078459 "Whse Contract Parts ori"
     begin
         Entry := ContractMgt.ErrorEntry(ErrorCode, WhenText, NextStep);
         Entry.Add('nextStep', NextStep);
+    end;
+
+    /// <summary>
+    /// Answers the last error as Retryable when it is a lock, a deadlock or a record-changed conflict, as Foundation recognises them (#232).
+    /// Call it right after a failed Codeunit.Run or posting preview, which has rolled the work back. Another error leaves Argument unchanged.
+    /// </summary>
+    /// <param name="Argument">Receives the Retryable answer with the next step to send the same call again.</param>
+    /// <returns>True when Argument was answered.</returns>
+    internal procedure RespondRetryable(var Argument: Record "Message Argument ori"): Boolean
+    var
+        TempProbe: Record "Message Argument ori" temporary;
+        CodeToken: JsonToken;
+    begin
+        // The classification is Foundation's; a separate record keeps its answer out of Argument for every other error.
+        TempProbe.Type := Argument.Type;
+        TempProbe.RespondWithLastError();
+        if not TempProbe.GetResponseJson().Get('code', CodeToken) then
+            exit(false);
+        if CodeToken.AsValue().AsText() <> 'Retryable' then
+            exit(false);
+        Argument.RespondWithLastError();
+        exit(true);
+    end;
+
+    /// <summary>
+    /// Declares Retryable in the help of a type that posts, registers, previews or prints (#232). Foundation adds it for write types only.
+    /// </summary>
+    /// <param name="Errors">Receives the entry.</param>
+    internal procedure AddRetryableError(var Errors: JsonArray)
+    var
+        ContractMgt: Codeunit "Msg Contract Mgt ori";
+    begin
+        ContractMgt.AddRetryableWriteError(Errors);
     end;
 
     internal procedure AddBusinessCentralError(var Errors: JsonArray; TypicalCauses: Text)

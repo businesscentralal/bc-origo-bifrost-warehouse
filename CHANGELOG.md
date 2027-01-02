@@ -2,6 +2,8 @@
 
 ## [28.3.6.0] - Unreleased
 
+- #232: A call that meets a record another session is changing (a lock, a deadlock or a record changed in the meantime) is answered as `Retryable` with the next step to send the same call again. `Warehouse.Pick.Create`, `Warehouse.Putaway.Create`, `Warehouse.Pick.Register`, `Warehouse.Putaway.Register`, `Warehouse.Receipt.Post`, `Warehouse.Shipment.Post` and both `PreviewPost` types answered `BusinessCentralError` or an error without a code. `Warehouse.Activity.Assign`, `Warehouse.Document.Update`, `Warehouse.Document.Print`, `Warehouse.InternalPick.Create`, `Warehouse.InternalPutaway.Create`, `Warehouse.Receipt.CalculateCrossDock` and a pick for an order answered `PreconditionFailed` with advice that did not fit. The help of every type that posts, registers, previews or prints now lists `Retryable`. Other errors keep their codes. No new object IDs.
+
 - #237: The help of `Warehouse.Receipt.Post`, `Warehouse.Shipment.Post`, `Warehouse.Receipt.PreviewPost`, `Warehouse.Pick.Register` and `Warehouse.Putaway.Register` describes the fields inside `postedDocuments`, `lines`, `sourceDocuments`, `predictedNumbers`, `shipmentLines` and `receiptLines`. The answers are unchanged. No new object IDs.
 
 - #238: `Warehouse.InternalPick.Create` and `Warehouse.InternalPutaway.Create` answer `documentStatus` and `activityType` as English names in every language, so `activityType` can be sent on to `Warehouse.Activity.Get`. No new object IDs.

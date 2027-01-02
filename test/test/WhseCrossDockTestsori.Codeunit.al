@@ -149,6 +149,22 @@ codeunit 97035 "Whse CrossDock Tests ori"
         Assert.IsTrue(OtherReceipt.Get(OtherReceipt."No."), 'Other receipt still exists.');
     end;
 
+    /// <summary>#232 AC2: a lock while cross-docking is calculated answers Retryable.</summary>
+    [Test]
+    procedure Scenario_232_Lock_IsRetryable()
+    var
+        Location: Record Location;
+        Item: Record Item;
+        Receipt: Record "Warehouse Receipt Header";
+        ContractAssert: Codeunit "Whse Contract Assert ori";
+        PurchaseNo: Code[20];
+        SalesNo: Code[20];
+    begin
+        Prepare(Location, Item, Receipt, PurchaseNo, SalesNo);
+
+        ContractAssert.AssertLockIsRetryable(Enum::"Message Type ori"::"Warehouse.Receipt.CalculateCrossDock", '{"whseReceiptNo":"' + Receipt."No." + '"}', Database::"Warehouse Receipt Line", true);
+    end;
+
     /// <summary>AC05: a native failure after writes rolls the whole calculation back.</summary>
     [Test]
     procedure Scenario_AC05_NativeFailure_RollsBack()

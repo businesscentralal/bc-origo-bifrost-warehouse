@@ -32,6 +32,47 @@ codeunit 97030 "Whse Contract Assert ori"
     end;
 
     /// <summary>
+    /// Asserts that a lock (English) and a deadlock (Icelandic) on a table answer Retryable with the next step to send the same
+    /// call again, and that the same call succeeds when the lock is gone, so the refused call changed nothing (#232).
+    /// </summary>
+    /// <param name="MessageType">The message type to call.</param>
+    /// <param name="RequestText">The request JSON.</param>
+    /// <param name="LockedTableNo">The table another session holds.</param>
+    /// <param name="RepeatCall">True to send the same call again without the lock and expect Success.</param>
+    internal procedure AssertLockIsRetryable(MessageType: Enum "Message Type ori"; RequestText: Text; LockedTableNo: Integer; RepeatCall: Boolean)
+    var
+        Confirmation: Codeunit "Whse Test Confirmation ori";
+        ResponseJson: JsonObject;
+        EnglishLockLbl: Label 'We can''t save your changes right now, because the data is being updated in a transaction done by another session.%1You''ll have to wait until the other transaction has completed, which may take a while. Please try again later.', Comment = '%1 = paragraph break', Locked = true;
+        IcelandicDeadlockLbl: Label 'Aðgerðin lenti í sjálfheldu vegna annars notanda. Reyna skal aðgerðina aftur.', Locked = true;
+    begin
+        AssertLockAnswer(MessageType, RequestText, LockedTableNo, 1033, StrSubstNo(EnglishLockLbl, '\\'), 'Retry the same call after a few seconds; nothing was changed.');
+        AssertLockAnswer(MessageType, RequestText, LockedTableNo, 1039, IcelandicDeadlockLbl, 'Reyndu sama kall aftur eftir nokkrar sekúndur; engu var breytt.');
+        if not RepeatCall then
+            exit;
+        Commit();
+        Assert.IsTrue(Confirmation.RunMessageInLanguage(MessageType, '', RequestText, ResponseJson, 1033), 'The response should be JSON.');
+        Assert.AreEqual('Success', TextValue(ResponseJson, 'status'), 'The same call succeeds without the lock: ' + ResponseText(ResponseJson));
+    end;
+
+    local procedure AssertLockAnswer(MessageType: Enum "Message Type ori"; RequestText: Text; LockedTableNo: Integer; LanguageId: Integer; LockText: Text; ExpectedNextStep: Text)
+    var
+        Confirmation: Codeunit "Whse Test Confirmation ori";
+        Fault: Codeunit "Whse Create Fault ori";
+        ResponseJson: JsonObject;
+    begin
+        Commit();
+        Fault.ArmLock(LockedTableNo, LockText);
+        BindSubscription(Fault);
+        Assert.IsTrue(Confirmation.RunMessageInLanguage(MessageType, '', RequestText, ResponseJson, LanguageId), 'The response should be JSON.');
+        UnbindSubscription(Fault);
+        Assert.IsTrue(Fault.LockRaised(), 'The call must reach the locked table: ' + ResponseText(ResponseJson));
+        Assert.AreEqual('Error', TextValue(ResponseJson, 'status'), ResponseText(ResponseJson));
+        Assert.AreEqual('Retryable', TextValue(ResponseJson, 'code'), ResponseText(ResponseJson));
+        Assert.AreEqual(ExpectedNextStep, TextValue(ResponseJson, 'nextStep'), ResponseText(ResponseJson));
+    end;
+
+    /// <summary>
     /// Asserts that the answer and every entry in its errors[] are declared in the errors chapter of the type (#74): the
     /// MultipleErrors answer and each problem it lists, each with its own code and nextStep.
     /// </summary>

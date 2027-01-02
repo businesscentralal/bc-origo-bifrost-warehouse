@@ -159,6 +159,7 @@ codeunit 10078447 "Whse Journal Reg Impl ori" implements "Msg Interface ori", "M
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot write the warehouse journal and register, or does not hold the warehouse posting gate.', Parts.HelpGateNextStep());
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::MultipleErrors, 'More than one value failed validation.', 'Correct every listed value and send the request again. Nothing was registered.');
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::BusinessCentralError, 'Business Central rejected the registration, for example a negative adjustment above the bin content or missing item tracking.', 'Read the returned text, correct the lines with Warehouse.Journal.Create or Data.Records.Get, and register again. Nothing was registered.');
+        Parts.AddRetryableError(Errors);
         Parts.AddConfirmationErrors(Errors);
         exit(true);
     end;

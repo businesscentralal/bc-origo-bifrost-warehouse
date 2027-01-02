@@ -214,6 +214,7 @@ codeunit 10078449 "Whse PhysInvt Reg Impl ori" implements "Msg Interface ori", "
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::PermissionDenied, 'The caller cannot write the warehouse journal, or does not hold the warehouse posting gate.', Parts.HelpGateNextStep());
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::MultipleErrors, 'More than one value failed validation.', 'Correct every listed value and send the request again. Nothing was registered.');
         Values.AddDeclaredError(Errors, "Bifrost Error Code ori"::BusinessCentralError, 'Business Central rejected the count or the registration.', 'Read the returned text and correct the line. Nothing was registered and no count was written.');
+        Parts.AddRetryableError(Errors);
         Parts.AddConfirmationErrors(Errors);
         exit(true);
     end;

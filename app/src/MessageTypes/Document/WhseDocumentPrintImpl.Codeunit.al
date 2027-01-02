@@ -175,6 +175,7 @@ codeunit 10078472 "Whse Document Print Impl ori" implements "Msg Interface ori",
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::PreconditionFailed, 'The warehouse report selection has no report for the document type, or the report failed to render. The message carries Business Central''s own text.', 'Set up the report in Warehouse Report Selections for that document type, or fix the cause named in the text, then send the request again.');
         AddDeclaredError(Errors, Entry, ContractMgt, "Bifrost Error Code ori"::MultipleErrors, 'More than one value failed validation.', 'Correct every listed value and send the request again.');
         Parts.AddLookupErrors(Errors, 'warehouse document', 'documentNo, systemId');
+        Parts.AddRetryableError(Errors);
         GlobalLanguage(OriginalLanguage);
         exit(true);
     end;
@@ -284,6 +285,7 @@ codeunit 10078472 "Whse Document Print Impl ori" implements "Msg Interface ori",
         Context: Codeunit "Whse Write Context ori";
         Render: Codeunit "Whse Print Render ori";
         Pdf: Codeunit "Temp Blob";
+        Parts: Codeunit "Whse Contract Parts ori";
         RequestJson: JsonObject;
         Usage: Enum "Report Selection Warehouse Usage";
         DocumentTypeText: Text;
@@ -371,6 +373,8 @@ codeunit 10078472 "Whse Document Print Impl ori" implements "Msg Interface ori",
         GlobalLanguage(OriginalLanguage);
         Rendered := Render.HasPdf();
         if not Rendered then begin
+            if Parts.RespondRetryable(Argument) then
+                exit;
             if IsActivityUsage(Usage) and IsRefusedWrite(ErrorCode) and not WarehouseActivityHeader.WritePermission() then
                 Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, StrSubstNo(WriteDeniedLbl, ErrorText), 'documentType', DocumentTypeText, '', WriteDeniedNextStepLbl)
             else

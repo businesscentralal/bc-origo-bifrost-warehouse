@@ -65,6 +65,20 @@ BinContent.SetRange("Location Code", Location.Code);
         Assert.IsTrue(BinContent.IsEmpty(), 'The from-bin should be empty.');
     end;
 
+    /// <summary>#232 AC2: a lock while the internal put-away is created answers Retryable.</summary>
+    [Test]
+    procedure Create_Lock_IsRetryable()
+    var
+        Location: Record Location;
+        Item: Record Item;
+        FromBin: Record Bin;
+        ContractAssert: Codeunit "Whse Contract Assert ori";
+    begin
+        PrepareReceiveBinStock(Location, Item, FromBin, 5);
+
+        ContractAssert.AssertLockIsRetryable(Enum::"Message Type ori"::"Warehouse.InternalPutaway.Create", '{"locationCode":"' + Location.Code + '","fromBinCode":"' + FromBin.Code + '","lines":[{"itemNo":"' + Item."No." + '","quantity":5}]}', Database::"Whse. Internal Put-away Header", true);
+    end;
+
     /// <summary>AC02: getBinContent fills the lines from the bin content, the same as Get Bin Content in Business Central.</summary>
     [Test]
     procedure Create_GetBinContent_FillsLinesFromBin()

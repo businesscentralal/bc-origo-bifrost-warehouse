@@ -358,6 +358,25 @@ codeunit 97067 "Whse Document Print Tests ori"
         Refuse('{"documentType":"pick","documentNo":"' + PickNo + '","languageCode":"QQQQQ"}', 'InvalidParameter');
     end;
 
+    /// <summary>#232 AC2: a lock while the chosen report writes answers Retryable, also for a user with few rights.</summary>
+    [Test]
+    [TestPermissions(TestPermissions::Restrictive)]
+    procedure Scenario_232_Lock_IsRetryable()
+    var
+        ContractAssert: Codeunit "Whse Contract Assert ori";
+        LowerPermissions: Codeunit "Library - Lower Permissions";
+        ActivityNo: Code[20];
+    begin
+        ActivityNo := CreateActivity("Warehouse Activity Type"::Pick);
+        SelectReport('Pick', Report::"Whse Print Fail Tst ori");
+        LowerPermissions.PushPermissionSetWithoutDefaults('BIFROST Read ori');
+        LowerPermissions.AddPermissionSet('Whse PrtMod Tst ori');
+        LowerPermissions.AddPermissionSet('Whse PrtRead Tst ori');
+        LowerPermissions.AddPermissionSet('Whse RollbackTst ori');
+        // The report ends in an error of its own, so the call is not repeated.
+        ContractAssert.AssertLockIsRetryable("Message Type ori"::"Warehouse.Document.Print", '{"documentType":"pick","documentNo":"' + ActivityNo + '"}', Database::"Warehouse Activity Header", false);
+    end;
+
     /// <summary>AC30: NoDocumentReadDenied.</summary>
     [Test]
     [TestPermissions(TestPermissions::Restrictive)]

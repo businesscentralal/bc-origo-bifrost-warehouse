@@ -287,10 +287,10 @@ codeunit 10078459 "Whse Contract Parts ori"
         Errors.Add(NextStepEntry("Bifrost Error Code ori"::ConflictingIdentifiers,
             'Two identifiers point to different records.',
             'Send only one identifier, or identifiers for the same record.'));
+        AddGuidFormatError(Errors);
         Errors.Add(NextStepEntry("Bifrost Error Code ori"::InvalidParameterFormat,
             'data is not a JSON object, an identifier key under data is not a JSON string, lines is not an array of objects, or a line value has the wrong JSON type: lineNo must be an integer and ' + QtyKey + ' a number. The parameter names the offending key, e.g. lines[0].' + QtyKey + '.',
             'Send data as an object with the identifier keys as strings, and each line as an object with lineNo as an integer and ' + QtyKey + ' as a number.'));
-        AddGuidFormatError(Errors);
         Errors.Add(NextStepEntry("Bifrost Error Code ori"::MultipleErrors,
             'More than one value failed validation, for example an unknown key together with problems in the lines. errors[] lists each one with its own code.',
             'Correct every listed value and send the request again. Nothing was posted.'));

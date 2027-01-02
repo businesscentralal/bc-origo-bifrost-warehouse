@@ -242,6 +242,7 @@ codeunit 97049 "Whse Create Rollback Tests ori"
         Contract: JsonObject;
         Token: JsonToken;
         ErrorToken: JsonToken;
+        EffectToken: JsonToken;
         Answering: List of [Text];
         Ordinal: Integer;
         Found: Integer;
@@ -254,9 +255,9 @@ codeunit 97049 "Whse Create Rollback Tests ori"
             TypeName := ContractAssert.TypeName(MessageType);
             Clear(Contract);
             ContractMgt.GetContract(MessageType, Contract);
-            Contract.Get('effect', Token);
+            Contract.Get('effect', EffectToken);
             Expected := 0;
-            if (TextValue(Token.AsObject(), 'effect') in ['write', 'irreversible']) or Answering.Contains(TypeName) then
+            if (TextValue(EffectToken.AsObject(), 'effect') in ['write', 'irreversible']) or Answering.Contains(TypeName) then
                 Expected := 1;
             Found := 0;
             if Contract.Get('errors', Token) then
@@ -264,6 +265,9 @@ codeunit 97049 "Whse Create Rollback Tests ori"
                     if TextValue(ErrorToken.AsObject(), 'code') = 'Retryable' then begin
                         Found += 1;
                         Assert.AreEqual('Retry the same call after a few seconds; nothing was changed.', TextValue(ErrorToken.AsObject(), 'fix'), TypeName);
+                        // Foundation adds the entry of the write types; the entries of this app carry the next step as well.
+                        if TextValue(EffectToken.AsObject(), 'effect') <> 'write' then
+                            Assert.AreEqual('Retry the same call after a few seconds; nothing was changed.', TextValue(ErrorToken.AsObject(), 'nextStep'), TypeName);
                     end;
             Assert.AreEqual(Expected, Found, 'Retryable entries in the help of ' + TypeName);
         end;

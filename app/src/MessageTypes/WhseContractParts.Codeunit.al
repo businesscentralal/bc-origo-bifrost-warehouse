@@ -358,8 +358,16 @@ codeunit 10078459 "Whse Contract Parts ori"
     internal procedure AddRetryableError(var Errors: JsonArray)
     var
         ContractMgt: Codeunit "Msg Contract Mgt ori";
+        Entry: JsonToken;
+        CodeToken: JsonToken;
+        FixToken: JsonToken;
     begin
         ContractMgt.AddRetryableWriteError(Errors);
+        // Foundation's entry has the next step as its fix only; the warehouse entries carry it as nextStep too.
+        foreach Entry in Errors do
+            if Entry.AsObject().Get('code', CodeToken) and Entry.AsObject().Get('fix', FixToken) then
+                if (CodeToken.AsValue().AsText() = 'Retryable') and not Entry.AsObject().Contains('nextStep') then
+                    Entry.AsObject().Add('nextStep', FixToken.AsValue().AsText());
     end;
 
     internal procedure AddBusinessCentralError(var Errors: JsonArray; TypicalCauses: Text)

@@ -219,6 +219,192 @@ codeunit 97088 "Whse InvtPut Post Tests ori"
         ContractAssert.AssertPermissionNextSteps(MessageTypeInterface, 'Ask an administrator to give you a permission set with these rights.', 'Biddu stjórnanda um að úthluta þér heimildasetti með þessum heimildum.');
     end;
 
+    /// <summary>Lines without binCode, with an empty one or with null post with the bin on the line (#243).</summary>
+    [Test]
+    procedure Post_NoBinCode_PostsWithTheBinOnTheLine()
+    var
+        Location: Record Location;
+        Item: Record Item;
+        PurchaseHeader: Record "Purchase Header";
+        ResponseJson: JsonObject;
+        BinVariants: List of [Text];
+        BinVariant: Text;
+        PutawayNo: Code[20];
+        FirstNo: Integer;
+        SecondNo: Integer;
+    begin
+        BinVariants.Add('');
+        BinVariants.Add(',"binCode":""');
+        BinVariants.Add(',"binCode":null');
+        foreach BinVariant in BinVariants do begin
+            PutawayNo := CreateTwoLinePutAway(Location, Item, PurchaseHeader, true, FirstNo, SecondNo);
+
+            Run('{"putawayNo":"' + PutawayNo + '","expectedCount":1,"lines":[{"lineNo":' + Format(FirstNo, 0, 9) + ',"qtyToHandle":1' + BinVariant + '},{"lineNo":' + Format(SecondNo, 0, 9) + ',"qtyToHandle":0' + BinVariant + '}]}', '', ResponseJson);
+
+            Assert.AreEqual('Success', TextValue(ResponseJson, 'status'), BinVariant + ' ' + ResponseText(ResponseJson));
+            Assert.AreEqual(1, PostedLineCount(PutawayNo), 'Only the line with a quantity is posted.');
+            AssertPostedLine(PutawayNo, 'A-01', 1);
+            AssertReceived(PurchaseHeader, 10000, 1);
+            AssertReceived(PurchaseHeader, 20000, 0);
+            AssertOutstanding(PutawayNo, FirstNo, 1);
+            AssertOutstanding(PutawayNo, SecondNo, 2);
+        end;
+    end;
+
+    /// <summary>A line that is not in lines is posted with its own quantity and bin (#243).</summary>
+    [Test]
+    procedure Post_LineNotSent_PostsWithItsOwnQuantityAndBin()
+    var
+        Location: Record Location;
+        Item: Record Item;
+        PurchaseHeader: Record "Purchase Header";
+        ResponseJson: JsonObject;
+        PutawayNo: Code[20];
+        FirstNo: Integer;
+        SecondNo: Integer;
+    begin
+        PutawayNo := CreateTwoLinePutAway(Location, Item, PurchaseHeader, true, FirstNo, SecondNo);
+
+        Run('{"putawayNo":"' + PutawayNo + '","expectedCount":1,"lines":[{"lineNo":' + Format(FirstNo, 0, 9) + ',"qtyToHandle":1}]}', '', ResponseJson);
+
+        Assert.AreEqual('Success', TextValue(ResponseJson, 'status'), ResponseText(ResponseJson));
+        Assert.AreEqual(2, PostedLineCount(PutawayNo), 'Both lines are posted.');
+        AssertPostedLine(PutawayNo, 'A-01', 1);
+        AssertPostedLine(PutawayNo, 'A-02', 2);
+        AssertReceived(PurchaseHeader, 10000, 1);
+        AssertReceived(PurchaseHeader, 20000, 2);
+        AssertOutstanding(PutawayNo, FirstNo, 1);
+    end;
+
+    /// <summary>A location without bins posts a part quantity without a binCode (#243).</summary>
+    [Test]
+    procedure Post_LocationWithoutBins_PostsWithoutBinCode()
+    var
+        Location: Record Location;
+        Item: Record Item;
+        PurchaseHeader: Record "Purchase Header";
+        ResponseJson: JsonObject;
+        PutawayNo: Code[20];
+        FirstNo: Integer;
+        SecondNo: Integer;
+    begin
+        PutawayNo := CreateTwoLinePutAway(Location, Item, PurchaseHeader, false, FirstNo, SecondNo);
+
+        Run('{"putawayNo":"' + PutawayNo + '","expectedCount":1,"lines":[{"lineNo":' + Format(FirstNo, 0, 9) + ',"qtyToHandle":1},{"lineNo":' + Format(SecondNo, 0, 9) + ',"qtyToHandle":0}]}', '', ResponseJson);
+
+        Assert.AreEqual('Success', TextValue(ResponseJson, 'status'), ResponseText(ResponseJson));
+        Assert.AreEqual(1, PostedLineCount(PutawayNo), 'Only the line with a quantity is posted.');
+        AssertPostedLine(PutawayNo, '', 1);
+        AssertReceived(PurchaseHeader, 10000, 1);
+        AssertOutstanding(PutawayNo, FirstNo, 1);
+    end;
+
+    /// <summary>A binCode that does not exist is still refused and nothing is posted (#243).</summary>
+    [Test]
+    procedure Post_UnknownBin_IsRefused()
+    var
+        Location: Record Location;
+        Item: Record Item;
+        PurchaseHeader: Record "Purchase Header";
+        ResponseJson: JsonObject;
+        PutawayNo: Code[20];
+        LineNo: Integer;
+    begin
+        PutawayNo := CreatePurchasePutAway(Location, Item, PurchaseHeader, false);
+        LineNo := FirstLineNo(PutawayNo);
+
+        Run('{"putawayNo":"' + PutawayNo + '","expectedCount":1,"lines":[{"lineNo":' + Format(LineNo, 0, 9) + ',"qtyToHandle":1,"binCode":"NOBIN"}]}', '', ResponseJson);
+
+        Assert.AreEqual('InvalidLine', TextValue(ResponseJson, 'code'), ResponseText(ResponseJson));
+        Assert.AreEqual(BinNextStepTxt, TextValue(ResponseJson, 'nextStep'), 'The next step should name Warehouse.Bin.Get.');
+        Assert.AreEqual(0, PostedLineCount(PutawayNo), 'Nothing is posted.');
+    end;
+
+    local procedure CreateTwoLinePutAway(var Location: Record Location; var Item: Record Item; var PurchaseHeader: Record "Purchase Header"; WithBins: Boolean; var FirstNo: Integer; var SecondNo: Integer): Code[20]
+    var
+        Vendor: Record Vendor;
+        PurchaseLine: Record "Purchase Line";
+        Bin: Record Bin;
+        ActivityLine: Record "Warehouse Activity Line";
+        ShipmentHelper: Codeunit "Whse Shipment Test Helper ori";
+        ReleasePurchaseDocument: Codeunit "Release Purchase Document";
+        ResponseJson: JsonObject;
+        PutawayNo: Code[20];
+        Index: Integer;
+    begin
+        LibraryWarehouse.CreateLocationWMS(Location, WithBins, true, false, false, false);
+        EnsureInventoryPutAwayNos();
+        ShipmentHelper.RegisterCurrentUserAsWarehouseEmployee(Location.Code);
+        LibraryInventory.CreateItem(Item);
+        LibraryPurchase.CreateVendor(Vendor);
+        LibraryPurchase.CreatePurchHeader(PurchaseHeader, PurchaseHeader."Document Type"::Order, Vendor."No.");
+        PurchaseHeader.Validate("Location Code", Location.Code);
+        PurchaseHeader.Modify(true);
+        for Index := 1 to 2 do begin
+            LibraryPurchase.CreatePurchaseLine(PurchaseLine, PurchaseHeader, PurchaseLine.Type::Item, Item."No.", 2);
+            PurchaseLine.Validate("Location Code", Location.Code);
+            PurchaseLine.Validate("Direct Unit Cost", 100);
+            if WithBins then begin
+                LibraryWarehouse.CreateBin(Bin, Location.Code, 'A-0' + Format(Index), '', '');
+                PurchaseLine.Validate("Bin Code", Bin.Code);
+            end;
+            PurchaseLine.Modify(true);
+        end;
+        ReleasePurchaseDocument.Run(PurchaseHeader);
+        RunCreate('{"sourceDocument":"Purchase Order","sourceNo":"' + PurchaseHeader."No." + '"}', ResponseJson);
+        Assert.AreEqual('Success', TextValue(ResponseJson, 'status'), ResponseText(ResponseJson));
+        PutawayNo := CopyStr(TextValue(FirstPutaway(ResponseJson), 'putawayNo'), 1, 20);
+        ActivityLine.SetRange("Activity Type", ActivityLine."Activity Type"::"Invt. Put-away");
+        ActivityLine.SetRange("No.", PutawayNo);
+        Assert.AreEqual(2, ActivityLine.Count(), 'The put-away should have two lines.');
+        ActivityLine.FindSet();
+        FirstNo := ActivityLine."Line No.";
+        ActivityLine.Next();
+        SecondNo := ActivityLine."Line No.";
+        exit(PutawayNo);
+    end;
+
+    local procedure PostedLineCount(PutawayNo: Code[20]): Integer
+    var
+        PostedHeader: Record "Posted Invt. Put-away Header";
+        PostedLine: Record "Posted Invt. Put-away Line";
+    begin
+        PostedHeader.SetRange("Invt. Put-away No.", PutawayNo);
+        if not PostedHeader.FindFirst() then
+            exit(0);
+        PostedLine.SetRange("No.", PostedHeader."No.");
+        exit(PostedLine.Count());
+    end;
+
+    local procedure AssertPostedLine(PutawayNo: Code[20]; BinCode: Code[20]; Quantity: Decimal)
+    var
+        PostedHeader: Record "Posted Invt. Put-away Header";
+        PostedLine: Record "Posted Invt. Put-away Line";
+    begin
+        PostedHeader.SetRange("Invt. Put-away No.", PutawayNo);
+        PostedHeader.FindFirst();
+        PostedLine.SetRange("No.", PostedHeader."No.");
+        PostedLine.SetRange("Bin Code", BinCode);
+        Assert.IsTrue(PostedLine.FindFirst(), 'A posted line should be in bin ' + BinCode);
+        Assert.AreEqual(Quantity, PostedLine.Quantity, 'Posted quantity in bin ' + BinCode);
+    end;
+
+    local procedure AssertReceived(PurchaseHeader: Record "Purchase Header"; LineNo: Integer; Quantity: Decimal)
+    var
+        PurchaseLine: Record "Purchase Line";
+    begin
+        PurchaseLine.Get(PurchaseHeader."Document Type", PurchaseHeader."No.", LineNo);
+        Assert.AreEqual(Quantity, PurchaseLine."Quantity Received", 'Received quantity');
+    end;
+
+    local procedure AssertOutstanding(PutawayNo: Code[20]; LineNo: Integer; Quantity: Decimal)
+    var
+        ActivityLine: Record "Warehouse Activity Line";
+    begin
+        ActivityLine.Get(ActivityLine."Activity Type"::"Invt. Put-away", PutawayNo, LineNo);
+        Assert.AreEqual(Quantity, ActivityLine."Qty. Outstanding", 'Open remainder');
+    end;
+
     local procedure CreatePurchasePutAway(var Location: Record Location; var Item: Record Item; var PurchaseHeader: Record "Purchase Header"; Tracked: Boolean): Code[20]
     var
         Vendor: Record Vendor;

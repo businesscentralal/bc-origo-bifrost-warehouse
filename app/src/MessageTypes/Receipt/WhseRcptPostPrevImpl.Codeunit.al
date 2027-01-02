@@ -93,7 +93,11 @@ codeunit 10078411 "Whse Rcpt Post Prev. Impl ori" implements "Msg Interface ori"
     var
         ContractMgt: Codeunit "Msg Contract Mgt ori";
         Parts: Codeunit "Whse Contract Parts ori";
+        SourceChildren: JsonArray;
+        PredictedChildren: JsonArray;
         Fields: JsonArray;
+        SourceField: JsonObject;
+        PredictedField: JsonObject;
     begin
         Parts.AddStatusField(Fields);
         Fields.Add(ContractMgt.ResponseField('entryCount', 'integer', 'Number of predicted ledger entries.'));
@@ -102,9 +106,19 @@ codeunit 10078411 "Whse Rcpt Post Prev. Impl ori" implements "Msg Interface ori"
         Fields.Add(ContractMgt.ResponseField('summary', 'string', 'Human-readable preview summary.'));
         Fields.Add(ContractMgt.ResponseField('receiptNo', 'string', 'Warehouse Receipt number.'));
         Fields.Add(ContractMgt.ResponseField('locationCode', 'string', 'Warehouse location code.'));
-        Fields.Add(ContractMgt.ResponseField('sourceDocuments', 'array', 'Distinct source-document summaries.'));
+        SourceChildren.Add(ContractMgt.ResponseField('sourceDocument', 'string', 'Type of the source document, for example Purchase Order, as Business Central captions it in the session language.'));
+        SourceChildren.Add(ContractMgt.ResponseField('sourceNo', 'string', 'Number of the source document.'));
+        SourceField := ContractMgt.ResponseField('sourceDocuments', 'array', 'Distinct source-document summaries.');
+        SourceField.Add('children', SourceChildren);
+        Fields.Add(SourceField);
         Fields.Add(ContractMgt.ResponseField('lcyCode', 'string', 'Local currency code.'));
-        Fields.Add(ContractMgt.ResponseField('predictedNumbers', 'object', 'Predicted posted document numbers.'));
+        PredictedChildren.Add(ContractMgt.ResponseField('postedWhseReceiptNo', 'string', 'Predicted posted warehouse receipt number.'));
+        PredictedChildren.Add(ContractMgt.ResponseField('postedPurchaseReceiptNo', 'string', 'Predicted posted purchase receipt number, when the preview posts one.'));
+        PredictedChildren.Add(ContractMgt.ResponseField('postedReturnReceiptNo', 'string', 'Predicted posted return receipt number, when the preview posts one.'));
+        PredictedChildren.Add(ContractMgt.ResponseField('postedTransferReceiptNo', 'string', 'Predicted posted transfer receipt number, when the preview posts one.'));
+        PredictedField := ContractMgt.ResponseField('predictedNumbers', 'object', 'Predicted posted document numbers.');
+        PredictedField.Add('children', PredictedChildren);
+        Fields.Add(PredictedField);
         Parts.AddPreviewFields(Fields);
         Parts.Response(Response, Fields);
         exit(true);

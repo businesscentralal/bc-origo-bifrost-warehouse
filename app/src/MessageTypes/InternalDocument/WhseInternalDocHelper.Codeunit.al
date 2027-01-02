@@ -999,6 +999,8 @@ codeunit 10078405 "Whse Internal Doc Helper ori"
         ActivityHeader: Record "Warehouse Activity Header";
         ActivityLine: Record "Warehouse Activity Line";
         Values: Codeunit "Whse Msg Values ori";
+        Context: Codeunit "Whse Write Context ori";
+        RecordReference: RecordRef;
         ResponseJson: JsonObject;
         Lines: JsonArray;
         DocumentNo: Code[20];
@@ -1015,7 +1017,8 @@ codeunit 10078405 "Whse Internal Doc Helper ori"
             ResponseJson.Add('internalDocumentNo', PickHeader."No.");
             ResponseJson.Add('systemId', Format(PickHeader.SystemId, 0, 4).ToLower());
             ResponseJson.Add('locationCode', PickHeader."Location Code");
-            ResponseJson.Add('documentStatus', Format(PickHeader.Status));
+            RecordReference.GetTable(PickHeader);
+            ResponseJson.Add('documentStatus', Context.EnumValueName(RecordReference, PickHeader.FieldNo(Status)));
             PickLinesJson(PickHeader."No.", Lines);
             ActivityHeader.Type := ActivityHeader.Type::Pick;
         end else begin
@@ -1026,7 +1029,8 @@ codeunit 10078405 "Whse Internal Doc Helper ori"
             ResponseJson.Add('internalDocumentNo', PutAwayHeader."No.");
             ResponseJson.Add('systemId', Format(PutAwayHeader.SystemId, 0, 4).ToLower());
             ResponseJson.Add('locationCode', PutAwayHeader."Location Code");
-            ResponseJson.Add('documentStatus', Format(PutAwayHeader.Status));
+            RecordReference.GetTable(PutAwayHeader);
+            ResponseJson.Add('documentStatus', Context.EnumValueName(RecordReference, PutAwayHeader.FieldNo(Status)));
             PutAwayLinesJson(PutAwayHeader."No.", Lines);
             ActivityHeader.Type := ActivityHeader.Type::"Put-away";
         end;
@@ -1037,7 +1041,8 @@ codeunit 10078405 "Whse Internal Doc Helper ori"
             if ActivityHeader.Get(ActivityHeader.Type, ActivityNo) then begin
                 ActivityLine.SetRange("Activity Type", ActivityHeader.Type);
                 ActivityLine.SetRange("No.", ActivityHeader."No.");
-                ResponseJson.Add('activityType', Format(ActivityHeader.Type));
+                RecordReference.GetTable(ActivityHeader);
+                ResponseJson.Add('activityType', Context.EnumValueName(RecordReference, ActivityHeader.FieldNo(Type)));
                 ResponseJson.Add('activityNo', ActivityHeader."No.");
                 ResponseJson.Add('activitySystemId', Format(ActivityHeader.SystemId, 0, 4).ToLower());
                 ResponseJson.Add('totalLines', ActivityLine.Count());

@@ -367,6 +367,29 @@ BinContent.SetRange("Location Code", Location.Code);
         Assert.IsTrue(Header.IsEmpty(), 'A refusal must not leave an internal put-away.');
     end;
 
+    /// <summary>#238: an Icelandic call answers the English status and activity type, and Warehouse.Activity.Get accepts the type.</summary>
+    [Test]
+    procedure Create_Icelandic_AnswersEnglishNames()
+    var
+        Location: Record Location;
+        Item: Record Item;
+        Bin: Record Bin;
+        Helper: Codeunit "Whse Receipt Test Helper ori";
+        ResponseJson: JsonObject;
+        ActivityJson: JsonObject;
+    begin
+        PrepareReceiveBinStock(Location, Item, Bin, 5);
+
+        Assert.IsTrue(Helper.RunMessageInLanguage(Enum::"Message Type ori"::"Warehouse.InternalPutaway.Create", '', '{"locationCode":"' + Location.Code + '","fromBinCode":"' + Bin.Code + '","lines":[{"itemNo":"' + Item."No." + '","quantity":5}],"createActivity":true}', ResponseJson, 1039), 'The response should be JSON.');
+
+        Assert.AreEqual('Success', TextValue(ResponseJson, 'status'), ResponseText(ResponseJson));
+        Assert.AreEqual('Released', TextValue(ResponseJson, 'documentStatus'), 'documentStatus is the English value name.');
+        Assert.AreEqual('Put-away', TextValue(ResponseJson, 'activityType'), 'activityType is the English value name.');
+        Assert.IsTrue(Helper.RunMessageInLanguage(Enum::"Message Type ori"::"Warehouse.Activity.Get", '', '{"activityType":"' + TextValue(ResponseJson, 'activityType') + '","activityNo":"' + TextValue(ResponseJson, 'activityNo') + '"}', ActivityJson, 1039), 'The activity response should be JSON.');
+        Assert.AreEqual('Success', TextValue(ActivityJson, 'status'), ResponseText(ActivityJson));
+        Assert.IsTrue(ResponseText(ActivityJson).Contains(TextValue(ResponseJson, 'activityNo')), 'The created activity is found: ' + ResponseText(ActivityJson));
+    end;
+
     local procedure Run(RequestText: Text; var ResponseJson: JsonObject)
     begin
         RunWithSubject(RequestText, '', ResponseJson);

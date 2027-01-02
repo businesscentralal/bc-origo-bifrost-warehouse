@@ -33,6 +33,7 @@ codeunit 97015 "Whse Receipt Post Tests ori"
         Item: Record Item;
         PurchaseHeader: Record "Purchase Header";
         WhseReceiptHeader: Record "Warehouse Receipt Header";
+        ContractAssert: Codeunit "Whse Contract Assert ori";
         ResponseJson: JsonObject;
         StatusToken, PostedNoToken : JsonToken;
     begin
@@ -47,6 +48,8 @@ codeunit 97015 "Whse Receipt Post Tests ori"
         Assert.AreEqual('Success', StatusToken.AsValue().AsText(), 'Status should be Success');
         Assert.IsTrue(ResponseJson.Get('postedWhseReceiptNo', PostedNoToken), 'postedWhseReceiptNo missing');
         Assert.AreNotEqual('', PostedNoToken.AsValue().AsText(), 'postedWhseReceiptNo should be populated');
+        // #237: every answered field is described in the help.
+        ContractAssert.AssertAnswerFieldsDescribed(Enum::"Message Type ori"::"Warehouse.Receipt.Post", ResponseJson, 'postedDocuments,lines');
     end;
 
     [Test]
